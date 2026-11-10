@@ -10,7 +10,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     actions: `<button class="btn btn-primary" id="addBtn" type="button">${NX.ic("plus")}<span>Add a space</span></button>`,
   });
   if (!pg) return;
-  const CITIES = ["Amman", "Irbid", "Aqaba", "Zarqa", "Madaba", "Salt"];
+  // All 12 governorates of Jordan
+  const CITIES = ["Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafilah", "Ma'an", "Aqaba", "Mafraq", "Jerash", "Ajloun"];
   let spaces = [];
 
   async function load() {
@@ -89,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <form class="dlg-b form-grid" id="edForm" novalidate>
         ${NX.field("edName", "Space name", `<input id="edName" maxlength="50" value="${esc(s.name)}">`, "full")}
         ${NX.field("edArea", "Neighbourhood", `<input id="edArea" value="${esc(s.area)}">`)}
-        ${NX.field("edCity", "City", `<select id="edCity">${CITIES.map((c) => `<option${c === s.city ? " selected" : ""}>${c}</option>`).join("")}</select>`)}
+        ${NX.field("edCity", "City", `<select id="edCity">${(CITIES.includes(s.city) ? CITIES : [s.city, ...CITIES]).map((c) => `<option${c === s.city ? " selected" : ""}>${c}</option>`).join("")}</select>`)}
         ${NX.field("edPrice", "Price per desk / day (JOD)", `<input id="edPrice" type="number" min="1" max="200" step="0.5" value="${s.price}">`)}
         ${NX.field("edHourlyPrice", "Price per desk / hour (JOD)", `<input id="edHourlyPrice" type="number" min="0.5" max="50" step="0.25" value="${s.hourlyPrice}">`)}
         <div class="field full"><span class="lb">Add-on service prices <span class="hint">(JOD per booking · 0 = included · only offered where the space has the amenity)</span></span>

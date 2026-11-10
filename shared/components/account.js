@@ -6,7 +6,7 @@
   const esc = NX.esc;
 
   /* ---------- profile: view → edit → save / cancel ---------- */
-  const CITIES = ["Amman", "Irbid", "Aqaba", "Zarqa", "Madaba", "Salt", "Other"];
+  const CITIES = ["Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafilah", "Ma'an", "Aqaba", "Mafraq", "Jerash", "Ajloun", "Other"];
   const PHONE_RE = /^[+\d\s()-]{7,20}$/;
   const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
@@ -103,7 +103,7 @@
             ${NX.field("pfName", (o.nameLabel || "Full name") + " *", `<input id="pfName" value="${esc(v.name)}" autocomplete="name" maxlength="60" required>`)}
             ${NX.field("pfEmail", "Email address", `<input id="pfEmail" value="${esc(u.email)}" disabled>`, "", "Email is linked to your sign-in and cannot be changed here.")}
             ${NX.field("pfPhone", "Phone number", `<input id="pfPhone" value="${esc(v.phone || "")}" autocomplete="tel" inputmode="tel" placeholder="+962 7X XXX XXXX">`)}
-            ${NX.field("pfCity", "City", `<select id="pfCity">${CITIES.map((c) => `<option${c === v.city ? " selected" : ""}>${c}</option>`).join("")}</select>`)}
+            ${NX.field("pfCity", "City", `<select id="pfCity">${(CITIES.includes(v.city) || !v.city ? CITIES : [v.city, ...CITIES]).map((c) => `<option${c === v.city ? " selected" : ""}>${c}</option>`).join("")}</select>`)}
             ${extras.map((x) => NX.field("pfx_" + x.key, x.label, `<input id="pfx_${x.key}" data-extra="${x.key}" value="${esc(v[x.key] || "")}" maxlength="${x.max || 80}" placeholder="${esc(x.placeholder || "")}">`)).join("")}
             ${NX.field("pfBio", o.bioLabel || "About you", `<textarea id="pfBio" rows="4" maxlength="300" placeholder="${esc(o.bioHint || "A short introduction…")}">${esc(v.bio || "")}</textarea><span class="hint" id="pfCount"></span>`, "full")}
             <div class="pf-foot full"><button class="btn btn-ghost" type="button" id="pfCancel">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
