@@ -1,0 +1,27 @@
+using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Companies.ViewModels;
+
+public sealed class CompanyBookingPage
+{
+    public UserProfileResponse? Profile { get; set; }
+    public int? CompanyId { get; set; }
+    public string CompanyName { get; set; } = "";
+    public string CompanyStatus { get; set; } = "missing";
+    public bool CanBook => CompanyStatus == "approved";
+    public string? Error { get; set; }
+    public WorkspaceDirectoryPage Directory { get; set; } = new();
+    public WorkspaceDetailsPage? Workspace { get; set; }
+    public object? WorkspaceVisual { get; set; }
+    public WorkspaceReviewPage? Review { get; set; }
+    public BookingResponse? Receipt { get; set; }
+    public WorkspaceSchedule? ReceiptSchedule { get; set; }
+    public int? ReceiptPeople { get; set; }
+    public string? SpaceName { get; set; }
+    public string? InvoiceNumber { get; set; }
+    public List<string> ReceiptUnits { get; set; } = [];
+    public List<CompanyRecentReservation> Recent { get; set; } = [];
+}
+public sealed record CompanyRecentReservation(int Id, string SpaceName, string Status, DateTime CreatedAt);

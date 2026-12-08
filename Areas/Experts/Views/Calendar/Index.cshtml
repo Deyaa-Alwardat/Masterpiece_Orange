@@ -1,0 +1,72 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using System.Globalization
+@model ExpertCalendarPage
+@{
+ Layout = null;
+ var account = new {id=User.FindFirstValue(ClaimTypes.NameIdentifier),role="expert",name=Model.Profile?.Name??User.Identity?.Name??"",email=Model.Profile?.Email??"",avatar=Model.Profile?.HasAvatar==true?Url.Action("Avatar","Profile",new{area="Experts",v=Convert.ToBase64String(Model.Profile.RowVersion)}):null};
+ var days = ExpertCalendarPage.Days;
+ if(Model.Edit.Periods.Count<51) Model.Edit.Periods.Add(new CalendarPeriod());
+ var first = Model.Month;
+ var firstOffset = (int)first.DayOfWeek;
+ var dayCount = DateTime.DaysInMonth(first.Year,first.Month);
+}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" /><title>Calendar | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" /><link rel="stylesheet" href="/css/expert-calendar.css?v=20261203-type1" /><link rel="stylesheet" href="/css/expert-calendar-sql.css?v=20261204-calendar1" />
+</head><body data-root="/" data-page="expert-calendar" data-portal="expert" data-server-page="expert-calendar">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script><div id="nx-portal"></div><div id="expertCalendarContent">
+<noscript><h1>Availability calendar</h1><a href="/Experts/Dashboard">Expert dashboard</a></noscript>
+@if(TempData["CalendarMessage"] is string message){<div class="ec-notice success" role="status">@message</div>}
+@if(Model.LoadError is not null){<section class="panel card" role="alert"><h2>Calendar temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="/Experts/Calendar">Try again</a></section>}
+else if(Model.Status=="missing"){<section class="panel card"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p></section>}
+else {
+ <div class="g-main ec-main">
+ <section class="calendar-summary"><article class="calendar-stat"><span class="stat-label">Selected month's sessions</span><strong class="stat-value purple">@Model.Sessions.Count</strong><span class="stat-note">Excluding cancelled and declined sessions</span></article><article class="calendar-stat"><span class="stat-label">Upcoming sessions</span><strong class="stat-value cyan">@Model.Upcoming</strong><span class="stat-note">Confirmed and paid</span></article><article class="calendar-stat"><span class="stat-label">Pending requests</span><strong class="stat-value amber">@Model.Pending</strong><span class="stat-note">Waiting for your response</span></article></section>
+ <section class="panel card"><div class="panel-h"><div><h2>Session calendar</h2><p class="hint">Select a date to view its sessions.</p></div><div class="acts">
+ @if(Model.HasPrevious){<a class="icon-btn" href="/Experts/Calendar?date=@first.AddMonths(-1).ToString("yyyy-MM-dd")" aria-label="Previous month">‹</a>}
+ <time class="ec-month" datetime="@first.ToString("yyyy-MM")">@first.ToString("MMMM yyyy",CultureInfo.InvariantCulture)</time>
+ @if(Model.HasNext){<a class="icon-btn" href="/Experts/Calendar?date=@first.AddMonths(1).ToString("yyyy-MM-dd")" aria-label="Next month">›</a>}
+ <a class="btn btn-ghost btn-sm" href="/Experts/Calendar">Today</a></div></div>
+ <div class="cal-head">@foreach(var day in days){<span>@day[..3]</span>}</div><div class="cal-grid">
+ @for(var blank=0;blank<firstOffset;blank++){<span class="cal-cell blank" aria-hidden="true"></span>}
+ @for(var n=1;n<=dayCount;n++){
+  var date=first.AddDays(n-1);var items=Model.Sessions.Where(s=>s.Date==date).ToList();var available=Model.Edit.Periods.Any(p=>p.Enabled&&p.Weekday==(int)date.DayOfWeek);
+  <a class="cal-cell @(date==Model.Today?"today":"") @(date==Model.Selected?"sel":"") @(!available?"off":"") @(items.Count>0?"has-sessions":"")" href="/Experts/Calendar?date=@date.ToString("yyyy-MM-dd")" aria-current="@(date==Model.Selected?"date":null)" aria-label="@date.ToString("yyyy-MM-dd")"><b>@n</b><span class="cal-dots">@foreach(var item in items.Take(4)){<i class="@(item.Status=="approved"?"requested":item.Status)" title="@item.Status"></i>}</span></a>
+ }
+ </div><div class="cal-legend"><span><i class="confirmed"></i>Confirmed</span><span><i class="requested"></i>Requested</span><span><i class="completed"></i>Completed</span><span class="hint">Dimmed days are outside your weekly availability.</span></div>
+ </section>
+ <section class="panel card"><div class="panel-h"><div><h2><time datetime="@Model.Selected.ToString("yyyy-MM-dd")">@Model.Selected.ToString("dddd, dd MMMM yyyy",CultureInfo.InvariantCulture)</time></h2><p class="hint">All session times are shown in Amman time.</p></div></div>
+ @if(!Model.Sessions.Any(s=>s.Date==Model.Selected)){<div class="ec-empty"><svg class="i"><use href="#i-calendar" /></svg><h3>No sessions on this date</h3><p>Choose another date or manage your weekly availability below.</p></div>}
+ @foreach(var session in Model.Sessions.Where(s=>s.Date==Model.Selected)){
+  <article class="session-card"><div class="session-time"><strong data-no-i18n>@session.Time.ToString("HH:mm")</strong><span>@(session.Status switch { "requested"=>"Requested", "approved"=>"Awaiting payment", "confirmed"=>"Confirmed", "completed"=>"Completed", _=>session.Status })</span></div><div class="session-content"><h3 data-no-i18n>@session.Name</h3><p data-no-i18n>@session.Topic</p><small>@(session.Mode=="online"?"Online":"In person")</small>@if(session.Space is not null){<p data-no-i18n>@session.Space</p>}</div></article>
+ }
+ <a class="btn btn-ghost" href="/Experts/Meetings?tab=requests">Review session requests</a>
+ </section>
+ </div>
+ <section class="panel card ec-weekly" id="weeklyAvailability"><div class="panel-h"><div><h2>Weekly availability</h2><p class="hint">Set recurring periods for one-hour sessions. All times use Amman time.</p></div><button class="btn btn-secondary" type="button" id="ecAdd" hidden>Add period</button></div>
+ <p class="ec-note">Changes affect new bookings only. Existing requested, approved and paid sessions stay on your calendar.</p>
+ @if(Model.Status=="suspended"){<div class="ec-notice" role="status">A suspended profile cannot change availability. Please contact support.</div>}
+ else {
+ @if(Model.Status=="pending"){<p class="ec-note">You can prepare your schedule while your profile is under review. Members can book only approved experts.</p>}
+ <form method="post" asp-action="Save" id="expertCalendarForm"><input asp-for="Edit.EditToken" type="hidden" /><div asp-validation-summary="All" class="ec-errors" role="alert" tabindex="-1"></div>
+ <div class="ec-periods" id="ecPeriods">
+ @for(var i=0;i<Model.Edit.Periods.Count;i++){
+  <fieldset class="ec-period"><legend><span>Weekly period</span> <span data-ec-number>@(i+1)</span></legend><div class="ec-period-fields">
+   <label class="ec-enable"><input asp-for="Edit.Periods[i].Enabled" /><span>Offer this period</span></label>
+   <label><span>Day</span><select asp-for="Edit.Periods[i].Weekday">@for(var d=0;d<7;d++){<option value="@d">@days[d]</option>}</select></label>
+   <label><span>From</span><input asp-for="Edit.Periods[i].StartTime" asp-format="{0:HH:mm}" type="time" step="1800" /></label>
+   <label><span>To</span><input asp-for="Edit.Periods[i].EndTime" asp-format="{0:HH:mm}" type="time" step="1800" max="23:00" /></label>
+   <label><span>Session type</span><select asp-for="Edit.Periods[i].Mode" data-ec-mode><option value="online">Online</option><option value="space">In person</option></select></label>
+   <label class="ec-place"><span>Workspace</span><select asp-for="Edit.Periods[i].SpaceId" data-ec-place><option value="">No workspace (online)</option>@foreach(var space in Model.Spaces){<option value="@space.Id">@space.Name · @space.City</option>}@if(Model.Edit.Periods[i].SpaceId is int previous&&!Model.Spaces.Any(s=>s.Id==previous)){<option value="@previous">Previously selected workspace</option>}</select></label>
+   <button type="button" class="btn btn-ghost" data-ec-remove hidden>Remove period</button>
+  </div></fieldset>
+ }
+ </div><p class="ec-note">Use half-hour boundaries, at least one full hour, ending by 23:00.</p><label class="ec-pause"><input asp-for="Edit.AllowEmptySchedule" /><span>Pause new bookings if no periods are selected</span></label>
+ <footer class="ec-actions"><a class="btn btn-secondary" href="/Experts/Calendar">Reload calendar</a><button class="btn btn-primary" type="submit" id="ecSave">Save availability</button></footer>
+ </form>
+ }
+ </section>
+}
+</div><script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/expert-calendar-sql.js?v=20261204-calendar1"></script>
+</body></html>

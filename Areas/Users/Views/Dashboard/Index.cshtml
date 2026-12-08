@@ -1,0 +1,30 @@
+@model MemberDashboardPage
+@{Layout="_Layout";}
+@if(Model.LoadError is not null){<section class="mb-empty" role="alert"><h2>Dashboard unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>}
+else{
+ <section class="md-welcome"><div><span class="mb-eyebrow">YOUR NEXUS OVERVIEW</span><h2><span>Welcome back,</span> <span data-no-i18n>@Model.Profile?.Name</span></h2><p>Your next workday starts here. Keep track of what matters.</p></div><a class="btn btn-primary" href="/Spaces/Spaces"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg><span>Find a workspace</span></a></section>
+ <div class="md-stats">
+ <a class="md-stat" href="/Users/Bookings"><span>Upcoming reservations</span><strong id="mdUpcoming" data-no-i18n>@Model.Upcoming</strong><small>View my bookings →</small></a>
+ <a class="md-stat" href="/Users/Wallet"><span>Wallet balance</span><strong id="mdBalance" data-no-i18n>@MemberBookingItem.Money(Model.Balance) <b>JOD</b></strong><small>View wallet →</small></a>
+ <a class="md-stat" href="/Users/Messages"><span>Unread messages</span><strong id="mdUnreadMessages" data-no-i18n>@Model.UnreadMessages</strong><small>Open inbox →</small></a>
+ <a class="md-stat" href="/Users/Bookings?status=approved&tab=@Model.PaymentTab"><span>Awaiting payment</span><strong id="mdAwaitingPayment" data-no-i18n>@Model.AwaitingPayment</strong><small>Review payment details →</small></a>
+ </div>
+ @if(Model.AwaitingPayment>0){<aside class="md-attention"><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg><div><strong>A reservation needs your attention.</strong><p>Check your approved bookings and their payment deadlines.</p></div><a class="btn btn-ghost" href="/Users/Bookings?status=approved&tab=@Model.PaymentTab">Review bookings</a></aside>}
+ <div class="md-columns"><section class="md-panel"><header><div><span class="mb-eyebrow">WHAT'S NEXT</span><h2>Your next reservations</h2></div><a href="/Users/Bookings">View all</a></header>
+ @if(Model.Next.Count==0){<div class="md-empty"><svg class="i"><use href="#i-calendar" /></svg><h3>A fresh start for your next workday.</h3><p>No upcoming reservations yet. Explore a workspace when you're ready.</p><a class="btn btn-primary" href="/Spaces/Spaces">Explore spaces</a></div>}
+ @foreach(var item in Model.Next){<article class="md-reservation"><span class="md-res-icon"><svg class="i" aria-hidden="true"><use href="@(item.Kind=="spaces"?"#i-building":"#i-briefcase")" /></svg></span><div><h3 data-no-i18n>@item.Name</h3><p><span>@(item.Kind=="spaces"?"Workspace":"Expert session")</span> · <span data-no-i18n>@item.Reference</span></p><time class="md-time" datetime="@item.StartsAt.ToString("yyyy-MM-ddTHH:mm:ss")Z">@item.Date.ToString("yyyy-MM-dd")</time></div><span class="mb-badge @item.Tone">@item.StatusLabel</span><a class="btn btn-ghost" href="/Users/Bookings/Details?id=@item.Id&kind=@item.Kind">View details</a></article>}
+ </section><section class="md-panel"><header><div><span class="mb-eyebrow">YOUR ACCOUNT</span><h2>Quick access</h2></div><a href="/Users/Hub">All pages</a></header>
+ <nav class="md-shortcuts" aria-label="Account shortcuts">
+ <a href="/Users/Matching"><svg class="i"><use href="#i-spark" /></svg><span>Expert matching</span><span aria-hidden="true">→</span></a>
+ <a href="/Users/Pass"><svg class="i"><use href="#i-star" /></svg><span>NEXUS Pass</span><span aria-hidden="true">→</span></a>
+ <a href="/Users/Saved"><svg class="i"><use href="#i-heart" /></svg><span>Saved spaces &amp; experts</span><b data-no-i18n>@Model.Saved</b></a>
+ <a href="/Users/Reviews"><svg class="i"><use href="#i-star" /></svg><span>My reviews</span><b data-no-i18n>@Model.Reviews</b></a>
+ <a href="/Users/Profile"><svg class="i"><use href="#i-user" /></svg><span>My profile</span><span aria-hidden="true">→</span></a>
+ <a href="/Users/Settings"><svg class="i"><use href="#i-settings" /></svg><span>Settings</span><span aria-hidden="true">→</span></a>
+ </nav><a class="md-support" href="/Users/Settings#contact-support"><svg class="i"><use href="#i-help" /></svg><span>Need help? Contact support</span></a>
+ </section></div>
+ <section class="md-panel md-activity"><header><div><span class="mb-eyebrow">RECENT ACTIVITY</span><h2>Wallet activity</h2></div><a href="/Users/Wallet">View wallet</a></header>
+ @if(Model.Activity.Count==0){<p class="md-muted">Your wallet transactions will appear here. No activity yet.</p>}
+ @foreach(var row in Model.Activity){<div class="md-activity-row"><span class="md-transaction-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg></span><div><strong>@row.Type</strong><span data-no-i18n>W-@row.Id</span></div><time class="md-time" datetime="@row.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@row.CreatedAt.ToString("yyyy-MM-dd")</time><strong class="@(row.Amount>0?"md-credit":"")" data-no-i18n>@(row.Amount>0?"+":"")@MemberBookingItem.Money(row.Amount) JOD</strong></div>}
+ </section>
+}

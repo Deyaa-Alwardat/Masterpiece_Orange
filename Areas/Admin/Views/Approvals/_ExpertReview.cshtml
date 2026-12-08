@@ -1,0 +1,15 @@
+@using System.Globalization
+@model AdminApprovalsPage
+@{var data=Model.Expert!;var expert=data.Profile;}
+<section class="aa-review-section" data-aa-expert>
+    <header class="aa-expert-head">@if(data.Contact.HasAvatar){<img class="aa-avatar" src="@Url.Action("Avatar",new{id=Model.Record!.Id})" alt="Expert profile photo"/>}<div><span class="am-reference">EXPERT REVIEW</span><h3>Complete expert profile</h3><p class="aa-prose" dir="auto" data-no-i18n>@expert.Title</p></div></header>
+    @if(Model.Record!.Status!="pending"){<p class="am-notice">These are current saved details. The previous decision is shown separately below.</p>}
+    <dl class="am-facts"><div><dt>Expert status</dt><dd>@AdminManagementPage.StatusLabel(expert.Status)</dd></div><div><dt>Hourly session rate</dt><dd data-no-i18n>@expert.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture) JOD</dd></div><div><dt>City</dt><dd data-no-i18n>@(data.Contact.City??"—")</dd></div><div><dt>Phone</dt><dd data-no-i18n>@(data.Contact.Phone??"—")</dd></div><div><dt>Linked workspace</dt><dd data-no-i18n>@(data.HomeSpace??"—")</dd></div><div><dt>Recorded sessions</dt><dd data-no-i18n>@expert.SessionsCount</dd></div></dl>
+    <h4>Specialties &amp; skills</h4>@if(data.Skills.Count>0){<div class="aa-chips">@foreach(var skill in data.Skills){<span data-no-i18n>@skill</span>}</div>}else{<p class="am-notice">No specialties have been added.</p>}
+    <details class="aa-group" open><summary>Experience &amp; biography</summary><div class="aa-group-body"><h4>Professional background &amp; experience</h4><p class="aa-prose" dir="auto" data-no-i18n>@(expert.Bio??"—")</p>
+    <h4>Account biography</h4><p class="aa-prose" dir="auto" data-no-i18n>@(data.Contact.Bio??"—")</p>
+    </div></details>
+    <details class="aa-group"><summary>Session formats &amp; weekly availability</summary><div class="aa-group-body">
+    <h4>Session formats &amp; weekly availability</h4>@if(data.Availability.Count>0){<div class="aa-table-scroll" tabindex="0" role="region" aria-label="Expert weekly availability"><table class="aa-review-table"><thead><tr><th>Day</th><th>From</th><th>To</th><th>Session format</th><th>Location</th></tr></thead><tbody>@foreach(var period in data.Availability){<tr><td>@((DayOfWeek)period.Weekday)</td><td data-no-i18n>@period.Start.ToString("HH:mm")</td><td data-no-i18n>@period.End.ToString("HH:mm")</td><td>@(period.Mode=="online"?"Online":"In person")</td><td data-no-i18n>@(period.Mode=="online"?"Online":period.Place??"—")</td></tr>}</tbody></table></div>}else{<p class="am-notice">No weekly availability has been added.</p>}
+</div></details>
+</section>

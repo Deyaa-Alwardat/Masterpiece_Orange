@@ -1,0 +1,42 @@
+@model SessionAssistantPanel
+@{var draft=Model.Draft;var shared=Model.Published;var prefix="sa-"+Model.Id;}
+<section class="sa-panel" id="session-assistant-@Model.Id" data-session-assistant aria-labelledby="@(prefix)-heading">
+<header class="sa-header"><div><span class="sa-label">AI SESSION COMPANION</span><h2 id="@(prefix)-heading">Make your session count.</h2><p>Prepare before. Leave with a clear next step.</p></div><span class="sa-spark" aria-hidden="true">✦</span></header>
+<div class="sa-feedback" aria-live="polite" role="status">@Model.Message</div><p class="sa-error" role="alert" data-sa-error hidden></p>
+@if(Model.Preparation is not null||Model.CanPrepare){
+<details class="sa-stage" open="@(shared is null)"><summary><span class="sa-number">01</span><span>Before your session<small>Questions tailored to your booking topic</small></span></summary><div class="sa-body">
+@if(Model.Preparation is {} prep){<ol class="sa-questions" data-no-i18n dir="auto">@foreach(var question in prep.Questions){<li>@question</li>}</ol>}else{<p>Let local AI suggest questions to discuss with your expert.</p>}
+@if(Model.CanPrepare){<form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="Prepare" data-sa-form><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/><input type="hidden" name="Language" value="en"/><button class="btn btn-secondary" type="submit">@(Model.Preparation is null?"Prepare my questions":"Refresh questions")</button><small>AI suggestions are a starting point for your discussion.</small></form>}
+</div></details>}
+@if(Model.IsExpert){
+<details class="sa-stage" open="@(shared is null)"><summary><span class="sa-number">02</span><span>Expert workspace<small>Private notes and an editable AI draft</small></span></summary><div class="sa-body">
+@if(Model.CanEdit){
+<form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="SaveNotes" data-sa-form><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/><label for="@(prefix)-raw">Your private session notes</label><p class="sa-hint">Write what was discussed and agreed. Only you can see these raw notes.</p><textarea id="@(prefix)-raw" name="RawNotes" rows="5" maxlength="6000" dir="auto" data-no-i18n>@Model.RawNotes</textarea><div class="sa-actions"><button type="submit" class="btn btn-secondary">Save private notes</button><small>Save before generating a draft.</small></div></form>
+@if(Model.CanSummarize){<form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="Summarize" data-sa-form class="sa-generate"><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/><input type="hidden" name="Language" value="en"/><button type="submit" class="btn btn-primary">✦ Create AI draft</button><small>Uses saved notes. Nothing is shared automatically.</small></form>}
+else{<p class="sa-hint">After the one-hour session ends, save at least 20 characters of notes to create or write a summary.</p>}
+}else{<p>Private note-taking becomes available when a confirmed, paid session starts.</p>}
+@if(Model.CanPublish){
+<details class="sa-review" open="@(draft is not null)"><summary>Review summary &amp; tasks</summary><p class="sa-hint">Check accuracy, edit each point, then share. You can also write this yourself.</p>
+<form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="Publish" data-sa-form>
+<input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/>
+<label for="@(prefix)-summary">Reviewed summary</label><textarea id="@(prefix)-summary" name="Summary" rows="4" minlength="10" maxlength="2000" required dir="auto" data-no-i18n>@(draft?.Summary??shared?.Summary)</textarea>
+<details class="sa-edit-list" open="@(draft?.Tasks.Length>0)"><summary>Action items <small>Up to 8 tasks</small></summary><div data-sa-list>
+@for(var i=0;i<8;i++){var text=draft is not null?(i<draft.Tasks.Length?draft.Tasks[i]:""):(shared is not null&&i<shared.Tasks.Count?shared.Tasks[i].Text:"");<div class="sa-edit-row" data-sa-row hidden="@(string.IsNullOrEmpty(text)&&i>0)"><label for="@(prefix)-task-@i">Task @(i+1)</label><div><input id="@(prefix)-task-@i" name="Tasks" value="@text" maxlength="240" dir="auto" data-no-i18n/><button type="button" data-sa-remove aria-label="Remove task">×</button></div></div>}
+<button type="button" class="btn btn-secondary sa-add" data-sa-add>Add task</button></div></details>
+<details class="sa-edit-list"><summary>Follow-up points <small>Optional; up to 5</small></summary><div data-sa-list>
+@for(var i=0;i<5;i++){var text=draft is not null?(i<draft.FollowUps.Length?draft.FollowUps[i]:""):(shared is not null&&i<shared.FollowUps.Length?shared.FollowUps[i]:"");<div class="sa-edit-row" data-sa-row hidden="@(string.IsNullOrEmpty(text)&&i>0)"><label for="@(prefix)-follow-@i">Follow-up @(i+1)</label><div><input id="@(prefix)-follow-@i" name="FollowUps" value="@text" maxlength="240" dir="auto" data-no-i18n/><button type="button" data-sa-remove aria-label="Remove follow-up">×</button></div></div>}
+<button type="button" class="btn btn-secondary sa-add" data-sa-add>Add follow-up</button></div></details>
+
+<div class="sa-share"><p>Sharing makes this reviewed version visible to the booking member. Raw notes stay private.</p><label class="sa-consent"><input type="checkbox" required/><span>I reviewed this summary and its action items.</span></label><button class="btn btn-primary" type="submit">Review &amp; share notes</button></div>
+</form></details>}
+</div></details>}
+<div class="sa-stage sa-published"><div class="sa-stage-title"><span class="sa-number">03</span><h3>Your session takeaway</h3></div>
+@if(shared is {} notes){
+<div class="sa-body"><div class="sa-shared-meta"><span class="sa-chip">Expert reviewed</span><span>Revision @Model.Revision</span></div><p class="sa-summary" dir="auto" data-no-i18n>@notes.Summary</p>
+@if(notes.Tasks.Count>0){<div class="sa-progress"><h4>Action items</h4><span data-no-i18n>@notes.Tasks.Count(t=>t.Done) / @notes.Tasks.Count</span><progress value="@notes.Tasks.Count(t=>t.Done)" max="@notes.Tasks.Count" aria-label="Completed tasks"></progress></div><ul class="sa-tasks">@foreach(var task in notes.Tasks){<li class="@(task.Done?"sa-done":"")">@if(Model.CanComplete){<form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="Complete" data-sa-form><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/><input type="hidden" name="TaskId" value="@task.Id"/><input type="hidden" name="Done" value="@((!task.Done).ToString().ToLowerInvariant())"/><button class="sa-check" type="submit" aria-label="@(task.Done?"Mark incomplete":"Mark complete")" aria-pressed="@task.Done.ToString().ToLowerInvariant()">@(task.Done?"✓":"○")</button><span dir="auto" data-no-i18n>@task.Text</span></form>}else{<span aria-label="@(task.Done?"Completed":"Incomplete")">@(task.Done?"✓":"○")</span><span dir="auto" data-no-i18n>@task.Text</span>}</li>}</ul>}
+@if(notes.FollowUps.Length>0){<details class="sa-follow"><summary>Points to follow up</summary><ul dir="auto" data-no-i18n>@foreach(var point in notes.FollowUps){<li>@point</li>}</ul></details>}
+</div>
+}else{<p class="sa-body sa-hint">After the session, your expert can share a reviewed summary and practical next steps here.</p>}
+</div>
+<footer class="sa-footer"><small>Local AI assists. Your expert reviews the final notes.</small>@if(Model.Preparation is not null||shared is not null){<a class="btn btn-secondary" asp-area="AI" asp-controller="SessionAssistant" asp-action="Download" asp-route-id="@Model.Id">Download notes (.txt)</a>}</footer>
+</section>

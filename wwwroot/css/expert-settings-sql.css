@@ -1,0 +1,27 @@
+/* Expert settings use the same controls and validation as the member account. */
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .pg-main { min-width: 0; padding-bottom: 64px; }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-card { box-shadow: 0 14px 32px -28px #06091670; }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-side { top: 92px; }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-account { background: radial-gradient(ellipse at top right,#7c5cff22,transparent 80%); }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-card-head h2 { font-size: clamp(20px,1.8vw,25px); }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-shortcuts a { transition: background .2s,color .2s; }
+.ex-password-panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+.ex-password-panel > summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; cursor: pointer; font-size: 16px; font-weight: 600; list-style: none; }
+.ex-password-panel > summary::-webkit-details-marker { display:none; }
+.ex-password-panel > summary .i { color:var(--muted);width:18px;height:18px; }
+.ex-password-panel[open] > summary { border-bottom:1px solid var(--line);margin-bottom:22px; }
+.ex-password-panel[open] > summary .i { transform:rotate(180deg); }
+.ex-password-form { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:20px; }
+.ex-password-form > .settings-field:first-child,.ex-password-form > .settings-info,.ex-password-actions { grid-column:1/-1; }
+.ex-password-form .settings-info { margin:0; }
+.ex-password-actions { display:flex;align-items:center;justify-content:space-between;gap:18px; }
+.ex-password-actions a { color:var(--cyan-t);font-size:14px; }
+.ex-settings-skip { position:fixed;inset-block-start:-100px;inset-inline-start:20px;z-index:2000;padding:12px 18px;border:2px solid var(--cyan-t);border-radius:10px;background:var(--panel);color:var(--text); }
+.ex-settings-skip:focus { inset-block-start:12px; }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-ticket-body p { white-space:pre-wrap;overflow-wrap:anywhere; }
+body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) a:focus-visible,body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) button:focus-visible,body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) summary:focus-visible { outline:2px solid var(--cyan-t);outline-offset:3px; }
+@media (max-width:1050px) { body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-layout { grid-template-columns:minmax(0,1fr); } body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-side { position:static; } body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:760px) { body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } .ex-password-form { grid-template-columns:minmax(0,1fr); } .ex-password-actions { flex-wrap:wrap; } .ex-password-actions .btn { width:100%; } .ex-password-panel { padding-inline:14px; } body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .nx-chat-launcher { display:none; } }
+@media (prefers-reduced-motion:reduce) { body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-shortcuts a { transition:none; } }
+
+body[data-server-page="owner-settings"] .nx-chat-launcher{display:none}

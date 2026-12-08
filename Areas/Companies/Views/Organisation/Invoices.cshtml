@@ -1,0 +1,6 @@
+@model CompanyOrganisationPage
+@{Layout="_Layout";}
+<partial name="_Header" model="Model"/>
+@if(Model.Account.CanBook){<section class="cb-intro"><div><span class="cb-eyebrow">COMPANY BILLING</span><h2>Every invoice, clearly accounted for.</h2><p>Review charges and payment references. Only administrator approval settles an invoice.</p></div></section>
+@if(Model.Invoices.Count==0){<section class="cb-panel cb-empty"><h2>No company invoices yet</h2><p>Approved company reservations will generate their invoice here.</p></section>}
+<div class="cs-grid">@foreach(var invoice in Model.Invoices){<article class="cb-panel cs-card"><span class="cb-badge">@CompanyDashboardPage.StatusLabel(invoice.Status)</span><h3 dir="auto" data-no-i18n>@invoice.InvoiceNumber</h3><p class="cb-note" dir="ltr" data-no-i18n>@invoice.PeriodStart — @invoice.PeriodEnd</p><strong dir="ltr" data-no-i18n>@invoice.Total.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture) @invoice.Currency</strong><footer><a class="btn btn-primary" asp-action="Invoice" asp-route-id="@invoice.Id">Review invoice</a></footer></article>}</div><partial name="_Pagination" model="Model"/>}

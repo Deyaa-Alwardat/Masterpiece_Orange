@@ -1,0 +1,239 @@
+using System.Data;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+using NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
+using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
+using NEXUS_Masterpiece_Orange.Core.Entities.Payments;
+using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
+using NEXUS_Masterpiece_Orange.Infrastructure.Data;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Admin.Services;
+
+public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProvider protection, PayoutService payouts, WalletTopUpService topUps, LoyaltyService loyalty)
+{
+    private readonly IDataProtector tokens = protection.CreateProtector("Nexus.Admin.FinancialReview.v1");
+    private sealed record Review(int Actor, string Stamp, int Id, string Kind, string Hash, string? Decision, string? Note, DateTime Expires);
+    private sealed record Snapshot(AdminFinancialPage Page, string Hash);
+    private async Task<string> RequireAdmin(int actor, string stamp, CancellationToken ct) => await db.Users.AsNoTracking()
+        .Where(u => u.Id == actor && u.Role == "admin" && u.Status == "active" && u.SecurityStamp == stamp).Select(u => u.Name).SingleOrDefaultAsync(ct) ?? throw new UnauthorizedAccessException();
+
+    private IQueryable<AdminFinancialRecord> Records(string kind)
+    {
+        if (kind == "payouts") return from p in db.Payouts.AsNoTracking()
+                                      join user in db.Users on p.UserId equals user.Id
+                                      select new AdminFinancialRecord { Id = p.Id, Kind = "payouts", UserId = p.UserId, Name = user.Name, Role = user.Role, Status = p.Status, Amount = p.Amount, Reference = p.Method, Note = p.Note, CreatedAt = p.RequestedAt, ResolvedAt = p.ResolvedAt };
+        if (kind == "topups") return from t in db.WalletTopUps.AsNoTracking()
+                                     join user in db.Users on t.UserId equals user.Id
+                                     select new AdminFinancialRecord { Id = t.Id, Kind = "topups", UserId = t.UserId, Name = user.Name, Role = user.Role, Status = t.Status, Amount = t.Amount, Reference = t.Reference, CreatedAt = t.RequestedAt, ResolvedAt = t.ResolvedAt };
+        return from p in db.PaymentAttempts.AsNoTracking()
+               join i in db.CompanyInvoices on p.InvoiceId equals i.Id
+               join c in db.Companies on i.CompanyId equals c.Id
+               join user in db.Users on p.UserId equals user.Id
+               where p.Provider == "bank_transfer"
+               select new AdminFinancialRecord { Id = p.Id, Kind = "invoices", UserId = p.UserId, InvoiceId = i.Id, Name = c.Name, Role = user.Role, Status = p.Status, Amount = p.Amount, Currency = p.Currency, Reference = p.ExternalPaymentId, CreatedAt = p.CreatedAt, ResolvedAt = p.CompletedAt };
+    }
+    private IQueryable<AdminFinancialRecord> Filter(AdminFinancialQuery query)
+    {
+        var rows = Records(query.Tab);
+        if (query.State != "all") rows = rows.Where(r => query.Tab == "invoices" ? (query.State == "pending" ? r.Status == "pending" : r.Status != "pending") :
+            query.Tab == "payouts" ? (query.State == "pending" ? (r.Status == "requested" || r.Status == "approved") : (r.Status != "requested" && r.Status != "approved")) : (query.State == "pending" ? r.Status == "requested" : r.Status != "requested"));
+        if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(r => r.Id == id || r.Name.Contains(term) || r.Reference != null && r.Reference.Contains(term)); }
+        return rows;
+    }
+    private IQueryable<AdminRevenueItem> Ledger(AdminFinancialQuery query)
+    {
+        var rows = AdminRevenueQuery.All(db).AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(r => r.Id == id || r.Name.Contains(term)); }
+        return rows;
+    }
+    public async Task<AdminFinancialPage> ListAsync(int actor, string stamp, AdminFinancialQuery query, CancellationToken ct)
+    {
+        var page = new AdminFinancialPage { Name = await RequireAdmin(actor, stamp, ct), Query = query };
+        var revenue = AdminRevenueQuery.All(db); page.Gross = await revenue.SumAsync(r => (decimal?)r.Gross, ct) ?? 0; page.Revenue = await revenue.SumAsync(r => (decimal?)r.Cut, ct) ?? 0;
+        page.AwaitingPayout = await db.Payouts.Where(p => p.Status == "requested" || p.Status == "approved").SumAsync(p => (decimal?)p.Amount, ct) ?? 0;
+        page.PaidOut = await db.Payouts.Where(p => p.Status == "paid").SumAsync(p => (decimal?)p.Amount, ct) ?? 0;
+        page.PendingPayouts = await db.Payouts.CountAsync(p => p.Status == "requested" || p.Status == "approved", ct); page.PendingTopUps = await db.WalletTopUps.CountAsync(t => t.Status == "requested", ct);
+        page.PendingInvoices = await db.PaymentAttempts.CountAsync(p => p.Provider == "bank_transfer" && p.InvoiceId != null && p.Status == "pending", ct);
+        if (query.Tab == "revenue") { var rows = Ledger(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Ledger = await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        return page;
+    }
+    public async Task<AdminFinancialPage?> DetailsAsync(int actor, string stamp, int id, string kind, CancellationToken ct)
+    {
+        var state = await State(actor, stamp, id, kind, ct); if (state is null) return null;
+        if (state.Page.CanReview) state.Page.EditToken = Protect(actor, stamp, state, null, null); return state.Page;
+    }
+    // A protected review captures the source record, recipient and relevant funding state.
+    private async Task<Snapshot?> State(int actor, string stamp, int id, string kind, CancellationToken ct)
+    {
+        var page = new AdminFinancialPage { Name = await RequireAdmin(actor, stamp, ct) };
+        page.Record = await Records(kind).SingleOrDefaultAsync(r => r.Id == id, ct); if (page.Record is null) return null;
+        var record = page.Record;
+        var user = await db.Users.AsNoTracking().Where(u => u.Id == record.UserId).Select(u => new { u.Id, u.Name, u.Role, u.Status, u.CompanyId, u.SecurityStamp, u.RowVersion }).SingleAsync(ct);
+        page.CanReview = record.Pending && actor != record.UserId;
+        object? source = null, funding = null;
+        if (kind == "payouts")
+        {
+            source = await db.Payouts.AsNoTracking().SingleAsync(p => p.Id == id, ct);
+            if (user.Role is "owner" or "expert")
+            {
+                var earnings = await payouts.GetMineAsync(user.Id, user.Role, ct);
+                var earned = earnings.Items.Where(i => i.Status == "completed").Sum(i => i.Net);
+                var reserved = earnings.Payouts.Where(p => p.Id != id && p.Status is "requested" or "approved" or "paid").Sum(p => p.Amount);
+                var available = Math.Max(0, earned - reserved);
+                funding = new { Items = earnings.Items.OrderBy(i => i.Id), Reservations = earnings.Payouts.OrderBy(p => p.Id) };
+                page.Facts.Add(new("Completed earnings JOD", AdminFinancialPage.Money(earned))); page.Facts.Add(new("Available for this request JOD", AdminFinancialPage.Money(available)));
+                if (record.Amount > available) page.Issue = "Completed earnings no longer cover this payout. Review the provider ledger before recording it as paid.";
+            }
+            else page.Issue = "The recipient no longer has an eligible provider account.";
+            if (user.Role == "expert" && !await db.Experts.AnyAsync(e => e.UserId == user.Id && e.Status == "approved", ct)) page.Issue = "The expert profile is not approved for payouts.";
+        }
+        else if (kind == "topups")
+        {
+            var topup = await db.WalletTopUps.AsNoTracking().SingleAsync(t => t.Id == id, ct); source = topup;
+            var reference = topup.Reference.Trim().ToUpperInvariant();
+            var credited = await db.WalletTransactions.AnyAsync(w => w.WalletTopUpId == id, ct);
+            var duplicate = await db.WalletTopUps.AnyAsync(t => t.Id != id && t.Status == "approved" && t.Reference.Trim().ToUpper() == reference, ct);
+            funding = new { Credited = credited, Duplicate = duplicate };
+            if (user.Role == "company") page.Issue = "Company accounts use invoices and cannot receive personal wallet credit.";
+            if (duplicate) page.Issue = "This transfer reference was already used for another approved wallet credit.";
+            if (topup.Reference.Trim().Length < 3 || topup.Reference.Any(char.IsControl)) page.Issue = "The transfer reference needs manual reconciliation.";
+            if (credited) { page.Issue = "A wallet credit already exists. Reconcile the ledger before changing this request."; page.CanReview = false; }
+        }
+        else
+        {
+            var invoice = await db.CompanyInvoices.AsNoTracking().SingleAsync(i => i.Id == record.InvoiceId, ct);
+            var company = await db.Companies.AsNoTracking().SingleAsync(c => c.Id == invoice.CompanyId, ct);
+            var attempt = await db.PaymentAttempts.AsNoTracking().SingleAsync(p => p.Id == id, ct);
+            var lines = await db.CompanyInvoiceLines.AsNoTracking().Where(l => l.InvoiceId == invoice.Id).OrderBy(l => l.Id).ToListAsync(ct);
+            var bookingsIds = lines.Where(l => l.BookingId != null).Select(l => l.BookingId!.Value).ToArray();
+            var bookings = await db.Bookings.AsNoTracking().Where(b => bookingsIds.Contains(b.Id)).OrderBy(b => b.Id).ToListAsync(ct);
+            var sessionsIds = lines.Where(l => l.ConsultationId != null).Select(l => l.ConsultationId!.Value).ToArray();
+            var sessions = await db.Consultations.AsNoTracking().Where(c => sessionsIds.Contains(c.Id)).OrderBy(c => c.Id).ToListAsync(ct);
+            var subscriptionsIds = lines.Where(l => l.SubscriptionId != null).Select(l => l.SubscriptionId!.Value).ToArray();
+            var subscriptions = await db.Subscriptions.AsNoTracking().Where(s => subscriptionsIds.Contains(s.Id)).OrderBy(s => s.Id).ToListAsync(ct);
+            var planCodes = subscriptions.Select(s => s.PlanCode).ToArray();
+            var plans = await db.SubscriptionPlans.AsNoTracking().Where(p => planCodes.Contains(p.Code)).OrderBy(p => p.Code).ToListAsync(ct);
+            var otherSubscription = await db.Subscriptions.AnyAsync(s => s.CompanyId == company.Id && s.Status == "active" && s.PeriodEnd > DateTime.UtcNow && !subscriptionsIds.Contains(s.Id), ct);
+            funding = new { OtherActiveSubscription = otherSubscription };
+            if (subscriptions.Count > 1 || subscriptions.Count > 0 && otherSubscription) page.Issue = "An active company subscription already exists. Reconcile the invoice before activating another plan.";
+            source = new { Attempt = attempt, Invoice = invoice, Company = company, Lines = lines, Bookings = bookings, Sessions = sessions, Subscriptions = subscriptions, Plans = plans };
+            page.Facts.Add(new("Invoice", invoice.InvoiceNumber)); page.Facts.Add(new("Invoice total JOD", AdminFinancialPage.Money(invoice.Total))); page.Facts.Add(new("Invoice status", invoice.Status));
+            page.Lines = lines.Select(l => new FinanceFact(l.Description, AdminFinancialPage.Money(l.Amount) + " " + invoice.Currency)).ToList();
+            if (user.Role != "company" || user.CompanyId != company.Id || company.Status != "approved") page.Issue = "The submitter is not an active representative of this approved company.";
+            if (invoice.Status is not ("issued" or "overdue") || invoice.Currency != "JOD" || attempt.Currency != invoice.Currency || attempt.Amount != invoice.Total || invoice.Total <= 0 || lines.Count == 0 || lines.Sum(l => l.Amount) != invoice.Total)
+                page.Issue = "The reference amount, currency or invoice lines do not match the payable invoice.";
+            if (string.IsNullOrWhiteSpace(attempt.ExternalPaymentId)) page.Issue = "A payment reference is required before invoice settlement.";
+            foreach (var line in lines)
+            {
+                if (line.BookingId is int bookingId)
+                {
+                    var b = bookings.SingleOrDefault(b => b.Id == bookingId);
+                    if (b is null || b.CompanyId != company.Id || b.Payer != "company" || b.TotalFee != line.Amount || b.PaymentStatus != "invoiced" || b.Status is not ("approved" or "confirmed" or "completed") || b.Status == "completed" && !BookingTime.HasEnded(b) || b.Status == "approved" && !BookingTime.HasEnded(b) && (b.PayBy == null || b.PayBy <= DateTime.UtcNow))
+                        page.Issue = "A workspace reservation changed, expired or is no longer eligible for this invoice. Reconcile it before settlement.";
+                }
+                else if (line.ConsultationId is int sessionId)
+                {
+                    var c = sessions.SingleOrDefault(c => c.Id == sessionId); var ended = c is not null && c.SessionDate.ToDateTime(c.SessionTime).AddHours(1) <= BookingTime.JordanNow;
+                    if (c is null || c.CompanyId != company.Id || c.Payer != "company" || c.TotalFee != line.Amount || c.PaymentStatus != "invoiced" || c.Status is not ("approved" or "confirmed" or "completed") || c.Status == "completed" && !ended || c.Status == "approved" && !ended && (c.PayBy == null || c.PayBy <= DateTime.UtcNow))
+                        page.Issue = "An expert session changed, expired or is no longer eligible for this invoice. Reconcile it before settlement.";
+                }
+                else if (line.SubscriptionId is int subscriptionId)
+                {
+                    var s = subscriptions.SingleOrDefault(s => s.Id == subscriptionId); var p = plans.SingleOrDefault(p => p.Code == s?.PlanCode);
+                    if (s is null || s.CompanyId != company.Id || s.Provider != "invoice" || s.Status != "pending" || s.CancelAtPeriodEnd || s.PeriodEnd <= DateTime.UtcNow || p is null || !p.IsActive || p.Currency != "JOD" || line.Amount <= 0 || p.BillingInterval is not ("month" or "year") ||
+                        (p.BillingInterval == "year" ? s.PeriodStart.AddYears(1) : s.PeriodStart.AddMonths(1)) != s.PeriodEnd)
+                        page.Issue = "The subscription or plan changed and needs reconciliation before activation.";
+                }
+            }
+            if (await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Id != id && p.Status == "succeeded", ct)) page.Issue = "This invoice already has a successful payment record.";
+        }
+        if (user.Status != "active") page.Issue = "The recipient account is inactive. Review its status before approving a financial change.";
+        if (actor == record.UserId) page.Issue = "You cannot approve or decline your own financial request.";
+        if (record.Amount <= 0 || record.Amount > 1_000_000 || decimal.Round(record.Amount, 2) != record.Amount || record.Currency != "JOD") page.Issue = "The amount or currency is not eligible for this financial action.";
+        page.CanApprove = page.CanReview && page.Issue is null;
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Record = source, User = user, Funding = funding })))); return new(page, hash);
+    }
+    private string Protect(int actor, string stamp, Snapshot state, string? decision, string? note) => tokens.Protect(JsonSerializer.Serialize(new Review(actor, stamp, state.Page.Record!.Id, state.Page.Record.Kind, state.Hash, decision, note, DateTime.UtcNow.AddMinutes(5))));
+    private Review Read(int actor, string stamp, string token)
+    {
+        Review review; try { review = JsonSerializer.Deserialize<Review>(tokens.Unprotect(token)) ?? throw new CryptographicException(); } catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException) { throw new AdminOperationException("The financial confirmation is invalid. Reopen the record."); }
+        if (review.Actor != actor || review.Stamp != stamp || review.Expires <= DateTime.UtcNow || review.Kind is not ("payouts" or "topups" or "invoices")) throw new DbUpdateConcurrencyException(); return review;
+    }
+    public async Task<AdminFinancialPage> ReviewAsync(int actor, string stamp, ReviewAdminFinance form, CancellationToken ct)
+    {
+        System.ComponentModel.DataAnnotations.Validator.ValidateObject(form, new(form), true); var review = Read(actor, stamp, form.Token); if (review.Decision is not null) throw new DbUpdateConcurrencyException();
+        var state = await State(actor, stamp, review.Id, review.Kind, ct) ?? throw new KeyNotFoundException(); if (state.Hash != review.Hash || !state.Page.CanReview) throw new DbUpdateConcurrencyException();
+        if (form.Decision == "approved" && !state.Page.CanApprove) throw new AdminOperationException(state.Page.Issue!);
+        state.Page.Decision = form.Decision; state.Page.Note = string.IsNullOrWhiteSpace(form.Note) ? null : form.Note.Trim(); state.Page.ConfirmToken = Protect(actor, stamp, state, form.Decision, state.Page.Note); return state.Page;
+    }
+    public async Task<string> ConfirmAsync(int actor, string stamp, string token, CancellationToken ct)
+    {
+        var review = Read(actor, stamp, token); if (review.Decision is not ("approved" or "rejected")) throw new AdminOperationException("Choose an approved or rejected financial decision.");
+        await RequireAdmin(actor, stamp, ct); var hint = await Records(review.Kind).SingleOrDefaultAsync(r => r.Id == review.Id, ct) ?? throw new KeyNotFoundException();
+        var lines = hint.InvoiceId is int invoiceId ? await db.CompanyInvoiceLines.AsNoTracking().Where(l => l.InvoiceId == invoiceId).OrderBy(l => l.Id).ToListAsync(ct) : [];
+        // Serialize privilege changes and financial decisions; re-read all values under SQL locks.
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r=sys.sp_getapplock @Resource=N'Nexus.Admin.AccountChanges', @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=10000; IF @r<0 THROW 50001, 'Financial administration is busy.', 1;", ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={actor}", ct); await RequireAdmin(actor, stamp, ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={hint.UserId}", ct);
+        if (hint.InvoiceId is int invoice)
+        {
+            var company = await db.CompanyInvoices.Where(i => i.Id == invoice).Select(i => i.CompanyId).SingleAsync(ct);
+            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.companies WITH (UPDLOCK,HOLDLOCK) WHERE id={company}", ct);
+            foreach (var line in lines.OrderBy(l => l.BookingId ?? l.ConsultationId ?? l.SubscriptionId))
+            {
+                if (line.BookingId is int b) await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.bookings WITH (UPDLOCK,HOLDLOCK) WHERE id={b}", ct);
+                if (line.ConsultationId is int c) await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.consultations WITH (UPDLOCK,HOLDLOCK) WHERE id={c}", ct);
+                if (line.SubscriptionId is int s) await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.subscriptions WITH (UPDLOCK,HOLDLOCK) WHERE id={s}", ct);
+            }
+            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.company_invoices WITH (UPDLOCK,HOLDLOCK) WHERE id={invoice}", ct);
+            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.payment_attempts WITH (UPDLOCK,HOLDLOCK) WHERE id={review.Id}", ct);
+        }
+        else if (review.Kind == "payouts") await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.payouts WITH (UPDLOCK,HOLDLOCK) WHERE id={review.Id}", ct);
+        else await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.wallet_top_ups WITH (UPDLOCK,HOLDLOCK) WHERE id={review.Id}", ct);
+        var state = await State(actor, stamp, review.Id, review.Kind, ct) ?? throw new KeyNotFoundException(); if (state.Hash != review.Hash || review.Expires <= DateTime.UtcNow || !state.Page.CanReview) throw new DbUpdateConcurrencyException();
+        if (review.Decision == "approved" && !state.Page.CanApprove) throw new AdminOperationException(state.Page.Issue!);
+        if (review.Kind == "payouts")
+        { if (!await payouts.DecideAsync(review.Id, actor, new() { Decision = review.Decision == "approved" ? "paid" : "rejected", Note = review.Note }, ct)) throw new DbUpdateConcurrencyException(); }
+        else if (review.Kind == "topups")
+        { if (!await topUps.DecideAsync(review.Id, actor, review.Decision!, ct)) throw new DbUpdateConcurrencyException(); }
+        else await SettleInvoice(review, ct);
+        db.AuditLog.Add(new AuditLog { ActorId = actor, Action = "admin_finance_" + review.Decision, Detail = $"{review.Kind} {review.Id}; note: {review.Note}" }); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return review.Kind;
+    }
+    // Called only after every line passes review inside the same transaction.
+    private async Task SettleInvoice(Review review, CancellationToken ct)
+    {
+        var attempt = await db.PaymentAttempts.SingleAsync(p => p.Id == review.Id, ct); var now = DateTime.UtcNow;
+        attempt.Status = review.Decision == "approved" ? "succeeded" : "failed"; attempt.UpdatedAt = now; attempt.CompletedAt = now;
+        if (review.Decision == "approved")
+        {
+            var invoice = await db.CompanyInvoices.SingleAsync(i => i.Id == attempt.InvoiceId, ct); invoice.Status = "paid"; invoice.PaidAt = now;
+            var lines = await db.CompanyInvoiceLines.Where(l => l.InvoiceId == invoice.Id).ToListAsync(ct); var users = new HashSet<int>();
+            foreach (var line in lines)
+            {
+                if (line.BookingId is int b) { var booking = await db.Bookings.SingleAsync(x => x.Id == b, ct); booking.PaymentStatus = "paid"; booking.PaymentMethod = "invoice"; booking.PaidAt = now; booking.Status = BookingTime.HasEnded(booking) ? "completed" : "confirmed"; users.Add(booking.UserId); }
+                else if (line.ConsultationId is int c) { var session = await db.Consultations.SingleAsync(x => x.Id == c, ct); session.PaymentStatus = "paid"; session.PaymentMethod = "invoice"; session.PaidAt = now; session.Status = session.SessionDate.ToDateTime(session.SessionTime).AddHours(1) <= BookingTime.JordanNow ? "completed" : "confirmed"; users.Add(session.UserId); }
+                else if (line.SubscriptionId is int s) { var subscription = await db.Subscriptions.SingleAsync(x => x.Id == s, ct); var plan = await db.SubscriptionPlans.SingleAsync(p => p.Code == subscription.PlanCode, ct); subscription.Status = "active"; subscription.StartedAt = now; subscription.PeriodStart = now; subscription.PeriodEnd = plan.BillingInterval == "year" ? now.AddYears(1) : now.AddMonths(1); subscription.UpdatedAt = now; }
+            }
+            var others = await db.PaymentAttempts.Where(p => p.InvoiceId == invoice.Id && p.Id != attempt.Id && p.Status == "pending").ToListAsync(ct); foreach (var other in others) { other.Status = "cancelled"; other.UpdatedAt = now; other.CompletedAt = now; }
+            await db.SaveChangesAsync(ct); foreach (var user in users) await loyalty.SyncPointsAsync(user, ct);
+        }
+        db.Notifications.Add(new Notification { UserId = attempt.UserId, Type = review.Decision == "approved" ? "paid" : "declined", Title = review.Decision == "approved" ? "Company invoice reference approved" : "Company invoice reference declined", Body = review.Note ?? "Your invoice payment reference was reviewed." });
+    }
+    public async Task<List<string[]>> ExportAsync(int actor, string stamp, AdminFinancialQuery query, CancellationToken ct)
+    {
+        await RequireAdmin(actor, stamp, ct);
+        if (query.Tab == "revenue")
+        {
+            var rows = Ledger(query); if (await rows.CountAsync(ct) > 5000) throw new AdminOperationException("Narrow the filters to export at most 5,000 rows.");
+            return (await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).ToListAsync(ct)).Select(r => new[] { r.Reference, r.Kind, r.Name, r.Date.ToString("yyyy-MM-dd"), r.Status, AdminFinancialPage.Money(r.Gross), AdminFinancialPage.Money(r.Cut), AdminFinancialPage.Money(r.Net) }).ToList();
+        }
+        var records = Filter(query); if (await records.CountAsync(ct) > 5000) throw new AdminOperationException("Narrow the filters to export at most 5,000 rows.");
+        return (await records.OrderByDescending(r => r.Id).ToListAsync(ct)).Select(r => new[] { r.DisplayReference, r.Kind, r.Name, r.Role, r.Status, AdminFinancialPage.Money(r.Amount), r.Currency, r.Reference ?? "", r.CreatedAt.ToString("yyyy-MM-dd"), r.Note ?? "" }).ToList();
+    }
+}

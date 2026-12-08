@@ -1,0 +1,132 @@
+@using System.Globalization
+@model SettingsPageViewModel
+@{
+    var profile = Model.Profile;
+    var area = Model.PortalRole switch { "expert" => "Experts", "owner" => "Owners", "company" => "Companies", _ => "Users" };
+    var settingsUrl = "/" + area + "/Settings";
+    var profileUrl = "/" + area + "/Profile";
+    var securityUrl = Model.PortalRole is "expert" or "owner" or "company" ? settingsUrl + "#account-security" : profileUrl + "#account-security";
+    var avatar = profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area, v = Convert.ToBase64String(profile.RowVersion) }) : null;
+    var initials = string.Concat((profile?.Name ?? "").Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => StringInfo.GetNextTextElement(part))).ToUpperInvariant();
+}
+<div id="settingsContent">
+@if (Model.PortalRole == "company") { <nav style="margin:0 0 24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-ghost" href="/Companies/Organisation/Team">Team contacts</a><a class="btn btn-ghost" href="/Companies/Organisation/Invoices">Company invoices</a><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></nav> }
+    <noscript><h1>Settings &amp; support</h1><p><a href="@profileUrl">My profile</a></p></noscript>
+    @if (Model.LoadError is not null)
+    {
+        <section class="settings-card settings-unavailable" role="alert"><h2>Settings temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="@settingsUrl">Try again</a></section>
+    }
+    else
+    {
+        @if (TempData["SettingsMessage"] is string message)
+        {
+            <div id="settingsNotice" class="settings-notice success" role="status" tabindex="-1"><svg class="i"><use href="#i-check-c" /></svg><span>@message</span></div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div id="settingsNotice" class="settings-notice error" role="alert" tabindex="-1"><div><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div>
+            @if (ViewData["SettingsConflict"] is true) { <a href="@settingsUrl">Reload the latest settings</a> }
+            </div></div>
+        }
+        <div class="settings-layout">
+            <aside class="settings-side">
+                <div class="settings-account">
+                    <a class="settings-avatar" href="@profileUrl" aria-label="My profile"><span data-no-i18n>@initials</span>@if (avatar is not null) { <img src="@avatar" alt="Your profile photo" /> }</a>
+                    <span class="settings-eyebrow">YOUR ACCOUNT</span><h2 data-no-i18n>@profile!.Name</h2><p class="settings-email" dir="ltr" data-no-i18n>@profile.Email</p>
+                    <span class="settings-member">@(Model.PortalRole switch { "expert" => "Expert", "owner" => "Space owner", "company" => "Company", _ => "Member" })</span>
+                </div>
+                <nav class="settings-shortcuts" aria-label="Settings sections">
+                    <a href="#preferences"><svg class="i"><use href="#i-bell" /></svg><span>Notifications</span></a>
+                    <a href="#time-zone"><svg class="i"><use href="#i-clock" /></svg><span>Time zone</span></a>
+                    @if (Model.PortalRole is "expert" or "owner" or "company") { <a href="#account-security"><svg class="i"><use href="#i-shield" /></svg><span>Account security</span></a><a href="#account-updates"><svg class="i"><use href="#i-inbox" /></svg><span>Account updates</span></a> }
+                    <a href="#contact-support"><svg class="i"><use href="#i-mail" /></svg><span>Contact support</span></a>
+                    <a href="#your-requests"><svg class="i"><use href="#i-file" /></svg><span>Your requests</span></a>
+                </nav>
+                <a class="settings-security-link" href="@securityUrl"><svg class="i"><use href="#i-shield" /></svg><span>Manage password &amp; security</span><span aria-hidden="true">↗</span></a>
+            </aside>
+            <div class="settings-main">
+                @if (Model.Notice is { } notice)
+                {
+                    <section class="settings-card settings-push-notice" id="account-update" aria-labelledby="updateHeading">
+                        <span class="settings-eyebrow">ACCOUNT UPDATE</span><h2 id="updateHeading" data-no-i18n>@notice.Title</h2><p data-no-i18n>@notice.Body</p>
+                        <form asp-action="DismissNotice" method="post"><input type="hidden" name="id" value="@notice.Id" /><button class="btn btn-secondary" type="submit">Mark as read</button></form>
+                    </section>
+                }
+                <form id="preferencesForm" class="settings-preferences" asp-area="@area" asp-controller="Settings" asp-action="Save" method="post" novalidate data-conflict="@(ViewData["SettingsConflict"] is true ? "true" : "false")" data-retry="@(ViewData["SettingsSaveFailed"] is true ? "true" : "false")">
+                    <input asp-for="Edit.Version" type="hidden" />
+                    <section class="settings-card" id="preferences" aria-labelledby="notificationHeading">
+                        <header class="settings-card-head"><span class="settings-icon"><svg class="i"><use href="#i-bell" /></svg></span><div><h2 id="notificationHeading">Notification preferences</h2><p>Choose your notification and communication preferences.</p></div></header>
+                        <label class="settings-option" for="bookingAlerts"><span><strong>Booking &amp; session alerts</strong><span id="bookingHint">Show booking and session updates in your notification centre.</span></span><span class="settings-switch"><input type="checkbox" name="Edit.BookingAlerts" value="true" checked="@Model.Edit.BookingAlerts" id="bookingAlerts" role="switch" aria-describedby="bookingHint" /><span aria-hidden="true"></span></span></label>
+                        <label class="settings-option" for="emailNotifications"><span><strong>Optional email updates</strong><span id="emailHint">Allow non-security email updates from NEXUS.</span></span><span class="settings-switch"><input type="checkbox" name="Edit.EmailNotifications" value="true" checked="@Model.Edit.EmailNotifications" id="emailNotifications" role="switch" aria-describedby="emailHint" /><span aria-hidden="true"></span></span></label>
+                        <label class="settings-option" for="marketingEmails"><span><strong>Product news</strong><span id="marketingHint">Opt in to occasional news about NEXUS features and offers.</span></span><span class="settings-switch"><input type="checkbox" name="Edit.MarketingEmails" value="true" checked="@Model.Edit.MarketingEmails" id="marketingEmails" role="switch" aria-describedby="marketingHint" /><span aria-hidden="true"></span></span></label>
+                        <div class="settings-browser-push" id="browser-notifications" aria-labelledby="browserLabel">
+                            <div class="settings-push-heading"><span class="settings-icon violet"><svg class="i"><use href="#i-bell" /></svg></span><div><strong id="browserLabel">Browser notifications</strong><p>Get account updates on this device, even when the NEXUS tab is closed.</p></div></div>
+                            <span class="settings-push-state" id="pushState">@(Model.BrowserPush.Enabled ? "Enabled on this device" : "Off on this device")</span>
+                            <p id="pushFeedback" class="settings-small" role="status" aria-live="polite">Enable notifications and allow them when your browser asks.</p>
+                            <div class="settings-push-actions"><button type="button" class="btn btn-primary" id="enablePush" disabled>Enable notifications</button><button type="button" class="btn btn-secondary" id="testPush" hidden>Send test</button><button type="button" class="btn btn-ghost" id="disablePush" hidden>Turn off</button></div>
+                            <noscript><p>Turn on JavaScript to manage browser notifications.</p></noscript>
+                        </div>
+                        <p class="settings-info"><svg class="i"><use href="#i-shield" /></svg><span>Security emails, including password resets, are always sent regardless of these preferences.</span></p>
+                    </section>
+                    <section class="settings-card" id="time-zone" aria-labelledby="zoneHeading">
+                        <header class="settings-card-head"><span class="settings-icon violet"><svg class="i"><use href="#i-clock" /></svg></span><div><h2 id="zoneHeading">Time zone</h2><p>Choose how notification and support request times are displayed.</p></div></header>
+                        <div class="settings-zone-grid"><div class="settings-field"><label asp-for="Edit.TimeZone">Time zone</label><select asp-for="Edit.TimeZone" id="settingsTimeZone">@foreach (var zone in UpdatePreferencesRequest.TimeZones) { <option value="@zone.Key">@zone.Value</option> }</select><span asp-validation-for="Edit.TimeZone" class="settings-field-error"></span></div>
+                        <div class="settings-time-preview"><span>Current time · preview</span><time id="timePreview" datetime="@DateTime.UtcNow.ToString("O")">@Model.DisplayTime(DateTime.UtcNow).ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)</time></div></div>
+                        <p class="settings-small">Booking and session schedules always use Jordan time.</p>
+                    </section>
+                    <input type="hidden" name="Edit.EmailNotifications" value="false" /><input type="hidden" name="Edit.BookingAlerts" value="false" /><input type="hidden" name="Edit.MarketingEmails" value="false" />
+                    <footer class="settings-save-bar"><span id="settingsSaveState" role="status">No unsaved changes</span><div><button class="btn btn-ghost" type="button" id="cancelSettings">Cancel</button><button class="btn btn-primary" type="submit" id="saveSettings" disabled="@(ViewData["SettingsConflict"] is true)"><svg class="i"><use href="#i-check" /></svg><span>Save changes</span></button></div></footer>
+                </form>
+                @if (Model.PortalRole is "expert" or "owner" or "company")
+                {
+                    <section class="settings-card" id="account-security" aria-labelledby="securityHeading">
+                        <header class="settings-card-head"><span class="settings-icon violet"><svg class="i"><use href="#i-shield" /></svg></span><div><h2 id="securityHeading">Account security</h2><p>Use your current password to choose a new one.</p></div></header>
+                        <details id="expertPasswordPanel" class="ex-password-panel" open="@(ViewData["PasswordOpen"] is true)"><summary>Change password <svg class="i" aria-hidden="true"><use href="#i-chev-d" /></svg></summary>
+                        <form asp-area="@area" asp-controller="Settings" asp-action="ChangePassword" method="post" id="expertPasswordForm" class="ex-password-form">
+                            <div class="settings-field"><label for="expertCurrentPassword">Current password</label><input id="expertCurrentPassword" name="Password.CurrentPassword" type="password" autocomplete="current-password" maxlength="128" required/><span asp-validation-for="Password.CurrentPassword" class="settings-field-error"></span></div>
+                            <div class="settings-field"><label for="expertNewPassword">New password</label><input id="expertNewPassword" name="Password.NewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required/><span asp-validation-for="Password.NewPassword" class="settings-field-error"></span></div>
+                            <div class="settings-field"><label for="expertConfirmPassword">Confirm new password</label><input id="expertConfirmPassword" name="Password.ConfirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required/><span asp-validation-for="Password.ConfirmPassword" class="settings-field-error"></span></div>
+                            <p class="settings-info"><svg class="i" aria-hidden="true"><use href="#i-shield" /></svg><span>Use 8–128 characters with a letter and a number. Changing your password signs out other sessions and turns off previously authorized browser notifications.</span></p>
+                            <div class="ex-password-actions"><a href="/Users/Account/ForgotPassword?role=@Model.PortalRole">Forgot password?</a><button class="btn btn-primary" type="submit"><span>Change password</span></button></div>
+                        </form></details>
+                    </section>
+                    <section class="settings-card" id="account-updates" aria-labelledby="accountUpdatesHeading"><header class="settings-card-head"><span class="settings-icon"><svg class="i"><use href="#i-bell" /></svg></span><div><h2 id="accountUpdatesHeading">Account updates</h2><p>Your latest account and session notifications.</p></div></header>
+                    @if (Model.Notices.Count == 0) { <div class="settings-empty"><p>No account updates to show.</p></div> }
+                    @foreach (var update in Model.Notices)
+                    {
+                        <details class="settings-ticket" id="notice-@update.Id"><summary><span class="settings-ticket-summary"><time class="ticket-time" datetime="@DateTime.SpecifyKind(update.CreatedAt,DateTimeKind.Utc).ToString("O")">@Model.DisplayTime(update.CreatedAt).ToString("dd MMM yyyy, HH:mm",CultureInfo.InvariantCulture)</time><strong data-no-i18n>@update.Title</strong></span><span class="settings-ticket-status">@(update.IsRead ? "Read" : "Unread")</span></summary><div class="settings-ticket-body"><p dir="auto" data-no-i18n>@update.Body</p>@if(!update.IsRead) { <form asp-area="@area" asp-controller="Settings" asp-action="DismissNotice" method="post"><input name="id" type="hidden" value="@update.Id"/><button class="btn btn-ghost" type="submit">Mark as read</button></form> }</div></details>
+                    }
+                    </section>
+                }
+                <section class="settings-card" id="contact-support" aria-labelledby="supportHeading">
+                    <header class="settings-card-head"><span class="settings-icon"><svg class="i"><use href="#i-mail" /></svg></span><div><h2 id="supportHeading">Contact support</h2><p>Send a request to our team and follow the reply on this page.</p></div></header>
+                    <form class="settings-support-form" id="supportForm" asp-area="@area" asp-controller="Settings" asp-action="SendSupport" method="post" novalidate>
+                        <div class="settings-field"><label asp-for="Support.Category">Request topic</label><select asp-for="Support.Category">@foreach (var category in CreateMemberSupportRequest.Categories) { <option value="@category">@category</option> }</select><span asp-validation-for="Support.Category" class="settings-field-error"></span></div>
+                        <div class="settings-field"><label asp-for="Support.Subject">Request subject</label><input asp-for="Support.Subject" id="supportSubject" maxlength="150" minlength="4" placeholder="A short summary of your request" required /><span asp-validation-for="Support.Subject" class="settings-field-error"></span></div>
+                        <div class="settings-field settings-field-wide"><label asp-for="Support.Message">How can we help?</label><textarea asp-for="Support.Message" id="supportMessage" rows="5" maxlength="2000" minlength="10" placeholder="Tell us what happened and how we can help." required></textarea><span asp-validation-for="Support.Message" class="settings-field-error"></span><span class="settings-counter" id="supportCount" dir="ltr">@(Model.Support.Message?.Length ?? 0) / 2000</span></div>
+                        <footer class="settings-support-footer settings-field-wide"><p>Never include your password or payment card details.</p><button class="btn btn-primary" type="submit"><span>Send request</span><span aria-hidden="true">↗</span></button></footer>
+                    </form>
+                </section>
+                <section class="settings-card" id="your-requests" aria-labelledby="requestsHeading">
+                    <header class="settings-card-head"><span class="settings-icon violet"><svg class="i"><use href="#i-file" /></svg></span><div><h2 id="requestsHeading">Your latest requests</h2><p>Request times are shown in your saved time zone.</p></div></header>
+                    <div class="settings-request-list" data-time-zone="@Model.SavedTimeZone">
+                    @if (Model.Tickets.Count == 0)
+                    {
+                        <div class="settings-empty"><svg class="i"><use href="#i-mail" /></svg><h3>No support requests yet</h3><p>When you send a request, its status and reply will appear here.</p></div>
+                    }
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        <details class="settings-ticket" id="request-@ticket.Id"><summary><span class="settings-ticket-summary"><span class="settings-ticket-meta"><span dir="ltr">#@ticket.Id</span> · <span>@ticket.Category</span> · <time class="ticket-time" datetime="@DateTime.SpecifyKind(ticket.CreatedAt, DateTimeKind.Utc).ToString("O")">@Model.DisplayTime(ticket.CreatedAt).ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)</time></span><strong data-no-i18n>@ticket.Subject</strong></span><span class="settings-ticket-status @ticket.Status">@(ticket.Status == "answered" ? "Answered" : ticket.Status == "closed" ? "Closed" : "Open")</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary>
+                            <div class="settings-ticket-body"><h4>Your message</h4><p data-no-i18n>@ticket.Message</p>
+                            @if (!string.IsNullOrWhiteSpace(ticket.Reply)) { <div class="settings-reply"><span>Reply from NEXUS</span><p data-no-i18n>@ticket.Reply</p></div> }
+                            else { <p class="settings-small">Your request is with our team. Any reply will appear here.</p> }
+                            </div></details>
+                    }
+                    </div>
+                    @if (Model.Tickets.Count == 10) { <p class="settings-small">Showing your 10 most recent requests.</p> }
+                </section>
+                <section class="settings-account-help"><svg class="i"><use href="#i-shield" /></svg><div><h3>Need help with your account?</h3><p>For account access, email changes or account closure, choose Account in the support form above.</p></div><a class="btn btn-ghost" href="@securityUrl">Account security</a></section>
+            </div>
+        </div>
+    }
+</div>

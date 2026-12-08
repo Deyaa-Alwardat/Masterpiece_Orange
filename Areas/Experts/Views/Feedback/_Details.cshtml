@@ -1,0 +1,17 @@
+@model ExpertFeedbackPage
+@if (Model.LoadError is not null)
+{
+    <div class="ef-inline-error" role="alert"><h3>Reviews unavailable</h3><p>@Model.LoadError</p></div>
+}
+else if (Model.Selected is { } review)
+{
+    <article class="ef-review-detail" data-ef-detail>
+        <div class="ef-client"><span class="ef-avatar" aria-hidden="true" data-no-i18n>@review.Initial</span><div><h3 dir="auto" data-no-i18n>@review.Name</h3><time class="ef-date" datetime="@review.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@review.CreatedAt.ToString("yyyy-MM-dd")</time></div></div>
+        <div class="ef-stars"><span aria-hidden="true" data-no-i18n>@(new string('★', review.Rating))<i>@(new string('☆', 5 - review.Rating))</i></span><b data-no-i18n>@review.Rating / 5</b><span class="sr">Rating</span></div>
+        @if (string.IsNullOrWhiteSpace(review.Comment)) { <p class="ef-rating-only">Rating only</p> } else { <p class="ef-comment" dir="auto" data-no-i18n>@review.Comment</p> }
+        @if (review.Highlights.Count > 0) { <div class="ef-tags" aria-label="Client highlights">@foreach (var tag in review.Highlights) { <span dir="auto" data-no-i18n>@tag</span> }</div> }
+        <dl class="ef-session-facts"><div><dt>Session</dt><dd data-no-i18n>S-@review.SessionId</dd></div><div><dt>Session date</dt><dd data-no-i18n>@review.SessionDate.ToString("yyyy-MM-dd")</dd></div><div><dt>Amman time</dt><dd dir="ltr" data-no-i18n>@review.SessionTime.ToString("HH:mm")</dd></div><div><dt>Format</dt><dd>@(review.Mode == "online" ? "Online" : "In person")</dd></div></dl>
+        <p class="ef-detail-note">This review belongs to the client. Only platform support can investigate a review concern.</p>
+        <div class="ef-detail-actions"><a class="btn btn-primary" href="/Experts/Meetings/Details?id=@review.SessionId">View session</a><a class="btn btn-ghost" href="/Experts/Settings#contact-support">Contact support</a></div>
+    </article>
+}

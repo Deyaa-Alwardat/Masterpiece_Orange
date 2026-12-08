@@ -1,0 +1,51 @@
+/* Keep the expert portal's existing sidebar, cards and charts. */
+body[data-server-page="expert-dashboard"] .pg-main { min-width:0; padding-block-end:50px; }
+#expertDashboardContent { max-width:1280px; margin:24px auto; padding:20px; }
+body.expert-dashboard-mounted #expertDashboardContent { display:none; }
+body[data-server-page="expert-dashboard"] .g4 { gap:18px; }
+body[data-server-page="expert-dashboard"] .stat { display:flex; flex-direction:column; align-items:start; gap:14px; min-width:0; padding:24px; border:1px solid var(--line-2); border-radius:20px; background:var(--panel); }
+body[data-server-page="expert-dashboard"] .stat>strong { font-size:clamp(1.6rem,2.4vw,2.1rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ed-stat-label { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:1rem; }
+body[data-server-page="expert-dashboard"] .stat>small { color:var(--muted); font-size:.875rem; line-height:1.7; }
+body[data-server-page="expert-dashboard"] .g-main { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+body[data-server-page="expert-dashboard"] .stack { min-width:0; }
+body[data-server-page="expert-dashboard"] .panel { min-width:0; border-color:var(--line-2); }
+.ed-session { flex-wrap:wrap; gap:16px; padding-block:20px; }
+.ed-session .grow { min-width:110px; }
+.ed-session h3 { font-size:1.125rem; margin:0 0 6px; overflow-wrap:anywhere; }
+.ed-session p { color:var(--muted); font-size:.9375rem; margin:5px 0 0; line-height:1.7; }
+.ed-topic { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ed-date { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:4px; border:1px solid var(--line); border-radius:14px; padding:12px; background:var(--fill); }
+.ed-date b { font-size:1.4rem; color:var(--cyan-t); }
+.ed-date span { font-size:.8rem; color:var(--muted); }
+.ed-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ed-badge { border:1px solid var(--line); border-radius:9px; background:var(--mint-bg); color:var(--mint-t); padding:5px 10px; font-size:.875rem; }
+.ed-empty { padding:24px 0; }
+.ed-empty h3 { font-size:1.25rem; margin-bottom:8px; }
+.ed-empty p,.ed-note { color:var(--muted); line-height:1.8; }
+.ed-note { border-block-start:1px solid var(--line); padding-block-start:16px; margin-block-start:16px; font-size:.875rem; }
+.ed-notice { padding:20px; border:1px solid var(--line-2); border-radius:16px; margin-bottom:24px; background:var(--amber-bg); line-height:1.8; }
+.ed-notice p { margin-top:6px; }
+.ed-notice.success { background:var(--mint-bg); color:var(--mint-t); }
+.ed-notice.error { background:var(--pink-bg); color:var(--err); }
+.ed-feedback { padding-block:18px; border-block-start:1px solid var(--line); }
+.ed-feedback p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; margin-block:10px; }
+.ed-feedback time { color:var(--muted); font-size:.875rem; }
+.ed-stars { color:var(--amber-t); }
+.ed-chart-fallback { list-style:none; }
+/* The SVG uses chronological left-to-right coordinates, including in Arabic. */
+#edEarnings .ar { direction:ltr; }
+body[data-server-page="expert-dashboard"] .stat>strong[data-no-i18n] { direction:ltr; unicode-bidi:isolate; }
+.ed-chart-fallback li { display:flex; gap:12px; justify-content:space-between; padding:12px 0; }
+.ed-dialog { position:fixed; inset:0; margin:auto; width:min(520px,calc(100% - 32px)); max-height:85dvh; overflow:auto; padding:28px; border:1px solid var(--line-2); border-radius:24px; background:var(--panel); color:var(--text); box-shadow:0 24px 80px #0006; }
+.ed-dialog::backdrop { background:var(--backdrop); backdrop-filter:blur(6px); }
+.ed-dialog h2 { font-size:1.5rem; margin-bottom:16px; }
+.ed-dialog p { margin-block:12px; color:var(--muted); line-height:1.8; overflow-wrap:anywhere; }
+.ed-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:24px; }
+body[data-server-page="expert-dashboard"] :is(a,button):focus-visible { outline:2px solid var(--cyan-t); outline-offset:4px; }
+body[data-server-page="expert-dashboard"] .orb-tip { display:none; }
+@media(max-width:1100px){ body[data-server-page="expert-dashboard"] .g-main { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:600px){ .ed-actions { width:100%; } .ed-actions .btn { flex:1; } .ed-date { padding:9px; } .ed-session .grow { min-width:0; flex:1; } body[data-server-page="expert-dashboard"] .panel-h { flex-wrap:wrap; gap:12px; } body[data-server-page="expert-dashboard"] .stat { padding:18px; } body[data-server-page="expert-dashboard"] .row { flex-wrap:wrap; gap:10px; } }
+@media(prefers-reduced-motion:reduce){ body[data-server-page="expert-dashboard"] *, body[data-server-page="expert-dashboard"] *::before, body[data-server-page="expert-dashboard"] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+.ed-stat-label .i { width:20px; height:20px; flex-shrink:0; color:var(--violet-t); }

@@ -1,0 +1,19 @@
+@model OwnerInventoryPage
+@{
+    var photos = Model.Images.Where(i => i.Kind == "photo" && !i.IsCover).ToList();
+    var space = Model.Selected!;
+    var version = Convert.ToBase64String(space.RowVersion);
+    var conflict = ViewData["InventoryConflict"] is true;
+}
+@if(photos.Count>0){
+    <p class="os-gallery-help">Saved photos — click any image to view it fully.</p>
+    <div class="os-photo-grid" data-photo-gallery>
+        @for(var i=0;i<photos.Count;i++){
+            var image = photos[i];
+            <figure class="os-photo-card">
+                <button class="os-photo-open" type="button" data-photo-src="@Url.Action("Image",new{id=image.Id})" data-photo-label="@("Photo "+(i+1))" data-photo-remove="removeSavedPhoto-@image.Id" aria-label="@("View photo "+(i+1))"><img src="@Url.Action("Image",new{id=image.Id})" loading="lazy" alt="@("Workspace photo "+(i+1))"/><span>View full photo ↗</span></button>
+                <figcaption><span class="os-photo-label"><b data-no-i18n>@(i+1)</b> <span>Saved photo</span></span><form asp-action="ChangeState" method="post" class="os-photo-cover-action"><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="ImageId" value="@image.Id" type="hidden"/><button type="submit" name="Action" value="make-cover" class="link" disabled="@conflict">Set as cover</button></form><form asp-action="ChangeState" method="post" data-confirm="Remove this photo from the draft?"><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="ImageId" value="@image.Id" type="hidden"/><button type="submit" class="btn btn-ghost os-photo-remove" id="removeSavedPhoto-@image.Id" name="Action" value="remove-image" disabled="@conflict">Remove photo</button></form></figcaption>
+            </figure>
+        }
+    </div>
+}

@@ -1,0 +1,41 @@
+@using System.Security.Claims
+@using System.Text.Json
+@model MemberMatchingPage
+@{
+    Layout = null;
+    var profile = Model.Profile;
+    var user = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "user", name = profile?.Name ?? User.Identity?.Name ?? "", email = profile?.Email ?? "", avatar = profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Users", v = Convert.ToBase64String(profile.RowVersion) }) : null };
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="same-origin" />
+    <title>Expert matching | NEXUS</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/components/portal.css?v=20261207-expert-ai4" />
+    <link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" />
+    <link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
+    <link rel="stylesheet" href="/css/member-matching.css?v=20261207-expert-ai4" />
+    <link rel="stylesheet" href="/css/member-experience.css?v=20261204-ui1" />
+</head>
+<body data-root="/" data-page="user-matchmaking" data-portal="user" data-server-page="matching">
+<a class="member-skip" href="#pg"><span class="member-skip-en">Skip to content</span><span class="member-skip-ar" lang="ar">انتقل إلى المحتوى</span></a>
+    <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script>
+    <div id="nx-portal"></div>
+    <main id="matchingContent">@RenderBody()</main>
+    <dialog class="mt-dialog" id="expertDialog" aria-labelledby="expertDialogTitle"><header><h2 id="expertDialogTitle">Expert details</h2><button type="button" class="btn btn-ghost" id="expertClose" aria-label="Close expert details">×</button></header><div id="expertDialogBody" aria-live="polite"></div></dialog>
+    <script src="/shared/js/paths.js?v=20261207-platform2"></script>
+    <script src="/shared/js/auth.js?v=bookings-sql-1"></script>
+    <script src="/shared/js/ui.js?v=20261208-inbox1"></script>
+    <script src="/shared/js/format.js?v=20261109"></script>
+    <script src="/shared/components/portal-shell.js?v=20261204-ui1"></script>
+    <script src="/js/user-matchmaking.js?v=20261207-expert-ai4"></script>
+</body>
+</html>

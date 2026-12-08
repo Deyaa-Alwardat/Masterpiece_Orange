@@ -1,0 +1,145 @@
+using System.Security.Claims;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using NEXUS_Masterpiece_Orange.Areas.Consultations.Services;
+using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
+using NEXUS_Masterpiece_Orange.Areas.Users.Services;
+using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
+using NEXUS_Masterpiece_Orange.Core.Interfaces;
+using NEXUS_Masterpiece_Orange.Infrastructure.Data;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
+
+[Area("Users"), Authorize(Roles = "user")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class BookingsController(MemberBookingsService pages, IBookingWorkflowService bookings, ConsultationWorkflowService sessions,
+    IUserProfileService profiles, NexusDbContext db, SimulatedPaymentService payments, ILogger<BookingsController> logger) : Controller
+{
+    [HttpGet]
+    public async Task<IActionResult> Index(MemberBookingsQuery query, CancellationToken ct)
+    {
+        try
+        {
+            var page = await pages.ListAsync(UserId, query, ct);
+            page.Profile = await profiles.GetProfileAsync(UserId, ct);
+            return View(page);
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, string kind = "spaces", string? intent = null, bool wallet = false, CancellationToken ct = default)
+    {
+        try
+        {
+            var page = await pages.DetailsAsync(UserId, Stamp, id, kind, intent, ct);
+            if (page is null) return Missing();
+            if (intent == "pay" && !wallet && page.Item?.CanPay == true && payments.Enabled)
+                return RedirectToAction("AddFunds", "Wallet", new { area = "Users", reservationId = id, kind });
+            page.Profile = await profiles.GetProfileAsync(UserId, ct);
+            return View(page);
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
+    public Task<IActionResult> Cancel(ConfirmMemberBookingAction request, CancellationToken ct) => ConfirmAsync(request, "cancel", ct);
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
+    public Task<IActionResult> Pay(ConfirmMemberBookingAction request, CancellationToken ct) => ConfirmAsync(request, "pay", ct);
+
+    private async Task<IActionResult> ConfirmAsync(ConfirmMemberBookingAction request, string action, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return Missing(StatusCodes.Status400BadRequest);
+        try
+        {
+            var review = pages.ReadReview(request, UserId, Stamp, action);
+            // Recheck ownership, company billing and action availability against SQL, never against hidden inputs.
+            var current = await pages.DetailsAsync(UserId, Stamp, request.Id, request.Kind, null, ct);
+            if (current?.Item is null) return Missing();
+            if (action == "cancel" ? !current.Item.CanCancel : !current.Item.CanPay)
+                throw new DbUpdateConcurrencyException();
+            bool changed;
+            if (action == "cancel") changed = request.Kind == "spaces"
+                ? await bookings.CancelAsync(request.Id, UserId, false, false, ct, review)
+                : await sessions.CancelAsync(request.Id, UserId, "user", ct, review);
+            else changed = request.Kind == "spaces"
+                ? await bookings.PayFromWalletAsync(request.Id, UserId, ct, review: review) is not null
+                : await sessions.PayAsync(request.Id, UserId, ct, review: review) is not null;
+            if (!changed) throw new DbUpdateConcurrencyException();
+            TempData["BookingMessage"] = action == "cancel" ? "Your reservation was cancelled. Any eligible refund has been returned to your wallet." : "Payment received. Your reservation is confirmed.";
+        }
+        catch (DbUpdateConcurrencyException)
+        { TempData["BookingError"] = "This booking changed or the confirmation expired. Review the latest details before confirming again."; }
+        catch (BookingRuleException ex) { TempData["BookingError"] = ex.Message; }
+        catch (InvalidOperationException ex) when (request.Kind == "sessions" && !IsDatabaseError(ex))
+        {
+            if (ex.Message is "There is not enough money in the wallet." or "This session has already started. Payment is no longer available." or "This session has already started. Contact support if you need help.")
+                TempData["BookingError"] = ex.Message;
+            else { logger.LogWarning(ex, "The expert session action was not available."); TempData["BookingError"] = "This action is no longer available. Check the latest booking details below."; }
+        }
+        catch (Exception ex) when (IsDatabaseError(ex))
+        {
+            logger.LogWarning(ex, "A member booking action could not be completed.");
+            TempData["BookingError"] = "We couldn't confirm the result. Reload the latest details before trying again.";
+        }
+        return RedirectToAction(nameof(Details), new { id = request.Id, kind = request.Kind });
+    }
+
+    [HttpGet, EnableRateLimiting("member-booking-export")]
+    public async Task<IActionResult> Export(MemberBookingsQuery query, CancellationToken ct)
+    {
+        try
+        {
+            var rows = await pages.ExportAsync(UserId, query, ct);
+            var csv = new StringBuilder("Reference,Name,Location,Date,Time,Status,Payment,Total JOD\r\n");
+            foreach (var row in rows)
+                csv.AppendLine(string.Join(',', new[] { row.Reference, row.Name, row.Location, row.Date.ToString("yyyy-MM-dd"), row.StartTime?.ToString("HH:mm") ?? "Full day", row.StatusLabel, row.PaymentLabel, MemberBookingItem.Money(row.Total) }.Select(CsvCell)));
+            return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray(), "text/csv; charset=utf-8", "NEXUS-my-bookings.csv");
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Join(int id, CancellationToken ct)
+    {
+        var page = await pages.DetailsAsync(UserId, Stamp, id, "sessions", null, ct);
+        if (page?.Item is null) return Missing();
+        if (!page.Item.CanJoin) return RedirectToAction(nameof(Details), new { id, kind = "sessions" });
+        var code = await db.Consultations.AsNoTracking().Where(x => x.Id == id && x.UserId == UserId && x.Status == "confirmed" && x.PaymentStatus == "paid")
+            .Select(x => x.MeetingRoomCode).SingleOrDefaultAsync(ct);
+        if (code is null || !Regex.IsMatch(code, "^nexus-session-[a-zA-Z0-9-]{20,40}$"))
+        {
+            TempData["BookingError"] = "The meeting link is unavailable. Please contact support.";
+            return RedirectToAction(nameof(Details), new { id, kind = "sessions" });
+        }
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        return Redirect("https://meet.jit.si/" + code);
+    }
+
+    private static string CsvCell(string value)
+    {
+        // Spreadsheet programs must treat user-entered names as text, never as formulas.
+        if ("=+-@".Contains(value.TrimStart().FirstOrDefault()) || value.StartsWith('\t') || value.StartsWith('\r')) value = "'" + value;
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+    private IActionResult Missing(int status = StatusCodes.Status404NotFound)
+    {
+        Response.StatusCode = status;
+        return View("Unavailable", new MemberBookingsPage { Title = "Reservation unavailable", LoadError = "We couldn't find this reservation in your account. Return to My bookings to see your latest reservations." });
+    }
+    private IActionResult Unavailable(Exception ex)
+    {
+        logger.LogError(ex, "Member bookings could not be loaded.");
+        Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return View("Unavailable", new MemberBookingsPage { LoadError = "We can't load your bookings right now. Please try again in a moment." });
+    }
+    private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private static bool IsDatabaseError(Exception exception) => exception is SqlException or DbUpdateException || exception.GetBaseException() is SqlException;
+    private string Stamp => User.FindFirstValue("nexus_security_stamp")!;
+}

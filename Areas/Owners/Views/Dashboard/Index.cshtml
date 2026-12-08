@@ -1,0 +1,68 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@model OwnerDashboardPage
+@{
+    Layout = null;
+    var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "owner", name = Model.Profile?.Name ?? User.Identity?.Name ?? "", email = Model.Profile?.Email ?? "", avatar = Model.Profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Owners", v = Convert.ToBase64String(Model.Profile.RowVersion) }) : null };
+    string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture) + " JOD";
+    var now = BookingTime.JordanNow;
+}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<title>Owner dashboard | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" /><link rel="stylesheet" href="/css/owner-dashboard-sql.css?v=20261204-owner1" />
+</head><body data-root="/" data-page="owner-dashboard" data-portal="owner" data-server-page="owner-dashboard">
+<a class="od-skip" href="#ownerOverview">Skip to dashboard</a>
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
+<div id="nx-portal"></div><main id="ownerDashboardContent">
+@if (TempData["OwnerMessage"] is string message) { <div class="od-notice success" role="status">@message</div> }
+@if (TempData["OwnerError"] is string error) { <div class="od-notice error" role="alert">@error</div> }
+@if (Model.LoadError is not null) {
+<section class="panel card od-empty" role="alert"><h2>Dashboard temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="/Owners/Dashboard">Try again</a></section>
+} else {
+<section class="od-intro" id="ownerOverview" tabindex="-1"><div><span class="od-eyebrow">YOUR WORKSPACE, CONNECTED</span><h2>Your spaces. One clear view.</h2><p>Review requests, welcome today's guests and track your earned income.</p></div><span class="od-badge"><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg><span>Amman time</span><time data-no-i18n datetime="@now.ToString("s")">@now.ToString("yyyy-MM-dd HH:mm")</time></span></section>
+@if(Model.PendingSpaces > 0) { <div class="od-notice" role="status"><strong>Spaces under review</strong><p><span data-no-i18n>@Model.PendingSpaces</span> <span>spaces are waiting for admin approval. They are not available for booking yet.</span></p></div> }
+<div class="g4">
+<section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-building" /></svg><span>Active spaces</span></span><strong>@Model.ActiveSpaces <small>/ @Model.TotalSpaces</small></strong><small>Approved and available for booking</small></section>
+<section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-inbox" /></svg><span>Booking requests</span></span><strong>@Model.PendingRequests</strong><small>Waiting for your decision</small></section>
+<section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Today's bookings</span></span><strong>@Model.TodayCount</strong><small>Confirmed and paid</small></section>
+<section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg><span>Available balance</span></span><strong data-no-i18n>@Money(Model.Available)</strong><small>Completed earnings after reserved payouts</small></section>
+</div>
+<div class="g-main mt"><div class="stack">
+<section class="panel card" id="bookingRequests"><div class="panel-h"><h2>Booking requests</h2><a class="link" href="/Owners/Bookings?status=pending">View bookings</a><span class="od-badge">@Model.PendingRequests</span></div>
+@if(Model.Requests.Count == 0) { <div class="od-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><h3>You're all caught up</h3><p>New workspace requests will appear here.</p></div> }
+@foreach(var booking in Model.Requests) {
+<article class="od-booking"><div class="od-date"><b>@booking.Date.Day</b><span data-no-i18n>@booking.Date.ToString("MMM yyyy", CultureInfo.InvariantCulture)</span></div><div class="grow"><h3 data-no-i18n>@booking.Guest</h3><p data-no-i18n>@booking.Space</p><p>@if(booking.Duration == "daily") { <span>Full day</span> } else { <span data-no-i18n>@booking.Start?.ToString("HH:mm") – @booking.End?.ToString("HH:mm")</span> } · <b data-no-i18n>@Money(booking.Total)</b></p><span class="hint">Booking</span> <span class="hint" data-no-i18n>#@booking.Id</span></div>
+<form asp-action="Decide" method="post" class="od-actions" data-owner-decision data-client="@booking.Guest" data-space="@booking.Space" data-total="@Money(booking.Total)" data-date="@booking.Date.ToString("yyyy-MM-dd")"><input name="Id" type="hidden" value="@booking.Id" /><input name="Version" type="hidden" value="@Convert.ToBase64String(booking.Version)" />
+@if(BookingTime.StartUtc(booking.Date,booking.Duration == "hourly" ? booking.Start : null) > DateTime.UtcNow) { <button name="Decision" value="approve" class="btn btn-primary btn-sm">Accept</button> }
+<button name="Decision" value="decline" class="btn btn-danger btn-sm">Decline</button></form></article>
+}
+@if(Model.PendingRequests > 20) { <p class="hint">Showing the first 20 requests. More appear after you respond.</p> }
+<p class="hint od-note">Approval reserves the workspace and requests payment or a company invoice. Earnings are available after a paid booking ends.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Today's guests</h2><span class="od-badge">@Model.TodayCount</span></div>
+@if(Model.Today.Count == 0) { <div class="od-empty"><h3>No paid bookings today</h3><p>Your confirmed guests will appear here after payment.</p></div> }
+@foreach(var booking in Model.Today) { <article class="od-booking"><div class="grow"><h3 data-no-i18n>@booking.Guest</h3><p data-no-i18n>@booking.Space</p><p>@if(booking.Duration == "daily") { <span>Full day</span> } else { <span data-no-i18n>@booking.Start?.ToString("HH:mm") – @booking.End?.ToString("HH:mm")</span> }</p></div><span class="od-badge">Paid</span></article> }
+@if(Model.TodayCount > 12) { <p class="hint">Showing the first 12 bookings today.</p> }
+<p class="hint od-note">Bookings complete automatically after their scheduled end. All times are shown in Amman time.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div><div id="odEarnings"><ul class="od-chart-fallback">@foreach(var point in Model.Earnings){<li><span data-no-i18n>@point.label</span><strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div><p class="hint od-note">Completed paid bookings only, after commissions and owner-funded discounts. Upcoming income is an estimate.</p></section>
+</div><aside class="stack">
+<section class="panel card"><div class="panel-h"><h2>Occupancy right now</h2></div><strong class="od-occupancy" data-no-i18n>@Model.OccupiedUnits <small>/ @Model.BookableUnits</small></strong><p class="hint">Booked desks and rooms in active spaces</p><progress max="@Math.Max(1,Model.BookableUnits)" value="@Model.OccupiedUnits" aria-label="Occupied bookable units">@Model.OccupiedUnits</progress><p class="hint od-note">Blocked units and unpaid bookings are excluded. Refresh for the latest occupancy.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Earnings snapshot</h2></div><div class="row"><span class="muted">Completed this month</span><b data-no-i18n>@Money(Model.EarnedThisMonth)</b></div><div class="row"><span class="muted">Upcoming net income</span><b data-no-i18n>@Money(Model.Upcoming)</b></div><p class="hint od-note">Payment and payout records are for the graduation project simulation. No real money is transferred.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Your spaces</h2><span class="od-badge">@Model.TotalSpaces</span></div>
+@if(Model.Spaces.Count == 0) { <div class="od-empty"><h3>No spaces yet</h3><p>Add your first workspace and submit it for admin review.</p><a class="btn btn-primary" href="/Owners/Inventory?new=true">Add a space</a></div> }
+@foreach(var space in Model.Spaces) { <article class="od-space"><h3 data-no-i18n>@space.Name</h3><p><span data-no-i18n>@space.City</span> · <span data-no-i18n>@space.Units</span> <span>bookable units</span></p><span class="od-badge">@(space.Status switch { "draft" => "Draft", "active" => "Active", "pending" => "Under review", "paused" => "Paused", _ => "Unavailable" })</span></article> }
+@if(Model.TotalSpaces > 6) { <p class="hint">Showing the first 6 spaces.</p> }</section>
+<section class="panel card"><div class="panel-h"><h2>Desk service requests</h2><a class="link" href="/Owners/Bookings?tab=services">View requests</a><span class="od-badge">@Model.OpenServices</span></div>
+@if(Model.Services.Count == 0) { <p class="hint od-empty">No open desk service requests.</p> }
+@foreach(var service in Model.Services) { <article class="od-space"><h3 data-no-i18n>@service.Service</h3><p data-no-i18n>@service.Space · @service.Unit</p><span class="od-badge">@(service.Status == "progress" ? "In progress" : "Open")</span></article> }
+@if(Model.OpenServices > 6) { <p class="hint">Showing the first 6 open requests.</p> }</section>
+</aside></div>
+<script id="od-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Earnings))</script>
+}
+</main>
+<dialog id="ownerDecision" class="od-dialog" aria-labelledby="odDecisionTitle"><h2 id="odDecisionTitle">Review booking request</h2><dl><dt>Guest</dt><dd id="odGuest" data-no-i18n></dd><dt>Workspace</dt><dd id="odSpace" data-no-i18n></dd><dt>Date</dt><dd id="odDate" data-no-i18n></dd><dt>Total</dt><dd id="odTotal" data-no-i18n></dd></dl><p id="odDecisionCopy"></p><div class="od-actions"><button type="button" class="btn btn-secondary" data-od-close>Go back</button><button type="button" class="btn btn-primary" id="odConfirm">Confirm</button></div></dialog>
+<script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/js/charts.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/owner-dashboard-sql.js?v=20261204-owner1"></script>
+</body></html>

@@ -1,0 +1,31 @@
+@model AdminApprovalsPage
+<section data-aa-record>
+@if(Model.Error is not null){<div class="am-notice am-error" role="alert"><h2>Decision not confirmed</h2><p>@Model.Error</p><a asp-action="Index" class="btn btn-primary">Back to approvals</a></div>}
+else if(Model.Record is {} item){<span class="am-reference" data-no-i18n>APP-@item.Id</span><h3>@AdminApprovalsPage.KindLabel(item.Kind)</h3><p dir="auto" data-no-i18n>@item.Title</p><dl class="am-facts"><div><dt>Applicant</dt><dd dir="auto" data-no-i18n>@item.Name</dd></div><div><dt>Email</dt><dd data-no-i18n><bdi>@item.Email</bdi></dd></div><div><dt>Status</dt><dd>@(item.Status=="rejected"?"Rejected":AdminManagementPage.StatusLabel(item.Status))</dd></div><div><dt>Submitted</dt><dd><time class="aa-time" datetime="@DateTime.SpecifyKind(item.Submitted,DateTimeKind.Utc).ToString("O")">@item.Submitted.ToString("yyyy-MM-dd HH:mm") UTC</time></dd></div></dl>
+<details class="aa-application-content" open="@(Model.ConfirmToken is null)"><summary>Application details</summary><div class="aa-application-body">
+@if(item.Note is not null){<h4>Submission note</h4><p class="am-topic" dir="auto" data-no-i18n>@item.Note</p>}
+@if(Model.Facts.Count>0){<dl class="am-facts">@foreach(var fact in Model.Facts){<div><dt>@fact.Label</dt><dd dir="auto" data-no-i18n>@(fact.Value??"—")</dd></div>}</dl>}
+@if(Model.Workspace is not null){<partial name="_WorkspaceReview" model="Model" />}
+@if(Model.Expert is not null){<partial name="_ExpertReview" model="Model" />}
+@if(Model.RelatedVerification is int verification){<div class="am-notice"><p>Provider verification is reviewed separately. Approving this listing does not approve the documents.</p><p><span>Verification status</span>: <b>@AdminManagementPage.StatusLabel(Model.VerificationStatus??"pending")</b></p><a asp-action="Details" asp-route-id="@verification" data-aa-detail class="am-back">Open verification request</a></div>}
+@if(Model.Files.Count==0 && Model.Record?.Kind is "space" or "expert"){<p class="am-note">No private verification documents are attached to this application.</p>}
+@if(Model.Files.Count>0){<h4>Private documents</h4><p class="am-note">Downloads are private attachments. Check the document before making your decision.</p><ul class="aa-docs">@foreach(var file in Model.Files){<li><a asp-action="Document" asp-route-id="@file.Id" data-no-i18n>@file.Name</a><small data-no-i18n>@file.MimeType · @(file.Size is int size?$"{Math.Ceiling(size/1024m)} KB":"—")</small></li>}</ul>}
+</div></details>
+@if(Model.ConfirmToken is not null){<section class="am-confirm"><p class="aa-decision-context" dir="auto" data-no-i18n>@item.Title · APP-@item.Id</p><h3>@(Model.Decision=="approved"?"Confirm approval":"Confirm rejection")</h3><p>This decision updates only this reviewed application and its eligible linked record. The applicant receives a platform notification.</p>@if(Model.Note is not null){<h4>Decision note</h4><p class="am-topic" dir="auto" data-no-i18n>@Model.Note</p>}<p class="am-note">This confirmation expires in five minutes. Changed records require a new review.</p><form asp-action="Confirm" method="post"><input type="hidden" name="Token" value="@Model.ConfirmToken"/><button class="btn btn-primary" type="submit">@(Model.Decision=="approved"?"Confirm approval":"Confirm rejection")</button><a asp-action="Details" asp-route-id="@item.Id" data-aa-detail class="btn btn-ghost">Go back</a></form></section>}
+else if(Model.CanReview&&Model.EditToken is not null){
+    <section class="aa-decision" id="approvalReview" tabindex="-1">
+        <p class="aa-decision-context" dir="auto" data-no-i18n>@item.Title · APP-@item.Id</p><h3>Application decision</h3><p class="am-note">Review the details above, then approve or decline. You will confirm your decision before it is saved.</p>
+        @if(Model.ApprovalIssue is not null){<p class="am-notice" role="status">@Model.ApprovalIssue</p>}
+        <form asp-action="Review" method="post" class="am-edit" data-aa-review>
+            <input type="hidden" name="Token" value="@Model.EditToken"/>
+            <div><label for="approvalNote">Decision note (required when declining)</label><textarea id="approvalNote" name="Note" maxlength="200" rows="3"></textarea></div>
+            <div class="aa-decision-actions">
+                @if(Model.CanApprove){<button type="submit" name="Decision" value="approved" class="btn btn-primary">Approve application</button>}
+                <button type="submit" name="Decision" value="rejected" class="btn btn-ghost">Decline application</button>
+            </div>
+        </form>
+    </section>
+}
+else{<p class="am-note">@(Model.ApprovalIssue??"This application has already been reviewed.")</p>@if(item.Decided is DateTime decided){<p><span>Reviewed by</span>: <b data-no-i18n>@item.Reviewer</b> · <time class="aa-time" datetime="@DateTime.SpecifyKind(decided,DateTimeKind.Utc).ToString("O")">@decided.ToString("yyyy-MM-dd HH:mm") UTC</time></p>}@if(item.DecisionNote is not null){<h4>Decision note</h4><p class="am-topic" dir="auto" data-no-i18n>@item.DecisionNote</p>}}
+<a class="am-back" asp-action="Index">Back to approvals</a>}
+</section>

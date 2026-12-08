@@ -1,0 +1,18 @@
+@model string
+@* Local artwork remains legible in both themes without third-party requests. *@
+<span class="mw-brand mw-brand-@Model" data-no-i18n>
+    @switch (Model)
+    {
+        case "card":
+            <img class="mw-logo-visa" src="/assets/payments/visa.svg" alt="Visa" width="56" height="18" />
+            <span class="mw-brand-divider" aria-hidden="true"></span>
+            <img class="mw-logo-mastercard" src="/assets/payments/mastercard.svg" alt="Mastercard" width="38" height="30" />
+            break;
+        case "orange_money":
+            <img src="/assets/payments/orange-money.svg" alt="Orange Money" width="44" height="44" />
+            break;
+        case "cliq":
+            <img src="/assets/payments/cliq.svg" alt="CliQ" width="77" height="34" />
+            break;
+    }
+</span>

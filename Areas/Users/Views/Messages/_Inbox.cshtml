@@ -1,0 +1,59 @@
+@model MemberMessagesPage
+
+@if (Model.LoadError is not null)
+{
+    <section class="mb-empty" role="alert"><svg class="i"><use href="#i-alert" /></svg><h2>Inbox temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>
+}
+else
+{
+    <div id="mmInbox" class="mm-inbox @(Model.Selected is not null ? "mm-has-thread" : "")" data-unread="@Model.UnreadCount">
+        <div class="mm-toolbar">
+            <p><span class="mm-sql-dot" aria-hidden="true"></span><span>Conversations saved to your account</span></p>
+            <button type="button" class="btn btn-primary mm-new-button" data-mm-new hidden disabled="@(!Model.CanSend)"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg><span>New conversation</span></button>
+        </div>
+        @if (!Model.CanSend)
+        {
+            <p class="mm-status" role="status">Your expert profile must be approved before sending messages. Your history is still available to read.</p>
+        }
+        <div id="mmStatus" class="mm-status" role="status" tabindex="-1" hidden="@(Model.Error is null)">@Model.Error</div>
+        <div class="mm-workspace">
+            <aside class="mm-sidebar" aria-label="Conversations">
+                <form asp-action="Index" method="get" class="mm-search">
+                    <label class="sr" for="mmSearch">Search conversations</label>
+                    <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
+                    <input id="mmSearch" name="q" type="search" maxlength="80" value="@Model.Q" placeholder="Search conversations…" />
+                    <button type="submit" aria-label="Search conversations"><svg class="i"><use href="#i-arrow-r" /></svg></button>
+                </form>
+                <nav class="mm-filters" aria-label="Conversation filters">
+                    <a asp-action="Index" asp-route-q="@Model.Q" aria-current="@(!Model.UnreadOnly ? "page" : null)">All conversations</a>
+                    <a asp-action="Index" asp-route-q="@Model.Q" asp-route-unread="true" aria-current="@(Model.UnreadOnly ? "page" : null)"><span>Unread</span><b data-mm-unread-total data-no-i18n>@Model.UnreadCount</b></a>
+                </nav>
+                <div class="mm-thread-list">
+                    @if (Model.Threads.Count == 0)
+                    {
+                        <div class="mm-list-empty"><svg class="i"><use href="#i-inbox" /></svg><strong>@(Model.Q.Length > 0 || Model.UnreadOnly ? "No matching conversations" : "No conversations yet")</strong><p>@(Model.UnreadOnly ? "You're all caught up." : Model.PortalRole == "expert" ? "Message a client from your sessions." : Model.PortalRole == "owner" ? "Message a guest from your workspace bookings." : "Start a conversation with a contact from your bookings.")</p></div>
+                    }
+                    @foreach (var thread in Model.Threads)
+                    {
+                        <a class="mm-thread @(thread.Unread > 0 ? "mm-thread-unread" : "")" asp-action="Index" asp-route-t="@thread.Id" asp-route-q="@Model.Q" asp-route-unread="@Model.UnreadOnly" asp-route-page="@Model.Page" aria-current="@(Model.Selected?.Id == thread.Id ? "page" : null)">
+                            <span class="mm-avatar"><svg class="i" aria-hidden="true"><use href="@(thread.OtherRole == "expert" ? "#i-briefcase" : thread.OtherRole is "user" or "company" ? "#i-user" : "#i-building")" /></svg></span>
+                            <span class="mm-thread-copy"><strong data-no-i18n>@thread.OtherName</strong><span class="mm-thread-subject" data-no-i18n>@thread.Subject</span><small data-no-i18n>@(thread.Preview is { Length: > 100 } preview ? preview[..100] + "…" : thread.Preview ?? "No messages yet")</small></span>
+                            <span class="mm-thread-meta"><time class="mm-list-time" datetime="@thread.UpdatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@thread.UpdatedAt.ToString("dd MMM")</time>@if (thread.Unread > 0) { <b class="mm-unread" data-no-i18n>@thread.Unread</b> }</span>
+                        </a>
+                    }
+                </div>
+                @if (Model.Page > 1 || Model.HasNext)
+                {
+                    <nav class="mm-pagination" aria-label="Conversation pages">
+                        @if (Model.Page > 1) { <a asp-action="Index" asp-route-q="@Model.Q" asp-route-unread="@Model.UnreadOnly" asp-route-page="@(Model.Page - 1)">Previous</a> }
+                        <span data-no-i18n>@Model.Page</span>
+                        @if (Model.HasNext) { <a asp-action="Index" asp-route-q="@Model.Q" asp-route-unread="@Model.UnreadOnly" asp-route-page="@(Model.Page + 1)">Next</a> }
+                    </nav>
+                }
+                <a class="mm-support" href="@Model.SupportUrl"><svg class="i" aria-hidden="true"><use href="#i-help" /></svg><span>Need help? Contact support</span></a>
+            </aside>
+            <partial name="~/Areas/Users/Views/Messages/_Conversation.cshtml" model="Model" />
+        </div>
+    </div>
+    <noscript><section class="mm-nojs-start"><h2>New conversation</h2><partial name="~/Areas/Users/Views/Messages/_StartForm.cshtml" model="Model" /></section></noscript>
+}

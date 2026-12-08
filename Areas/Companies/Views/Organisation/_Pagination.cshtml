@@ -1,0 +1,2 @@
+@model CompanyOrganisationPage
+@if(Model.Pages>1){<nav class="cb-pagination" aria-label="Pages">@if(Model.Page>1){<a class="btn btn-ghost" asp-route-page="@(Model.Page-1)">Previous</a>}<span dir="ltr" data-no-i18n>@Model.Page / @Model.Pages</span>@if(Model.Page<Model.Pages){<a class="btn btn-ghost" asp-route-page="@(Model.Page+1)">Next</a>}</nav>}

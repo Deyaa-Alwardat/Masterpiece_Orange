@@ -1,0 +1,32 @@
+@using System.Security.Claims
+@using System.Text.Json
+@model MemberWalletPage
+@{
+    Layout = null;
+    var p = Model.Profile;
+    var user = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "user", name = p?.Name ?? User.Identity?.Name ?? "", email = p?.Email ?? "", avatar = p?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Users", v = Convert.ToBase64String(p.RowVersion) }) : null };
+}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<title>@Model.Title | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261207-methods1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261207-methods1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261207-methods1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" /><link rel="stylesheet" href="/css/member-wallet.css?v=20261207-methods1" />
+    <link rel="stylesheet" href="/css/member-experience.css?v=20261204-ui1" />
+<link rel="stylesheet" href="/css/demo-checkout.css?v=20261208-verify1" /></head><body data-root="/" data-page="user-wallet" data-portal="user" data-server-page="wallet" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
+<a class="member-skip" href="#pg"><span class="member-skip-en">Skip to content</span><span class="member-skip-ar" lang="ar">انتقل إلى المحتوى</span></a>
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script><div id="nx-portal"></div>
+<main id="walletContent"><noscript><h1>@Model.Title</h1><a href="/Users/Wallet">My wallet</a> | <a href="/Users/Bookings">My bookings</a></noscript>
+@if (TempData["WalletError"] is string error) { <div class="mb-notice error" role="alert">@error</div> }
+@RenderBody()</main>
+<dialog id="mwReceiptDialog" class="mw-receipt-dialog" aria-labelledby="mwReceiptTitle">
+    <header class="mw-dialog-header">
+        <h2 id="mwReceiptTitle">Payment details</h2>
+        <button type="button" class="mw-dialog-close" data-close-payment-receipt aria-label="Close payment details">×</button>
+    </header>
+    <div id="mwReceiptBody" class="mw-dialog-body" aria-live="polite"></div>
+    <footer class="mw-dialog-footer">
+        <button type="button" class="btn btn-secondary mw-print" hidden>Print test receipt</button>
+        <button type="button" class="btn btn-primary" data-close-payment-receipt>Done</button>
+    </footer>
+</dialog>
+<script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=bookings-sql-1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/user-wallet.js?v=20261207-methods1"></script>
+<script src="/js/demo-checkout.js?v=20261208-verify1"></script></body></html>

@@ -1,0 +1,20 @@
+@model CompanyMeetingsPage
+<div data-cm-content>
+@if(Model.Error is not null){<p class="cb-alert" role="alert">@Model.Error</p>}
+@if(TempData["CompanyMeetingsError"] is string error){<p class="cb-alert" role="alert">@error</p>}
+@if(TempData["CompanyMeetingsMessage"] is string message){<p class="cm-success" role="status">@message</p>}
+@if(Model.Selected is {} m){
+<span class="cb-eyebrow">@(m.Kind=="team"?"Team meeting":"Expert session")</span><h2 dir="auto" data-no-i18n>@m.Title</h2><span class="cb-badge">@m.StatusLabel</span>
+<dl><dt>Reference</dt><dd data-no-i18n>@m.Reference</dd><dt>Date</dt><dd data-no-i18n>@m.Date.ToString("yyyy-MM-dd")</dd><dt>Start time</dt><dd data-no-i18n>@m.Time.ToString("HH:mm")</dd><dt>Duration</dt><dd><span data-no-i18n>@m.Duration</span> <span>minutes</span></dd></dl><p class="cb-note">All times use Amman time.</p>
+@if(m.Agenda is not null){<h3>Agenda</h3><p class="cm-agenda" dir="auto" data-no-i18n>@m.Agenda</p>}
+<div class="cb-actions">@if(m.CanJoin(Model.ActorId)){<a asp-action="Join" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join meeting â†—</a>}@if(m.CanCalendar(Model.ActorId)){<a asp-action="Calendar" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-ghost">Add to calendar</a>}</div>
+@if(m.HasRoom){<p class="cb-note">Joining opens 15 minutes before the start and closes at the end.</p>}else{<p class="cb-note">The meeting room is unavailable. Contact the organiser.</p>}
+@if(m.Kind=="expert"){
+<p class="cb-note">Confirmation and payment are required to join an expert session.</p>@if(m.BookerId!=Model.ActorId){<p class="cb-note">Only the booking account can join this expert session.</p>}
+<a class="btn btn-ghost" href="/Companies/Bookings/Details?id=@m.Id&amp;kind=sessions">Manage expert reservation</a>
+}else{
+<h3>Attendees</h3>@if(Model.Attendees.Count==0){<p class="cb-note">No attendee addresses saved.</p>}else{<ul class="cm-attendees">@foreach(var email in Model.Attendees){<li dir="ltr" data-no-i18n>@email</li>}</ul>}
+@if(Model.InviteUrl is not null){<details class="cm-invite"><summary>Share team invitation</summary><p class="cb-note">Copy this link and send it to intended guests. Invitations are not emailed automatically.</p><div class="cb-field"><label for="cmInvite">Invitation link</label><input id="cmInvite" value="@Model.InviteUrl" readonly dir="ltr" data-no-i18n/></div><button class="btn btn-ghost" type="button" data-cm-copy>Copy invitation</button><p data-cm-copy-status role="status"></p></details>}
+@if(Model.CancelToken is not null){<details class="cm-cancel"><summary>Cancel team meeting</summary><p class="cb-note">Cancellation blocks joining through NEXUS. External invitation links already shared may still work; notify your guests.</p><form method="post" asp-action="Cancel" data-cm-cancel><input type="hidden" name="Id" value="@m.Id"/><input type="hidden" name="Token" value="@Model.CancelToken"/><label class="cm-consent"><input type="checkbox" required/><span>I understand and want to cancel this meeting.</span></label><button type="submit" class="btn btn-ghost">Confirm cancellation</button></form></details>}
+}
+}<a asp-action="Index" class="cb-back" data-cm-back>Back to meetings</a></div>

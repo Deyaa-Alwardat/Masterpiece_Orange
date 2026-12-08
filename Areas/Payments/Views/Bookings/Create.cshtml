@@ -1,0 +1,33 @@
+@model NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.BookingFormViewModel
+@{
+    ViewData["Title"] = "Request a booking";
+}
+<section class="form-card">
+    <p class="eyebrow">Workspace booking</p>
+    <h1>@Model.SpaceName</h1>
+    <form asp-area="Payments" asp-controller="Bookings" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+        <input asp-for="SpaceId" type="hidden" />
+        <label asp-for="BookingDate">Booking date</label>
+        <input asp-for="BookingDate" type="date" />
+        <label asp-for="DurationType">Booking type</label>
+        <select asp-for="DurationType"><option value="daily">Full day</option><option value="hourly">By the hour</option></select>
+        <label asp-for="StartTime">Start time (hourly bookings)</label>
+        <input asp-for="StartTime" type="time" />
+        <label asp-for="EndTime">End time (hourly bookings)</label>
+        <input asp-for="EndTime" type="time" />
+        <label asp-for="People">Number of people</label>
+        <input asp-for="People" type="number" min="1" max="100" />
+        <fieldset>
+            <legend>Select desks or rooms</legend>
+            @foreach (var unit in Model.Units)
+            {
+                <label class="check-row">
+                    <input type="checkbox" name="UnitIds" value="@unit.Id" checked="@(Model.UnitIds.Contains(unit.Id))" />
+                    @unit.Name · capacity @unit.Capacity · @unit.PricePerDay.ToString("0.00") JOD/day
+                </label>
+            }
+        </fieldset>
+        <button class="button full" type="submit">Send booking request</button>
+    </form>
+</section>

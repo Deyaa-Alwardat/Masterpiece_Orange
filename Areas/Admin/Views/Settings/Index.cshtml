@@ -1,0 +1,19 @@
+@model PlatformSettingsPage
+@{Layout="_Layout";}
+@if(TempData["PlatformSettingsMessage"] is string message){<p class="am-notice" role="status">@message</p>}
+<section class="am-panel am-intro"><span class="am-eyebrow">SET THE RULES WITH CONFIDENCE</span><h2>Your platform. Clear boundaries.</h2><p>Review fees, reservation rules and platform access before applying a change.</p></section>
+<nav class="am-tabs" aria-label="Settings sections">@foreach(var group in new[]{"fees","bookings","access","loyalty"}){<a asp-route-group="@group" aria-current="@(Model.Group==group?"page":null)" class="btn @(Model.Group==group?"btn-primary":"btn-ghost")">@PlatformSettingCatalog.Label(group)</a>}</nav>
+<div class="as-layout"><section class="am-panel"><h2>@PlatformSettingCatalog.Label(Model.Group)</h2>
+<form method="post" asp-action="Review" data-as-review class="as-form"><input type="hidden" name="Group" value="@Model.Group"/><input type="hidden" name="Token" value="@Model.EditToken"/>
+@for(var i=0;i<Model.Entries.Count;i++){var item=Model.Entries[i];<div class="as-field"><label for="setting-@item.Rule.Key">@item.Rule.Label</label><input type="hidden" name="Entries[@i].Key" value="@item.Rule.Key"/>
+@if(item.Rule.Toggle){<select id="setting-@item.Rule.Key" name="Entries[@i].Value" aria-describedby="hint-@item.Rule.Key" required><option value="true" selected="@(item.Value=="true")">On</option><option value="false" selected="@(item.Value=="false")">Off</option></select>}
+else{<input id="setting-@item.Rule.Key" name="Entries[@i].Value" value="@(item.Invalid?"":item.Value)" type="number" inputmode="decimal" min="@item.Rule.Min.ToString(System.Globalization.CultureInfo.InvariantCulture)" max="@item.Rule.Max.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="@(item.Rule.Integer?"1":"0.01")" required aria-describedby="hint-@item.Rule.Key"/>}
+<p id="hint-@item.Rule.Key">@item.Rule.Hint</p>@if(!item.Rule.Toggle){<small><span>Allowed range</span>: <bdi data-no-i18n>@item.Rule.Min.ToString("0.##") – @item.Rule.Max.ToString("0.##")</bdi></small>}
+@if(item.IsDefault){<small class="as-default">Using the platform default</small>}
+@if(item.Invalid){<p class="am-notice am-error"><span>Stored value needs correction</span>: <bdi data-no-i18n>@item.Value</bdi></p>}
+</div>}
+<footer><span class="am-note">Review first. Nothing changes until you confirm.</span><button type="submit" class="btn btn-primary">Review settings changes</button></footer></form></section>
+<aside class="as-side"><section class="am-panel"><h3>What changes?</h3><p>New prices use the saved fees. Existing reservation amounts and payment deadlines keep their original values.</p><p>Cancellation windows apply when a cancellation is reviewed. Loyalty rates apply when points or coupons are first issued.</p><a href="/Admin/Profile#account-security" class="am-back">Manage your account security</a></section>
+@if(Model.Group=="fees"){<section class="am-panel as-preview"><h3>Example on 100 JOD</h3><p>A fee preview, before discounts or add-ons.</p><dl class="am-facts"><div><dt>Workspace customer total</dt><dd data-preview="workspace-total" dir="ltr"></dd></div><div><dt>Workspace provider share</dt><dd data-preview="workspace-net" dir="ltr"></dd></div><div><dt>Expert customer total</dt><dd data-preview="expert-total" dir="ltr"></dd></div><div><dt>Expert provider share</dt><dd data-preview="expert-net" dir="ltr"></dd></div></dl><noscript><p>Customer total is 100 plus the service fee. Provider share is 100 minus commission.</p></noscript></section>}
+<section class="am-panel"><h3>Recent settings updates</h3>@if(Model.History.Count==0){<p>No settings changes yet</p>}@foreach(var record in Model.History){<p><span>@(record.Detail??"Settings updated")</span> · <time data-no-i18n datetime="@DateTime.SpecifyKind(record.CreatedAt,DateTimeKind.Utc).ToString("O")">@record.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</time></p>}</section>
+</aside></div>

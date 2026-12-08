@@ -1,0 +1,28 @@
+@model NEXUS_Masterpiece_Orange.Core.Entities.Spaces.Space
+@{
+    ViewData["Title"] = Model.Name;
+}
+<section class="content-heading">
+    <p class="eyebrow">@Model.City · @Model.Area</p>
+    <h1>@Model.Name</h1>
+    <p>@(Model.Description ?? "Workspace details and availability are managed through NEXUS.")</p>
+</section>
+<section class="space-card space-detail-card">
+    <div class="space-meta">
+        <strong>@Model.DailyPrice.ToString("0.00") JOD <span>/ day</span></strong>
+        @if (Model.HourlyPrice > 0)
+        {
+            <span>@Model.HourlyPrice.ToString("0.00") JOD / hour</span>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Address))
+    {
+        <p>@Model.Address</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.OpeningHours))
+    {
+        <p>Opening hours: @Model.OpeningHours</p>
+    }
+    <a class="button" asp-area="Payments" asp-controller="Bookings" asp-action="Create" asp-route-spaceId="@Model.Id">Request booking</a>
+</section>
+

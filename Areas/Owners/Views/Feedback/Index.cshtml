@@ -1,0 +1,69 @@
+@using System.Globalization
+@model OwnerFeedbackPage
+@{ Layout = "_Layout"; }
+@if (Model.LoadError is not null)
+{
+    <section class="mb-empty" role="alert"><svg class="i"><use href="#i-alert" /></svg><h2>Reviews unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>
+}
+
+else
+{
+    <section class="ef-intro"><div><span class="mb-eyebrow">YOUR GUESTS' PERSPECTIVE</span><h2>Make every workspace experience better.</h2><p>See what guests value about your spaces and where you can improve.</p></div><a class="btn btn-ghost" href="/Owners/Bookings?status=completed">View completed bookings</a></section>
+    <div class="ef-stats" aria-label="All-time review summary">
+        <section class="ef-stat"><span class="ef-stat-icon"><svg class="i" aria-hidden="true"><use href="#i-star" /></svg></span><div><p>Average rating</p><strong dir="ltr" data-no-i18n>@(Model.Average?.ToString("0.0", CultureInfo.InvariantCulture) ?? "—") <small>/ 5</small></strong><span>Verified reviews for your workspaces</span></div></section>
+        <section class="ef-stat"><span class="ef-stat-icon cyan"><svg class="i" aria-hidden="true"><use href="#i-chat" /></svg></span><div><p>Reviews received</p><strong data-no-i18n>@Model.AllCount</strong><span>All time</span></div></section>
+        <section class="ef-stat"><span class="ef-stat-icon mint"><svg class="i" aria-hidden="true"><use href="#i-trend" /></svg></span><div><p>5-star share</p><strong data-no-i18n>@(Model.AllCount == 0 ? "—" : Model.FiveStarShare + "%")</strong><span><b data-no-i18n>@Model.FiveStarCount</b> <span>five-star reviews</span></span></div></section>
+    </div>
+    <div class="ef-workspace">
+        <aside class="ef-summary">
+            <section class="ef-panel"><header><h2>Rating breakdown</h2><p>Reviews for the selected workspace, before rating and search filters.</p></header>
+                <div class="ef-distribution">
+                    @foreach (var row in Model.Distribution)
+                    {
+                        var percent = Model.AllCount == 0 ? 0 : 100m * row.Count / Model.AllCount;
+                        <a asp-action="Index" asp-route-rating="@row.Rating" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort" asp-route-spaceId="@Model.SpaceId" class="ef-rating-row" aria-current="@(Model.Rating == row.Rating ? "page" : null)">
+                            <span class="ef-rating-label"><b data-no-i18n>@row.Rating</b><svg class="i" aria-hidden="true"><use href="#i-star" /></svg><span class="sr">stars</span></span>
+                            <span class="ef-bar" aria-hidden="true"><i style="width:@percent.ToString("0.##", CultureInfo.InvariantCulture)%"></i></span><b data-no-i18n>@row.Count</b>
+                        </a>
+                    }
+                </div>
+                @if (Model.Rating.HasValue) { <a class="ef-clear" asp-action="Index" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort" asp-route-spaceId="@Model.SpaceId">Show all ratings</a> }
+            </section>
+            <section class="ef-panel ef-trust"><span class="ef-trust-icon"><svg class="i" aria-hidden="true"><use href="#i-shield" /></svg></span><h2>Guest feedback stays theirs.</h2><p>Reviews belong to guests with completed bookings. You can contact the guest privately, but cannot edit or delete their review.</p><a href="/Owners/Settings#contact-support">Need help with a review?</a></section>
+        </aside>
+        <section class="ef-results" aria-labelledby="efResultsTitle">
+            <header class="ef-results-heading"><div><h2 id="efResultsTitle">Your workspace reviews</h2><p role="status"><b data-no-i18n>@Model.Total</b> <span>reviews found</span></p></div>@if (Model.Filtered) { <a class="ef-clear" asp-action="Index">Clear filters</a> }</header>
+            <form class="ef-filters" asp-action="Index" method="get">
+                <div class="ef-field ef-search"><label for="efQuery">Search reviews</label><input id="efQuery" name="q" type="search" maxlength="80" value="@Model.Q" placeholder="Search by guest or review text" /></div>
+                <div class="ef-field"><label for="ofSpace">Workspace</label><select id="ofSpace" name="spaceId"><option value="">All my workspaces</option>@foreach (var space in Model.Spaces) { <option value="@space.Id" selected="@(Model.SpaceId == space.Id)" data-no-i18n>@space.Name</option> }</select></div>
+                <div class="ef-field"><label for="efRating">Rating</label><select id="efRating" name="rating"><option value="">All ratings</option>@for (var n = 5; n >= 1; n--) { <option value="@n" selected="@(Model.Rating == n)" data-no-i18n>@n ★</option> }</select></div>
+                <div class="ef-field"><label for="efSort">Sort by</label><select id="efSort" name="sort"><option value="newest" selected="@(Model.Sort == "newest")">Newest first</option><option value="oldest" selected="@(Model.Sort == "oldest")">Oldest first</option><option value="highest" selected="@(Model.Sort == "highest")">Highest rated</option><option value="lowest" selected="@(Model.Sort == "lowest")">Lowest rated</option></select></div>
+                <button type="submit" class="btn btn-primary"><svg class="i" aria-hidden="true"><use href="#i-search" /></svg><span>Apply</span></button>
+            </form>
+            @if (Model.Items.Count == 0)
+            {
+                <section class="mb-empty ef-empty"><svg class="i"><use href="#i-star" /></svg><h3>@(Model.Filtered ? "No reviews match these filters" : "Your first review is still ahead.")</h3><p>@(Model.Filtered ? "Try another rating or search term." : "Your workspace reviews will appear here after your first completed session is reviewed.")</p><a class="btn btn-ghost" href="/Owners/Bookings?status=completed">View completed bookings</a></section>
+            }
+            <div class="ef-review-list">
+                @foreach (var review in Model.Items)
+                {
+                    <article class="ef-review-card">
+                        <header><div class="ef-client"><span class="ef-avatar" aria-hidden="true" data-no-i18n>@review.Initial</span><div><h3 dir="auto" data-no-i18n>@review.Name</h3><span>Booking <b data-no-i18n>B-@review.BookingId</b></span></div></div><time class="ef-date" datetime="@review.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@review.CreatedAt.ToString("yyyy-MM-dd")</time></header>
+                        <p class="of-space-name" dir="auto" data-no-i18n>@review.SpaceName</p>
+                        <div class="ef-stars"><span aria-hidden="true" data-no-i18n>@(new string('★', review.Rating))<i>@(new string('☆', 5 - review.Rating))</i></span><b dir="ltr" data-no-i18n>@review.Rating / 5</b><span class="sr">Rating</span></div>
+                        @if (string.IsNullOrWhiteSpace(review.Comment)) { <p class="ef-rating-only">Rating only</p> } else { <p class="ef-comment ef-clamped" dir="auto" data-no-i18n>@review.Comment</p> }
+                        <footer><span class="ef-origin"><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>From a completed booking</span></span><a asp-action="Details" asp-route-id="@review.Id" data-ef-review>Read review <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></a></footer>
+                    </article>
+                }
+            </div>
+            @if (Model.Pages > 1)
+            {
+                <nav class="mb-pagination ef-pagination" aria-label="Review pages">
+                    @if (Model.Page > 1) { <a class="btn btn-ghost" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-rating="@Model.Rating" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort" asp-route-spaceId="@Model.SpaceId">Previous</a> }
+                    <span><span>Page</span> <b data-no-i18n>@Model.Page / @Model.Pages</b></span>
+                    @if (Model.Page < Model.Pages) { <a class="btn btn-ghost" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-rating="@Model.Rating" asp-route-q="@Model.Q" asp-route-sort="@Model.Sort" asp-route-spaceId="@Model.SpaceId">Next</a> }
+                </nav>
+            }
+        </section>
+    </div>
+}

@@ -1,0 +1,15 @@
+@model CompanyMeetingsPage
+<div data-cm-content>
+<h2>Schedule a meeting</h2><p class="cb-note">Choose a time, add an agenda and share an invitation with your team.</p>
+@if(Model.Error is not null){<p class="cb-alert" role="alert">@Model.Error</p>}
+<form method="post" asp-action="Create" data-cm-create>
+<input asp-for="Form.Token" type="hidden"/>
+<div asp-validation-summary="All" class="cb-alert cm-validation"></div>
+<div class="cb-field"><label asp-for="Form.Title">Meeting title</label><input asp-for="Form.Title" required minlength="3" maxlength="90" autocomplete="off"/></div>
+<div class="cm-form-grid"><div class="cb-field"><label asp-for="Form.Date">Date</label><input asp-for="Form.Date" type="date" required/></div><div class="cb-field"><label asp-for="Form.Time">Start time</label><input asp-for="Form.Time" type="time" step="60" required/></div><div class="cb-field"><label asp-for="Form.Duration">Duration</label><select asp-for="Form.Duration">@foreach(var d in new[]{15,30,45,60,90,120}){<option value="@d">@d minutes</option>}</select></div></div>
+<p class="cb-note">All times use Amman time. Schedule at least 5 minutes ahead and within 90 days.</p>
+<div class="cb-field"><label asp-for="Form.Agenda">Agenda (optional)</label><textarea asp-for="Form.Agenda" rows="3" maxlength="300"></textarea></div>
+<div class="cb-field"><label asp-for="Form.Attendees">Attendee emails (optional)</label><textarea asp-for="Form.Attendees" rows="3" maxlength="3200" aria-describedby="cmEmailHelp"></textarea><p id="cmEmailHelp" class="cb-note">Up to 20 addresses, separated by commas or new lines. Addresses are saved; invitations are not emailed automatically.</p></div>
+<p class="cb-note">Meetings open in Jitsi in a new tab. Share invitation links only with intended guests.</p>
+<button type="submit" class="btn btn-primary">Save meeting</button><p data-cm-feedback role="status"></p>
+</form><a asp-action="Index" class="cb-back" data-cm-back>Back to meetings</a></div>

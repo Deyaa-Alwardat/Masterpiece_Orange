@@ -1,0 +1,41 @@
+@model OwnerInventoryPage
+@{
+    var space = Model.Selected!;
+    var version = Convert.ToBase64String(space.RowVersion);
+    var photos = Model.Images.Where(i => i.Kind == "photo" && !i.IsCover).ToList();
+    var floor = Model.Images.FirstOrDefault(i => i.Kind == "floor");
+    var conflict = ViewData["InventoryConflict"] is true;
+}
+<section class="oi-panel os-step" data-step-panel="3" id="spaceImages" aria-labelledby="photosHeading">
+    <span class="oi-eyebrow">STEP 03</span><h3 id="photosHeading">Cover &amp; photos</h3>
+    <p class="oi-help">Choose the main cover first, then add optional photos. Images describe the real place; the 3D model is generated from the saved units.</p>
+    <partial name="_CoverImage" model="Model" />
+    <div class="os-media-card">
+        <header class="os-media-title"><div><h4>2. Extra workspace photos</h4><p>Optional gallery photos showing more views of the workspace.</p></div><span class="os-counter" dir="ltr" data-no-i18n>@photos.Count / 4</span></header>
+        <partial name="_SavedPhotos" model="Model" />
+        @if(photos.Count<4){
+            <form asp-action="UploadPhotos" method="post" enctype="multipart/form-data" class="os-media-form" data-inventory-submit data-media-form>
+                <input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/>
+                <label class="os-file-picker" for="workspacePhotos"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><strong>Choose workspace photos</strong><span>You can select multiple photos at once.</span><input name="Files" id="workspacePhotos" class="os-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple required data-max-files="@(4-photos.Count)"/></label>
+                <p class="oi-help">JPG, PNG or WebP. Maximum 3 MB per image.</p>
+                <div class="os-file-preview" data-file-preview data-photo-gallery aria-live="polite"></div><p class="os-file-error" data-file-error role="alert"></p>
+                <footer><button class="btn btn-secondary" type="button" data-clear-files hidden>Clear selection</button><button class="btn btn-primary" type="submit" disabled="@conflict">Save selected photos</button></footer>
+            </form>
+        }else{<p class="oi-notice success">All four extra photo slots are filled. Remove a photo to add another.</p>}
+    </div>
+    <details class="os-media-card os-optional-plan" open="@(floor is not null)"><summary>Optional: match positions to a floor plan</summary>
+        <p class="oi-help">A floor plan is a top-view drawing used only to position units manually. It is not a cover photo and does not create desks or rooms. You can skip it and use the count-based 3D layout.</p>
+        <header class="os-media-title"><div><h4>3. Floor plan</h4><p>Optional. A top-view image showing the workspace layout.</p></div><span class="os-counter">Optional</span></header>
+        @if(floor is not null){
+            <div class="os-floor-saved"><img src="@Url.Action("Image",new{id=floor.Id})" alt="Uploaded floor plan"/><div><p class="oi-help">Plan uploaded. Place the desks and rooms on it before submitting.</p>@if(Model.Units.Count>0){<a class="btn btn-secondary" href="/Owners/FloorPlan?space=@space.Id">Arrange units on this plan →</a>}else{<a class="link" href="/Owners/Inventory?space=@space.Id&step=2">Add desks &amp; rooms first</a>}<form asp-action="ChangeState" method="post" data-confirm="Remove this floor plan? Saved positions will be cleared; units and reservations are kept."><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="ImageId" value="@floor.Id" type="hidden"/><button class="link" name="Action" value="remove-image" disabled="@conflict">Remove floor plan</button></form></div></div>
+        }else{
+            <form asp-action="Upload" method="post" enctype="multipart/form-data" class="os-media-form" data-inventory-submit data-media-form>
+                <input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="Kind" value="floor" type="hidden"/>
+                <label class="os-file-picker os-file-plan" for="workspaceFloorPlan"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><strong>Choose a floor-plan image</strong><span>JPG, PNG or WebP, up to 3 MB.</span><input name="File" id="workspaceFloorPlan" class="os-file-input" type="file" accept="image/jpeg,image/png,image/webp" required data-max-files="1"/></label>
+                <div class="os-file-preview" data-file-preview data-photo-gallery aria-live="polite"></div><p class="os-file-error" data-file-error role="alert"></p>
+                <footer><button class="btn btn-secondary" type="button" data-clear-files hidden>Clear selection</button><button class="btn btn-secondary" type="submit" disabled="@conflict">Save floor plan</button></footer>
+            </form>
+            <p class="os-optional-note">No plan? Continue to review. Your units will use the automatic 3D arrangement.</p>
+        }
+    </details>
+</section>

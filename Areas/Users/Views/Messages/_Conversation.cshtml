@@ -1,0 +1,54 @@
+@model MemberMessagesPage
+@if (Model.Selected is not { } thread)
+{
+    <section class="mm-pane mm-empty-pane"><span class="mm-welcome-icon"><svg class="i" aria-hidden="true"><use href="#i-chat" /></svg></span><span class="mb-eyebrow">YOUR NEXUS INBOX</span><h2>Everything starts with a conversation.</h2><p>@(Model.PortalRole == "expert" ? "Select a conversation, or message a client from your sessions." : Model.PortalRole == "owner" ? "Select a conversation, or contact a guest from your workspace bookings." : "Select a conversation, or message a workspace owner or expert from your bookings.")</p><button class="btn btn-primary mm-new-button" type="button" data-mm-new hidden disabled="@(!Model.CanSend)">New conversation</button><a class="mm-text-link" href="@Model.MeetingsUrl">@(Model.PortalRole == "expert" ? "View my sessions" : "View my bookings")</a></section>
+}
+else
+{
+    <section id="mmThread" class="mm-pane" aria-label="Conversation" data-thread="@thread.Id" data-latest="@thread.LastMessageId" data-earlier="@Model.BrowsingEarlier.ToString().ToLowerInvariant()" data-writable="@Model.CanReply.ToString().ToLowerInvariant()">
+        <header class="mm-conversation-header">
+            <a asp-action="Index" class="mm-back" aria-label="Back to conversations"><svg class="i"><use href="#i-arrow-l" /></svg></a>
+            <span class="mm-avatar"><svg class="i" aria-hidden="true"><use href="@(thread.OtherRole == "expert" ? "#i-briefcase" : thread.OtherRole is "user" or "company" ? "#i-user" : "#i-building")" /></svg></span>
+            <div><h2 data-no-i18n>@thread.OtherName</h2><p data-no-i18n>@thread.Subject</p></div>
+            <a class="mm-refresh" asp-action="Index" asp-route-t="@thread.Id" aria-label="Refresh conversation"><svg class="i"><use href="#i-refresh" /></svg></a>
+        </header>
+        <div class="mm-conversation-context"><span>@(thread.OtherRole == "expert" ? "Expert" : thread.OtherRole == "admin" ? "Support" : thread.OtherRole == "user" || thread.OtherRole == "company" ? "Client" : "Space owner")</span>@if (thread.Workspace is not null) { <span data-no-i18n> · @thread.Workspace</span> }<span id="mmRefreshStatus" class="sr" role="status"></span></div>
+        <div id="mmMessageScroll" class="mm-message-scroll" tabindex="0" aria-label="Message history">
+            @if (Model.HasEarlier && Model.Messages.Count > 0) { <a class="mm-history-link" asp-action="Index" asp-route-t="@thread.Id" asp-route-before="@Model.Messages[0].Id">Earlier messages</a> }
+            @if (Model.BrowsingEarlier) { <a class="mm-history-link" asp-action="Index" asp-route-t="@thread.Id">Back to latest messages</a> }
+            <div id="mmMessageList">
+                @if (Model.Messages.Count == 0) { <p class="mm-no-messages">No messages yet. Say hello.</p> }
+                @foreach (var message in Model.Messages)
+                {
+                    <article class="mm-message @(message.SenderId == Model.UserId ? "mm-mine" : "")" data-message-id="@message.Id">
+                        <span class="mm-sender" data-no-i18n>@message.SenderName</span>
+                        <p dir="auto" data-no-i18n>@message.Body</p>
+                        <time class="mm-message-time" datetime="@message.SentAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@message.SentAt.ToString("yyyy-MM-dd HH:mm") UTC</time>
+                    </article>
+                }
+            </div>
+        </div>
+        @if (Model.Messages.Count > 0 && !Model.BrowsingEarlier)
+        {
+            <form class="mm-read-form" asp-action="Read" method="post"><input name="threadId" type="hidden" value="@thread.Id" /><input name="lastMessageId" type="hidden" value="@Model.Messages[^1].Id" /><noscript><button class="btn btn-ghost" type="submit">Mark as read</button></noscript></form>
+        }
+        @if (Model.BrowsingEarlier)
+        {
+            <div class="mm-composer"><a class="btn btn-primary" asp-action="Index" asp-route-t="@thread.Id">Back to latest messages</a></div>
+        }
+        else if (!Model.CanReply)
+        {
+            <div class="mm-composer"><p role="status">@Model.ReplyUnavailableReason</p>@if(!string.IsNullOrEmpty(Model.Draft)){<label for="mmUnsentDraft">Your unsent draft</label><textarea id="mmUnsentDraft" rows="3" readonly data-no-i18n-value>@Model.Draft</textarea><p>Copy your draft before leaving this conversation.</p>}</div>
+        }
+        else
+        {
+            <form id="mmSendForm" class="mm-composer" asp-action="Send" method="post" data-mm-submit>
+                <input name="ThreadId" type="hidden" value="@thread.Id" />
+                <input name="RequestId" type="hidden" value="@Model.SendRequestId" />
+                <label class="sr" for="mmBody">Message</label>
+                <textarea id="mmBody" name="Body" rows="2" maxlength="2000" required placeholder="Write a message…" data-no-i18n-value>@Model.Draft</textarea>
+                <div class="mm-composer-footer"><span><span>Plain text only</span> <b id="mmBodyCount" data-no-i18n>@Model.Draft.Length / 2000</b></span><button class="btn btn-primary" type="submit"><span>Send message</span><svg class="i" aria-hidden="true"><use href="#i-send" /></svg></button></div>
+            </form>
+        }
+    </section>
+}

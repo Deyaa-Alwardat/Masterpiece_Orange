@@ -1,0 +1,3 @@
+@model WorkspacePage
+@{ Layout = "_PublicLayout"; }
+<div class="wrap wx-page"><section class="wx-empty" role="alert"><span class="wx-icon"><svg class="i"><use href="#i-building" /></svg></span><h1>Workspace unavailable</h1><p>@Model.Error</p><a class="btn btn-primary" asp-action="Index">Browse spaces</a></section></div>

@@ -1,0 +1,35 @@
+@model IReadOnlyList<NEXUS_Masterpiece_Orange.Core.Entities.Shared.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    var zone = (TimeZoneInfo)ViewData["TimeZone"]!;
+}
+<section class="content-heading">
+    <p class="eyebrow">Your updates</p>
+    <h1>Notifications</h1>
+</section>
+@if (ViewData["BookingAlerts"] is false)
+{
+    <p>Booking and session alerts are hidden. <a href="/Users/Settings#preferences">Manage your notification settings</a></p>
+}
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><h2>You're all caught up</h2></div>
+}
+else
+{
+    @foreach (var item in Model)
+    {
+        <article class="space-card">
+            <p class="eyebrow">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.CreatedAt, DateTimeKind.Utc), zone).ToString("yyyy-MM-dd HH:mm") · @item.Type</p>
+            <h2>@item.Title</h2>
+            <p>@item.Body</p>
+            @if (!item.IsRead)
+            {
+                <form asp-area="Users" asp-controller="Notifications" asp-action="MarkRead" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button class="nav-button" type="submit">Mark as read</button>
+                </form>
+            }
+        </article>
+    }
+}

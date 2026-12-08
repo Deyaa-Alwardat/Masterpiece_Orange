@@ -1,0 +1,16 @@
+<svg id="Group_212235" data-name="Group 212235" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="58" height="58" viewBox="0 0 58 58">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="Rectangle_24668" data-name="Rectangle 24668" width="58" height="58" rx="12" transform="translate(0 0)" fill="none"/>
+    </clipPath>
+  </defs>
+  <g id="Orange_Money" data-name="Orange Money" transform="translate(0 0)">
+    <g id="Group_71191" data-name="Group 71191" clip-path="url(#clip-path)">
+      <rect id="Rectangle_61163" data-name="Rectangle 61163" width="58" height="58" rx="12" transform="translate(-0.199 -0.014)" fill="#ff7900"/>
+      <g id="Group_211464" data-name="Group 211464" transform="translate(6.321 17.393)">
+        <path id="Path_1" data-name="Path 1" d="M65.784,598.885H52.624a2.676,2.676,0,0,0,0,5.353h6.71l-10.8,10.82a2.674,2.674,0,0,0,3.778,3.785l10.8-10.82v6.722a2.672,2.672,0,1,0,5.344,0V601.561a2.674,2.674,0,0,0-2.672-2.677" transform="translate(-47.75 -596.679)" fill="#fff"/>
+        <path id="Path_2" data-name="Path 2" d="M108.885,614.11h13.159a2.677,2.677,0,0,0,0-5.353h-6.709l10.8-10.82a2.674,2.674,0,0,0-3.778-3.785l-10.8,10.82V598.25a2.672,2.672,0,1,0-5.344,0v13.183a2.674,2.674,0,0,0,2.672,2.677" transform="translate(-82.837 -593.368)" fill="#fff"/>
+      </g>
+    </g>
+  </g>
+</svg>

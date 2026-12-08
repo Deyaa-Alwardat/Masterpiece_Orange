@@ -1,0 +1,90 @@
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels
+@model ProfilePageViewModel
+@{
+    var owner = Model.PortalRole == "owner";
+    var admin = Model.PortalRole == "admin";
+    var area = admin ? "Admin" : owner ? "Owners" : "Users";
+    var profilePath = "/" + area + "/Profile";
+    var profile = Model.Profile;
+    var avatarUrl = profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area, v = Convert.ToBase64String(profile.RowVersion) }) : null;
+    var name = profile?.Name ?? User.Identity?.Name ?? "";
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => StringInfo.GetNextTextElement(part))).ToUpperInvariant();
+    var complete = profile is null ? 0 : new[] { profile.Name, profile.Email, profile.Phone, profile.City, profile.Bio, profile.HasAvatar ? "photo" : null }.Count(value => !string.IsNullOrWhiteSpace(value));
+}
+<div id="profileContent">
+    <noscript><h1>My profile</h1><p><a href="/Users/Account/Logout">Log out</a></p></noscript>
+    @if (Model.LoadError is not null)
+    {
+        <section class="profile-section profile-unavailable" role="alert"><h2>Profile temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="@profilePath">Try again</a></section>
+    }
+    else
+    {
+        @if (TempData["ProfileMessage"] is string message)
+        {
+            <div class="profile-notice success" id="profileNotice" role="status" tabindex="-1"><svg class="i"><use href="#i-check-c" /></svg><span>@message</span></div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="profile-notice error" id="profileNotice" role="alert" tabindex="-1"><div><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div>
+            @if (ViewData["ProfileConflict"] is true) { <a href="@profilePath" data-profile-reload>Reload the latest profile</a> }
+            </div></div>
+        }
+        <div class="user-profile-layout">
+            <aside class="profile-identity">
+                <div class="profile-cover"><span class="cover-orb cover-orb-a"></span><span class="cover-orb cover-orb-b"></span><span class="cover-label">YOUR NEXUS ACCOUNT</span></div>
+                <div class="identity-body">
+                    <div class="profile-photo-wrap">
+                        <div class="profile-photo" id="profilePhoto" data-initials="@initials" data-avatar="@avatarUrl">
+                            @if (avatarUrl is not null) { <img src="@avatarUrl" alt="Your profile photo" /> } else { <span>@initials</span> }
+                        </div>
+                        <label class="photo-edit" for="avatarUpload" title="Change profile photo" aria-label="Change profile photo"><svg class="i"><use href="#i-edit" /></svg></label>
+                    </div>
+                    <span class="profile-eyebrow">@(admin ? "ADMINISTRATOR PROFILE" : owner ? "SPACE OWNER PROFILE" : "MEMBER PROFILE")</span>
+                    <h2 data-no-i18n>@profile!.Name</h2><p class="identity-email" dir="ltr" data-no-i18n>@profile.Email</p>
+                    <div class="identity-tags"><span class="profile-tag"><svg class="i"><use href="#i-user" /></svg> <span>@(admin ? "Administrator" : owner ? "Space owner" : "Member")</span></span>
+                        @if (!string.IsNullOrWhiteSpace(profile.City)) { <span class="profile-tag profile-tag-soft">@profile.City</span> }
+                    </div>
+                    <p class="identity-since"><span>Member since</span> <time datetime="@profile.CreatedAt.ToString("yyyy-MM-dd")">@profile.CreatedAt.ToString("MMM yyyy", CultureInfo.InvariantCulture)</time></p>
+                    <div class="profile-photo-actions">
+                        <label class="link" for="avatarUpload">Change photo</label>
+                        <button class="link remove-photo" type="button" id="removePhoto" hidden="@(profile.HasAvatar ? null : "hidden")">Remove photo</button>
+                    </div>
+                    <input id="avatarUpload" class="profile-file" name="Edit.AvatarUpload" form="profileForm" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Profile photo" />
+                    <p class="photo-help">JPG, PNG or WebP. Up to 3 MB.</p><p class="photo-feedback" id="photoFeedback" role="status"></p>
+                    <span asp-validation-for="Edit.AvatarUpload" class="field-error"></span>
+                    <div class="profile-completion"><div><strong>Profile completeness</strong><span dir="ltr">@complete / 6</span></div>
+                        <progress max="6" value="@complete" aria-label="Profile completeness"></progress>
+                        <p>Add your details so your account feels like you.</p>
+                    </div>
+                    <p class="identity-note"><svg class="i"><use href="#i-shield" /></svg><span>@(admin ? "Personal details do not change your administrator permissions. Account access is managed separately." : owner ? "Manage your personal details here. Workspace names and public details are managed separately for each space." : "Your personal details are visible only to you and authorised NEXUS staff.")</span></p>
+                </div>
+            </aside>
+            <div class="profile-sections">
+                <section class="profile-section" id="personal-details" aria-labelledby="detailsHeading">
+                    <header class="profile-section-head"><span class="profile-section-icon"><svg class="i"><use href="#i-user" /></svg></span><div><h2 id="detailsHeading">Personal details</h2><p>Keep your information up to date.</p></div></header>
+                    <form id="profileForm" class="profile-form" asp-area="@area" asp-controller="Profile" asp-action="Update" method="post" enctype="multipart/form-data" novalidate>
+                        <input asp-for="Edit.RowVersion" type="hidden" />
+                        <input asp-for="Edit.RemoveAvatar" type="hidden" id="removeAvatar" />
+                        <div class="field"><label asp-for="Edit.Name">Full name <span class="required-mark">*</span></label><input asp-for="Edit.Name" id="profileName" autocomplete="name" maxlength="100" required /><span asp-validation-for="Edit.Name" class="field-error"></span></div>
+                        <div class="field profile-email-field"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" value="@profile.Email" readonly autocomplete="email" dir="ltr" /><small class="field-hint">Your email is linked to your sign-in.</small></div>
+                        <div class="field"><label asp-for="Edit.Phone">Phone number <span class="optional-label">Optional</span></label><input asp-for="Edit.Phone" type="tel" id="profilePhone" autocomplete="tel" maxlength="30" dir="ltr" placeholder="+962 7X XXX XXXX" /><span asp-validation-for="Edit.Phone" class="field-error"></span></div>
+                        <div class="field"><label asp-for="Edit.City">Governorate <span class="optional-label">Optional</span></label><select asp-for="Edit.City" autocomplete="address-level1"><option value="">Choose a governorate</option>@foreach (var city in UpdateProfileRequest.Governorates) { <option value="@city">@city</option> }</select><span asp-validation-for="Edit.City" class="field-error"></span></div>
+                        <div class="field field-wide"><label asp-for="Edit.Bio">About you <span class="optional-label">Optional</span></label><textarea asp-for="Edit.Bio" rows="4" maxlength="500" id="profileBio" placeholder="A short introduction about you and your work."></textarea><div class="field-meta"><span asp-validation-for="Edit.Bio" class="field-error"></span><small id="bioCount" dir="ltr">0 / 500</small></div></div>
+                        <footer class="profile-form-footer field-wide"><span class="save-state" id="saveState" role="status">No unsaved changes</span><div class="profile-save-actions"><button class="btn btn-ghost" type="reset" id="cancelProfile">Cancel</button><button class="btn btn-primary" id="saveProfile" type="submit" disabled="@(ViewData["ProfileConflict"] is true)"><svg class="i"><use href="#i-check" /></svg><span>Save changes</span></button></div></footer>
+                    </form>
+                </section>
+                <section class="profile-section" id="account-security" aria-labelledby="securityHeading">
+                    <header class="profile-section-head"><span class="profile-section-icon security-icon"><svg class="i"><use href="#i-shield" /></svg></span><div><h2 id="securityHeading">Password &amp; security</h2><p>A strong password keeps your account protected.</p></div></header>
+                    <form id="passwordForm" class="profile-form" asp-area="@area" asp-controller="Profile" asp-action="ChangePassword" method="post" novalidate>
+                        <div class="field field-wide"><label for="currentPassword">Current password</label><div class="password-input"><input id="currentPassword" name="Password.CurrentPassword" type="password" autocomplete="current-password" maxlength="128" required /><button type="button" class="password-toggle" data-password="currentPassword" aria-label="Show password" aria-pressed="false"><svg class="i"><use href="#i-eye" /></svg></button></div><span asp-validation-for="Password.CurrentPassword" class="field-error"></span></div>
+                        <div class="field"><label for="newPassword">New password</label><div class="password-input"><input id="newPassword" name="Password.NewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required /><button type="button" class="password-toggle" data-password="newPassword" aria-label="Show password" aria-pressed="false"><svg class="i"><use href="#i-eye" /></svg></button></div><span asp-validation-for="Password.NewPassword" class="field-error"></span></div>
+                        <div class="field"><label for="confirmPassword">Confirm new password</label><div class="password-input"><input id="confirmPassword" name="Password.ConfirmPassword" type="password" autocomplete="new-password" maxlength="128" required /><button type="button" class="password-toggle" data-password="confirmPassword" aria-label="Show password" aria-pressed="false"><svg class="i"><use href="#i-eye" /></svg></button></div><span asp-validation-for="Password.ConfirmPassword" class="field-error"></span></div>
+                        <div class="password-guidance field-wide"><svg class="i"><use href="#i-lock" /></svg><p>Use 8–128 characters with at least one letter and one number. Other sessions will be signed out after you change your password.</p></div>
+                        <footer class="profile-form-footer field-wide"><a class="link" href="/Users/Account/ForgotPassword?role=@Model.PortalRole">Forgot your password?</a><button class="btn btn-ghost" type="submit"><span>Update password</span></button></footer>
+                    </form>
+                </section>
+            </div>
+        </div>
+    }
+</div>

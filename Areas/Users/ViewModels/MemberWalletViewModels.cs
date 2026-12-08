@@ -1,0 +1,56 @@
+using System.ComponentModel.DataAnnotations;
+using NEXUS_Masterpiece_Orange.Core.Entities.Payments;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
+
+public sealed class StartTestPayment
+{
+    public Guid RequestId { get; set; } = Guid.NewGuid();
+    [Required, RegularExpression("^(card|orange_money|cliq)$")]
+    public string Provider { get; set; } = "card";
+    [Range(typeof(decimal), "1", "2000")]
+    public decimal Amount { get; set; } = 25m;
+    [Range(1, int.MaxValue)] public int? ReservationId { get; set; }
+    [RegularExpression("^(spaces|sessions)$")] public string Kind { get; set; } = "spaces";
+}
+
+public sealed class DemoPaymentDetails
+{
+    [Range(1, int.MaxValue)] public int Id { get; set; }
+    public Guid RequestId { get; set; } = Guid.NewGuid();
+    [StringLength(70)] public string? Cardholder { get; set; }
+    [StringLength(25)] public string? CardNumber { get; set; }
+    [StringLength(5)] public string? Expiry { get; set; }
+    [StringLength(4)] public string? Cvv { get; set; }
+    [StringLength(40)] public string? WalletNumber { get; set; }
+    [StringLength(8)] public string? DemoPin { get; set; }
+}
+public sealed class DemoPaymentCommand
+{
+    [Range(1, int.MaxValue)] public int Id { get; set; }
+    public Guid Nonce { get; set; }
+}
+public sealed class DemoPaymentCode
+{
+    [Range(1, int.MaxValue)] public int Id { get; set; }
+    public Guid Nonce { get; set; }
+    [Required, RegularExpression("^[0-9]{6}$")] public string Code { get; set; } = "";
+}
+public sealed record DemoVerificationView(Guid Nonce, string MaskedAccount, DateTime ExpiresAt, DateTime NextSendAt, int AttemptsRemaining, int ResendsRemaining, string Status, string? DemoCode);
+
+public sealed class MemberWalletPage : MemberBookingsPage
+{
+    public MemberWalletPage() { Title = "Wallet & payments"; Subtitle = "Your balance, payment history and test checkout."; }
+    public decimal Balance { get; set; }
+    public bool SimulationEnabled { get; set; }
+    public int Page { get; set; } = 1;
+    public bool HasNext { get; set; }
+    public List<WalletTransaction> Transactions { get; set; } = [];
+    public List<SimulatedPayment> Payments { get; set; } = [];
+    public StartTestPayment Form { get; set; } = new();
+    public SimulatedPayment? Payment { get; set; }
+    public DemoVerificationView? Verification { get; set; }
+    public string Purpose { get; set; } = "Add test funds to your wallet";
+    public static string ProviderName(string provider) => provider switch
+    { "card" => "Visa / Mastercard", "orange_money" => "Orange Money", "cliq" => "CliQ · JoPACC", _ => "Unavailable" };
+}

@@ -1,0 +1,86 @@
+using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using NEXUS_Masterpiece_Orange.Areas.Admin.Services;
+using NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Admin.Controllers;
+
+[Area("Admin"), Authorize(Roles = "admin"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class FinancialsController(AdminFinancialService finance, ILogger<FinancialsController> logger) : Controller
+{
+    private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
+    [HttpGet]
+    public async Task<IActionResult> Index(AdminFinancialQuery query, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return BadRequest();
+        try { return View(await finance.ListAsync(Actor, Stamp, query, ct)); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, string kind = "payouts", bool partial = false, CancellationToken ct = default)
+    {
+        if (id <= 0 || kind is not ("payouts" or "topups" or "invoices")) return BadRequest();
+        try { var page = await finance.DetailsAsync(Actor, Stamp, id, kind, ct); return page is null ? NotFound() : partial ? PartialView("_Details", page) : View(page); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex, partial); }
+    }
+    [HttpGet, EnableRateLimiting("admin-finance-export")]
+    public async Task<IActionResult> Export(AdminFinancialQuery query, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return BadRequest();
+        try
+        {
+            var rows = await finance.ExportAsync(Actor, Stamp, query, ct);
+            var headers = query.Tab == "revenue" ? new[] { "Reference", "Kind", "Name", "Date", "Status", "Gross JOD", "Platform JOD", "Provider JOD" } : new[] { "Reference", "Kind", "Name", "Role", "Status", "Amount", "Currency", "Transfer reference", "Date UTC", "Note" };
+            static string Cell(string value)
+            {
+                // CSV quoting alone does not prevent spreadsheet formula execution.
+                if (value.TrimStart() is { Length: > 0 } text && "=+-@".Contains(text[0])) value = "'" + value;
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            }
+            var csv = string.Join(",", headers.Select(Cell)) + "\r\n" + string.Join("\r\n", rows.Select(row => string.Join(",", row.Select(Cell))));
+            var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(csv)).ToArray();
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(bytes, "text/csv; charset=utf-8", "nexus-" + query.Tab + ".csv");
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (AdminOperationException ex) { return Failure(ex.Message, 422); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("admin-financials"), RequestSizeLimit(8192)]
+    public async Task<IActionResult> Review(ReviewAdminFinance form, bool partial = false, CancellationToken ct = default)
+    {
+        if (!ModelState.IsValid) return Failure("Choose a decision and enter a rejection reason of 5–200 characters when declining.", 422, partial);
+        try { var page = await finance.ReviewAsync(Actor, Stamp, form, ct); return partial ? PartialView("_Details", page) : View("Details", page); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (DbUpdateConcurrencyException) { return Failure("This financial record changed or the review expired. Reopen the latest details.", 409, partial); }
+        catch (ValidationException) { return Failure("Check the review note and decision before trying again.", 422, partial); }
+        catch (AdminOperationException ex) { return Failure(ex.Message, 422, partial); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex, partial); }
+    }
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("admin-financials"), RequestSizeLimit(8192)]
+    public async Task<IActionResult> Confirm(ConfirmAdminOperation form, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return BadRequest();
+        try { await finance.ConfirmAsync(Actor, Stamp, form.Token, ct); TempData["FinanceNotice"] = "The financial decision was saved and the account was notified in the platform."; return RedirectToAction(nameof(Index)); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (DbUpdateConcurrencyException) { return Failure("This financial record changed or the review expired. Reopen the latest details.", 409); }
+        catch (AdminOperationException ex) { return Failure(ex.Message, 422); }
+        catch (InvalidOperationException) { return Failure("The financial record is no longer eligible. Reopen its latest details.", 409); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    private IActionResult Failure(string message, int status, bool partial = false)
+    { Response.StatusCode = status; var page = new AdminFinancialPage { Error = message }; return partial ? PartialView("_Details", page) : View("Details", page); }
+    private IActionResult Unavailable(Exception ex, bool partial = false)
+    { logger.LogWarning(ex, "Financial review unavailable."); return Failure("Financial data is temporarily unavailable. Refresh the latest request before trying again.", 503, partial); }
+    private static bool DatabaseError(Exception ex) => ex is SqlException or DbUpdateException || ex.GetBaseException() is SqlException;
+}

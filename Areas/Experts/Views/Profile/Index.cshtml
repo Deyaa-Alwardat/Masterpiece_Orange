@@ -1,0 +1,74 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels
+@model ExpertProfilePage
+@{
+    Layout = null;
+    var photo = Model.Profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Experts", v = Convert.ToBase64String(Model.Profile.RowVersion) }) : null;
+    var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "expert", name = Model.Profile?.Name ?? User.Identity?.Name ?? "", email = Model.Profile?.Email ?? User.FindFirstValue(ClaimTypes.Email) ?? "", avatar = photo };
+    var initials = string.Concat(account.name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => StringInfo.GetNextTextElement(n))).ToUpperInvariant();
+}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<title>Expert profile | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" /><link rel="stylesheet" href="/css/expert-profile.css?v=20261204-expert-profile1" />
+</head><body data-root="/" data-page="expert-profile" data-portal="expert" data-server-page="expert-profile">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
+<div id="nx-portal"></div><div id="expertProfileContent">
+<noscript><h1>Expert profile</h1><a href="/Experts/Dashboard">Expert dashboard</a></noscript>
+@if(TempData["ExpertProfileMessage"] is string message){<div class="ep-notice success" role="status">@message</div>}
+@if(Model.LoadError is not null){<section class="panel card" role="alert"><h2>Profile temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="/Experts/Profile">Try again</a></section>}
+else if(Model.Status == "missing" || Model.Profile is null){<section class="panel card"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p><a class="btn btn-secondary" href="/pages/contact.html">Contact us</a></section>}
+else {
+ <div class="ep-layout"><aside class="ep-preview panel card" aria-labelledby="epPreviewTitle">
+  <div class="ep-cover"><span>YOUR EXPERT CARD</span></div><div class="ep-preview-body">
+  <div class="ep-avatar">@if(photo is not null){<img src="@photo" alt="" />}else{<span data-no-i18n>@initials</span>}</div>
+  <span class="ep-status">@(Model.Status == "approved" ? "Approved" : Model.Status == "pending" ? "Pending" : "Suspended")</span><h2 id="epPreviewTitle" data-no-i18n>@Model.Edit.Name</h2><p id="epPreviewHeadline" data-no-i18n>@Model.Edit.Title</p>
+  <strong class="ep-rate" id="epPreviewRate" data-no-i18n>@Model.Edit.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture) JOD</strong><span class="ep-muted">per one-hour session</span>
+  <p class="ep-help">Preview of your profile details. Changes go live after you save, subject to your approval status.</p>
+  <a class="ep-jump" href="#expert-personal">Personal details</a><a class="ep-jump" href="#expert-public">Public expert profile</a><a class="ep-jump" href="#expert-formats">Session types</a>
+  </div></aside>
+ <div class="ep-editor">
+  <div class="ep-notice" role="status">
+  @if(Model.Status == "approved"){<strong>Your profile is approved.</strong><p>Your public details update after saving. Approval status and ratings are managed by the platform.</p>}
+  else if(Model.Status == "pending"){<strong>Profile under review.</strong><p>Your changes are saved, but your profile appears publicly only after admin approval.</p>}
+  else if(Model.CanResubmit){<strong>Profile not approved.</strong><p>Correct your details and select the review request below to resubmit your application.</p>}
+  else {<strong>Your profile is currently suspended.</strong><p>You can correct your details, but only an administrator can restore your profile.</p>}
+  </div>
+  <form method="post" asp-action="Update" enctype="multipart/form-data" id="expertProfileForm">
+   <input asp-for="Edit.RowVersion" type="hidden" /><input asp-for="Edit.EditToken" type="hidden" />
+   <div asp-validation-summary="All" class="ep-validation" role="alert" tabindex="-1"></div>
+   @if(Model.CanResubmit){<div class="ep-notice"><label class="ep-check"><input asp-for="Edit.ResubmitForReview" /><span>Request another admin review when saving</span></label><p>Your profile stays hidden until an administrator approves it.</p></div>}
+   <section class="panel card ep-section" id="expert-personal"><header><span class="ep-icon"><svg class="i"><use href="#i-user" /></svg></span><div><h2>Personal details</h2><p>Your contact details and profile photo.</p></div></header>
+    <div class="ep-fields">
+     <div class="field"><label asp-for="Edit.Name">Display name</label><input asp-for="Edit.Name" required minlength="2" maxlength="100" autocomplete="name" /><span asp-validation-for="Edit.Name" class="ep-error"></span></div>
+     <div class="field"><label for="expertEmail">Email address</label><input id="expertEmail" value="@Model.Profile.Email" type="email" readonly autocomplete="email" /><small>Your email is linked to your sign-in.</small></div>
+     <div class="field"><label asp-for="Edit.Phone">Phone number</label><input asp-for="Edit.Phone" type="tel" maxlength="30" autocomplete="tel" /><span asp-validation-for="Edit.Phone" class="ep-error"></span></div>
+     <div class="field"><label asp-for="Edit.City">Governorate</label><select asp-for="Edit.City"><option value="">Choose a governorate</option>@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City" class="ep-error"></span></div>
+     <div class="field ep-full"><label asp-for="Edit.Bio">Personal introduction</label><textarea asp-for="Edit.Bio" maxlength="500" rows="3"></textarea><span asp-validation-for="Edit.Bio" class="ep-error"></span><small>Optional. Up to 500 characters.</small></div>
+     <div class="field ep-full"><label asp-for="Edit.AvatarUpload">Profile photo</label><input asp-for="Edit.AvatarUpload" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG or WebP. Up to 3 MB.</small><span asp-validation-for="Edit.AvatarUpload" class="ep-error"></span>@if(photo is not null){<label class="ep-check"><input asp-for="Edit.RemoveAvatar" /> <span>Remove current photo</span></label>}</div>
+    </div>
+   </section>
+   <section class="panel card ep-section" id="expert-public"><header><span class="ep-icon"><svg class="i"><use href="#i-briefcase" /></svg></span><div><h2>Public expert profile</h2><p>Help members understand your expertise.</p></div></header>
+    <div class="ep-fields">
+     <div class="field ep-full"><label asp-for="Edit.Title">Professional headline</label><input asp-for="Edit.Title" required minlength="3" maxlength="100" /><span asp-validation-for="Edit.Title" class="ep-error"></span></div>
+     <div class="field ep-full"><label asp-for="Edit.HourlyRate">Session rate (JOD)</label><input asp-for="Edit.HourlyRate" type="number" min="1" max="10000" step="0.01" required inputmode="decimal" /><small>Your base rate for a one-hour session. Platform fees are calculated separately.</small><span asp-validation-for="Edit.HourlyRate" class="ep-error"></span></div>
+     <div class="field ep-full"><label asp-for="Edit.SkillsText">Specialties</label><textarea asp-for="Edit.SkillsText" rows="2" required maxlength="1200" aria-describedby="epSkillsHelp"></textarea><small id="epSkillsHelp">Enter 1–20 specialties separated by commas. Each specialty can be up to 60 characters.</small><span asp-validation-for="Edit.SkillsText" class="ep-error"></span>
+      @if(Model.SuggestedSkills.Count>0){<div class="ep-skills" aria-label="Suggested specialties">@foreach(var skill in Model.SuggestedSkills){<button type="button" data-ep-skill="@skill" class="ep-skill" hidden>@skill</button>}</div>}
+     </div>
+     <div class="field ep-full"><label asp-for="Edit.Experience">About your experience</label><textarea asp-for="Edit.Experience" maxlength="1000" rows="5"></textarea><small>Describe your experience and how you can help. Up to 1000 characters.</small><span asp-validation-for="Edit.Experience" class="ep-error"></span></div>
+    </div>
+   </section>
+   <section class="panel card ep-section" id="expert-formats"><header><span class="ep-icon"><svg class="i"><use href="#i-calendar" /></svg></span><div><h2>Session types</h2><p>Session types come from your saved availability.</p></div></header>
+   @if(Model.Modes.Count==0){<p class="ep-muted">No session types yet. Set your availability to offer online or in-person sessions.</p>}
+   else {<div class="ep-skills">@foreach(var mode in Model.Modes){<span class="ep-status">@(mode=="online"?"Online":"In person")</span>}</div>}
+   <a class="btn btn-secondary" href="/pages/expert-calendar.html">Manage availability</a>
+   </section>
+   <footer class="ep-footer"><span class="ep-muted" id="epSaveStatus" role="status">Review your details before saving.</span><div><a class="btn btn-secondary" href="/Experts/Profile">Reload profile</a><button class="btn btn-primary" type="submit" id="epSave">Save expert profile</button></div></footer>
+  </form>
+ </div></div>
+}
+</div>
+<script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/expert-profile-sql.js?v=20261204-expert-profile1"></script>
+</body></html>

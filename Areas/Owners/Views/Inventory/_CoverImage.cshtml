@@ -1,0 +1,12 @@
+@model OwnerInventoryPage
+@{var space=Model.Selected!;var cover=Model.Images.FirstOrDefault(i=>i.IsCover);var conflict=ViewData["InventoryConflict"] is true;}
+<div class="os-media-card os-cover-section">
+    <header class="os-media-title"><div><h4>1. Cover image</h4><p>The main background at the top of the workspace details page. It is separate from the extra photo gallery.</p></div><span class="os-counter">Required</span></header>
+    @if(cover is not null){<div class="os-photo-grid os-cover-gallery" data-photo-gallery><figure class="os-photo-card"><button type="button" class="os-photo-open" data-photo-src="@Url.Action("Image",new{id=cover.Id})" data-photo-label="Cover image" data-photo-remove="removeCoverPhoto"><img src="@Url.Action("Image",new{id=cover.Id})" alt="Workspace cover image"/><span>View full photo ↗</span></button><figcaption><b>Current cover</b><form asp-action="ChangeState" method="post" data-confirm="Remove the cover? Choose another cover before submitting."><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@Convert.ToBase64String(space.RowVersion)" type="hidden"/><input name="ImageId" value="@cover.Id" type="hidden"/><button type="submit" name="Action" value="remove-image" id="removeCoverPhoto" class="btn btn-ghost os-photo-remove" disabled="@conflict">Remove photo</button></form></figcaption></figure></div>}
+    <form asp-action="Cover" method="post" enctype="multipart/form-data" class="os-media-form" data-inventory-submit data-media-form>
+        <input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@Convert.ToBase64String(space.RowVersion)" type="hidden"/><input name="Kind" value="photo" type="hidden"/>
+        <label class="os-file-picker" for="workspaceCover"><strong>@(cover is null?"Choose cover image":"Choose a replacement cover")</strong><span>JPG, PNG or WebP, up to 3 MB.</span><input id="workspaceCover" name="File" type="file" class="os-file-input" accept="image/jpeg,image/png,image/webp" data-max-files="1" required/></label>
+        <div class="os-file-preview" data-file-preview data-photo-gallery aria-live="polite"></div><p class="os-file-error" data-file-error role="alert"></p>
+        <footer><button type="button" class="btn btn-secondary" data-clear-files hidden>Clear selection</button><button type="submit" class="btn btn-primary" disabled="@conflict">@(cover is null?"Save cover image":"Replace cover image")</button></footer>
+    </form>
+</div>

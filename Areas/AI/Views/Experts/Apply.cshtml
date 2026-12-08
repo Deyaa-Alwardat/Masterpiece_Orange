@@ -1,0 +1,20 @@
+@model NEXUS_Masterpiece_Orange.Areas.AI.ViewModels.ExpertProfilePageViewModel
+@{
+    ViewData["Title"] = "Expert profile";
+}
+<section class="form-card">
+    <p class="eyebrow">Expert application</p>
+    <h1>Your expert profile</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Status))
+    {
+        <p>Profile status: <strong>@Model.Status</strong></p>
+    }
+    <form asp-area="AI" asp-controller="Experts" asp-action="Apply" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+        <label asp-for="Title">Specialty</label><input asp-for="Title" /><span asp-validation-for="Title" class="validation"></span>
+        <label asp-for="Bio">Short biography</label><textarea asp-for="Bio" rows="5"></textarea><span asp-validation-for="Bio" class="validation"></span>
+        <label asp-for="HourlyRate">Hourly rate in JOD</label><input asp-for="HourlyRate" type="number" min="1" step="0.01" /><span asp-validation-for="HourlyRate" class="validation"></span>
+        <label asp-for="SkillsText">Skills, separated by commas</label><input asp-for="SkillsText" placeholder="Planning, design, marketing" />
+        <button class="button full" type="submit">Save profile for review</button>
+    </form>
+</section>

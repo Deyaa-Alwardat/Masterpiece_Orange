@@ -1,0 +1,10 @@
+@using System.Security.Claims
+@using System.Text.Json
+@model NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels.AdminDashboardPage
+@{
+ Layout=null;
+ var account=new { id=User.FindFirstValue(ClaimTypes.NameIdentifier),role="admin",name=Model.Name,email="",avatar=(string?)null };
+}
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="dark light"/><meta name="robots" content="noindex"/><meta name="referrer" content="same-origin"/><title>Administration overview | NEXUS</title><link rel="icon" href="/assets/favicon.svg"/><link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1"/><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1"/><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1"/><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1"/><link rel="stylesheet" href="/css/admin-dashboard-sql.css?v=20261205-admin-dashboard1"/></head>
+<body data-root="/" data-page="admin-dashboard" data-portal="admin" data-server-page="admin-dashboard"><a class="ad-skip" href="#pg">Skip to content</a><script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script><div id="nx-portal"></div><div id="adminDashboardContent">@RenderBody()</div>
+<script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261205-admin-dashboard1"></script><script src="/js/admin-dashboard-sql.js?v=20261205-admin-dashboard1"></script></body></html>

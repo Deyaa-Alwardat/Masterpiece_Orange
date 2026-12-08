@@ -1,0 +1,9 @@
+@using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
+@model ProviderPayoutFlow
+<p class="ew-flow-note"><span>Available completed earnings</span>: <b dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Available) JOD</b>. <span>Minimum payout</span>: <b dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Minimum) JOD</b>.</p>
+@if (!Model.Approved) { <p class="ew-notice" role="status">Your expert profile must be approved before requesting a payout.</p><a class="btn btn-ghost" href="/Experts/Profile">Open my profile</a> }
+else if (!Model.CanRequest) { <p class="ew-notice" role="status">There are not enough available completed earnings to request a payout yet.</p> }
+else
+{
+    <form asp-action="Review" method="post" class="ew-draft" data-ew-review><input name="RequestId" type="hidden" value="@Model.Draft.RequestId"/><label for="ewAmount">Amount (JOD)</label><input id="ewAmount" name="Amount" type="number" min="@ProviderFinancialPage.Money(Model.Minimum)" max="@ProviderFinancialPage.Money(Math.Min(Model.Available,1000000m))" step="0.01" required inputmode="decimal" value="@(Model.Draft.Amount != 0 ? Model.Draft.Amount.ToString("0.00################", System.Globalization.CultureInfo.InvariantCulture) : "")" placeholder="0.00"/><label for="ewMethod">Payout method</label><select id="ewMethod" name="Method" required><option value="bank" selected="@(Model.Draft.Method == "bank")">Bank transfer</option><option value="cliq" selected="@(Model.Draft.Method == "cliq")">CliQ</option><option value="orange" selected="@(Model.Draft.Method == "orange")">Orange Money</option></select><p class="ew-flow-note">No bank details are needed for this educational simulation.</p><button class="btn btn-primary" type="submit">Review request <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></button></form>
+}

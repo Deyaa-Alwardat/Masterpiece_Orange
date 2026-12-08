@@ -1,0 +1,3 @@
+@model MemberBookingsPage
+@{ Layout = "_Layout"; }
+<section class="mb-empty" role="alert"><span class="mb-empty-icon"><svg class="i"><use href="#i-calendar" /></svg></span><h2>@(Context.Response.StatusCode == 404 || Context.Response.StatusCode == 400 ? "Reservation unavailable" : "Bookings temporarily unavailable")</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Back to My bookings</a></section>

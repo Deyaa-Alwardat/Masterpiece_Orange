@@ -1,0 +1,46 @@
+@model IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.BookingResponse>
+@{
+    ViewData["Title"] = "My bookings";
+}
+<section class="content-heading">
+    <p class="eyebrow">Your workspace visits</p>
+    <h1>My bookings</h1>
+</section>
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><h2>No bookings yet</h2><p>Choose a workspace to create your first booking.</p><a class="button" asp-area="Spaces" asp-controller="Spaces" asp-action="Index">Browse spaces</a></div>
+}
+else
+{
+    <section class="space-grid" aria-label="Your bookings">
+        @foreach (var booking in Model)
+        {
+            <article class="space-card">
+                <p class="eyebrow">Booking #@booking.Id · @booking.BookingDate.ToString("yyyy-MM-dd")</p>
+                <h2>@booking.Status</h2>
+                <p>Payment: @booking.PaymentStatus</p>
+                <div class="space-meta"><strong>@booking.TotalFee.ToString("0.00") JOD</strong><span>@booking.CancellationReason</span></div>
+                @if (booking.Status == "approved" && booking.PaymentStatus == "unpaid")
+                {
+                    <form asp-area="Payments" asp-controller="Bookings" asp-action="Pay" method="post">
+                        <input type="hidden" name="id" value="@booking.Id" />
+                        <label for="coupon-@booking.Id">Coupon code (optional)</label>
+                        <input id="coupon-@booking.Id" name="couponCode" maxlength="40" />
+                        <button class="button" type="submit">Pay from wallet</button>
+                    </form>
+                }
+                @if (booking.Status is "pending" or "approved" or "confirmed")
+                {
+                    <form asp-area="Payments" asp-controller="Bookings" asp-action="Cancel" method="post">
+                        <input type="hidden" name="id" value="@booking.Id" />
+                        <button class="nav-button" type="submit">Cancel booking</button>
+                    </form>
+                }
+            </article>
+        }
+    </section>
+}

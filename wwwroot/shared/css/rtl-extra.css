@@ -1,0 +1,13 @@
+/* Hand-written RTL touches that the generator can't infer. Loaded only in Arabic. */
+html[dir="rtl"] { --f-body: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", sans-serif; --f-head: var(--f-body); }
+body { letter-spacing: 0; }
+h1,h2,h3,h4,.eyebrow,.btn,.wordmark { letter-spacing: 0 !important; }
+.wordmark { direction: ltr; unicode-bidi: isolate; }
+input[type="email"], input[type="url"], input[type="tel"], input[type="number"], .ltr, [dir="ltr"] { direction: ltr; text-align: right; }
+.i-arrow, .arrow, svg.flip { transform: scaleX(-1); }
+.btn-block, .dashboard-actions .btn { white-space: normal; min-width: 0; text-align: center; line-height: 1.35; }
+.btn .i, .btn svg { flex-shrink: 0; }
+
+/* login scene: JS positions these with translate() from the physical top-left */
+html[dir="rtl"] .pt, html[dir="rtl"] .scene-tip { left: 0; right: auto; }
+html[dir="rtl"] .zc { left: 0; right: auto; }

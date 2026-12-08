@@ -1,0 +1,25 @@
+@using System.Globalization
+@model CompanySavedPage
+@{ Layout = "_Layout"; var s = Model.Saved; }
+@if (TempData["CompanySavedNotice"] is string notice) { <p class="cs-notice" role="status">@notice</p> }
+@if (TempData["CompanySavedError"] is string error) { <p class="cb-alert" role="alert">@error</p> }
+@if (Model.Error is not null) { <section class="cb-panel cb-empty"><h2>Saved items unavailable</h2><p role="alert">@Model.Error</p><a class="btn btn-primary" asp-action="Index">Try again</a></section> }
+else if (!Model.Account.CanBook) { <section class="cb-panel cb-empty"><h2>Company approval required</h2><p>Your company must be approved before the company shortlist is available.</p><a class="btn btn-primary" href="/Companies/Profile">Company profile</a></section> }
+else
+{
+    <section class="cs-intro"><div><span class="cb-eyebrow">YOUR PRIVATE SHORTLIST</span><h2>Good finds. Ready when you are.</h2><p>Keep the workspaces and experts you want to come back to.</p></div><a asp-action="Browse" asp-route-kind="@s.Kind" class="btn btn-primary" data-cs-open>Add to shortlist</a></section>
+    <div class="cs-summary"><span class="cs-summary-icon" aria-hidden="true">♡</span><p>Saved items belong to your account and are not shared with colleagues.</p><div><span>Workspaces</span> <b data-no-i18n>@s.SpaceCount</b><span>Experts</span> <b data-no-i18n>@s.ExpertCount</b></div></div>
+    <nav class="cs-tabs" aria-label="Saved item types"><a class="@(s.Kind == "spaces" ? "active" : "")" asp-action="Index" asp-route-kind="spaces"><span>Workspaces</span><b data-no-i18n>@s.SpaceCount</b></a><a class="@(s.Kind == "experts" ? "active" : "")" asp-action="Index" asp-route-kind="experts"><span>Experts</span><b data-no-i18n>@s.ExpertCount</b></a></nav>
+    <section class="cb-panel cs-filters"><form method="get" asp-action="Index" class="cb-filters"><input name="kind" type="hidden" value="@s.Kind"/><div class="cb-field"><label for="csSearch">Search saved items</label><input id="csSearch" name="q" type="search" value="@s.Q" maxlength="80" placeholder="Name, area or specialty"/></div><button type="submit" class="btn btn-primary">Search</button>@if(s.Q.Length > 0) { <a class="btn btn-ghost" asp-action="Index" asp-route-kind="@s.Kind">Clear search</a> }</form><p class="cb-note"><b data-no-i18n>@s.TotalCount</b> <span>saved items found</span> · <span>Newest saved first</span></p></section>
+    @if (s.Items.Count == 0) { <section class="cb-panel cb-empty"><span class="cs-empty" aria-hidden="true">♡</span><h2>@(s.Q.Length > 0 ? "No matching saved items" : "Your shortlist starts here.")</h2><p>Browse active workspaces and approved experts, then save your favourites here.</p><a class="btn btn-primary" asp-action="Browse" asp-route-kind="@s.Kind" data-cs-open>Add to shortlist</a></section> }
+    <div class="cs-grid">@foreach (var item in s.Items)
+    {
+        <article class="cb-panel cs-card"><header><span class="cs-card-icon" aria-hidden="true">@(s.Kind == "spaces" ? "▦" : "◇")</span><span class="cb-badge">@(item.Available ? "Active listing" : "Unavailable")</span></header>
+            @if (item.Available) { <h3 dir="auto" data-no-i18n>@item.Name</h3><p class="cs-context" dir="auto" data-no-i18n>@item.Context</p><div class="cs-price"><strong dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(item.Price)</strong><span>@(s.Kind == "spaces" ? "/ day" : "/ hour")</span></div><p class="cs-rating"><span aria-hidden="true">★</span> @if(item.Rating.HasValue) { <bdi data-no-i18n>@item.Rating.Value.ToString("0.0", CultureInfo.InvariantCulture) / 5</bdi> } else { <span>Not rated yet</span> }</p> }
+            else { <h3>@item.Name</h3><p class="cs-context">This listing is currently unavailable.</p><p class="cb-note">Its details are hidden. You can still remove it from your saved items.</p> }
+            <p class="cs-saved-date"><span>Saved · Amman time</span><bdi data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.SavedAt, DateTimeKind.Utc), NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</bdi></p>
+            <footer>@if (item.Available) { <a class="btn btn-primary" asp-action="Details" asp-route-kind="@s.Kind" asp-route-id="@item.Id" data-cs-open>View details</a> }<form method="post" asp-action="Remove" data-cs-remove><input type="hidden" name="kind" value="@s.Kind"/><input type="hidden" name="id" value="@item.Id"/><input type="hidden" name="q" value="@s.Q"/><input type="hidden" name="page" value="@s.Page"/><button type="submit" class="btn btn-ghost">Remove</button></form></footer>
+        </article>
+    }</div>
+    @if (Model.Pages > 1) { <nav class="cb-pagination" aria-label="Saved pages">@if(s.Page > 1) { <a class="btn btn-ghost" asp-action="Index" asp-route-kind="@s.Kind" asp-route-q="@s.Q" asp-route-page="@(s.Page - 1)">Previous</a> }<span dir="ltr" data-no-i18n>@s.Page / @Model.Pages</span>@if(s.HasNext) { <a class="btn btn-ghost" asp-action="Index" asp-route-kind="@s.Kind" asp-route-q="@s.Q" asp-route-page="@(s.Page + 1)">Next</a> }</nav> }
+}

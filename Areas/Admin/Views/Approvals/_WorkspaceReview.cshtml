@@ -1,0 +1,36 @@
+@using System.Globalization
+@using System.Text.Json
+@model AdminApprovalsPage
+@{
+    var data = Model.Workspace!;
+    var space = data.Listing;
+    var id = Model.Record!.Id;
+    string Money(decimal value) => value.ToString("0.00",CultureInfo.InvariantCulture)+" JOD";
+    var photos = data.Images.Where(i=>i.Kind=="photo"&&!i.IsCover).ToList();
+    var floor = data.Images.FirstOrDefault(i=>i.Kind=="floor");
+}
+<section class="aa-review-section" data-aa-workspace>
+    <header><span class="am-reference">WORKSPACE REVIEW</span><h3>Complete workspace details</h3><p class="am-note">Review the saved listing, its actual units and media before making a decision.</p></header>
+    @if(Model.Record.Status!="pending"){<p class="am-notice">These are current saved details. The previous decision is shown separately below.</p>}
+    <div class="aa-unit-summary">
+        <span><b data-no-i18n>@data.Units.Count(u=>u.UnitType=="desk")</b> <span>Desks</span></span>
+        <span><b data-no-i18n>@data.Units.Count(u=>u.UnitType=="private")</b> <span>Private rooms</span></span>
+        <span><b data-no-i18n>@data.Units.Count(u=>u.UnitType=="team")</b> <span>Meeting rooms</span></span>
+    </div>
+    <dl class="am-facts"><div><dt>Workspace</dt><dd data-no-i18n>@space.Name</dd></div><div><dt>Listing status</dt><dd>@AdminManagementPage.StatusLabel(space.Status)</dd></div><div><dt>Governorate / neighbourhood</dt><dd data-no-i18n>@space.City · @space.Area</dd></div><div><dt>Full address</dt><dd data-no-i18n>@(space.Address??"—")</dd></div><div><dt>Daily default price</dt><dd data-no-i18n>@Money(space.DailyPrice)</dd></div><div><dt>Hourly default price</dt><dd data-no-i18n>@Money(space.HourlyPrice)</dd></div><div><dt>Opening hours</dt><dd data-no-i18n>@(space.OpeningHours??"—")</dd></div><div><dt>Reservation approval</dt><dd>@(space.InstantApproval?"Automatic when available":"Owner reviews each request")</dd></div><div><dt>Owner phone</dt><dd data-no-i18n>@(data.Contact.Phone??"—")</dd></div><div><dt>Owner city</dt><dd data-no-i18n>@(data.Contact.City??"—")</dd></div></dl>
+    <details class="aa-group" open><summary>About the workspace</summary><div class="aa-group-body"><h4>Workspace description</h4><p class="aa-prose" dir="auto" data-no-i18n>@(space.Description??"—")</p>
+    <div class="aa-two-columns"><section><h4>Amenities</h4>@if(data.Amenities.Count>0){<div class="aa-chips">@foreach(var amenity in data.Amenities){<span data-no-i18n>@amenity</span>}</div>}else{<p class="am-note">No amenities selected.</p>}</section><section><h4>Additional services</h4>@if(data.Extras.Count>0){<ul class="aa-extras">@foreach(var extra in data.Extras){<li><span data-no-i18n>@extra.Name</span><b data-no-i18n>@Money(extra.Price)</b></li>}</ul><p class="am-note">Service prices apply once per booking. Zero means included.</p>}else{<p class="am-note">No additional services offered.</p>}</section></div>
+    </div></details>
+    <details class="aa-group"><summary>Photos &amp; cover</summary><div class="aa-group-body">
+    @if(data.Images.FirstOrDefault(i=>i.IsCover) is {} cover){<h4>Cover image</h4><button type="button" class="aa-photo aa-floor" data-aa-image="@Url.Action("WorkspaceImage",new{id,image=cover.Id})" data-aa-image-label="Cover image"><img src="@Url.Action("WorkspaceImage",new{id,image=cover.Id})" alt="Workspace cover image"/><span>View full photo</span></button>}
+    <h4>Workspace photos</h4>@if(photos.Count>0){<div class="aa-photo-grid">@for(var i=0;i<photos.Count;i++){var photo=photos[i];<button type="button" class="aa-photo" data-aa-image="@Url.Action("WorkspaceImage",new{id,image=photo.Id})" data-aa-image-label="@("Workspace photo "+(i+1))"><img src="@Url.Action("WorkspaceImage",new{id,image=photo.Id})" alt="@("Workspace photo "+(i+1))" loading="lazy"/><span>View full photo</span></button>}</div>}else{<p class="am-notice">No workspace photos uploaded.</p>}
+    </div></details>
+    <details class="aa-group"><summary>Floor plan &amp; 3D preview</summary><div class="aa-group-body">
+    <h4>Floor plan &amp; unit layout</h4>
+    @if(floor is not null){<button type="button" class="aa-photo aa-floor" data-aa-image="@Url.Action("WorkspaceImage",new{id,image=floor.Id})" data-aa-image-label="Floor plan"><img src="@Url.Action("WorkspaceImage",new{id,image=floor.Id})" alt="Floor plan" loading="lazy"/><span>View floor plan</span></button><p class="am-note">@if(data.Floor is not null){<span data-no-i18n>@data.Floor.Width × @data.Floor.Depth m</span>}else{<span>The uploaded floor plan has not been arranged yet.</span>}</p>}else{<p class="am-note">No floor-plan file. The listing uses the automatic unit arrangement.</p>}
+    @if(data.Units.Count>0){<script type="application/json" data-aa-visual>@Html.Raw(JsonSerializer.Serialize(data.Visual))</script><div class="aa-layout r3d-host" data-aa-layout></div><p class="am-note">Read-only arrangement of the saved units. This is not reservation availability.</p>}
+    </div></details>
+    <details class="aa-unit-details aa-group"><summary><span>All desks &amp; rooms</span> <b data-no-i18n>(@data.Units.Count)</b></summary>
+        @if(data.Units.Count>0){<div class="aa-table-scroll" tabindex="0" role="region" aria-label="Workspace units"><table class="aa-review-table"><thead><tr><th>Unit</th><th>Type / area</th><th>Capacity</th><th>Daily price</th><th>Hourly price</th><th>Booking access</th><th>Floor position</th></tr></thead><tbody>@foreach(var unit in data.Units){<tr><td><b data-no-i18n>@unit.Code</b><br/><span data-no-i18n>@unit.Name</span></td><td><span>@(unit.UnitType=="desk"?"Desk":unit.UnitType=="private"?"Private room":"Team room")</span><br/><small>@(unit.Zone??"No preference")</small></td><td data-no-i18n>@unit.Capacity</td><td data-no-i18n>@Money(unit.DailyPrice??space.DailyPrice)</td><td data-no-i18n>@Money(unit.HourlyPrice??space.HourlyPrice)</td><td>@(unit.IsBlocked?"Blocked":"Bookable")</td><td>@if(unit.PlanX.HasValue&&unit.PlanY.HasValue){<span data-no-i18n>@((unit.PlanX.Value*100).ToString("0.##"))%, @((unit.PlanY.Value*100).ToString("0.##"))%</span>}else{<span>@(floor is null?"Automatic layout":"Not placed")</span>}</td></tr>}</tbody></table></div><p class="am-note">Unit prices above include any override; empty overrides use the workspace default.</p>}else{<p class="am-notice">No desks or rooms added.</p>}
+    </details>
+</section>

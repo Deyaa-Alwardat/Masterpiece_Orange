@@ -1,0 +1,31 @@
+@model MemberMessagesPage
+@if (Model.OpenStart && Model.Error is not null) { <p class="mm-status" role="alert">@Model.Error</p> }
+@if (!Model.CanSend)
+{
+    <p role="status">Your expert profile must be approved before sending messages. Your history is still available to read.</p>
+}
+else if (Model.Contacts.Count == 0)
+{
+    <div class="mm-no-contacts"><svg class="i"><use href="#i-calendar" /></svg><h3>@(Model.PortalRole == "expert" ? "Your clients appear here after a session request." : Model.PortalRole == "owner" ? "Your guests appear here after a workspace booking." : "Your contacts come from your bookings.")</h3><p>@(Model.PortalRole == "expert" ? "Clients from your assigned sessions will appear here once your expert profile is approved." : Model.PortalRole == "owner" ? "Guests who book your workspaces will appear here. You can follow up even when a listing is paused or a booking is cancelled." : "Book a workspace or expert session first. Its owner or expert will then appear here.")</p><a class="btn btn-primary" href="@Model.MeetingsUrl">@(Model.PortalRole == "expert" ? "View my sessions" : "View my bookings")</a></div>
+}
+else
+{
+    <form id="mmStartForm" asp-action="Start" method="post" class="mm-start-form" data-mm-submit>
+        <input name="RequestId" type="hidden" value="@Model.StartForm.RequestId" />
+        <p>@(Model.PortalRole == "expert" ? "Choose a client connected to one of your sessions." : Model.PortalRole == "owner" ? "Choose a guest connected to one of your workspaces." : "Choose someone connected to your workspace booking or expert session.")</p>
+        <p class="mm-start-note">Existing conversations with this contact are continued automatically.</p>
+        <label for="mmContact">Contact</label>
+        <select id="mmContact" name="Contact" required>
+            <option value="">@(Model.PortalRole == "expert" ? "Choose a session client" : Model.PortalRole == "owner" ? "Choose a workspace guest" : "Choose a booking contact")</option>
+            @foreach (var contact in Model.Contacts)
+            {
+                <option value="@contact.Key" selected="@(contact.Key == Model.StartForm.Contact)" data-no-i18n>@contact.Name — @contact.Context</option>
+            }
+        </select>
+        <label for="mmSubject">Subject</label>
+        <input id="mmSubject" name="Subject" minlength="3" maxlength="150" required value="@Model.StartForm.Subject" placeholder="What would you like to discuss?" />
+        <label for="mmFirstBody">Message</label>
+        <textarea id="mmFirstBody" name="Body" rows="4" maxlength="2000" required placeholder="Write your first message…">@Model.StartForm.Body</textarea>
+        <div class="mm-start-actions"><button class="btn btn-ghost" type="button" data-mm-close>Cancel</button><button class="btn btn-primary" type="submit"><span>Start conversation</span><svg class="i" aria-hidden="true"><use href="#i-send" /></svg></button></div>
+    </form>
+}

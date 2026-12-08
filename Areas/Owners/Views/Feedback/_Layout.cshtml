@@ -1,0 +1,45 @@
+@using System.Security.Claims
+@using System.Text.Json
+@model OwnerFeedbackPage
+@{
+    Layout = null;
+    var p = Model.Profile;
+    var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "owner",
+        name = p?.Name ?? User.Identity?.Name ?? "", email = p?.Email ?? "",
+        avatar = p?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Owners", v = Convert.ToBase64String(p.RowVersion) }) : null };
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="same-origin" />
+    <title>Guest reviews | NEXUS</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/components/portal.css?v=20261204-ui1" />
+    <link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" />
+    <link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
+    <link rel="stylesheet" href="/css/expert-feedback-sql.css?v=20261204-owner-feedback1" />
+</head>
+<body data-root="/" data-page="owner-feedback" data-portal="owner" data-server-page="owner-feedback">
+    <a class="ef-skip" href="#pg">Skip to content</a>
+    <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
+    <div id="nx-portal"></div>
+    <div id="expertFeedbackContent">@RenderBody()</div>
+    <dialog id="expertFeedbackDialog" class="ef-dialog" aria-labelledby="efDialogTitle">
+        <header><h2 id="efDialogTitle">Review details</h2><button class="icon-btn" type="button" data-ef-close aria-label="Close review">×</button></header>
+        <div id="efDialogBody" class="ef-dialog-body" aria-live="polite"></div>
+    </dialog>
+    <script src="/shared/js/paths.js?v=20261207-platform2"></script>
+    <script src="/shared/js/auth.js?v=20261204-expert-profile1"></script>
+    <script src="/shared/js/ui.js?v=20261208-inbox1"></script>
+    <script src="/shared/js/format.js?v=20261109"></script>
+    <script src="/shared/components/portal-shell.js?v=20261204-ui1"></script>
+    <script src="/js/expert-feedback-sql.js?v=20261204-owner-feedback1"></script>
+</body>
+</html>

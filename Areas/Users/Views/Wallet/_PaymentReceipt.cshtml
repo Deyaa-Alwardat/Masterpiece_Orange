@@ -1,0 +1,23 @@
+@model MemberWalletPage
+@{
+    var payment = Model.Payment!;
+    var purpose = payment.BookingId.HasValue ? "Workspace reservation B-" + payment.BookingId
+        : payment.ConsultationId.HasValue ? "Expert session S-" + payment.ConsultationId : "Wallet top-up";
+}
+<section class="mw-receipt" data-payment-receipt>
+    <div class="mw-receipt-brand"><partial name="_PaymentBrand" model="payment.Provider" /><strong>@MemberWalletPage.ProviderName(payment.Provider)</strong></div>
+    <span class="mw-test-badge">SIMULATION ONLY · No real money</span>
+    <div class="mw-receipt-amount" data-no-i18n>@MemberBookingItem.Money(payment.Amount) <small>JOD</small></div>
+    <dl class="mw-summary">
+        <div><dt>Reference</dt><dd data-no-i18n>TEST-@payment.Id</dd></div>
+        <div><dt>Status</dt><dd><span class="mb-badge @(payment.Status == "succeeded" ? "mint" : "muted")">@payment.Status</span></dd></div>
+        <div><dt>Purpose</dt><dd>@purpose</dd></div>
+        @if (Model.Verification is not null) { <div><dt>Demo account</dt><dd data-no-i18n>@Model.Verification.MaskedAccount</dd></div> }
+        <div><dt>Created</dt><dd><time class="mb-timestamp" datetime="@payment.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@payment.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</time></dd></div>
+        @if (payment.CompletedAt is DateTime completed)
+        {
+            <div><dt>Completed</dt><dd><time class="mb-timestamp" datetime="@completed.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@completed.ToString("yyyy-MM-dd HH:mm") UTC</time></dd></div>
+        }
+    </dl>
+    <p class="mb-footnote">Educational test record. No money was transferred. Not a tax invoice.</p>
+</section>

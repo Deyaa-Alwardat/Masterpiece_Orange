@@ -1,0 +1,18 @@
+@model NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels.SaveSpaceRequest
+<section class="form-card">
+    <p class="eyebrow">Workspace listing</p>
+    <h1>@ViewData["Title"]</h1>
+    <form asp-area="Spaces" asp-controller="Spaces" asp-action="@ViewData["FormAction"]" method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <label asp-for="Name">Name</label><input asp-for="Name" /><span asp-validation-for="Name" class="validation"></span>
+        <label asp-for="Area">Area</label><input asp-for="Area" /><span asp-validation-for="Area" class="validation"></span>
+        <label asp-for="City">City</label><input asp-for="City" /><span asp-validation-for="City" class="validation"></span>
+        <label asp-for="DailyPrice">Daily price (JOD)</label><input asp-for="DailyPrice" type="number" min="0" step="0.01" />
+        <label asp-for="HourlyPrice">Hourly price (JOD)</label><input asp-for="HourlyPrice" type="number" min="0" step="0.01" />
+        <label asp-for="Address">Address</label><input asp-for="Address" />
+        <label asp-for="OpeningHours">Opening hours</label><input asp-for="OpeningHours" />
+        <label asp-for="Description">Description</label><textarea asp-for="Description" rows="4"></textarea>
+        <label class="check-row"><input asp-for="InstantApproval" /> Allow instant booking after approval</label>
+        <button class="button full" type="submit">Save and submit for review</button>
+    </form>
+</section>

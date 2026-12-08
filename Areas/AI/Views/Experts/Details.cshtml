@@ -1,0 +1,37 @@
+@model NEXUS_Masterpiece_Orange.Areas.AI.ViewModels.ExpertDetailsPageViewModel
+@{
+    ViewData["Title"] = Model.Expert.Name;
+}
+<section class="content-heading">
+    <p class="eyebrow">Expert profile · @Model.Expert.City</p>
+    <h1>@Model.Expert.Name</h1>
+    <h2>@Model.Expert.Title</h2>
+    <p>@Model.Expert.Bio</p>
+    <p>@string.Join(" · ", Model.Expert.Skills)</p>
+    <p><strong>@Model.Expert.HourlyRate.ToString("0.00") JOD / hour</strong> · @(Model.Expert.RatingAvg?.ToString("0.0") ?? "New") ★</p>
+</section>
+<section class="content-heading">
+    <h2>Available online times</h2>
+    @if (Model.Slots.Count == 0)
+    {
+        <p>No upcoming times are listed for this week.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var slot in Model.Slots)
+            {
+                <li>@slot.Date.ToString("yyyy-MM-dd") · @slot.Time.ToString("HH:mm")</li>
+            }
+        </ul>
+    }
+</section>
+
+@if (User.IsInRole("user") || User.IsInRole("company")) {
+ <form action="@(User.IsInRole("company") ? "/Companies/Saved/Save" : "/Users/Saved/Save")" method="post" style="margin:24px 0">
+ @Html.AntiForgeryToken()
+ <input name="kind" type="hidden" value="experts" />
+ <input name="id" type="hidden" value="@Model.Expert.Id" />
+ <button class="btn btn-secondary" type="submit">Save to favorites</button>
+ </form>
+}

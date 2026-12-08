@@ -1,0 +1,50 @@
+/* MVC wallet: ordinary protected forms; no browser balance or payout storage. */
+document.addEventListener('DOMContentLoaded', () => {
+ const NX = window.NX, t = value => NX.i18n.t(value);
+ const owner = document.body.dataset.serverPage === 'owner-financials';
+ const page = NX.Portal.init({role:owner?'owner':'expert',page:owner?'owner-financials':'expert-wallet',title:owner?'Financials & payouts':'Earnings wallet',sub:owner?'Your workspace earnings and payout history, clearly organized.':'Your completed earnings, upcoming sessions and payout history.'});
+ const content = document.getElementById('expertWalletContent');
+ if (!page || !content) return;
+ page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('expert-wallet-mounted');
+ const dialog = document.getElementById('expertWalletDialog'), body = document.getElementById('ewDialogBody'), title = document.getElementById('ewDialogTitle');
+ let opener = null, request = null, generation = 0, submitting = false;
+ function enhance(root = document) {
+  root.querySelectorAll('.ew-date').forEach(e => { const value = new Date(e.dateTime); if (!Number.isNaN(value.getTime())) e.textContent = new Intl.DateTimeFormat(NX.i18n.rtl ? 'ar-JO-u-nu-latn' : 'en-GB',{timeZone:'Asia/Amman',day:'numeric',month:'short',year:'numeric'}).format(value); });
+  NX.i18n.walk?.(root === document ? document.body : root);
+ }
+ enhance();
+ if (!dialog || typeof dialog.showModal !== 'function') return;
+ const open = (link, heading) => { opener = link; title.textContent = t(heading); dialog.showModal(); document.body.classList.add('ew-modal-open'); };
+ dialog.querySelector('[data-ew-close]').addEventListener('click', () => { if (!submitting) dialog.close(); });
+ dialog.addEventListener('cancel', event => { if (submitting) event.preventDefault(); });
+ dialog.addEventListener('close', () => { generation++; request?.abort(); request=null; body.replaceChildren(); body.removeAttribute('aria-busy'); document.body.classList.remove('ew-modal-open'); opener?.focus({preventScroll:true}); });
+ dialog.addEventListener('click', event => { const r=dialog.getBoundingClientRect(); if (!submitting && event.target===dialog && (event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)) dialog.close(); });
+ document.addEventListener('click', async event => {
+  const back = event.target.closest('[data-ew-back]');
+  if (back) { const flow=back.closest('[data-ew-flow]'), edit=flow?.querySelector('[data-ew-edit]'); if (!edit) return; event.preventDefault(); const heading=document.createElement('h3'); heading.textContent=t('Request a payout'); const badge=flow.querySelector('.ew-simulation')?.cloneNode(true); const draft=edit.content.cloneNode(true); flow.replaceChildren(...(badge?[badge]:[]),heading,draft); enhance(flow); flow.querySelector('input[type=number]')?.focus(); return; }
+  const link=event.target.closest('[data-ew-request],[data-ew-details]');
+  if (!link || event.button!==0 || event.ctrlKey||event.metaKey||event.shiftKey||event.altKey || dialog.open) return;
+  const url=new URL(link.href); if (url.origin!==location.origin) return;
+  if (link.matches('[data-ew-request]')) { const template=document.getElementById('ewRequestTemplate'); if (!template) return; event.preventDefault(); body.replaceChildren(template.content.cloneNode(true)); open(link,'Request payout'); enhance(body); return; }
+  if (!/^\/(?:Experts\/Wallet|Owners\/Financials)\/Details(?:\/[1-9]\d*)?$/.test(url.pathname)) return;
+  event.preventDefault(); const current=++generation; request=new AbortController(); const active=request, timer=setTimeout(()=>active.abort(),10000);
+  const loading=document.createElement('p'); loading.textContent=t('Loading payout details…'); body.replaceChildren(loading); body.setAttribute('aria-busy','true'); open(link,'Payout details');
+  try { url.searchParams.set('partial','true'); const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:active.signal}); if(!response.ok)throw new Error(); const html=new DOMParser().parseFromString(await response.text(),'text/html'), receipt=html.querySelector('[data-ew-receipt]'); if(!receipt)throw new Error(); if(current===generation&&dialog.open){body.replaceChildren(receipt);enhance(body);} }
+  catch { if(current===generation&&dialog.open){const message=document.createElement('p');message.setAttribute('role','alert');message.textContent=t('Payout details could not be loaded. Open the page to try again.');const fallback=document.createElement('a');fallback.href=link.href;fallback.className='btn btn-primary';fallback.textContent=t('Open payout page');body.replaceChildren(message,fallback);} }
+  finally { clearTimeout(timer); if(current===generation){request=null;body.removeAttribute('aria-busy');} }
+ });
+ document.addEventListener('submit', async event => {
+  const form=event.target;
+  if(form.matches('[data-ew-confirm]')) { if(submitting){event.preventDefault();return;}submitting=true;form.setAttribute('aria-busy','true');form.querySelector('button[type=submit]').disabled=true;return; }
+  if(!form.matches('[data-ew-review]')||!form.closest('#ewDialogBody'))return;
+  event.preventDefault();if(submitting||!form.reportValidity())return;
+  const payload=new FormData(form),controls=Array.from(form.querySelectorAll('input:not([type=hidden]),select,button'));
+  const disabled=controls.map(control=>control.disabled);
+  submitting=true;controls.forEach(control=>control.disabled=true);form.setAttribute('aria-busy','true');
+  request=new AbortController();const active=request,timer=setTimeout(()=>active.abort(),15000),current=generation;
+  try { const response=await fetch(form.action,{method:'POST',body:payload,credentials:'same-origin',cache:'no-store',signal:active.signal,headers:{'X-Nexus-Partial':'payout'}});if(!response.ok&&response.status!==422)throw new Error();const html=new DOMParser().parseFromString(await response.text(),'text/html'),flow=html.querySelector('[data-ew-flow]');if(!flow)throw new Error();if(current===generation&&dialog.open){body.replaceChildren(flow);enhance(body);body.querySelector('h3')?.setAttribute('tabindex','-1');body.querySelector('h3')?.focus();} }
+  catch { if(current===generation&&dialog.open){let error=form.querySelector('[role=alert]');if(!error){error=document.createElement('p');error.className='ew-notice error';error.setAttribute('role','alert');form.prepend(error);}error.textContent=t('The review could not be loaded. Your amount is still here; try again.');} }
+  finally {clearTimeout(timer);submitting=false;request=null;controls.forEach((control,index)=>control.disabled=disabled[index]);form.removeAttribute('aria-busy');}
+ });
+ window.addEventListener('pageshow', event => {if(event.persisted)location.reload();});
+});

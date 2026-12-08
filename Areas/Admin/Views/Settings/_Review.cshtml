@@ -1,0 +1,6 @@
+@model PlatformSettingsPage
+<section data-as-record>
+@if(Model.Error is not null){<div role="alert" class="am-notice am-error"><h2>Settings not saved</h2><p>@Model.Error</p></div>}
+else{<span class="am-eyebrow">REVIEW BEFORE APPLYING</span><h3>@PlatformSettingCatalog.Label(Model.Group)</h3><p>Only the changes below will be saved. Existing prices and awarded points are not recalculated.</p><div class="as-changes">@foreach(var change in Model.Changes){<article><h4>@change.Label</h4><div><span>Current</span><b dir="ltr" data-no-i18n="@(change.Toggle?null:"true")">@(change.Toggle?(change.Before=="true"?"On":change.Before=="false"?"Off":change.Before):change.Before)</b></div><div><span>After confirmation</span><strong dir="ltr" data-no-i18n="@(change.Toggle?null:"true")">@(change.Toggle?(change.After=="true"?"On":"Off"):change.After)</strong></div></article>}</div><p class="am-note">This confirmation expires in five minutes. Changed records require a new review.</p><form method="post" asp-action="Confirm" class="as-confirm"><input type="hidden" name="Token" value="@Model.ConfirmToken"/><button type="submit" class="btn btn-primary">Confirm settings changes</button></form>}
+<a asp-action="Index" asp-route-group="@Model.Group" class="am-back">Back to platform settings</a>
+</section>

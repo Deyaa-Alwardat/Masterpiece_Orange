@@ -1,0 +1,22 @@
+@model MemberReviewsPage
+@{Layout="_Layout";}
+@if(TempData["ReviewNotice"] is string notice){<p class="mb-notice success" role="status">@notice</p>}
+@if(Model.LoadError is not null){<section class="mb-empty" role="alert"><h2>Reviews unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>}
+else{
+ <section class="mr-intro"><div><span class="mb-eyebrow">YOUR EXPERIENCE MATTERS</span><h2>Help someone find their next great workday.</h2><p>Review a finished booking or session. Your feedback helps others choose.</p></div><a class="btn btn-ghost" href="/Users/Bookings">My bookings</a></section>
+ @if(Model.Error is not null){<p class="mb-notice error" role="alert">@Model.Error</p>}
+ <section class="mr-ready"><div><h2>Ready to review</h2><p>Only finished, paid reservations without a review appear here.</p></div><button class="btn btn-primary" type="button" id="reviewOpen" hidden>Write a review</button></section>
+ @if(Model.Targets.Count==0){<p class="mr-note">No reservations awaiting your review. Your completed paid bookings will appear here.</p>}
+ <h2 class="mr-heading">Your published reviews</h2>
+ @if(Model.Reviews.Count==0){<section class="mb-empty"><svg class="i"><use href="#i-star" /></svg><h2>Your story starts here.</h2><p>After your first completed reservation, share what worked well and what could be better.</p></section>}
+ <div class="mr-grid">@foreach(var review in Model.Reviews){<article class="mr-card"><header><span class="mb-badge">@(review.Kind=="spaces"?"Workspace":"Expert session")</span><time class="mr-time" datetime="@review.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@review.CreatedAt.ToString("yyyy-MM-dd")</time></header><h3 data-no-i18n>@review.Name</h3><p class="mr-rating" data-no-i18n>@(new string('★',review.Rating)) <span>@review.Rating / 5</span></p>@if(review.Comment is not null){<p class="mr-comment" dir="auto" data-no-i18n>@review.Comment</p>}else{<p class="mr-comment">Rating only</p>}<a class="mr-link" href="/Users/Bookings/Details?id=@review.TargetId&kind=@review.Kind">View reservation</a></article>}</div>
+ @if(Model.Page>1||Model.HasNext){<nav class="mb-pagination">@if(Model.Page>1){<a asp-route-page="@(Model.Page-1)">Previous</a>}<span data-no-i18n>@Model.Page</span>@if(Model.HasNext){<a asp-route-page="@(Model.Page+1)">Next</a>}</nav>}
+ <div id="reviewFormHost"><section class="mr-editor" aria-labelledby="reviewFormTitle"><div class="mr-editor-head"><h2 id="reviewFormTitle">Write a review</h2><button type="button" class="btn btn-ghost" id="reviewClose" hidden aria-label="Close review">×</button></div>
+ @if(Model.Targets.Count==0){<p>No reservations awaiting your review. Your completed paid bookings will appear here.</p>}else{
+ <form asp-action="Create" method="post" id="reviewForm"><label for="reviewTarget">Reservation</label><select id="reviewTarget" required><option value="">Choose a completed reservation</option>@foreach(var t in Model.Targets){<option value="@t.Key" data-no-i18n selected="@(t.Key==(Model.Form.BookingId.HasValue?"spaces:"+Model.Form.BookingId:"sessions:"+Model.Form.ConsultationId))">@t.Name · @t.Reference</option>}</select>
+ <input id="reviewBooking" name="BookingId" disabled type="hidden" value="@Model.Form.BookingId" /><input id="reviewSession" name="ConsultationId" disabled type="hidden" value="@Model.Form.ConsultationId" />
+ <noscript><p>Enter the B-number or S-number of the reservation above in exactly one field.</p><input name="BookingId" type="number" min="1" aria-label="Booking number"/><input name="ConsultationId" type="number" min="1" aria-label="Session number"/></noscript>
+ <fieldset><legend>Your rating</legend><div class="mr-stars">@for(byte i=1;i<=5;i++){<label><input name="Rating" type="radio" value="@i" checked="@(i==Model.Form.Rating)" required/><span data-no-i18n>@i ★</span></label>}</div></fieldset>
+ <label for="reviewComment">Your experience (optional)</label><textarea id="reviewComment" name="Comment" maxlength="1000" rows="5">@Model.Form.Comment</textarea><p class="mr-note">Your review is public. Avoid sharing personal or payment information.</p><button type="submit" class="btn btn-primary"><span>Publish review</span></button></form>}
+ </section></div>
+}

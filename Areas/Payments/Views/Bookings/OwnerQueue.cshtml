@@ -1,0 +1,32 @@
+@model IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.BookingResponse>
+@{
+    ViewData["Title"] = "Booking requests";
+}
+<section class="content-heading">
+    <p class="eyebrow">Workspace management</p>
+    <h1>Booking requests</h1>
+</section>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><h2>No requests waiting</h2><p>New workspace booking requests will appear here.</p></div>
+}
+else
+{
+    <section class="space-grid" aria-label="Booking requests">
+        @foreach (var booking in Model)
+        {
+            <article class="space-card">
+                <p class="eyebrow">Booking #@booking.Id · @booking.BookingDate.ToString("yyyy-MM-dd")</p>
+                <h2>@booking.TotalFee.ToString("0.00") JOD</h2>
+                <form asp-area="Payments" asp-controller="Bookings" asp-action="Approve" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@booking.Id" />
+                    <button class="button" type="submit">Approve</button>
+                </form>
+                <form asp-area="Payments" asp-controller="Bookings" asp-action="Decline" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@booking.Id" />
+                    <button class="nav-button" type="submit">Decline</button>
+                </form>
+            </article>
+        }
+    </section>
+}

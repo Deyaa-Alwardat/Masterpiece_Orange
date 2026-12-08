@@ -1,0 +1,4 @@
+@using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
+@model ProviderFinancialPage
+@{ Layout = "~/Views/Shared/ProviderFinancials/_Layout.cshtml"; }
+<a class="ew-text-link ew-back" asp-action="Index" asp-route-tab="payouts">Back to payout history</a><section class="ew-standalone"><partial name="~/Views/Shared/ProviderFinancials/_Details.cshtml" model="Model" /></section>

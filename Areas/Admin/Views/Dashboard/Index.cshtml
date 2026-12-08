@@ -1,0 +1,27 @@
+@model NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels.AdminDashboardPage
+@{ Layout = "_Layout"; var overview = Model.Overview; }
+@if (Model.LoadError is not null || overview is null)
+{
+    <section class="ad-panel ad-empty" role="alert"><h2>Overview unavailable</h2><p>@Model.LoadError</p><a asp-action="Index" class="btn btn-primary">Try again</a></section>
+}
+else
+{
+    <section class="ad-hero ad-panel"><div><span class="ad-eyebrow">NEXUS ADMINISTRATION</span><h2>One clear view of your platform.</h2><p>Review activity, follow up on requests and keep the platform moving.</p><span class="ad-refreshed"><span>Snapshot updated</span> <time datetime="@Model.LoadedAt.ToString("O")">@Model.LoadedAt.ToString("yyyy-MM-dd HH:mm") UTC</time></span></div><a asp-action="Index" class="btn btn-ghost">Refresh overview</a></section>
+    <section class="ad-stats" aria-label="Platform totals">
+        <article class="ad-panel"><span>Paid volume</span><strong data-no-i18n>@overview.Gmv.ToString("N2",System.Globalization.CultureInfo.InvariantCulture) <small>JOD</small></strong><p>Recognized payments after cancellation adjustments.</p></article>
+        <article class="ad-panel"><span>Platform revenue</span><strong data-no-i18n>@overview.Revenue.ToString("N2",System.Globalization.CultureInfo.InvariantCulture) <small>JOD</small></strong><p>Platform share of recognized payments.</p></article>
+        <article class="ad-panel"><span>Workspace bookings</span><strong data-no-i18n>@overview.Bookings</strong><p>All recorded booking statuses.</p></article>
+        <article class="ad-panel"><span>Expert sessions</span><strong data-no-i18n>@overview.Consultations</strong><p>All recorded session statuses.</p></article>
+    </section>
+    <div class="ad-grid"><div class="ad-stack">
+        <section class="ad-panel"><h2>Needs your attention</h2><p>Open a queue to review the details before making a decision.</p><div class="ad-queues">
+            <a href="/pages/admin-approvals.html"><span><b>Approval requests</b><small>Workspaces, experts and companies</small></span><strong data-no-i18n>@overview.PendingApprovals</strong><span aria-hidden="true">↗</span></a>
+            <a href="/pages/admin-financials.html"><span><b>Payout requests</b><small>Provider withdrawals awaiting review</small></span><strong data-no-i18n>@overview.PendingPayouts</strong><span aria-hidden="true">↗</span></a>
+            <a href="/pages/admin-settings.html#support"><span><b>Open support tickets</b><small>Account and platform questions</small></span><strong data-no-i18n>@overview.OpenSupport</strong><span aria-hidden="true">↗</span></a>
+        </div></section>
+        <section class="ad-panel"><h2>Booking activity</h2><p>Counts reflect stored statuses, including unpaid and cancelled records.</p><div class="ad-status-grid"><div><h3>Workspaces</h3>@if(overview.BookingsByStatus.Count==0){<p>No bookings recorded yet.</p>}@foreach(var status in overview.BookingsByStatus.OrderBy(s=>s.Key)){<div class="ad-status"><span>@status.Key</span><strong data-no-i18n>@status.Value</strong></div>}</div><div><h3>Expert sessions</h3>@if(overview.ConsultationsByStatus.Count==0){<p>No sessions recorded yet.</p>}@foreach(var status in overview.ConsultationsByStatus.OrderBy(s=>s.Key)){<div class="ad-status"><span>@status.Key</span><strong data-no-i18n>@status.Value</strong></div>}</div></div></section>
+    </div><aside class="ad-stack">
+        <section class="ad-panel"><h2>Platform community</h2><dl class="ad-facts"><div><dt>Members</dt><dd data-no-i18n>@overview.Members</dd></div><div><dt>Space owners</dt><dd data-no-i18n>@overview.Owners</dd></div><div><dt>Expert profiles</dt><dd data-no-i18n>@overview.Experts</dd></div><div><dt>Companies</dt><dd data-no-i18n>@overview.Companies</dd></div><div><dt>Active workspaces</dt><dd data-no-i18n>@overview.Spaces</dd></div></dl><p>Profile totals may include accounts awaiting approval.</p></section>
+        <section class="ad-panel"><h2>Recent administration activity</h2>@if(overview.Audit.Count==0){<p>No administration activity has been recorded.</p>}else{<ol class="ad-audit">@foreach(var entry in overview.Audit){<li><b data-no-i18n>@entry.Action</b><time datetime="@DateTime.SpecifyKind(entry.CreatedAt,DateTimeKind.Utc).ToString("O")">@entry.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</time></li>}</ol>}<p>Sensitive record details are excluded from this overview.</p></section>
+    </aside></div>
+}

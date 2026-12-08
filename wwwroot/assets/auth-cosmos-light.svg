@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="lightSpace" cx="50%" cy="44%" r="85%">
+      <stop stop-color="#fbfcff"/>
+      <stop offset=".55" stop-color="#eef0fb"/>
+      <stop offset="1" stop-color="#dfe4f7"/>
+    </radialGradient>
+    <radialGradient id="lightViolet">
+      <stop stop-color="#8c78ed" stop-opacity=".22"/>
+      <stop offset=".58" stop-color="#a99bf0" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#a99bf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lightCyan">
+      <stop stop-color="#53cadf" stop-opacity=".2"/>
+      <stop offset=".6" stop-color="#75d2e5" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#75d2e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lightGlass" cx="30%" cy="23%" r="79%">
+      <stop stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".018" stop-color="#effdff" stop-opacity=".99"/>
+      <stop offset=".06" stop-color="#9eeeff" stop-opacity=".94"/>
+      <stop offset=".2" stop-color="#92baf0" stop-opacity=".82"/>
+      <stop offset=".38" stop-color="#6b7dca" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#4a579d" stop-opacity=".91"/>
+      <stop offset=".68" stop-color="#6265b1" stop-opacity=".96"/>
+      <stop offset=".78" stop-color="#9984e5" stop-opacity=".98"/>
+      <stop offset=".84" stop-color="#51cfe4" stop-opacity=".99"/>
+      <stop offset=".91" stop-color="#7779d2" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#6a78bd" stop-opacity=".96"/>
+    </radialGradient>
+    <linearGradient id="lightRim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff" stop-opacity=".98"/>
+      <stop offset=".2" stop-color="#7ed8eb" stop-opacity=".86"/>
+      <stop offset=".5" stop-color="#7586d8" stop-opacity=".52"/>
+      <stop offset=".78" stop-color="#a18beb" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#55d3e4" stop-opacity=".9"/>
+    </linearGradient>
+    <filter id="lightGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="lightBlur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="38"/></filter>
+    <g id="lightPlanet">
+      <circle r="1" fill="url(#lightGlass)" stroke="url(#lightRim)" stroke-width=".019"/>
+      <path d="M-.76-.22C-.67-.72-.2-.97.28-.91" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".019" stroke-linecap="round"/>
+      <path d="M.72-.16C.88.12.73.57.48.74" fill="none" stroke="#9deaff" stroke-opacity=".82" stroke-width=".015" stroke-linecap="round"/>
+      <ellipse cx="-.37" cy="-.48" rx=".2" ry=".052" fill="#fff" opacity=".8" transform="rotate(-35 -.37 -.48)"/>
+      <ellipse cx="-.32" cy="-.43" rx=".12" ry=".025" fill="#fff" opacity=".9" transform="rotate(-35 -.32 -.43)"/>
+      <path d="M.18.78C.45.72.68.52.77.28" fill="none" stroke="#d5caff" stroke-opacity=".86" stroke-width=".02" stroke-linecap="round"/>
+    </g>
+    <g id="lightSpark"><circle r="5" fill="#836cef" opacity=".14" filter="url(#lightGlow)"/><circle r="1.7" fill="#6177c6" opacity=".75"/></g>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#lightSpace)"/>
+  <ellipse cx="1610" cy="175" rx="600" ry="400" fill="url(#lightViolet)" filter="url(#lightBlur)"/>
+  <ellipse cx="240" cy="920" rx="570" ry="400" fill="url(#lightViolet)" filter="url(#lightBlur)"/>
+  <ellipse cx="1030" cy="830" rx="540" ry="320" fill="url(#lightCyan)" filter="url(#lightBlur)"/>
+  <g fill="#65739f" opacity=".5">
+    <circle cx="102" cy="183" r="1.5"/><circle cx="198" cy="512" r="1"/><circle cx="362" cy="152" r="1.2"/><circle cx="520" cy="826" r="1.4"/>
+    <circle cx="688" cy="250" r="1.3"/><circle cx="875" cy="118" r="1"/><circle cx="1010" cy="739" r="1.5"/><circle cx="1214" cy="131" r="1"/>
+    <circle cx="1360" cy="605" r="1.4"/><circle cx="1488" cy="811" r="1"/><circle cx="1666" cy="503" r="1.4"/><circle cx="1818" cy="364" r="1"/>
+    <circle cx="1741" cy="91" r="1.2"/><circle cx="129" cy="742" r="1"/><circle cx="934" cy="930" r="1.1"/><circle cx="1535" cy="952" r="1.2"/>
+  </g>
+  <g opacity=".78"><use href="#lightSpark" x="280" y="250"/><use href="#lightSpark" x="1230" y="390"/><use href="#lightSpark" x="1690" y="710"/><use href="#lightSpark" x="610" y="946"/></g>
+  <g opacity=".98">
+    <g transform="translate(755 -18) scale(94)"><use href="#lightPlanet"/></g>
+    <g transform="translate(1832 247) scale(88)"><use href="#lightPlanet"/></g>
+    <g transform="translate(1043 594) scale(78)"><use href="#lightPlanet"/></g>
+    <g transform="translate(36 1052) scale(145)"><use href="#lightPlanet"/></g>
+    <g transform="translate(135 820) scale(24)"><use href="#lightPlanet"/></g>
+  </g>
+</svg>

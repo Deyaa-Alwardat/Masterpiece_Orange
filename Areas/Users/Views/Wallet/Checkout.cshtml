@@ -1,0 +1,146 @@
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@model MemberWalletPage
+@{
+    Layout = "_Layout";
+    var payment = Model.Payment!;
+    var pending = payment.Status == "pending";
+    var succeeded = payment.Status == "succeeded";
+    var hasReservation = payment.BookingId.HasValue || payment.ConsultationId.HasValue;
+    var purpose = payment.BookingId.HasValue ? "Workspace reservation B-" + payment.BookingId
+        : payment.ConsultationId.HasValue ? "Expert session S-" + payment.ConsultationId : "Wallet top-up";
+    var resultTitle = payment.Status switch
+    {
+        "succeeded" => "Payment successful",
+        "failed" => "Payment declined",
+        "cancelled" => "Payment cancelled",
+        _ => "Checkout expired"
+    };
+}
+
+<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>
+@if (pending)
+{
+    var v = Model.Verification;
+    var checking = v is not null;
+    <ol class="dpay-steps" aria-label="Checkout progress"><li>01 · Method</li><li aria-current="@(!checking ? "step" : null)">02 · Details</li><li aria-current="@(checking ? "step" : null)">03 · Verification</li><li>04 · Result</li></ol>
+    <div class="dpay-grid">
+    <section class="dpay-panel">
+        <span class="mw-test-badge">DEMO CHECKOUT · No real money</span>
+        @if (!checking)
+        {
+            <h2>Enter demo payment details</h2>
+            <p>Use the supplied demo accounts only. Real card numbers and wallet PINs are not accepted.</p>
+            <div class="dpay-demo">
+                <strong>Try a demo account</strong>
+                <div class="dpay-actions">
+                @if (payment.Provider == "card")
+                {
+                    <button type="button" class="btn btn-secondary" data-demo-fill="visa">Visa · 4242</button>
+                    <button type="button" class="btn btn-secondary" data-demo-fill="mastercard">Mastercard · 4444</button>
+                    <button type="button" class="dpay-link" data-demo-fill="declined">Try a declined card</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary" data-demo-fill="@payment.Provider">Fill demo account</button>
+                    <button type="button" class="dpay-link" data-demo-fill="wallet-declined">Try a declined payment</button>
+                }
+                </div>
+                <small>These buttons fill fictional details. No external payment provider is contacted.</small>
+            </div>
+            <form asp-action="Details" method="post" class="dpay-form" data-demo-provider="@payment.Provider" autocomplete="off">
+                <input type="hidden" name="Id" value="@payment.Id" />
+                <input type="hidden" name="RequestId" value="@Guid.NewGuid()" />
+                @if (payment.Provider == "card")
+                {
+                    <label for="demoHolder">Demo cardholder name</label><input id="demoHolder" name="Cardholder" maxlength="70" required placeholder="NEXUS Demo" autocomplete="off" />
+                    <label for="demoNumber">Demo card number</label><input id="demoNumber" name="CardNumber" inputmode="numeric" maxlength="19" required placeholder="4242 4242 4242 4242" autocomplete="off" dir="ltr" />
+                    <div class="dpay-fields"><div><label for="demoExpiry">Expiry · MM/YY</label><input id="demoExpiry" name="Expiry" inputmode="numeric" maxlength="5" pattern="[0-9]{2}/[0-9]{2}" required placeholder="12/34" autocomplete="off" dir="ltr" /></div><div><label for="demoCvv">Demo security code</label><input id="demoCvv" name="Cvv" type="password" inputmode="numeric" maxlength="3" pattern="123" required placeholder="123" autocomplete="off" /><small>Use 123 only. Never enter a real CVV.</small></div></div>
+                }
+                else
+                {
+                    <label for="demoWallet">@(payment.Provider == "cliq" ? "Demo CliQ alias" : "Demo wallet number")</label>
+                    <input id="demoWallet" name="WalletNumber" maxlength="40" required placeholder="@(payment.Provider == "cliq" ? "nexus.demo" : "0770000000")" autocomplete="off" dir="ltr" />
+                    <label for="demoPin">Demo approval code</label><input id="demoPin" name="DemoPin" type="password" inputmode="numeric" maxlength="4" pattern="1234" required placeholder="1234" autocomplete="off" />
+                    <small>Use 1234 only. This is a local demo code, never your bank or wallet PIN.</small>
+                }
+                <p class="dpay-error" role="alert" hidden></p>
+                <button type="submit" class="btn btn-primary">Continue to verification →</button>
+            </form>
+        }
+        else
+        {
+            var expired = v!.ExpiresAt <= DateTime.UtcNow;
+            <h2>Verify your demo payment</h2>
+            <p>Enter the six-digit demo code for <strong data-no-i18n>@v.MaskedAccount</strong>.</p>
+            <div class="dpay-demo"><strong>Local verification simulation</strong><p>No SMS or email is sent. Reveal the demo code below to complete this educational checkout.</p>
+            @if (v.DemoCode is not null)
+            {
+                <details><summary>Show demo verification code</summary><div class="dpay-code"><code data-no-i18n data-demo-code>@v.DemoCode</code><button type="button" class="btn btn-secondary" data-use-demo-code>Use this code</button></div></details>
+            }
+            </div>
+            <form asp-action="Verify" method="post" class="dpay-form" autocomplete="off">
+                <input type="hidden" name="Id" value="@payment.Id" /><input type="hidden" name="Nonce" value="@v.Nonce" />
+                <label for="demoCode">Verification code</label><input id="demoCode" class="dpay-otp" name="Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off" dir="ltr" aria-describedby="codeHelp" />
+                <small id="codeHelp"><span data-code-countdown="@(v.ExpiresAt.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "Z")">@(expired ? "Code expired. Request another code." : "Code valid for up to 2 minutes.")</span> · @v.AttemptsRemaining attempts remaining</small>
+                <button type="submit" class="btn btn-primary" data-verify-button disabled="@(expired || v.Status != "active")">Verify &amp; pay @MemberBookingItem.Money(payment.Amount) JOD</button>
+            </form>
+            <div class="dpay-actions dpay-secondary">
+                <form asp-action="Resend" method="post" class="dpay-form"><input type="hidden" name="Id" value="@payment.Id" /><input type="hidden" name="Nonce" value="@v.Nonce" /><button type="submit" class="btn btn-secondary" data-resend-at="@(v.NextSendAt.ToString("yyyy-MM-ddTHH:mm:ss.fff") + "Z")" data-resends="@v.ResendsRemaining" disabled="@(v.ResendsRemaining == 0 || v.NextSendAt > DateTime.UtcNow)">Request another code</button><small>@v.ResendsRemaining resends remaining</small></form>
+                <form asp-action="ChangeDetails" method="post" class="dpay-form"><input type="hidden" name="Id" value="@payment.Id" /><input type="hidden" name="Nonce" value="@v.Nonce" /><button type="submit" class="dpay-link">Change payment details</button></form>
+            </div>
+            <p class="dpay-footnote">Changing details invalidates the previous code. Attempt and resend limits still apply.</p>
+        }
+    </section>
+    <aside class="dpay-panel dpay-summary">
+        <span class="mb-eyebrow">ORDER SUMMARY</span><h2>@purpose</h2>
+        <div class="mw-checkout-brand"><partial name="_PaymentBrand" model="payment.Provider" /><strong>@MemberWalletPage.ProviderName(payment.Provider)</strong></div>
+        <dl class="mw-summary"><div><dt>Reference</dt><dd data-no-i18n>TEST-@payment.Id</dd></div><div class="mw-summary-total"><dt>Total</dt><dd data-no-i18n>@MemberBookingItem.Money(payment.Amount) <small>JOD</small></dd></div></dl>
+        <p>Only masked account details are saved. No card number, CVV or wallet approval code is stored.</p>
+        <form asp-action="Cancel" method="post" class="dpay-form"><input type="hidden" name="Id" value="@payment.Id" /><button type="submit" class="dpay-link">Cancel checkout</button></form>
+        <small>Checkout expires after 10 minutes. Verification is simulated and does not authenticate a real bank account.</small>
+    </aside>
+    </div>
+}
+else
+{
+    <section class="mw-status-card @(succeeded ? "mw-status-paid" : "mw-status-unpaid")" aria-labelledby="paymentResultTitle">
+        <div class="mw-status-heading">
+            <span class="mw-status-symbol" aria-hidden="true"><svg class="i"><use href="@(succeeded ? "#i-check-c" : "#i-alert")" /></svg></span>
+            <span class="mw-test-badge">SIMULATION ONLY · No real money</span>
+            <h2 id="paymentResultTitle">@resultTitle</h2>
+            <p>@(succeeded
+                ? hasReservation ? "Your reservation was paid and confirmed. The test funding and wallet charge were saved together." : "Test funds have been added to your wallet."
+                : "No funds were added and no reservation was charged. You can start a new checkout.")</p>
+        </div>
+
+        <div class="mw-status-amount" data-no-i18n>@MemberBookingItem.Money(payment.Amount) <span>JOD</span></div>
+        <div class="mw-status-method">
+            <partial name="_PaymentBrand" model="payment.Provider" />
+            <div><strong>@MemberWalletPage.ProviderName(payment.Provider)</strong><span>@purpose</span></div>
+        </div>
+        <div class="mw-status-reference"><span>Payment reference</span><strong data-no-i18n>TEST-@payment.Id</strong></div>
+
+        <div class="mw-status-actions">
+            @if (!succeeded)
+            {
+                <a class="btn btn-primary" asp-action="AddFunds" asp-route-reservationId="@(payment.BookingId ?? payment.ConsultationId)" asp-route-kind="@(payment.BookingId.HasValue ? "spaces" : "sessions")">Start a new checkout</a>
+            }
+            else if (hasReservation)
+            {
+                <a class="btn btn-primary" href="/Users/Bookings/Details?id=@(payment.BookingId ?? payment.ConsultationId)&kind=@(payment.BookingId.HasValue ? "spaces" : "sessions")">View reservation</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-action="Index">Back to wallet</a>
+            }
+            <button type="button" class="btn btn-secondary" data-open-payment-receipt>View receipt &amp; details</button>
+        </div>
+        @if (!succeeded || hasReservation)
+        {
+            <a class="mw-text-link" asp-action="Index">Back to wallet</a>
+        }
+        <p class="mw-status-disclaimer">Educational test record. No money was transferred. Not a tax invoice.</p>
+    </section>
+    <template id="mw-receipt-template"><partial name="_PaymentReceipt" model="Model" /></template>
+    <noscript><partial name="_PaymentReceipt" model="Model" /></noscript>
+}

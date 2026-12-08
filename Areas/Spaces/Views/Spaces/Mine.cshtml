@@ -1,0 +1,28 @@
+@model IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels.SpaceResponse>
+@{
+    ViewData["Title"] = "My spaces";
+}
+<section class="content-heading">
+    <p class="eyebrow">Owner workspace</p>
+    <h1>My spaces</h1>
+    <a class="button" asp-area="Spaces" asp-controller="Spaces" asp-action="Create">Add a space</a>
+</section>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><h2>No spaces yet</h2><p>Add a workspace to submit it for review.</p></div>
+}
+else
+{
+    <section class="space-grid">
+    @foreach (var space in Model)
+    {
+        <article class="space-card">
+            <p class="eyebrow">@space.City · @space.Area</p>
+            <h2>@space.Name</h2>
+            <p>Status: <strong>@space.Status</strong></p>
+            <p>@space.Description</p>
+            <a class="button" asp-area="Spaces" asp-controller="Spaces" asp-action="Edit" asp-route-id="@space.Id">Edit</a>
+        </article>
+    }
+    </section>
+}

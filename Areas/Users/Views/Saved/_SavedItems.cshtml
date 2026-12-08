@@ -1,0 +1,37 @@
+@model MemberSavedPage
+
+@if (TempData["SavedNotice"] is string notice) { <p class="mb-notice" role="status">@notice</p> }
+@if (Model.LoadError is not null)
+{
+    <section class="mb-empty" role="alert"><h2>Saved items unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>
+}
+else
+{
+    <div class="ms-top"><div><span class="mb-eyebrow">YOUR SHORTLIST</span><h2>@(Model.WithExperts ? "Good finds. Kept together." : "Your next meeting spot. Saved.")</h2><p>@(Model.WithExperts ? "Return to the places and people you want to explore." : "Keep the workspaces you would like to use for client meetings in one place.")</p></div><a class="btn btn-primary" href="@(Model.Kind == "spaces" ? "/Spaces/Spaces" : "/pages/experts.html")">@(Model.Kind == "spaces" ? "Explore spaces" : "Find an expert")</a></div>
+    <div class="ms-controls"><nav aria-label="Saved item types"><a asp-route-kind="spaces" aria-current="@(Model.Kind == "spaces" ? "page" : null)"><span>Spaces</span><b data-no-i18n>@Model.SpaceCount</b></a>@if (Model.WithExperts) { <a asp-route-kind="experts" aria-current="@(Model.Kind == "experts" ? "page" : null)"><span>Experts</span><b data-no-i18n>@Model.ExpertCount</b></a> }</nav>
+    <form method="get" asp-action="Index"><input type="hidden" name="kind" value="@Model.Kind" /><label class="sr" for="savedSearch">Search saved items</label><input id="savedSearch" name="q" value="@Model.Q" maxlength="80" placeholder="Search saved items" type="search" /><button class="btn btn-ghost" type="submit">Search</button></form></div>
+    @if (Model.Items.Count == 0)
+    {
+        <section class="mb-empty"><svg class="i"><use href="#i-heart" /></svg><h2>@(Model.Q.Length > 0 ? "No matching saved items" : "Your shortlist starts here.")</h2><p>@(Model.WithExperts ? "Save a workspace or expert from its details page to find it here later." : "Explore workspaces and save one from its details page. It will appear here for your next client meeting.")</p><a class="btn btn-secondary" href="@(Model.Kind == "spaces" ? "/Spaces/Spaces" : "/pages/experts.html")">@(Model.Kind == "spaces" ? "Explore spaces" : "Find an expert")</a></section>
+    }
+    <p class="ms-result-count" role="status"><b data-no-i18n>@Model.TotalCount</b> <span>saved items found</span>@if (Model.Q.Length > 0) { <a asp-action="Index" asp-route-kind="@Model.Kind">Clear search</a> }</p>
+    <div class="ms-grid">
+    @foreach (var item in Model.Items)
+    {
+        <article class="ms-card"><div class="ms-card-head"><span class="ms-icon"><svg class="i" aria-hidden="true"><use href="@(Model.Kind == "spaces" ? "#i-building" : "#i-briefcase")" /></svg></span><span class="mb-badge @(item.Available ? "mint" : "muted")">@(item.Available ? Model.WithExperts ? "Available" : "Active listing" : "Unavailable")</span></div>
+        @if (item.Available)
+        {
+            <h3 data-no-i18n>@item.Name</h3><p class="ms-context" data-no-i18n>@item.Context</p>
+        }
+        else
+        {
+            <h3>@item.Name</h3><p class="ms-context">@item.Context</p>
+        }
+        @if (item.Available) { <div class="ms-price"><strong data-no-i18n>@MemberBookingItem.Money(item.Price) <small>JOD</small></strong><span>@(Model.Kind == "spaces" ? "/ day" : "/ hour")</span></div><p class="ms-rating"><svg class="i"><use href="#i-star" /></svg>@if (item.Rating.HasValue) { <strong data-no-i18n>@item.Rating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong> } else { <span>Not rated yet</span> }</p> }
+        @if (!Model.WithExperts && item.Available) { <p class="es-availability-note">Check current availability on the workspace page.</p> }
+        <div class="ms-card-actions">@if (item.Available) { <a class="btn btn-primary" href="@(Model.Kind == "spaces" ? "/Spaces/Spaces/Details?id=" : "/AI/Experts/Details?id=")@item.Id">View details</a> }
+        <form asp-action="Remove" method="post" data-ms-remove><input name="kind" value="@Model.Kind" type="hidden" /><input name="id" value="@item.Id" type="hidden" /><input name="q" value="@Model.Q" type="hidden" /><input name="page" value="@Model.Page" type="hidden" /><button type="submit" class="btn btn-ghost" aria-label="@(Model.WithExperts ? "Remove" : "Remove saved workspace")">Remove</button></form></div></article>
+    }
+    </div>
+    @if (Model.Page > 1 || Model.HasNext) { <nav class="mb-pagination">@if (Model.Page > 1) { <a class="btn btn-secondary" asp-route-kind="@Model.Kind" asp-route-q="@Model.Q" asp-route-page="@(Model.Page - 1)">Previous</a> }<span data-no-i18n>@Model.Page</span>@if (Model.HasNext) { <a class="btn btn-secondary" asp-route-kind="@Model.Kind" asp-route-q="@Model.Q" asp-route-page="@(Model.Page + 1)">Next</a> }</nav> }
+}

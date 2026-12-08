@@ -1,0 +1,21 @@
+/* Owner profile uses the shared account forms in the owner portal. */
+body[data-server-page="owner-profile"] .pg-main { min-width:0; padding-block-end:50px; }
+body[data-server-page="owner-profile"] .user-profile-layout { grid-template-columns:280px minmax(0,1fr); }
+body[data-server-page="owner-profile"] .profile-identity { top:24px; }
+body[data-server-page="owner-profile"] .profile-section { min-width:0; border-color:var(--line-2); }
+body[data-server-page="owner-profile"] .profile-section-icon.security-icon { color:var(--violet-t); }
+body[data-server-page="owner-profile"] .profile-cover { background:radial-gradient(ellipse at 90% 10%,rgba(41,214,240,.28),transparent 65%),linear-gradient(120deg,#171d44,#30245d); }
+body[data-server-page="owner-profile"] .profile-form .field input,body[data-server-page="owner-profile"] .profile-form .field textarea,body[data-server-page="owner-profile"] .profile-form .field select { font-size:1rem; min-height:48px; }
+body[data-server-page="owner-profile"] .profile-form .field > label { flex-wrap:wrap; color:var(--text); }
+body[data-server-page="owner-profile"] .profile-section-head h2 { font-size:1.2rem; }
+body[data-server-page="owner-profile"] .identity-email { font-size:.875rem; }
+body[data-server-page="owner-profile"] .profile-guidance,body[data-server-page="owner-profile"] .identity-note { font-size:.875rem; line-height:1.8; }
+body[data-server-page="owner-profile"] :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--cyan-t); outline-offset:3px; }
+.owner-profile-skip { position:fixed; inset-block-start:0; inset-inline-start:20px; transform:translateY(-150%); z-index:9999; padding:16px; background:var(--panel); color:var(--text); }
+.owner-profile-skip:focus { transform:none; }
+.owner-profile-skip-ar { display:none; }
+html[lang="ar"] .owner-profile-skip-en { display:none; }
+html[lang="ar"] .owner-profile-skip-ar { display:inline; }
+@media(max-width:1200px) { body[data-server-page="owner-profile"] .user-profile-layout { grid-template-columns:minmax(0,1fr); } body[data-server-page="owner-profile"] .profile-identity { position:static; } }
+@media(max-width:600px) { body[data-server-page="owner-profile"] .profile-form { grid-template-columns:minmax(0,1fr); } body[data-server-page="owner-profile"] .field-wide { grid-column:auto; } body[data-server-page="owner-profile"] .profile-save-actions { flex-wrap:wrap; } }
+@media(prefers-reduced-motion:no-preference) { body[data-server-page="owner-profile"] .profile-section { animation:owner-profile-reveal .3s ease both; } @keyframes owner-profile-reveal { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }

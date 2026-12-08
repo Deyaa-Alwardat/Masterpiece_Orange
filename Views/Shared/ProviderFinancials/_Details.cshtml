@@ -1,0 +1,7 @@
+@using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
+@model ProviderFinancialPage
+@if (Model.LoadError is not null) { <div role="alert"><h3>Earnings unavailable</h3><p>@Model.LoadError</p></div> }
+else if (Model.Selected is { } payout)
+{
+    <article data-ew-receipt><span class="ew-simulation">Educational simulation · No real transfers</span><h3><span>Payout</span> <b data-no-i18n>P-@payout.Id</b></h3><div class="ew-payout-amount" dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(payout.Amount) <small>JOD</small></div><dl class="ew-review-facts"><div><dt>Status</dt><dd>@(payout.Status == "paid" ? "Recorded as paid" : payout.Status == "requested" ? "Requested" : payout.Status == "approved" ? "Approved" : "Rejected")</dd></div><div><dt>Method</dt><dd>@payout.Method</dd></div><div><dt>Requested</dt><dd><time class="ew-date" datetime="@payout.RequestedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@payout.RequestedAt.ToString("yyyy-MM-dd")</time></dd></div>@if (payout.ResolvedAt.HasValue) { <div><dt>Reviewed</dt><dd><time class="ew-date" datetime="@payout.ResolvedAt.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@payout.ResolvedAt.Value.ToString("yyyy-MM-dd")</time></dd></div> }</dl>@if(!string.IsNullOrWhiteSpace(payout.Note)) { <div class="ew-admin-note"><h4>Administrator note</h4><p dir="auto" data-no-i18n>@payout.Note</p></div> }<p class="ew-flow-note">This is a payout simulation record, not proof of a bank transfer.</p></article>
+}

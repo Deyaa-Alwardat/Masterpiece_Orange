@@ -1,0 +1,83 @@
+@using System.Globalization
+@model CompanyReportsPage
+@{
+    Layout = "_Layout";
+    var f = Model.Filters;
+    string Money(decimal amount) => CompanyDashboardPage.Money(amount);
+    string Width(decimal amount, decimal maximum) => (Math.Min(100m, amount / Math.Max(1m, maximum) * 100m)).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}
+@if (Model.Error is not null)
+{
+    <section class="cb-panel cb-empty"><h2>Report unavailable</h2><p role="alert">@Model.Error</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>
+}
+else if (!Model.Account.CanBook)
+{
+    <section class="cb-panel cb-empty"><h2>Company approval required</h2><p>Your company must be approved before reports are available.</p><a class="btn btn-primary" href="/Companies/Profile">Company profile</a></section>
+}
+else
+{
+    <section class="cr-intro">
+        <div><span class="cb-eyebrow">A CLEARER VIEW OF YOUR TEAM</span><h2>Understand every reservation.</h2><p><span>Activity for</span> <b dir="auto" data-no-i18n>@Model.Account.CompanyName</b></p></div>
+        <a class="btn btn-ghost" asp-action="Export" asp-route-days="@f.Days" asp-route-kind="@f.Kind" asp-route-payment="@f.Payment">Export CSV</a>
+    </section>
+    <section class="cb-panel cr-filter-panel" aria-label="Report filters">
+        <form method="get" asp-action="Index" class="cb-filters">
+            <div class="cb-field"><label for="crDays">Period</label><select name="days" id="crDays">@foreach (var option in new[] { (30, "Last 30 days"), (90, "Last 90 days"), (365, "Last 365 days") }) { <option value="@option.Item1" selected="@(f.Days == option.Item1)">@option.Item2</option> }</select></div>
+            <div class="cb-field"><label for="crKind">Reservation type</label><select name="kind" id="crKind">@foreach (var option in new[] { ("all", "All reservations"), ("spaces", "Workspaces"), ("sessions", "Expert sessions") }) { <option value="@option.Item1" selected="@(f.Kind == option.Item1)">@option.Item2</option> }</select></div>
+            <div class="cb-field"><label for="crPayment">Payment</label><select name="payment" id="crPayment">@foreach (var option in new[] { ("all", "All payment states"), ("paid", "Paid"), ("unpaid", "Unpaid or invoiced") }) { <option value="@option.Item1" selected="@(f.Payment == option.Item1)">@option.Item2</option> }</select></div>
+            <button type="submit" class="btn btn-primary">Update report</button>
+        </form>
+        <div class="cr-period"><p><span>Service dates</span> <b dir="ltr" data-no-i18n>@Model.From.ToString("yyyy-MM-dd") — @Model.To.ToString("yyyy-MM-dd")</b></p><p><span>Updated · Amman time</span> <b dir="ltr" data-no-i18n>@Model.GeneratedAt.ToString("yyyy-MM-dd HH:mm")</b></p></div>
+    </section>
+    @if (Model.Totals.Count > 500) { <p class="cb-note cr-export-note" role="status">CSV export is limited to the 500 most recent matching reservations by service date. Narrow the filters for a smaller export.</p> }
+    <div class="cr-stats" aria-label="Report summary">
+        <article class="cr-stat cr-stat-paid"><span class="cr-stat-icon" aria-hidden="true">✓</span><p>Paid reservation value</p><strong dir="ltr" data-no-i18n>@Money(Model.Totals.Paid)</strong><small>Reservations marked paid</small></article>
+        <article class="cr-stat"><span class="cr-stat-icon" aria-hidden="true">◷</span><p>Unpaid reservation value</p><strong dir="ltr" data-no-i18n>@Money(Model.Totals.Unpaid)</strong><small>Pending requests and unpaid invoices</small></article>
+        <article class="cr-stat"><span class="cr-stat-icon" aria-hidden="true">▦</span><p>Workspace reservations</p><strong data-no-i18n>@Model.Totals.WorkspaceCount</strong><small><b data-no-i18n>@Model.Totals.UnitCount</b> <span>unit reservations</span></small></article>
+        <article class="cr-stat"><span class="cr-stat-icon" aria-hidden="true">◇</span><p>Expert sessions</p><strong data-no-i18n>@Model.Totals.SessionCount</strong><small>Online and in-person sessions</small></article>
+    </div>
+    <details class="cr-method cb-panel"><summary>How these figures are calculated</summary><p>Values follow the service date in Amman, not the payment date. All charts, totals and exports use the selected filters.</p><p>Cancelled, declined, refunded and expired reservations are excluded. Unpaid values are requests or commitments, not money paid.</p><p>Figures include service fees and add-ons. Invoice lines are not added again. This activity report is not an invoice or cash statement.</p><p>Unit reservations count assigned desks or rooms per booking, not unique units, people or days.</p><p>Member activity is grouped by the account that made the reservation. Lists show up to 6 spaces and 8 representatives; totals include all matching reservations.</p><p>CSV exports contain up to 500 matching reservations. Filters apply to the whole export, not only this page.</p></details>
+    @if (Model.Totals.Count == 0)
+    {
+        <section class="cb-panel cb-empty"><span class="cr-empty-icon" aria-hidden="true">▥</span><h2>No activity in this period</h2><p>Choose a longer period or review your team reservations.</p><a class="btn btn-ghost" asp-action="Index" asp-route-days="365">Show the last 365 days</a><a class="btn btn-primary" href="/Companies/Bookings">Team bookings</a></section>
+    }
+    else
+    {
+        <div class="cr-two">
+            <section class="cb-panel"><header class="cr-section-title"><div><h2>Monthly paid value</h2><p class="cb-note">Service dates · JOD</p></div><span class="cb-badge">Paid only</span></header>
+                <div class="cr-bars" role="list" aria-label="Monthly paid reservation values">
+                @foreach (var month in Model.Months)
+                {
+                    <div class="cr-bar-row" role="listitem"><span dir="ltr" data-no-i18n>@month.Label</span><div class="cr-track" aria-hidden="true"><i style="width:@Width(month.Paid, Model.ChartMaximum)"></i></div><b dir="ltr" data-no-i18n>@Money(month.Paid)</b></div>
+                }
+                </div>
+                @if (Model.Totals.Paid == 0) { <p class="cb-note">There are no paid reservations in this selection.</p> }
+            </section>
+            <section class="cb-panel"><header class="cr-section-title"><div><h2>Top workspaces</h2><p class="cb-note">By paid reservation value</p></div><span class="cb-badge">Top 6</span></header>
+                @if (Model.Spaces.Count == 0) { <p class="cb-note">No workspace reservations in this selection.</p> }
+                @foreach (var space in Model.Spaces)
+                {
+                    <div class="cr-space"><div><b dir="auto" data-no-i18n>@space.Name</b><strong dir="ltr" data-no-i18n>@Money(space.Paid)</strong></div><div class="cr-track" aria-hidden="true"><i style="width:@Width(space.Paid, Model.Spaces.Select(s => s.Paid).DefaultIfEmpty().Max())"></i></div><p class="cb-note"><b data-no-i18n>@space.Count</b> <span>reservations</span> · <span>Unpaid</span> <b dir="ltr" data-no-i18n>@Money(space.Unpaid)</b></p></div>
+                }
+            </section>
+        </div>
+        <section class="cb-panel"><header class="cr-section-title"><div><h2>By representative</h2><p class="cb-note">Accounts that booked for your company</p></div><span class="cb-badge">Top 8</span></header><div class="cr-people">
+        @foreach (var person in Model.People)
+        {
+            <article class="cr-person"><div class="cr-person-heading"><span class="cr-avatar" aria-hidden="true">●</span><div><h3 dir="auto" data-no-i18n>@person.Name</h3><small><span>Account</span> <bdi data-no-i18n>#@person.Id</bdi></small></div></div><dl><div><dt>Reservations</dt><dd data-no-i18n>@person.Count</dd></div><div><dt>Paid</dt><dd dir="ltr" data-no-i18n>@Money(person.Paid)</dd></div><div><dt>Unpaid</dt><dd dir="ltr" data-no-i18n>@Money(person.Unpaid)</dd></div></dl></article>
+        }
+        </div></section>
+        <section class="cb-panel"><header class="cr-section-title"><div><h2>Reservation activity</h2><p class="cb-note">Open a reservation to review its details.</p></div><span class="cb-badge"><b data-no-i18n>@Model.Totals.Count</b> <span>results</span></span></header>
+            <div class="cr-records">
+            @foreach (var row in Model.Rows)
+            {
+                <article class="cr-record"><div><span class="cb-eyebrow">@(row.Kind == "spaces" ? "Workspace" : "Expert session")</span><h3 dir="auto" data-no-i18n>@row.Name</h3><p><bdi data-no-i18n>@row.Reference</bdi> · <span dir="ltr" data-no-i18n>@row.Date.ToString("yyyy-MM-dd")</span></p><p><span>Representative</span>: <b dir="auto" data-no-i18n>@row.Representative</b></p></div><div class="cr-record-side"><strong dir="ltr" data-no-i18n>@Money(row.Total)</strong><div class="cr-badges"><span class="cb-badge">@row.StatusLabel</span><span class="cb-badge">@row.PaymentLabel</span></div><a href="/Companies/Bookings/Details?id=@row.Id&amp;kind=@row.Kind" class="btn btn-ghost" data-cr-details>View details</a></div></article>
+            }
+            </div>
+            @if (Model.Pages > 1)
+            {
+                <nav class="cb-pagination" aria-label="Report pages">@if(f.Page > 1) { <a class="btn btn-ghost" asp-action="Index" asp-route-days="@f.Days" asp-route-kind="@f.Kind" asp-route-payment="@f.Payment" asp-route-page="@(f.Page - 1)">Previous</a> }<span dir="ltr" data-no-i18n>@f.Page / @Model.Pages</span>@if(f.Page < Model.Pages) { <a class="btn btn-ghost" asp-action="Index" asp-route-days="@f.Days" asp-route-kind="@f.Kind" asp-route-payment="@f.Payment" asp-route-page="@(f.Page + 1)">Next</a> }</nav>
+            }
+        </section>
+    }
+}

@@ -1,0 +1,4 @@
+@model OwnerBookingDetails
+@{Layout="~/Areas/Owners/Views/Bookings/_Layout.cshtml";}
+<a class="link ob-back" asp-action="Index" asp-route-tab="@(Model.Kind=="service"?"services":"bookings")">← Back to reservations</a>
+<partial name="_Details" model="Model" />

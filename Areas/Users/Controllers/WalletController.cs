@@ -1,0 +1,141 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
+using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Users.Services;
+using NEXUS_Masterpiece_Orange.Core.Interfaces;
+using NEXUS_Masterpiece_Orange.Infrastructure.Data;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
+
+[Area("Users"), Authorize(Roles = "user")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class WalletController(NexusDbContext db, SimulatedPaymentService payments, PaymentVerificationService verification, IUserProfileService profiles, MemberBookingsService reservations,
+    ILogger<WalletController> logger) : Controller
+{
+    [HttpGet]
+    public async Task<IActionResult> Index(int page = 1, CancellationToken ct = default)
+    {
+        try
+        {
+            page = Math.Clamp(page, 1, 10000);
+            var transactions = await db.WalletTransactions.AsNoTracking().Where(x => x.UserId == UserId)
+                .OrderByDescending(x => x.Id).Skip((page - 1) * 15).Take(16).ToListAsync(ct);
+            var model = new MemberWalletPage
+            {
+                Page = page,
+                HasNext = transactions.Count > 15,
+                Transactions = transactions.Take(15).ToList(),
+                Balance = await db.WalletTransactions.Where(x => x.UserId == UserId).SumAsync(x => (decimal?)x.Amount, ct) ?? 0m,
+                Payments = await db.SimulatedPayments.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.Id).Take(20).ToListAsync(ct)
+            };
+            return await PageAsync("Index", model, ct);
+        }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AddFunds(int? reservationId, string kind = "spaces", CancellationToken ct = default)
+    {
+        if (!payments.Enabled) return NotFound();
+        try
+        {
+            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind } };
+            if (reservationId.HasValue)
+            {
+                if (kind is not ("spaces" or "sessions")) return NotFound();
+                var page = await reservations.DetailsAsync(UserId, User.FindFirstValue("nexus_security_stamp") ?? "", reservationId.Value, kind, null, ct);
+                if (page?.Item is null) return NotFound();
+                if (!page.Item.CanPay) return RedirectToAction("Details", "Bookings", new { id = reservationId.Value, kind });
+                model.Form.Amount = page.Item.Total;
+                model.Balance = page.WalletBalance;
+                model.Purpose = "Pay for reservation " + (kind == "spaces" ? "B-" : "S-") + reservationId;
+            }
+            return await PageAsync("AddFunds", model, ct);
+        }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(8192)]
+    public async Task<IActionResult> Start(StartTestPayment form, CancellationToken ct)
+    {
+        if (!payments.Enabled) return NotFound();
+        if (!ModelState.IsValid) return BadRequest("Choose a payment method and an amount from 1 to 2,000 JOD.");
+        try
+        {
+            var result = await payments.StartAsync(UserId, form, ct);
+            return RedirectToAction(nameof(Checkout), new { id = result.Id });
+        }
+        catch (Exception ex) when (ex is PaymentSimulationException or ValidationException)
+        { TempData["WalletError"] = ex.Message; return RedirectToAction(nameof(AddFunds), new { form.ReservationId, form.Kind }); }
+        catch (Exception ex) when (DatabaseError(ex)) { return ActionFailed(ex); }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Checkout(int id, CancellationToken ct)
+    {
+        if (!payments.Enabled) return NotFound();
+        try
+        {
+            var result = await payments.ReadAsync(UserId, id, ct);
+            if (result is null) return NotFound();
+            return await PageAsync("Checkout", new MemberWalletPage { Title = result.Status == "pending" ? "Confirm your payment" : "Payment result", Subtitle = result.Status == "pending" ? "Review your method and amount before confirming." : "Your payment status and receipt in one place.", Payment = result, Verification = await verification.ViewAsync(UserId, Stamp, result, ct) }, ct);
+        }
+        catch (PaymentSimulationException) { return NotFound(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("payment-issue"), RequestSizeLimit(8192)]
+    public Task<IActionResult> Details(DemoPaymentDetails form, CancellationToken ct) => PaymentAction(form.Id, () => verification.IssueAsync(UserId, Stamp, form, ct));
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("payment-issue"), RequestSizeLimit(4096)]
+    public Task<IActionResult> Resend(DemoPaymentCommand form, CancellationToken ct) => PaymentAction(form.Id, () => verification.ResendAsync(UserId, Stamp, form, ct));
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(4096)]
+    public Task<IActionResult> ChangeDetails(DemoPaymentCommand form, CancellationToken ct) => PaymentAction(form.Id, () => verification.ChangeDetailsAsync(UserId, Stamp, form, ct));
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(4096)]
+    public Task<IActionResult> Cancel(DemoPaymentCommand form, CancellationToken ct) => PaymentAction(form.Id, () => verification.CancelAsync(UserId, Stamp, form.Id, ct));
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("payment-code"), RequestSizeLimit(4096)]
+    public Task<IActionResult> Verify(DemoPaymentCode form, CancellationToken ct) => PaymentAction(form.Id, async () =>
+    {
+        var error = await verification.VerifyAsync(UserId, Stamp, form, ct); if (error is not null) TempData["WalletError"] = error;
+    });
+    // Old clients cannot bypass verification by posting a successful outcome.
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(4096)]
+    public IActionResult Complete() => StatusCode(409, "Payment verification is required. Refresh checkout to continue.");
+    private async Task<IActionResult> PaymentAction(int id, Func<Task> action)
+    {
+        if (!payments.Enabled) return NotFound();
+        if (!ModelState.IsValid) { TempData["WalletError"] = "Check your demo payment details and try again. Payment fields have been cleared."; return RedirectToAction(nameof(Checkout), new { id }); }
+        try { await action(); }
+        catch (Exception ex) when (ex is PaymentSimulationException or ValidationException or BookingRuleException) { TempData["WalletError"] = ex.Message; }
+        catch (InvalidOperationException ex) when (!DatabaseError(ex)) { TempData["WalletError"] = "This reservation changed. Return to My bookings and start a new checkout."; }
+        catch (Exception ex) when (DatabaseError(ex)) { return ActionFailed(ex); }
+        return RedirectToAction(nameof(Checkout), new { id });
+    }
+    private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
+
+    private async Task<IActionResult> PageAsync(string view, MemberWalletPage page, CancellationToken ct)
+    {
+        page.Profile = await profiles.GetProfileAsync(UserId, ct);
+        page.SimulationEnabled = payments.Enabled;
+        return View(view, page);
+    }
+    private IActionResult ActionFailed(Exception ex)
+    {
+        logger.LogWarning(ex, "Test payment could not be confirmed.");
+        TempData["WalletError"] = "We couldn't confirm the result. Check your wallet and payment history before trying again.";
+        return RedirectToAction(nameof(Index));
+    }
+    private IActionResult Unavailable(Exception ex)
+    {
+        logger.LogError(ex, "Member wallet could not be loaded.");
+        Response.StatusCode = 503;
+        return View("Unavailable", new MemberWalletPage { LoadError = "We can't load your wallet right now. Please try again in a moment." });
+    }
+    private static bool DatabaseError(Exception ex) => ex is SqlException or DbUpdateException || ex.GetBaseException() is SqlException;
+    private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+}

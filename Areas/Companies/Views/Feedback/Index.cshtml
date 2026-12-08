@@ -1,0 +1,31 @@
+@using System.Globalization
+@model CompanyFeedbackPage
+@{ Layout = "_Layout"; var f = Model.Filters; }
+@if (TempData["CompanyReviewNotice"] is string notice) { <p class="cf-success" role="status">@notice</p> }
+@if (Model.Error is not null) { <section class="cb-panel cb-empty"><h2>Reviews unavailable</h2><p role="alert">@Model.Error</p><a class="btn btn-primary" asp-action="Index">Try again</a></section> }
+else if (!Model.Account.CanBook) { <section class="cb-panel cb-empty"><h2>Company approval required</h2><p>Your company must be approved before company reviews are available.</p><a class="btn btn-primary" href="/Companies/Profile">Company profile</a></section> }
+else
+{
+    <section class="cf-intro"><div><span class="cb-eyebrow">YOUR EXPERIENCE, SHARED</span><h2>Help great workspaces and experts stand out.</h2><p>Share an honest review after your company booking or expert session.</p></div><a class="btn btn-ghost" href="/Companies/Bookings">Team bookings</a></section>
+    <div class="cf-stats"><article><span class="cf-stat-icon" aria-hidden="true">◷</span><div><p>Ready to review</p><strong data-no-i18n>@Model.PendingCount</strong><small>Eligible reservations booked by you</small></div></article><article><span class="cf-stat-icon" aria-hidden="true">✓</span><div><p>Reviews submitted</p><strong data-no-i18n>@Model.SubmittedCount</strong><small>Your linked company reservations</small></div></article><article><span class="cf-stat-icon" aria-hidden="true">★</span><div><p>Average rating given</p><strong dir="ltr" data-no-i18n>@(Model.Average?.ToString("0.0", CultureInfo.InvariantCulture) ?? "—") <small>/ 5</small></strong><small>Across your submitted reviews</small></div></article></div>
+    <p class="cf-scope cb-note">Only reservations booked by your account for your linked company are shown. You cannot review on behalf of a colleague.</p>
+    <nav class="cf-tabs" aria-label="Review lists"><a class="@(f.Tab == "pending" ? "active" : "")" asp-action="Index" asp-route-tab="pending" asp-route-kind="@f.Kind"><span>Ready to review</span><b data-no-i18n>@Model.PendingCount</b></a><a class="@(f.Tab == "given" ? "active" : "")" asp-action="Index" asp-route-tab="given" asp-route-kind="@f.Kind"><span>Your submitted reviews</span><b data-no-i18n>@Model.SubmittedCount</b></a></nav>
+    <section class="cb-panel"><form method="get" asp-action="Index" class="cb-filters"><input type="hidden" name="tab" value="@f.Tab"/><div class="cb-field"><label for="cfSearch">Search reviews</label><input type="search" id="cfSearch" name="q" value="@f.Q" maxlength="80" placeholder="Workspace, expert or review text"/></div><div class="cb-field"><label for="cfKind">Reservation type</label><select name="kind" id="cfKind">@foreach (var option in new[] { ("all", "All reservations"), ("spaces", "Workspaces"), ("sessions", "Expert sessions") }) { <option value="@option.Item1" selected="@(f.Kind == option.Item1)">@option.Item2</option> }</select></div><button type="submit" class="btn btn-primary">Apply filters</button></form><p class="cb-note"><b data-no-i18n>@Model.Matches</b> <span>matching reservations</span> · <span>Summary cards show your all-time totals.</span></p></section>
+    @if (Model.Items.Count == 0) { <section class="cb-panel cb-empty"><span class="cf-empty-star" aria-hidden="true">☆</span><h2>@(f.Tab == "pending" ? "Nothing waiting for your review" : "No submitted reviews found")</h2><p>@(f.Tab == "pending" ? "Finished, paid reservations without a review will appear here. Try clearing your filters." : "Reviews you submit for company reservations will appear here.")</p><a class="btn btn-ghost" asp-action="Index" asp-route-tab="@f.Tab">Clear filters</a></section> }
+    <div class="cf-grid">
+    @foreach (var item in Model.Items)
+    {
+        <article class="cb-panel cf-card"><header><span class="cb-badge">@(item.Kind == "spaces" ? "Workspace" : "Expert session")</span><bdi class="cb-note" data-no-i18n>@item.Reference</bdi></header><h3 dir="auto" data-no-i18n>@item.Title</h3><p class="cf-service-date"><span>Service date · Amman</span> <bdi data-no-i18n>@item.Date.ToString("yyyy-MM-dd")</bdi></p>
+        @if (item.Rating.HasValue)
+        {
+            <div class="cf-rating"><span role="img" aria-label="@item.Rating / 5" data-no-i18n>@(new string('★', item.Rating.Value) + new string('☆', 5 - item.Rating.Value))</span><bdi data-no-i18n>@item.Rating / 5</bdi></div>
+            @if (!string.IsNullOrWhiteSpace(item.Comment)) { <p class="cf-comment" dir="auto" data-no-i18n>@item.Comment</p><details class="cf-read"><summary>Read full review</summary><p dir="auto" data-no-i18n>@item.Comment</p></details> } else { <p class="cb-note">Rating only</p> }
+            @if (!string.IsNullOrWhiteSpace(item.Tags)) { <div class="cf-tags">@foreach (var tag in item.Tags.Split(", ")) { <span>@tag</span> }</div> }
+            <p class="cb-note"><span>Submitted · Amman time</span> <bdi data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.SubmittedAt!.Value, DateTimeKind.Utc), NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</bdi></p>
+        }
+        else { <p class="cb-note">Your reservation has ended and is ready for an honest review.</p> }
+        <footer><a class="btn btn-ghost" href="/Companies/Bookings/Details?id=@item.Id&amp;kind=@item.Kind">View reservation</a>@if (!item.ReviewId.HasValue) { <a class="btn btn-primary" asp-action="Write" asp-route-id="@item.Id" asp-route-kind="@item.Kind" data-cf-write>Write a review</a> }</footer></article>
+    }
+    </div>
+    @if (Model.Pages > 1) { <nav class="cb-pagination" aria-label="Review pages">@if (f.Page > 1) { <a class="btn btn-ghost" asp-action="Index" asp-route-tab="@f.Tab" asp-route-kind="@f.Kind" asp-route-q="@f.Q" asp-route-page="@(f.Page - 1)">Previous</a> }<span dir="ltr" data-no-i18n>@f.Page / @Model.Pages</span>@if (f.Page < Model.Pages) { <a class="btn btn-ghost" asp-action="Index" asp-route-tab="@f.Tab" asp-route-kind="@f.Kind" asp-route-q="@f.Q" asp-route-page="@(f.Page + 1)">Next</a> }</nav> }
+}

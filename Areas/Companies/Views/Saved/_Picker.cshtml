@@ -1,0 +1,19 @@
+@model CompanySavedPage
+<div data-cs-content>
+<h2>Add to shortlist</h2><p class="cb-note">Choose from public, active listings. Saving an item does not reserve a desk or session.</p>
+@if (Model.Error is not null) { <p class="cb-alert" role="alert">@Model.Error</p> }
+else
+{
+    <nav class="cs-tabs cs-picker-tabs" aria-label="Listings to save"><a class="@(Model.PickerKind == "spaces" ? "active" : "")" asp-action="Browse" asp-route-kind="spaces" data-cs-open>Workspaces</a><a class="@(Model.PickerKind == "experts" ? "active" : "")" asp-action="Browse" asp-route-kind="experts" data-cs-open>Experts</a></nav>
+    <form method="get" asp-action="Browse" class="cb-filters" data-cs-search><input type="hidden" name="kind" value="@Model.PickerKind"/><div class="cb-field"><label for="csPickerSearch">Search listings</label><input id="csPickerSearch" name="q" type="search" value="@Model.PickerSearch" maxlength="80" placeholder="Name, area or specialty"/></div><button type="submit" class="btn btn-ghost">Search</button></form>
+    <p class="cb-note"><b data-no-i18n>@Model.PickerTotal</b> <span>matching listings</span></p>
+    @if (Model.Candidates.Count == 0) { <p class="cs-no-results">No active listings match your search.</p> }
+    <div class="cs-candidates">@foreach (var item in Model.Candidates)
+    {
+        <article class="cs-candidate"><div><h3 dir="auto" data-no-i18n>@item.Name</h3><p class="cb-note" dir="auto" data-no-i18n>@item.Context</p><p class="cs-candidate-price"><bdi data-no-i18n>@CompanyDashboardPage.Money(item.Price)</bdi> <span>@(Model.PickerKind == "spaces" ? "/ day" : "/ hour")</span></p><a class="cs-preview-link" asp-action="Details" asp-route-kind="@Model.PickerKind" asp-route-id="@item.Id" data-cs-open>Preview listing</a></div>
+        @if (item.IsSaved) { <button type="button" class="btn btn-ghost" disabled>Saved</button> } else { <form method="post" asp-action="Save" data-cs-save><input type="hidden" name="kind" value="@Model.PickerKind"/><input type="hidden" name="id" value="@item.Id"/><button type="submit" class="btn btn-primary">Save</button><p role="status" data-cs-feedback></p></form> }</article>
+    }</div>
+    @if(Model.PickerPages > 1) { <nav class="cb-pagination" aria-label="Listing pages">@if(Model.PickerPage > 1) { <a class="btn btn-ghost" asp-action="Browse" asp-route-kind="@Model.PickerKind" asp-route-q="@Model.PickerSearch" asp-route-page="@(Model.PickerPage - 1)" data-cs-open>Previous</a> }<span dir="ltr" data-no-i18n>@Model.PickerPage / @Model.PickerPages</span>@if(Model.PickerPage < Model.PickerPages) { <a class="btn btn-ghost" asp-action="Browse" asp-route-kind="@Model.PickerKind" asp-route-q="@Model.PickerSearch" asp-route-page="@(Model.PickerPage + 1)" data-cs-open>Next</a> }</nav> }
+}
+<a class="cb-back" asp-action="Index" asp-route-kind="@Model.PickerKind" data-cs-back>Back to saved items</a>
+</div>

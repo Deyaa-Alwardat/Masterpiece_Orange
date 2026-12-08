@@ -1,0 +1,8 @@
+@model CompanyDashboardDetails
+@if(Model.Page.LoadError is not null){<p role="alert">@Model.Page.LoadError</p>}
+else {
+ <article data-cd-record>
+ @if(Model.Reservation is {} item){<span class="cd-eyebrow">@(item.Kind=="booking"?"Workspace booking":"Expert session")</span><h3 data-no-i18n dir="auto">@item.Title</h3><dl class="cd-facts"><div><dt>Reference</dt><dd data-no-i18n>@(item.Kind=="booking"?"B-":"S-")@item.Id</dd></div><div><dt>Date</dt><dd data-no-i18n>@item.Date.ToString("yyyy-MM-dd")</dd></div>@if(item.Time.HasValue){<div><dt>Amman time</dt><dd dir="ltr" data-no-i18n>@item.Time.Value.ToString("HH:mm")</dd></div>}<div><dt>Status</dt><dd>@CompanyDashboardPage.StatusLabel(item.Status)</dd></div><div><dt>Payment status</dt><dd>@CompanyDashboardPage.StatusLabel(item.PaymentStatus)</dd></div><div><dt>Total</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(item.Amount)</dd></div></dl>}
+ @if(Model.Invoice is {} invoice){<span class="cd-eyebrow">Company invoice</span><h3 data-no-i18n>@invoice.Number</h3><dl class="cd-facts"><div><dt>Status</dt><dd>@CompanyDashboardPage.StatusLabel(invoice.Status)</dd></div><div><dt>Total</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(invoice.Total)</dd></div>@if(invoice.DueAt.HasValue){<div><dt>Due</dt><dd><time class="cd-time" datetime="@DateTime.SpecifyKind(invoice.DueAt.Value,DateTimeKind.Utc).ToString("O")">@invoice.DueAt.Value.ToString("yyyy-MM-dd")</time></dd></div>}</dl>}
+ <p class="cd-note">Dates and times are shown in Amman time.</p></article>
+}

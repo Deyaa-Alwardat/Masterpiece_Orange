@@ -1,0 +1,21 @@
+@model OwnerInventoryPage
+<dialog id="unitDialog" class="oi-dialog os-unit-dialog" aria-labelledby="unitDialogTitle" aria-describedby="unitDialogHelp">
+    <header><div><span class="oi-eyebrow">EDIT WORKSPACE UNIT</span><h2 id="unitDialogTitle">Unit <b id="unitDialogCode" data-no-i18n>@Model.UnitEdit.Code</b></h2><p id="unitDialogHelp">Update this unit only. Other desks and rooms stay unchanged.</p></div><button class="btn btn-ghost" type="button" data-close-dialog aria-label="Close">×</button></header>
+    @if(!ViewData.ModelState.IsValid){<div class="oi-notice error" role="alert" tabindex="-1"><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div>@if(ViewData["InventoryConflict"] is true){<a asp-action="Index" asp-route-space="@Model.Selected?.Id">Reload the latest inventory</a>}</div>}
+    <form asp-action="Unit" method="post" class="oi-form" id="unitForm" data-inventory-submit>
+        <input asp-for="UnitEdit.SpaceId" type="hidden"/><input asp-for="UnitEdit.Version" type="hidden"/><input asp-for="UnitEdit.Id" type="hidden"/>
+        <fieldset class="oi-wide os-modal-fields"><legend>Unit details</legend><div class="oi-form">
+            <div class="oi-field"><label asp-for="UnitEdit.Code">Unit code</label><input asp-for="UnitEdit.Code" maxlength="10" pattern="[A-Za-z0-9-]{1,10}" required/><span asp-validation-for="UnitEdit.Code"></span></div>
+            <div class="oi-field"><label asp-for="UnitEdit.Name">Unit name</label><input asp-for="UnitEdit.Name" maxlength="60"/><span asp-validation-for="UnitEdit.Name"></span></div>
+            <div class="oi-field"><label asp-for="UnitEdit.Type">Unit type</label><select asp-for="UnitEdit.Type"><option value="desk">Desk</option><option value="private">Private room</option><option value="team">Team room</option></select></div>
+            <div class="oi-field"><label asp-for="UnitEdit.Capacity">Capacity (people)</label><input asp-for="UnitEdit.Capacity" type="number" min="1" max="30" required/><span asp-validation-for="UnitEdit.Capacity"></span></div>
+            <div class="oi-field oi-wide"><label asp-for="UnitEdit.Zone">Working area</label><select asp-for="UnitEdit.Zone"><option value="">No preference</option><option value="quiet">Quiet</option><option value="social">Social</option></select></div>
+        </div></fieldset>
+        <details class="oi-wide os-modal-options" id="unitPriceOptions" open="@(Model.UnitEdit.DailyPrice.HasValue||Model.UnitEdit.HourlyPrice.HasValue)"><summary>Custom price (optional)</summary><p class="oi-help">Leave these fields empty to use the workspace prices.</p><div class="oi-form">
+            <div class="oi-field"><label asp-for="UnitEdit.DailyPrice">Daily price (JOD)</label><input asp-for="UnitEdit.DailyPrice" type="number" min="0.5" max="100000" step="0.01"/><span asp-validation-for="UnitEdit.DailyPrice"></span></div>
+            <div class="oi-field"><label asp-for="UnitEdit.HourlyPrice">Hourly price (JOD)</label><input asp-for="UnitEdit.HourlyPrice" type="number" min="0.5" max="100000" step="0.01"/><span asp-validation-for="UnitEdit.HourlyPrice"></span></div>
+        </div></details>
+        <div class="oi-wide os-unit-availability"><label class="oi-check"><input asp-for="UnitEdit.Blocked"/><span>Temporarily block new bookings</span></label><p class="oi-help">Existing reservations keep their agreed prices. A reserved unit cannot be blocked or structurally changed.</p></div>
+        <footer class="oi-wide"><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit" disabled="@(ViewData["InventoryConflict"] is true)">Save unit changes</button></footer>
+    </form>
+</dialog>

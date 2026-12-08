@@ -1,0 +1,18 @@
+@model OwnerFeedbackPage
+@if (Model.LoadError is not null)
+{
+    <div class="ef-inline-error" role="alert"><h3>Reviews unavailable</h3><p>@Model.LoadError</p></div>
+}
+else if (Model.Selected is { } review)
+{
+    <article class="ef-review-detail" data-ef-detail>
+        <div class="ef-client"><span class="ef-avatar" aria-hidden="true" data-no-i18n>@review.Initial</span><div><h3 dir="auto" data-no-i18n>@review.Name</h3><time class="ef-date" datetime="@review.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@review.CreatedAt.ToString("yyyy-MM-dd")</time></div></div>
+        <div class="ef-stars"><span aria-hidden="true" data-no-i18n>@(new string('★', review.Rating))<i>@(new string('☆', 5 - review.Rating))</i></span><b dir="ltr" data-no-i18n>@review.Rating / 5</b><span class="sr">Rating</span></div>
+        @if (string.IsNullOrWhiteSpace(review.Comment)) { <p class="ef-rating-only">Rating only</p> } else { <p class="ef-comment" dir="auto" data-no-i18n>@review.Comment</p> }
+        @if (review.Highlights.Count > 0) { <div class="ef-tags" aria-label="Client highlights">@foreach (var tag in review.Highlights) { <span dir="auto" data-no-i18n>@tag</span> }</div> }
+        <dl class="ef-session-facts"><div><dt>Booking</dt><dd data-no-i18n>B-@review.BookingId</dd></div><div><dt>Workspace</dt><dd dir="auto" data-no-i18n>@review.SpaceName</dd></div><div><dt>Booking date</dt><dd data-no-i18n>@review.BookingDate.ToString("yyyy-MM-dd")</dd></div><div><dt>Booking type</dt><dd>@(review.DurationType == "hourly" ? "Hourly" : "Daily")</dd></div>@if(review.StartTime.HasValue) { <div><dt>Amman time</dt><dd dir="ltr" data-no-i18n>@review.StartTime.Value.ToString("HH:mm")</dd></div> }</dl>
+        <p class="ef-detail-note">Guest feedback stays unchanged. Follow up through the booking conversation if you need to discuss their experience.</p>
+        <div class="ef-detail-actions">@if(review.CanContact) { <a class="btn btn-primary" href="/Owners/Messages?booking=@review.BookingId">Message guest</a> }<a class="btn btn-ghost" href="/Owners/Bookings/Details?id=@review.BookingId">View booking</a><a class="ef-clear" href="/Owners/Settings#contact-support">Contact support</a></div>
+
+    </article>
+}

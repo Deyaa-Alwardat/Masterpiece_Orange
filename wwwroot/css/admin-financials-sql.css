@@ -1,0 +1,10 @@
+.af-docs{list-style:none;padding:0;display:grid;gap:12px}.af-docs li{padding:14px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}.af-docs a{color:var(--cyan-t);font-size:15px}.af-docs small,.af-time{display:block;color:var(--muted);font-size:13px;margin-block:8px;line-height:1.6}.am-facts .af-time{margin:0}.am-edit textarea{width:100%;min-height:100px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--fill);color:var(--text);font:inherit;font-size:16px}.am-badge[data-state="rejected"]{color:var(--err);background:color-mix(in srgb,var(--err) 7%,transparent)}body[data-server-page="admin-financials"] .pg-main{min-width:0;padding-bottom:50px}body[data-server-page="admin-financials"] :is(a,button,input,textarea,select):focus-visible{outline:2px solid var(--cyan-t);outline-offset:3px}
+.am-dialog #afDialogBody{padding:26px}@media(max-width:700px){.am-dialog #afDialogBody{padding:20px}}
+
+body[data-server-page="admin-financials"] .am-dialog>header{position:sticky;inset-block-start:0;z-index:2;background:var(--panel)}
+
+.af-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-block:24px}.af-metrics .am-panel{padding:24px;display:grid;gap:12px}.af-metrics strong,.af-amount{font-size:clamp(23px,2.4vw,32px);font-weight:800;letter-spacing:-.04em}.af-metrics small{font-size:13px;color:var(--muted);letter-spacing:0}.af-metrics strong small{font-weight:500}.af-amount{display:block;margin-block:14px}.af-metrics span{color:var(--muted);font-size:15px}.am-heading{flex-wrap:wrap}.am-heading h2{margin-inline-end:auto}@media(max-width:1000px){.af-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.af-metrics{gap:10px}.af-metrics .am-panel{padding:16px}.af-metrics strong{font-size:24px}.am-tabs .btn{flex:1 1 44%}}
+
+/* Keep confirmation controls still while the pointer crosses their edge. */
+body[data-server-page="admin-financials"] .am-dialog .btn:hover{transform:none}
+#adminFinancialsContent{max-width:1280px;margin:30px auto;padding:20px}

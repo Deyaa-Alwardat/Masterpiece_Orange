@@ -1,0 +1,3 @@
+@model MemberWalletPage
+@{ Layout = "_Layout"; }
+<section class="mb-panel mb-empty"><h2>Wallet temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>

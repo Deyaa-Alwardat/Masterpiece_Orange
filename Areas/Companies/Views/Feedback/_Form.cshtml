@@ -1,0 +1,21 @@
+@model CompanyFeedbackPage
+<div data-cf-content>
+<h2>Write a review</h2>
+@if (Model.Error is not null) { <p class="cb-alert" role="alert">@Model.Error</p> }
+@if (Model.Target is {} target)
+{
+    <div class="cf-target"><span class="cb-badge">@(target.Kind == "spaces" ? "Workspace" : "Expert session")</span><h3 dir="auto" data-no-i18n>@target.Title</h3><p class="cb-note"><bdi data-no-i18n>@(target.Kind == "spaces" ? "B-" : "S-")@target.Id</bdi> · <bdi data-no-i18n>@target.Date.ToString("yyyy-MM-dd")</bdi></p></div>
+    <form method="post" asp-action="Create" data-cf-create>
+        <input type="hidden" asp-for="Form.Id"/><input type="hidden" asp-for="Form.Kind"/><input type="hidden" asp-for="Form.Token"/>
+        <div asp-validation-summary="All" class="cb-alert cf-validation"></div>
+        <fieldset class="cf-rating-field"><legend>Your rating</legend><div class="cf-star-options">@for (byte star = 1; star <= 5; star++) { <label><input type="radio" name="Form.Rating" value="@star" checked="@(Model.Form.Rating == star)" required/><span data-no-i18n>@star ★</span></label> }</div></fieldset>
+        <fieldset class="cf-highlight-field"><legend>What stood out? (optional)</legend><p class="cb-note">Choose up to 3 highlights.</p><div class="cf-highlight-options">@foreach (var tag in CompanyReviewDraft.TagsFor(target.Kind)) { <label><input type="checkbox" name="Form.Tags" value="@tag" checked="@(Model.Form.Tags?.Contains(tag) == true)"/><span>@tag</span></label> }</div></fieldset>
+        <div class="cb-field"><label asp-for="Form.Comment">Your experience (optional)</label><textarea asp-for="Form.Comment" rows="5" maxlength="1000" aria-describedby="cfPrivacy cfLimit"></textarea><p id="cfLimit" class="cb-note">Up to 1,000 characters. Keep feedback helpful and respectful.</p></div>
+        <p id="cfPrivacy" class="cf-public-note">Your review and account name may appear publicly on the workspace or expert profile. Do not include personal or payment information.</p>
+        @if (!Model.CanSubmit) { <p class="cb-note">Check your submitted reviews or open a fresh form before trying again.</p> }
+        <button type="submit" class="btn btn-primary" disabled="@(!Model.CanSubmit)">Publish review</button><p role="status" data-cf-feedback></p>
+    </form>
+    @if (!Model.CanSubmit) { <a class="cb-back" asp-action="Write" asp-route-id="@target.Id" asp-route-kind="@target.Kind">Open a fresh review form</a> }
+}
+<a class="cb-back" asp-action="Index" asp-route-tab="given" data-cf-back>Back to your reviews</a>
+</div>

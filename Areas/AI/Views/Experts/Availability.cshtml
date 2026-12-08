@@ -1,0 +1,31 @@
+@model NEXUS_Masterpiece_Orange.Areas.AI.ViewModels.ExpertAvailabilityPageViewModel
+@{
+    ViewData["Title"] = "Expert availability";
+}
+<section class="form-card">
+    <p class="eyebrow">Expert schedule</p>
+    <h1>Weekly availability</h1>
+    <p>Use one line for each period. Weekday: 0=Sunday through 6=Saturday. Example: <code>1,09:00,12:00,online,-</code></p>
+    <p>For a workspace, use <code>space</code> and its workspace ID, for example <code>2,13:00,16:00,space,4</code>.</p>
+    <form asp-area="AI" asp-controller="Experts" asp-action="Availability" method="post">
+        <div asp-validation-summary="All" class="validation" role="alert"></div>
+        <label asp-for="SlotsText">Weekly periods</label>
+        <textarea asp-for="SlotsText" rows="10"></textarea>
+        <span asp-validation-for="SlotsText" class="validation"></span>
+        <button class="button full" type="submit">Save availability</button>
+    </form>
+    <h2>Currently saved</h2>
+    @if (Model.Slots.Count == 0)
+    {
+        <p>No availability periods are saved yet.</p>
+    }
+    else
+    {
+        <ul>
+        @foreach (var slot in Model.Slots)
+        {
+            <li>Day @slot.Weekday · @slot.StartTime.ToString("HH:mm")–@slot.EndTime.ToString("HH:mm") · @slot.Mode @(slot.SpaceId is null ? "" : $"(workspace {slot.SpaceId})")</li>
+        }
+        </ul>
+    }
+</section>

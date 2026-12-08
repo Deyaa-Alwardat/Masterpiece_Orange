@@ -1,0 +1,18 @@
+@model AdminApprovalsPage
+@{Layout="_Layout";var query=Model.Query;}
+@if(TempData["ApprovalNotice"] is string notice){<p class="am-notice" role="status">@notice</p>}
+<section class="am-panel am-intro"><span class="am-eyebrow">TRUST STARTS WITH A REVIEW</span><h2>Ready for your next decision.</h2><p>Review applications and private documents before approving. Changed submissions always need a fresh confirmation.</p></section>
+<nav class="am-tabs" aria-label="Approval queues"><a asp-route-tab="pending" aria-current="@(query.Tab=="pending"?"page":null)" class="btn @(query.Tab=="pending"?"btn-primary":"btn-ghost")"><span>Pending</span> <b data-no-i18n>@Model.Pending</b></a><a asp-route-tab="reviewed" aria-current="@(query.Tab=="reviewed"?"page":null)" class="btn @(query.Tab=="reviewed"?"btn-primary":"btn-ghost")"><span>Reviewed</span> <b data-no-i18n>@Model.Reviewed</b></a></nav>
+<form method="get" class="am-panel am-filters"><input type="hidden" name="Tab" value="@query.Tab"/><div><label for="approvalSearch">Search applicant, title or numeric ID</label><input id="approvalSearch" type="search" name="Search" maxlength="100" value="@query.Search"/></div><div><label for="approvalKind">Application type</label><select id="approvalKind" name="Kind"><option value="">All types</option>@foreach(var kind in AdminApprovalsPage.Kinds){<option value="@kind" selected="@(kind==query.Kind)">@AdminApprovalsPage.KindLabel(kind)</option>}</select></div><button class="btn btn-primary" type="submit">Apply filters</button><a asp-route-tab="@query.Tab" class="btn btn-ghost">Reset</a></form>
+<div class="am-heading"><h2>@(query.Tab=="pending"?"Waiting for review":"Decision history")</h2><span><b data-no-i18n>@Model.Total</b> <span>records found</span></span></div>
+@if(Model.Records.Count==0){<section class="am-panel am-empty"><h2>No matching applications</h2><p>New submissions and your completed decisions appear here. Try another filter.</p></section>}
+<div class="am-records">@foreach(var item in Model.Records){<article class="am-panel am-card"><header><span class="am-reference" data-no-i18n>APP-@item.Id</span><span class="am-badge" data-state="@item.Status">@(item.Status=="rejected"?"Rejected":AdminManagementPage.StatusLabel(item.Status))</span></header><p>@AdminApprovalsPage.KindLabel(item.Kind)</p><h3 dir="auto" data-no-i18n>@(item.Title??item.Name)</h3><p dir="auto" data-no-i18n>@item.Name</p><p class="am-email" data-no-i18n><bdi>@item.Email</bdi></p><time class="aa-time" datetime="@DateTime.SpecifyKind(item.Submitted,DateTimeKind.Utc).ToString("O")">@item.Submitted.ToString("yyyy-MM-dd HH:mm") UTC</time><footer class="aa-card-footer">
+    <a asp-action="Details" asp-route-id="@item.Id" data-aa-detail class="btn btn-ghost aa-card-details">View details</a>
+    @if(item.Status=="pending"){
+        <div class="aa-card-actions">
+            <a asp-action="Details" asp-route-id="@item.Id" asp-route-intent="approved" data-aa-detail class="btn aa-approve">Approve</a>
+            <a asp-action="Details" asp-route-id="@item.Id" asp-route-intent="rejected" data-aa-detail class="btn aa-decline">Decline</a>
+        </div>
+    }
+</footer></article>}</div>
+@if(Model.Pages>1){<nav class="am-pagination" aria-label="Results pages">@if(query.Page>1){<a asp-route-tab="@query.Tab" asp-route-kind="@query.Kind" asp-route-search="@query.Search" asp-route-page="@(query.Page-1)" class="btn btn-ghost">Previous</a>}<span><span>Page</span> <b data-no-i18n>@query.Page / @Model.Pages</b></span>@if(query.Page<Model.Pages){<a asp-route-tab="@query.Tab" asp-route-kind="@query.Kind" asp-route-search="@query.Search" asp-route-page="@(query.Page+1)" class="btn btn-ghost">Next</a>}</nav>}

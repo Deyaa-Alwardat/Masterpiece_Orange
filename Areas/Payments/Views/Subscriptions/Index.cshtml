@@ -1,0 +1,61 @@
+@model NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SubscriptionIndexViewModel
+@{
+    ViewData["Title"] = "Subscriptions";
+}
+<section class="content-heading">
+    <p class="eyebrow">Plans that grow with your work</p>
+    <h1>Subscriptions</h1>
+</section>
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (Model.Plans.Count == 0)
+{
+    <div class="empty-state"><h2>No plans are available</h2><p>Check again later for subscription options.</p></div>
+}
+else
+{
+    <section class="space-grid" aria-label="Subscription plans">
+        @foreach (var plan in Model.Plans)
+        {
+            <article class="space-card">
+                <p class="eyebrow">Billed per @plan.BillingInterval</p>
+                <h2>@plan.Name</h2>
+                <p>@plan.FeaturesJson</p>
+                <div class="space-meta"><strong>@plan.Price.ToString("0.00") @plan.Currency</strong></div>
+                <form asp-area="Payments" asp-controller="Subscriptions" asp-action="Subscribe" method="post">
+                    <input type="hidden" name="PlanCode" value="@plan.Code" />
+                    <label for="payment-@plan.Code">Payment method</label>
+                    <select id="payment-@plan.Code" name="PaymentMethod"><option value="wallet">My wallet</option><option value="invoice">Company invoice</option></select>
+                    <button class="button" type="submit">Choose plan</button>
+                </form>
+            </article>
+        }
+    </section>
+}
+<section class="content-heading">
+    <h2>Your subscriptions</h2>
+    @if (Model.Subscriptions.Count == 0)
+    {
+        <p>You do not have a subscription yet.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var subscription in Model.Subscriptions)
+            {
+                <li>
+                    @subscription.PlanName · @subscription.Status · renews/ends @subscription.PeriodEnd.ToString("yyyy-MM-dd")
+                    @if (subscription.Status == "active" && !subscription.CancelAtPeriodEnd)
+                    {
+                        <form asp-area="Payments" asp-controller="Subscriptions" asp-action="Cancel" method="post" class="inline-form">
+                            <input type="hidden" name="id" value="@subscription.Id" />
+                            <button class="nav-button" type="submit">End after this period</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

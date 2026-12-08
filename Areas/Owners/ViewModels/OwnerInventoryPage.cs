@@ -1,0 +1,179 @@
+using System.ComponentModel.DataAnnotations;
+using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
+using NEXUS_Masterpiece_Orange.Core.Entities.Spaces;
+
+namespace NEXUS_Masterpiece_Orange.Areas.Owners.ViewModels;
+
+public sealed class OwnerInventoryPage
+{
+    public UserProfileResponse? Profile { get; set; }
+    public string? LoadError { get; set; }
+    public string Q { get; set; } = "";
+    public string Status { get; set; } = "";
+    public int Page { get; set; } = 1;
+    public int Count { get; set; }
+    public int Pages => Math.Max(1, (Count + 8) / 9);
+    public List<OwnerInventoryCard> Items { get; set; } = [];
+    public Space? Selected { get; set; }
+    public List<OwnerUnitCard> Units { get; set; } = [];
+    public List<OwnerImageCard> Images { get; set; } = [];
+    public List<OwnerAmenityOption> Amenities { get; set; } = [];
+    public List<OwnerAddonEdit> Addons { get; set; } = [];
+    public OwnerSpaceEdit Edit { get; set; } = new();
+    public OwnerUnitEdit UnitEdit { get; set; } = new();
+    public string? Dialog { get; set; }
+    public int Step { get; set; } = 1;
+    public List<string> SetupIssues { get; set; } = [];
+    public object? Visual { get; set; }
+    public OwnerUnitBatch Batch { get; set; } = new();
+}
+
+public sealed record OwnerInventoryCard(int Id, string Name, string City, string Area, string Status, decimal Daily, decimal Hourly, int Units, int Blocked, int? Cover)
+{
+    public decimal? Rating { get; init; }
+    public List<string> Amenities { get; set; } = [];
+}
+public sealed record OwnerUnitCard(Unit Unit, bool HasReservations);
+public sealed record OwnerImageCard(int Id, string Kind, bool IsCover = false);
+public sealed record OwnerAmenityOption(int Id, string Label, bool Selected);
+public sealed class OwnerSpaceEdit : IValidatableObject
+{
+    [Range(0, int.MaxValue)]
+    public int Id { get; set; }
+
+    [StringLength(16)]
+    public string? Version { get; set; }
+
+    [StringLength(4096)]
+    public string? CreateToken { get; set; }
+
+    [Required, StringLength(120, MinimumLength = 2)]
+    public string Name { get; set; } = "";
+
+    [Required, StringLength(80, MinimumLength = 2)]
+    public string Area { get; set; } = "";
+
+    [Required, StringLength(60)]
+    public string City { get; set; } = "Amman";
+
+    [Range(1, 100000)]
+    public decimal DailyPrice { get; set; } = 8;
+
+    [Range(typeof(decimal), "0.5", "100000")]
+    public decimal HourlyPrice { get; set; } = 1.5m;
+
+    [StringLength(200)]
+    public string? Address { get; set; }
+
+    [StringLength(500)]
+    public string? Description { get; set; }
+    public TimeOnly Opens { get; set; } = new(9, 0);
+    public TimeOnly Closes { get; set; } = new(18, 0);
+    public bool InstantApproval { get; set; }
+    public List<int> AmenityIds { get; set; } = [];
+    public List<OwnerAddonEdit> Addons { get; set; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext context)
+    {
+        if (Name.Trim().Length < 2 || Area.Trim().Length < 2 || Name.Any(char.IsControl) || Area.Any(char.IsControl))
+            yield return new("Enter a clear workspace name and neighbourhood.");
+        if (!UpdateProfileRequest.Governorates.Contains(City.Trim(), StringComparer.OrdinalIgnoreCase))
+            yield return new("Choose a governorate in Jordan.");
+        if (Closes <= Opens || Opens.Ticks % TimeSpan.TicksPerMinute != 0 || Closes.Ticks % TimeSpan.TicksPerMinute != 0)
+            yield return new("Closing time must be later than opening time on the same day.");
+        if (decimal.Round(DailyPrice, 2) != DailyPrice || decimal.Round(HourlyPrice, 2) != HourlyPrice)
+            yield return new("Prices must use at most two decimal places.");
+        if (AmenityIds.Count > 60 || AmenityIds.Distinct().Count() != AmenityIds.Count || Addons.Count > 40 || Addons.Select(a => a.Id).Distinct().Count() != Addons.Count)
+            yield return new("Choose each valid amenity and add-on once.");
+    }
+}
+
+public sealed class OwnerAddonEdit
+{
+    [Range(1, int.MaxValue)]
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public bool Enabled { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
+}
+
+public sealed class OwnerUnitEdit : IValidatableObject
+{
+    [Range(1, int.MaxValue)]
+    public int SpaceId { get; set; }
+
+    [Range(0, int.MaxValue)]
+    public int Id { get; set; }
+
+    [Required, StringLength(16)]
+    public string Version { get; set; } = "";
+
+    [Required, RegularExpression("^[A-Za-z0-9-]{1,10}$")]
+    public string Code { get; set; } = "";
+
+    [StringLength(60)]
+    public string? Name { get; set; }
+
+    [Required, RegularExpression("^(desk|private|team)$")]
+    public string Type { get; set; } = "desk";
+
+    [RegularExpression("^(quiet|social)$")]
+    public string? Zone { get; set; } = "quiet";
+
+    [Range(1, 30)]
+    public int Capacity { get; set; } = 1;
+
+    [Range(typeof(decimal), "0.5", "100000")]
+    public decimal? DailyPrice { get; set; }
+
+    [Range(typeof(decimal), "0.5", "100000")]
+    public decimal? HourlyPrice { get; set; }
+    public bool Blocked { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext context)
+    {
+        if (Type == "desk" && Capacity != 1 || Type == "private" && Capacity > 8)
+            yield return new("Desks seat one person; private rooms seat up to eight; team rooms seat up to thirty.");
+        if (DailyPrice.HasValue && decimal.Round(DailyPrice.Value, 2) != DailyPrice || HourlyPrice.HasValue && decimal.Round(HourlyPrice.Value, 2) != HourlyPrice)
+            yield return new("Prices must use at most two decimal places.");
+    }
+}
+
+public sealed class OwnerInventoryAction
+{
+    [Range(1, int.MaxValue)]
+    public int SpaceId { get; set; }
+
+    [Required, StringLength(16)]
+    public string Version { get; set; } = "";
+
+    [Required, RegularExpression("^(pause|resume|remove-image|submit|return-draft|make-cover)$")]
+    public string Action { get; set; } = "";
+
+    [Range(0, int.MaxValue)]
+    public int ImageId { get; set; }
+}
+
+public sealed class OwnerImageUpload
+{
+    [Range(1, int.MaxValue)]
+    public int SpaceId { get; set; }
+
+    [Required, StringLength(16)]
+    public string Version { get; set; } = "";
+
+    [Required, RegularExpression("^(photo|floor)$")]
+    public string Kind { get; set; } = "photo";
+
+    [Required]
+    public IFormFile File { get; set; } = null!;
+}
+
+public sealed class OwnerPhotoUpload
+{
+    [Range(1, int.MaxValue)] public int SpaceId { get; set; }
+    [Required, StringLength(16)] public string Version { get; set; } = "";
+    [Required, MinLength(1), MaxLength(5)] public List<IFormFile> Files { get; set; } = [];
+}

@@ -1,0 +1,29 @@
+@using System.Globalization
+@using System.Text.Json
+@using Microsoft.AspNetCore.WebUtilities
+@model DayPlannerPage
+@{
+
+ string Money(decimal amount)=>amount.ToString("0.00",CultureInfo.InvariantCulture)+" JOD";
+ var option=Model.Options.FirstOrDefault(o=>o.SpaceId==Model.SelectedSpaceId);
+}
+<a class="dp-back" asp-action="Index" asp-route-id="@Model.PlanId">← Back to suggestions</a>
+@if(option is null){<section class="dp-panel dp-empty"><h1>This plan needs a fresh look</h1><p>@(Model.Error??"Availability or prices have changed. Open your suggestions to choose a current option.")</p><a class="btn btn-primary" asp-action="Index" asp-route-id="@Model.PlanId">See current suggestions</a></section>}
+else{
+var spaceLink=QueryHelpers.AddQueryString("/Spaces/Spaces/Details",new Dictionary<string,string?>{{"id",option.SpaceId.ToString()},{"date",Model.Form.Date.ToString("yyyy-MM-dd")},{"durationType",Model.Form.DurationType},{"startTime",Model.Form.StartTime?.ToString("HH:mm")},{"endTime",Model.Form.EndTime?.ToString("HH:mm")},{"unitIds",string.Join(',',option.UnitIds)},{"people",Model.Form.People.ToString()},{"type",option.UnitType=="desk"?null:option.UnitType}});
+<section class="dp-detail-header"><span class="dp-ai-label"><svg class="i"><use href="#i-spark"/></svg><span>YOUR SELECTED PLAN</span></span><h1 data-no-i18n>@option.Name</h1><p data-no-i18n>@option.Location · @Model.Form.Date.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)</p></section>
+<article class="dp-panel dp-detail-page"><div class="dp-detail-layout"><section class="dp-detail-media"> @if(option.Visual is not null){<script type="application/json" data-plan-visual>@Html.Raw(JsonSerializer.Serialize(new{data=option.Visual,picked=option.UnitIds}))</script><div class="dp-map" data-plan-map></div>}</section><aside class="dp-detail-facts"><div class="dp-detail-summary"><span>Complete plan total</span><strong data-no-i18n>@Money(option.Total)</strong><small>Service fees included</small></div><div class="dp-option-body">
+
+ <div class="dp-plan-badges"><span>Availability checked</span><span>@(option.Instant?"Instant space approval":"Owner approval required")</span></div>
+ <div class="dp-selected"><b>@(option.UnitType=="desk"?"Your desks":"Your room")</b><span data-no-i18n>@string.Join(" · ",option.Units)</span></div>
+ <div class="dp-itinerary">
+ <section><span class="dp-event-icon"><svg class="i"><use href="#i-building"/></svg></span><div><b>Workspace visit</b><small>@(Model.Form.DurationType=="daily"?"Full day":"By the hour") @if(Model.Form.DurationType=="hourly"){<span data-no-i18n>@Model.Form.StartTime?.ToString("HH:mm") – @Model.Form.EndTime?.ToString("HH:mm")</span>}</small></div><strong data-no-i18n>@Money(option.Price.Total)</strong></section>
+ @if(option.Expert is {} expert){<section><span class="dp-event-icon"><svg class="i"><use href="#i-video"/></svg></span><div><b data-no-i18n>@expert.Name</b><small data-no-i18n>@expert.Title</small><small><span>Online session</span> · <span data-no-i18n>@expert.Time.ToString("HH:mm") – @expert.Time.AddHours(1).ToString("HH:mm")</span></small></div><strong data-no-i18n>@Money(expert.Total)</strong></section>}
+ </div>
+
+
+
+ <footer><a class="btn btn-primary" href="@spaceLink">Review workspace booking →</a>@if(option.Expert is {} chosen){var expertLink=QueryHelpers.AddQueryString("/pages/experts.html",new Dictionary<string,string?>{{"expert",chosen.Id.ToString()},{"date",chosen.Date.ToString("yyyy-MM-dd")},{"time",chosen.Time.ToString("HH:mm")},{"topic",Model.Form.ExpertTopic}});<a class="btn btn-secondary" href="@expertLink">Review expert request →</a><p class="dp-footnote">Workspace and expert bookings are confirmed separately.</p>}</footer></div></aside></div><div class="dp-detail-extra"> <details class="dp-why"><summary>Why this plan fits</summary><ul class="dp-reasons">@foreach(var reason in option.Reasons){<li>@reason</li>}</ul></details>
+ <details class="dp-breakdown"><summary>See the price breakdown</summary><dl><div><dt>Workspace base price</dt><dd data-no-i18n>@Money(option.Price.Base)</dd></div><div><dt>Workspace service fee</dt><dd data-no-i18n>@Money(option.Price.Service)</dd></div>@if(option.Expert is {} specialist){<div><dt>Expert session base price</dt><dd data-no-i18n>@Money(specialist.Base)</dd></div><div><dt>Expert service fee</dt><dd data-no-i18n>@Money(specialist.Fee)</dd></div>}<div><dt>Total</dt><dd data-no-i18n>@Money(option.Total)</dd></div></dl></details>
+</div></article>
+}

@@ -1,0 +1,39 @@
+@model SpacesIndexViewModel
+@{
+    ViewData["Title"] = "Spaces";
+}
+<section class="content-heading">
+    <p class="eyebrow">Find a place to work</p>
+    <h1>Explore spaces</h1>
+    <form method="get" asp-area="Spaces" asp-controller="Spaces" asp-action="Index" class="search-form">
+        <label class="sr-only" for="search">Search by name, area or city</label>
+        <input id="search" name="search" value="@Model.Search" placeholder="Search by name, area or city" />
+        <button class="button" type="submit">Search</button>
+    </form>
+</section>
+@if (Model.Spaces.Count == 0)
+{
+    <div class="empty-state"><h2>No active spaces yet</h2><p>Approved listings will appear here when an owner adds them.</p></div>
+}
+else
+{
+    <section class="space-grid" aria-label="Available spaces">
+        @foreach (var space in Model.Spaces)
+        {
+            <article class="space-card">
+                <p class="eyebrow">@space.City · @space.Area</p>
+                <h2>@space.Name</h2>
+                <p>@(space.Description ?? "A workspace ready for your next workday.")</p>
+                <div class="space-meta"><strong>@space.DailyPrice.ToString("0.00") JOD <span>/ day</span></strong><span>@(space.RatingAvg?.ToString("0.0") ?? "New") ★</span></div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="button" asp-area="Payments" asp-controller="Bookings" asp-action="Create" asp-route-spaceId="@space.Id">Request booking</a>
+                }
+                else
+                {
+                    <a class="button" asp-area="Users" asp-controller="Account" asp-action="Login">Sign in to book</a>
+                }
+            </article>
+        }
+    </section>
+}

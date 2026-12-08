@@ -1,0 +1,12 @@
+@using System.Text.Json
+@model WorkspaceDetailsPage
+@{ Layout = "_PublicLayout"; }
+<div class="wrap sx"><div id="spaceRoot" aria-live="polite"><div class="empty">Loading space…</div></div></div>
+<script id="workspaceVisualData" type="application/json">@Html.Raw(JsonSerializer.Serialize(ViewData["WorkspaceVisual"], new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+<div id="workspaceCsrf" hidden>@Html.AntiForgeryToken()</div>
+<noscript><div class="wrap sx"><h1>@Model.Space.Name</h1><p>@Model.Space.Description</p><p>Enable JavaScript to choose on the interactive 3D floor plan.</p>
+@if(Model.Profile?.Role == "user"){
+<form asp-action="Review" method="post"><input type="hidden" name="Selection.SpaceId" value="@Model.Space.Id"/><input type="hidden" name="Selection.BookingDate" value="@Model.Schedule.Date?.ToString("yyyy-MM-dd")"/><input type="hidden" name="Selection.DurationType" value="daily"/><input type="hidden" name="Selection.People" value="1"/>
+@foreach(var unit in Model.Units){<label style="display:block"><input name="Selection.UnitIds" type="checkbox" value="@unit.Id" disabled="@(!unit.Available)"/> @unit.Name · @unit.Price JOD</label>}
+<button class="btn btn-primary" type="submit">Review booking</button></form>}
+</div></noscript>

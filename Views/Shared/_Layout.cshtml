@@ -1,0 +1,77 @@
+@using System.Security.Claims
+@using System.Text.Json
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script>
+    <link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - NEXUS</title>
+    <link rel="icon" href="~/assets/favicon.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (ViewData["AuthPage"] is true)
+    {
+        <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    }
+</head>
+<body class="legacy-site @(ViewData["AuthPage"] is true ? "auth-site" : null)" data-root="/">
+    <header class="topbar">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">NEXUS<span>.</span></a>
+        <nav aria-label="Main navigation">
+            <a asp-area="Spaces" asp-controller="Spaces" asp-action="Index">Spaces</a>
+            <a asp-area="AI" asp-controller="Experts" asp-action="Index">Experts</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-area="Payments" asp-controller="Bookings" asp-action="Index">My bookings</a>
+                <a asp-area="Payments" asp-controller="Subscriptions" asp-action="Index">Subscriptions</a>
+                <a asp-area="Users" asp-controller="Profile" asp-action="Index">My profile</a>
+                <a asp-area="Users" asp-controller="Notifications" asp-action="Index">Notifications</a>
+                <span id="legacyBell"></span>
+                @if (User.IsInRole("owner") || User.IsInRole("admin"))
+                {
+                    <a asp-area="Spaces" asp-controller="Spaces" asp-action="Mine">My spaces</a>
+                    <a asp-area="Payments" asp-controller="Bookings" asp-action="OwnerQueue">Booking requests</a>
+                    <a asp-area="Payments" asp-controller="Bookings" asp-action="OwnerBookings">Confirmed bookings</a>
+                }
+                @if (User.IsInRole("user") || User.IsInRole("expert"))
+                {
+                    <a asp-area="AI" asp-controller="Experts" asp-action="Apply">Expert profile</a>
+                    <a asp-area="AI" asp-controller="Experts" asp-action="Availability">Expert availability</a>
+                }
+                @if (User.IsInRole("admin"))
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
+                    <a asp-area="Admin" asp-controller="Plans" asp-action="Index">Manage plans</a>
+                }
+                <span class="user-name">Hi, @User.Identity.Name</span>
+                <form asp-area="Users" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                    <button class="nav-button" type="submit">Sign out</button>
+                </form>
+            }
+            else
+            {
+                <a asp-area="Users" asp-controller="Account" asp-action="Login">Sign in</a>
+                <a class="nav-cta" asp-area="Users" asp-controller="Account" asp-action="Register">Create account</a>
+            }
+        </nav>
+    </header>
+    <main class="page-content">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="notice" role="status">@message</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="footer">NEXUS · Workspaces, services and experts in one place.</footer>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = User.FindFirstValue(ClaimTypes.Role), name = User.Identity.Name, email = User.FindFirstValue(ClaimTypes.Email) }))</script>
+        <script src="/shared/js/paths.js?v=20261208-inbox1"></script>
+        <script src="/shared/js/auth.js?v=20261208-inbox1"></script>
+        <script src="/shared/js/ui.js?v=20261208-inbox1"></script>
+        <script>document.addEventListener('DOMContentLoaded', () => { const host = document.getElementById('legacyBell'); if (host && window.NX?.bellHTML) { host.innerHTML = NX.bellHTML(); NX.mountBell(); } });</script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

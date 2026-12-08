@@ -1,0 +1,20 @@
+@using System.Security.Claims
+@using System.Text.Json
+@{
+    Layout = null;
+    var session = new {
+        id = User.FindFirstValue(ClaimTypes.NameIdentifier),
+        role = ViewData["SessionRole"]?.ToString(),
+        name = ViewData["SessionName"]?.ToString(),
+        email = ViewData["SessionEmail"]?.ToString(),
+        at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+    };
+    var sessionJson = JsonSerializer.Serialize(JsonSerializer.Serialize(session));
+    var nextJson = JsonSerializer.Serialize(ViewData["Next"]?.ToString() ?? "/");
+}
+<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Signing in · NEXUS</title></head>
+<body><p>Signing you in securely…</p><script>
+  sessionStorage.setItem("nx_store_session", @Html.Raw(sessionJson));
+  sessionStorage.removeItem("nx_store_signedout");
+  location.replace(@Html.Raw(nextJson));
+</script></body></html>

@@ -1,0 +1,25 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+build_alt/
+__pycache__/
+*.py[cod]
+App_Data/VerificationDocuments/
+
+# Local credentials, build output and diagnostics
+.env
+.env.*
+!.env.example
+secrets.json
+accounts.json
+*.pfx
+*.p12
+*.key
+*.log
+TestResults/
+playwright-report/
+test-results/
+node_modules/

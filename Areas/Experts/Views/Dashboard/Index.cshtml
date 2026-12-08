@@ -1,0 +1,69 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using System.Globalization
+@model ExpertDashboardPage
+@{
+    Layout = null;
+    var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "expert", name = Model.Profile?.Name ?? User.Identity?.Name ?? "", email = Model.Profile?.Email ?? User.FindFirstValue(ClaimTypes.Email) ?? "", avatar = Model.Profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Experts", v = Convert.ToBase64String(Model.Profile.RowVersion) }) : null };
+    string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture) + " JOD";
+}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261208-inbox1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<title>Expert dashboard | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261208-inbox1" /><link rel="stylesheet" href="/css/expert-dashboard.css?v=20261204-expert1" />
+</head><body data-root="/" data-page="expert-dashboard" data-portal="expert" data-server-page="expert-dashboard">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
+<div id="nx-portal"></div><div id="expertDashboardContent">
+@if (TempData["ExpertMessage"] is string message) { <div class="ed-notice success" role="status">@message</div> }
+@if (TempData["ExpertError"] is string error) { <div class="ed-notice error" role="alert">@error</div> }
+@if (Model.LoadError is not null) {
+ <section class="panel card ed-empty" role="alert"><h2>Dashboard temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="/Experts/Dashboard">Try again</a></section>
+} else if (Model.Status == "missing") {
+ <section class="panel card ed-empty"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p><a class="btn btn-secondary" href="/pages/contact.html">Contact us</a></section>
+} else {
+ @if (Model.Status != "approved") {
+  <div class="banner ed-notice" role="status"><svg class="i"><use href="#i-clock" /></svg><div><strong>@(Model.Status == "pending" ? "Profile under review." : "Profile not approved.")</strong><p>@(Model.Status == "pending" ? "An admin is checking your profile. You will appear in the expert directory once approved." : "Your expert profile is not currently available for new sessions. Contact support for help.")</p></div></div>
+ }
+ <div class="g4">
+  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-inbox" /></svg><span>New requests</span></span><strong>@Model.RequestsCount</strong><small>Waiting for your answer</small></section>
+  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Upcoming sessions</span></span><strong>@Model.UpcomingCount</strong><small>Confirmed and paid</small></section>
+  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg><span>Available balance</span></span><strong data-no-i18n>@Money(Model.Available)</strong><small>Completed earnings after reserved payouts</small></section>
+  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-star" /></svg><span>Average rating</span></span><strong data-no-i18n>@(Model.Rating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "—")</strong><small><span data-no-i18n>@Model.ReviewsCount</span> <span>reviews</span></small></section>
+ </div>
+ <div class="g-main mt"><div class="stack">
+  <section class="panel card"><div class="panel-h"><h2>Session requests</h2></div>
+  @if (Model.Requests.Count == 0) { <div class="ed-empty"><h3>No pending requests</h3><p>New session requests from members appear here.</p></div> }
+  @foreach (var session in Model.Requests) {
+   <article class="li ed-session"><time class="ed-date" datetime="@session.Date.ToString("yyyy-MM-dd")"><b>@session.Date.Day</b><span>@session.Date.ToString("MMM yyyy", CultureInfo.InvariantCulture)</span></time><div class="grow"><h3>@session.Name</h3><p><span data-no-i18n>@session.Time.ToString("HH:mm")</span> · <span>@(session.Mode == "online" ? "Online" : "In person")</span>@if (session.Space is not null) { <span> · @session.Space</span> }</p><p class="ed-topic" data-no-i18n>@session.Topic</p></div>
+   @if (Model.Status == "approved") {
+    <form method="post" asp-action="Decide" class="ed-actions" data-expert-decision data-client="@session.Name"><input type="hidden" name="Id" value="@session.Id" /><input type="hidden" name="Version" value="@Convert.ToBase64String(session.Version)" /><button class="btn btn-primary btn-sm" type="submit" name="Decision" value="approve">Accept</button><button class="btn btn-danger btn-sm" type="submit" name="Decision" value="decline">Decline</button></form>
+   }
+   </article>
+  }
+  @if(Model.RequestsCount > 20) { <p class="hint">Showing the next 20 requests. More requests appear after you respond.</p> }
+  <p class="hint ed-note">Accepting a request asks the member to pay. It does not confirm a paid session or credit your earnings.</p>
+  </section>
+  <section class="panel card"><div class="panel-h"><h2>Upcoming sessions</h2><a class="link" href="/pages/expert-calendar.html"><span>Calendar</span> <span aria-hidden="true">→</span></a></div>
+  @if (Model.Upcoming.Count == 0) { <p class="hint ed-empty">No confirmed sessions yet.</p> }
+  @foreach (var session in Model.Upcoming) {
+   <article class="li ed-session"><time class="ed-date" datetime="@session.Date.ToString("yyyy-MM-dd")"><b>@session.Date.Day</b><span>@session.Date.ToString("MMM yyyy", CultureInfo.InvariantCulture)</span></time><div class="grow"><h3>@session.Name</h3><p><span data-no-i18n>@session.Time.ToString("HH:mm")</span> · <span>@(session.Mode == "online" ? "Online" : "In person")</span></p><p class="ed-topic" data-no-i18n>@session.Topic</p>@if(session.Space is not null){<p>@session.Space</p>}</div><span class="ed-badge">Confirmed</span></article>
+  }
+  <p class="hint ed-note">All session times are shown in Amman time. Sessions complete automatically after their scheduled end.</p>
+  </section>
+  <section class="panel card"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div><div id="edEarnings"><ul class="ed-chart-fallback">@foreach(var point in Model.Earnings){<li>@point.label <strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div></section>
+ </div><div class="stack">
+  <section class="panel card"><div class="panel-h"><h2>Session formats</h2></div><div id="edFormats"><ul class="ed-chart-fallback">@foreach(var point in Model.Formats){<li><span>@point.label</span><strong>@point.value</strong></li>}</ul></div></section>
+  <section class="panel card"><div class="panel-h"><h2>Rating breakdown</h2></div><div id="edStars"><ul class="ed-chart-fallback">@foreach(var point in Model.Stars){<li>@point.label <strong>@point.value</strong></li>}</ul></div></section>
+  <section class="panel card"><div class="panel-h"><h2>Recent feedback</h2></div>
+  @if(Model.Feedback.Count == 0){<p class="hint">Reviews appear after completed sessions.</p>}
+  @foreach(var review in Model.Feedback){<article class="ed-feedback"><strong class="ed-stars" aria-label="@review.Rating out of 5">@(new string('★',review.Rating))</strong>@if(!string.IsNullOrWhiteSpace(review.Comment)){<p data-no-i18n>@review.Comment</p>}<time datetime="@review.CreatedAt.ToString("O")">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(review.CreatedAt,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd")</time></article>}
+  </section>
+  <section class="panel card"><div class="panel-h"><h2>Earnings this month</h2></div><div class="row"><span class="muted">Completed (net)</span><b data-no-i18n>@Money(Model.EarnedThisMonth)</b></div><div class="row"><span class="muted">Upcoming (net)</span><b data-no-i18n>@Money(Model.UpcomingEarnings)</b></div><a class="btn btn-ghost btn-block" href="/pages/expert-wallet.html">Open wallet</a></section>
+ </div></div>
+ <script id="ed-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(new {earnings=Model.Earnings,stars=Model.Stars,formats=Model.Formats,reviews=Model.ReviewsCount}))</script>
+}
+</div>
+<dialog id="expertDecision" class="ed-dialog" aria-labelledby="edDecisionTitle"><h2 id="edDecisionTitle">Review session request</h2><p id="edDecisionClient" data-no-i18n></p><p id="edDecisionCopy"></p><div class="ed-dialog-actions"><button type="button" class="btn btn-secondary" data-ed-close>Go back</button><button type="button" class="btn btn-primary" id="edConfirm">Confirm</button></div></dialog>
+<script src="/shared/js/paths.js?v=20261207-platform2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261208-inbox1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/js/charts.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/expert-dashboard-sql.js?v=20261204-expert1"></script>
+</body></html>

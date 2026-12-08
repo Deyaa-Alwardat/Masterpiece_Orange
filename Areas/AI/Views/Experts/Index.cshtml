@@ -1,0 +1,36 @@
+@model NEXUS_Masterpiece_Orange.Areas.AI.ViewModels.ExpertSearchPageViewModel
+@{
+    ViewData["Title"] = "Experts";
+}
+<section class="content-heading">
+    <p class="eyebrow">Find the right experience</p>
+    <h1>Explore experts</h1>
+    <form method="get" asp-area="AI" asp-controller="Experts" asp-action="Index" class="search-form">
+        <label class="sr-only" for="search">Search experts</label>
+        <input id="search" name="search" value="@Model.Search" placeholder="Name, skill or specialty" />
+        <input name="city" value="@Model.City" placeholder="City" />
+        <input name="maxPrice" value="@Model.MaxPrice" type="number" min="1" step="0.01" placeholder="Maximum hourly rate" />
+        <button class="button" type="submit">Search</button>
+    </form>
+</section>
+@if (Model.Experts.Count == 0)
+{
+    <div class="empty-state"><h2>No experts found</h2><p>Approved expert profiles will appear here.</p></div>
+}
+else
+{
+    <section class="space-grid" aria-label="Approved experts">
+        @foreach (var expert in Model.Experts)
+        {
+            <article class="space-card">
+                <p class="eyebrow">@expert.City · @(expert.SessionsCount) sessions</p>
+                <h2>@expert.Name</h2>
+                <h3>@expert.Title</h3>
+                <p>@(expert.Bio ?? "View this expert's profile and upcoming availability.")</p>
+                <p>@string.Join(" · ", expert.Skills)</p>
+                <div class="space-meta"><strong>@expert.HourlyRate.ToString("0.00") JOD <span>/ hour</span></strong><span>@(expert.RatingAvg?.ToString("0.0") ?? "New") ★</span></div>
+                <a class="button" asp-area="AI" asp-controller="Experts" asp-action="Details" asp-route-id="@expert.Id">View expert</a>
+            </article>
+        }
+    </section>
+}

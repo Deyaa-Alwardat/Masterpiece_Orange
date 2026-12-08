@@ -1,0 +1,31 @@
+@model IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SubscriptionPlanResponse>
+@{
+    ViewData["Title"] = "Manage subscription plans";
+}
+<section class="content-heading">
+    <p class="eyebrow">Site administration</p>
+    <h1>Subscription plans</h1>
+</section>
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+<section class="space-grid" aria-label="Subscription plans">
+    @foreach (var plan in Model)
+    {
+        <article class="space-card">
+            <h2>@plan.Name</h2>
+            <form asp-area="Admin" asp-controller="Plans" asp-action="Save" method="post">
+                <input type="hidden" name="code" value="@plan.Code" />
+                <label>Name</label><input name="Name" value="@plan.Name" maxlength="80" required />
+                <label>Price</label><input name="Price" type="number" value="@plan.Price" min="0" step="0.01" required />
+                <label>Billing interval</label><select name="BillingInterval"><option value="month" selected="@(plan.BillingInterval == "month")">Monthly</option><option value="year" selected="@(plan.BillingInterval == "year")">Yearly</option></select>
+                <label>Currency</label><input name="Currency" value="@plan.Currency" maxlength="3" required />
+                <label>Features (JSON)</label><textarea name="FeaturesJson" rows="3">@plan.FeaturesJson</textarea>
+                <label class="check-row"><input name="IsActive" type="checkbox" value="true" checked="@plan.IsActive" /> Active</label>
+                <input name="IsActive" type="hidden" value="false" />
+                <button class="button" type="submit">Save plan</button>
+            </form>
+        </article>
+    }
+</section>
