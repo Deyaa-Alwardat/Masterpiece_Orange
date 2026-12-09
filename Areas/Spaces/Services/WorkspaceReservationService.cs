@@ -38,7 +38,7 @@ public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDire
             SpaceId = space.Id, Name = space.Name, Location = space.Area + " · " + space.City, Request = request, Price = price,
             Units = units.Select(x => x.Name ?? x.Code).ToArray(), Addons = addons.Select(x => x.Name).ToArray(), Instant = space.InstantApproval, Title = "Review your reservation"
         };
-        review.Token = quotes.Protect(JsonSerializer.Serialize(new Quote(userId, role, stamp, Guid.NewGuid(), request, price, space.InstantApproval, DateTime.UtcNow.AddMinutes(5))));
+        review.Token = quotes.Protect(JsonSerializer.Serialize(new Quote(userId, role, stamp, Guid.NewGuid(), request, price, space.InstantApproval, DateTime.UtcNow.AddMinutes(5), WorkspaceHours.Read(space.OpeningHours).Canonical)));
         return review;
     }
 
@@ -49,11 +49,11 @@ public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDire
             var quote = JsonSerializer.Deserialize<Quote>(quotes.Unprotect(token));
             if (quote is null || quote.UserId != userId || quote.Stamp != stamp || quote.Expires <= DateTime.UtcNow || quote.Role != role || quote.RequestId == Guid.Empty || (role == "user" ? !quote.Request.PersonalBooking || quote.Request.CompanyId is not null : role != "company" || quote.Request.PersonalBooking || !companyId.HasValue || quote.Request.CompanyId != companyId))
                 throw new CryptographicException();
-            return (quote.Request, new WorkspaceBookingReview(quote.RequestId, quote.Price, quote.Instant) { ActorRole = role, ActorStamp = stamp, ExpiresAt = quote.Expires });
+            return (quote.Request, new WorkspaceBookingReview(quote.RequestId, quote.Price, quote.Instant) { ActorRole = role, ActorStamp = stamp, ExpiresAt = quote.Expires, ExpectedHours=quote.Hours });
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException)
         { throw new DbUpdateConcurrencyException("This reservation review expired or changed. Choose your units and review again."); }
     }
 
-    private sealed record Quote(int UserId, string Role, string Stamp, Guid RequestId, CreateBookingRequest Request, WorkspacePrice Price, bool Instant, DateTime Expires);
+    private sealed record Quote(int UserId, string Role, string Stamp, Guid RequestId, CreateBookingRequest Request, WorkspacePrice Price, bool Instant, DateTime Expires, string? Hours=null);
 }

@@ -43,12 +43,14 @@ public sealed class CompanyReservationItem
     public decimal Fee { get; set; }
     public decimal Addons { get; set; }
     public decimal Total { get; set; }
+    public string? CancelReason { get; set; }
+    public DateTime? ReviewBy { get; set; }
     public DateTime? PayBy { get; set; }
     public byte[] Version { get; set; } = [];
-    public DateTime StartsAt => BookingTime.StartUtc(Date, Duration == "daily" ? null : Start);
+    public DateTime StartsAt => BookingTime.StartUtc(Date, Start);
     public bool Expired => Status == "approved" && PayBy.HasValue && PayBy <= DateTime.UtcNow;
-    public bool CanCancel => (Status is "pending" or "requested" or "approved" or "confirmed") && (PaymentStatus is "unpaid" or "invoiced") && StartsAt > DateTime.UtcNow;
-    public string StatusLabel => Expired ? "Payment expired" : CompanyDashboardPage.StatusLabel(Status);
+    public bool CanCancel => !(Status=="pending"&&ReviewBy<=DateTime.UtcNow) && (Status is "pending" or "requested" or "approved" or "confirmed") && (PaymentStatus is "unpaid" or "invoiced") && StartsAt > DateTime.UtcNow;
+    public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Expired ? "Payment expired" : CompanyDashboardPage.StatusLabel(Status);
     public string PaymentLabel => PaymentStatus switch { "paid" => "Paid", "invoiced" => "Unpaid company invoice", "refunded" => "Refunded", _ => "Not charged" };
 }
 

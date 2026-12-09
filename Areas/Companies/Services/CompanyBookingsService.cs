@@ -25,7 +25,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         return from b in db.Bookings.AsNoTracking()
                join s in db.Spaces on b.SpaceId equals s.Id
                where b.Payer == "company" && allowed.Any(co => co.Id == b.CompanyId)
-               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, PayBy = b.PayBy, Version = b.RowVersion };
+               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, CancelReason=b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, Version = b.RowVersion };
     }
 
     private IQueryable<CompanyReservationItem> Filter(int actorId, string stamp, MemberBookingsQuery filter)

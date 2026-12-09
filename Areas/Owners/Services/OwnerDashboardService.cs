@@ -30,7 +30,7 @@ public sealed class OwnerDashboardService(NexusDbContext db, IUserProfileService
         // Count each unit once, including overlapping legacy records. Unpaid reservations are not occupied.
         page.OccupiedUnits = await units.CountAsync(u => db.BookingUnits.Any(bu => bu.UnitId == u.Id &&
             todayBookings.Any(b => b.Id == bu.BookingId &&
-                (b.DurationType == "daily" || b.StartTime <= time && b.EndTime > time))), ct);
+                ((b.StartTime??new TimeOnly(9,0))<=time && (b.EndTime==null||b.EndTime>time)))), ct);
         async Task<List<OwnerBookingCard>> Cards(IQueryable<Core.Entities.Payments.Booking> query, int limit) =>
             await (from b in query join s in spaces on b.SpaceId equals s.Id
                    join u in db.Users.AsNoTracking() on b.UserId equals u.Id

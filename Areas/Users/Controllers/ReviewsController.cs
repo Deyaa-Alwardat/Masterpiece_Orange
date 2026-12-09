@@ -41,7 +41,7 @@ public sealed class ReviewsController(NexusDbContext db,UserReviewService review
   var now=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));var today=DateOnly.FromDateTime(now);var time=TimeOnly.FromDateTime(now);
   var bookings=await (from b in db.Bookings.AsNoTracking() join s in db.Spaces on b.SpaceId equals s.Id
    where b.UserId==UserId&&(b.Status=="confirmed"||b.Status=="completed")&&(b.PaymentStatus=="paid"||b.PaymentStatus=="refunded")&&
-   (b.BookingDate<today||b.BookingDate==today&&b.DurationType=="hourly"&&b.EndTime!=null&&b.EndTime<=time)&&!db.Reviews.Any(r=>r.BookingId==b.Id)
+   (b.BookingDate<today||b.BookingDate==today&&b.EndTime!=null&&b.EndTime<=time)&&!db.Reviews.Any(r=>r.BookingId==b.Id)
    orderby b.BookingDate descending select new { b.Id,s.Name }).Take(100).ToListAsync(ct);
   var sessions=await (from c in db.Consultations.AsNoTracking() join e in db.Experts on c.ExpertId equals e.Id join u in db.Users on e.UserId equals u.Id
    where c.UserId==UserId&&(c.Status=="confirmed"||c.Status=="completed")&&(c.PaymentStatus=="paid"||c.PaymentStatus=="refunded")&&c.SessionDate<=today&&!db.Reviews.Any(r=>r.ConsultationId==c.Id)

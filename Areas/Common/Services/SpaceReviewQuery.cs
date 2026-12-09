@@ -13,7 +13,6 @@ public static class SpaceReviewQuery
         return db.Reviews.Where(r => r.ConsultationId == null && r.BookingId != null &&
             db.Bookings.Any(b => b.Id == r.BookingId && b.UserId == r.AuthorId &&
                 b.Status == "completed" && (b.PaymentStatus == "paid" || b.PaymentStatus == "refunded") &&
-                (b.BookingDate < today || b.BookingDate == today && b.DurationType == "hourly" &&
-                    b.EndTime.HasValue && b.EndTime.Value <= time)));
+                (b.BookingDate < today || b.BookingDate == today && b.EndTime.HasValue && b.EndTime.Value <= time)));
     }
 }

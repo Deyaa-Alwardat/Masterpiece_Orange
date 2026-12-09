@@ -29,7 +29,7 @@
     const quietKey='nexus_companion_quiet_until_v2';try{quietUntil=Number(sessionStorage.getItem(quietKey))||0;}catch{}
     function state(value){launcher.dataset.pose=value;}
     function hideBubble(){clearTimeout(bubbleTimer);bubble.hidden=true;}
-    function greeting(){if(!panel.hidden||Date.now()<quietUntil)return;bubble.hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,6000);}
+    function greeting(){if(matchMedia('(max-width: 600px)').matches||!panel.hidden||Date.now()<quietUntil)return;bubble.hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,3500);}
     function eligible(){return !stopped&&!document.hidden&&panel.hidden&&!motion.matches&&Date.now()-lastInteraction>2500&&!document.querySelector('dialog[open]');}
     function schedule(delay=8000){clearTimeout(nextTimer);if(!stopped&&!document.hidden&&panel.hidden&&!motion.matches)nextTimer=setTimeout(cycle,delay);}
     function stop(){

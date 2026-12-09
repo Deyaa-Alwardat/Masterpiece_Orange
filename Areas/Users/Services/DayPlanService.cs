@@ -16,7 +16,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 namespace NEXUS_Masterpiece_Orange.Areas.Users.Services;
 
 public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService spaces, ExpertDirectoryService experts,
-    OllamaDayPlanner ai, IUserProfileService profiles)
+    OllamaDayPlanner ai, IUserProfileService profiles, OllamaExpertMatcher matcher)
 {
     public async Task<DayPlannerPage> LoadAsync(int userId, string stamp, CancellationToken ct)
     {
@@ -58,8 +58,8 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         var today = DateOnly.FromDateTime(BookingTime.JordanNow);
         if (form.Date < today || form.Date > today.AddDays(rates.AdvanceDays))
             throw new ValidationException("Choose a date within the workspace booking window.");
-        if (BookingTime.StartUtc(form.Date, form.DurationType == "hourly" ? form.StartTime : null) <= DateTime.UtcNow)
-            throw new ValidationException("Choose a future start time. Full-day visits start at 09:00 Amman time.");
+        if (form.DurationType=="hourly" && BookingTime.StartUtc(form.Date, form.StartTime) <= DateTime.UtcNow)
+            throw new ValidationException("Choose a future start time. Daily visits use each workspace’s opening hours.");
         page.Searched = true;
         if (await NEXUS_Masterpiece_Orange.Areas.Common.Services.PlatformAvailability.ReservationsPausedAsync(db, ct))
         { page.Notice = "New reservations are paused. Try planning again when reservations reopen."; return; }
@@ -68,7 +68,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             (string.IsNullOrEmpty(form.City) || s.City == form.City) &&
             db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active" && (u.Role == "owner" || u.Role == "admin")))
             .OrderBy(s => s.DailyPrice).ThenBy(s => s.Id).Take(40).Select(s => s.Id).ToListAsync(ct);
-        var expertChoices = form.NeedExpert ? await ExpertChoicesAsync(form, ct) : [];
+        var expertChoices = form.NeedExpert ? await ExpertChoicesAsync(form, userId, stamp, ct) : [];
         var candidates = new List<(DayPlanOption Option, WorkspaceDetailsPage Workspace)>();
         var missingLayout = false;
         foreach (var id in candidateIds)
@@ -104,7 +104,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             {
                 var request = form.Schedule().Request(id); request.People = form.People; request.UnitIds = group.Units.Select(u => u.Id).ToList();
                 var price = WorkspaceBookingRules.Calculate(workspace.Space, group.Units, request, 0, rates);
-                var expert = form.NeedExpert ? ExpertForVisit(expertChoices, form, group.Units, workspace.Space.OpeningHours) : null;
+                var expert = form.NeedExpert ? ExpertForVisit(expertChoices, form, group.Units, workspace.Space.OpeningHours, form.MaxBudget.HasValue?form.MaxBudget-price.Total:null) : null;
                 if (form.NeedExpert && expert is null) continue;
                 var option = new DayPlanOption { SpaceId = id, Name = workspace.Space.Name,
                     CoverUrl = workspace.Images.Where(i => i.Kind == "photo").Select(i => "/Spaces/Spaces/Photo/" + i.Id).FirstOrDefault(),
@@ -167,19 +167,14 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         return best;
     }
 
-    private async Task<List<DayPlanExpert>> ExpertChoicesAsync(DayPlanCriteria form, CancellationToken ct)
+    private async Task<List<DayPlanExpert>> ExpertChoicesAsync(DayPlanCriteria form, int userId, string stamp, CancellationToken ct)
     {
-        var topic = (form.ExpertTopic ?? "").ToLowerInvariant();
-        if (topic.Contains("قواعد") || topic.Contains("بيانات")) topic += " sql database";
-        if (topic.Contains("برمج")) topic += " software programming";
-        var words = Regex.Matches(topic, @"[\p{L}\p{N}#+.]{2,}").Select(m => m.Value).Where(w => w is not ("expert" or "consultant" or "and" or "خبير")).Distinct().ToList();
-        var catalog = await experts.GetPublicAsync(null, null, null, ct);
-        var relevant = catalog.Select(e => new { Expert = e, Score = words.Count(w => (e.Title + " " + e.Bio + " " + string.Join(' ', e.Skills)).Contains(w, StringComparison.OrdinalIgnoreCase)) })
-            .Where(e => e.Score > 0).OrderByDescending(e => e.Score).ThenBy(e => e.Expert.HourlyRate).Take(8).ToList();
+        var topic=(form.ExpertTopic??form.Prompt??"").Trim();
+        var matched=await matcher.MatchAsync(userId,stamp,new(){Prompt="Expert help for: "+topic,Language=Regex.IsMatch(topic,@"[\u0600-\u06ff]")?"ar":"en",MaxPrice=form.MaxBudget},ct,assistantOnly:true,availableDate:form.Date);
         var feeValue = await db.Settings.Where(s => s.Name == "consultation_user_fee").Select(s => s.Value).SingleOrDefaultAsync(ct);
         var fee = decimal.TryParse(feeValue, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) && rate >= 0 ? rate : 6m;
         var result = new List<DayPlanExpert>();
-        foreach (var entry in relevant)
+        foreach (var entry in matched.Matches)
         {
             var e = entry.Expert;
             var slots = await experts.GetSlotsAsync(e.Id, form.Date, 1, "online", null, false, ct);
@@ -188,19 +183,15 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         return result;
     }
 
-    private static DayPlanExpert? ExpertForVisit(List<DayPlanExpert> choices, DayPlanCriteria form, List<Unit> units, string? openingHours)
+    private static DayPlanExpert? ExpertForVisit(List<DayPlanExpert> choices, DayPlanCriteria form, List<Unit> units, string? openingHours, decimal? remainingBudget)
     {
-        var start = form.DurationType == "hourly" ? form.StartTime!.Value : new TimeOnly(9, 0);
-        var end = form.DurationType == "hourly" ? form.EndTime!.Value : new TimeOnly(18, 0);
-        if (form.DurationType == "daily" && openingHours is not null)
-        {
-            var times = Regex.Matches(openingHours, @"\d{1,2}:\d{2}");
-            if (times.Count >= 2 && TimeOnly.TryParse(times[0].Value, out var opens) && TimeOnly.TryParse(times[1].Value, out var closes)) { start = opens; end = closes; }
-        }
+        if(!WorkspaceHours.TryRead(openingHours,out var hours))return null;
+        var start = form.DurationType == "hourly" ? form.StartTime!.Value : hours.Opens;
+        var end = form.DurationType == "hourly" ? form.EndTime!.Value : hours.DailyEnd;
         var callsAllowed = units.All(u => u.UnitType != "desk" || u.Zone != "quiet");
-        return choices.Where(e => callsAllowed ? e.Time >= start && e.Time.ToTimeSpan() + TimeSpan.FromHours(1) <= end.ToTimeSpan()
+        return choices.Where(e=>!remainingBudget.HasValue||e.Total<=remainingBudget).Where(e => callsAllowed ? e.Time >= start && e.Time.ToTimeSpan() + TimeSpan.FromHours(1) <= end.ToTimeSpan()
                 : e.Time.ToTimeSpan() + TimeSpan.FromHours(1) <= start.ToTimeSpan() || e.Time >= end)
-            .OrderBy(e => e.Total).ThenBy(e => e.Time).FirstOrDefault();
+            .FirstOrDefault(); // The shared matcher already ranked specialty evidence and review reliability.
     }
     private static decimal Rate(Unit u, Space space, string duration) => duration == "hourly" ? u.HourlyPrice ?? space.HourlyPrice : u.DailyPrice ?? space.DailyPrice;
     private async Task RequireMemberAsync(int userId, string stamp, CancellationToken ct)

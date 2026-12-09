@@ -23,8 +23,8 @@ public static class BookingTime
     public static DateTime JordanNow => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Jordan);
     public static DateTime StartUtc(DateOnly date, TimeOnly? time) => TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time ?? new TimeOnly(9, 0)), Jordan);
     public static DateTime EndLocal(Core.Entities.Payments.Booking booking) =>
-        booking.BookingDate.ToDateTime(booking.DurationType == "hourly" && booking.EndTime.HasValue ? booking.EndTime.Value : TimeOnly.MinValue)
-            .AddDays(booking.DurationType == "hourly" && booking.EndTime.HasValue ? 0 : 1);
+        booking.BookingDate.ToDateTime(booking.EndTime.HasValue ? booking.EndTime.Value : TimeOnly.MinValue)
+            .AddDays(booking.EndTime.HasValue ? 0 : 1);
     public static bool HasEnded(Core.Entities.Payments.Booking booking) => EndLocal(booking) <= JordanNow;
     public static decimal Penalty(decimal total, string paymentStatus, DateTime startsAt, int hours) =>
         paymentStatus == "paid" && (startsAt - DateTime.UtcNow).TotalHours < hours ? Math.Round(total * .5m, 2) : 0m;

@@ -43,17 +43,17 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
             CanPublish=access.Expert&&access.Eligible&&access.Ended&&note?.RawNotes.Trim().Length>=20,
             CanComplete=!access.Expert&&access.Eligible&&access.Ended&&note?.PublishedJson is not null,
             RawNotes=access.Expert?note?.RawNotes??"":"",
-            Preparation=note?.PreparationJson is not null&&note.PreparationSource==Hash(access.Session.Topic)?JsonSerializer.Deserialize<SessionPreparation>(note.PreparationJson):null,
-            Draft=access.Expert&&note?.DraftJson is not null?JsonSerializer.Deserialize<SessionNoteDraft>(note.DraftJson):null,
+            Preparation=note?.PreparationJson is not null&&note.PreparationSource==PreparationKey(access.Session.Topic)?JsonSerializer.Deserialize<SessionPreparation>(note.PreparationJson):null,
+            Draft=access.Expert&&note?.DraftJson is not null&&note.DraftModel?.EndsWith(":extractive-v1",StringComparison.Ordinal)==true?JsonSerializer.Deserialize<SessionNoteDraft>(note.DraftJson):null,
             Published=note?.PublishedJson is null?null:JsonSerializer.Deserialize<PublishedSessionNote>(note.PublishedJson),
             Revision=note?.PublishedRevision??0,PublishedAt=note?.PublishedAt};
     }
     public async Task PrepareAsync(int actor,string stamp,SessionNoteForm form,CancellationToken ct)
     {
         var a=await AuthorizeAsync(actor,stamp,form.Id,ct);if(!a.Eligible||!a.Before)throw new ValidationException("Preparation questions are available before a confirmed session starts.");
-        CheckVersion(await ReadAsync(form.Id,ct),form.Version);var source=Hash(a.Session.Topic);
+        CheckVersion(await ReadAsync(form.Id,ct),form.Version);var source=PreparationKey(a.Session.Topic);
         var result=await ai.PrepareAsync(a.Session.Topic,form.Language,ct);
-        a=await AuthorizeAsync(actor,stamp,form.Id,ct);if(!a.Eligible||!a.Before||source!=Hash(a.Session.Topic))throw new DbUpdateConcurrencyException();
+        a=await AuthorizeAsync(actor,stamp,form.Id,ct);if(!a.Eligible||!a.Before||source!=PreparationKey(a.Session.Topic))throw new DbUpdateConcurrencyException();
         var note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);note??=new(){ConsultationId=form.Id};
         note.PreparationJson=JsonSerializer.Serialize(result);note.PreparationSource=source;await SaveAsync(note,a,ct);
     }
@@ -73,7 +73,7 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         var draft=await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct);
         a=await AuthorizeAsync(actor,stamp,form.Id,ct);note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);
         if(!a.Expert||!a.Eligible||!a.Ended||note is null||Hash(note.RawNotes)!=source||Hash(a.Session.Topic)!=topic)throw new DbUpdateConcurrencyException();
-        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=ai.Model;await SaveAsync(note,a,ct);
+        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=ai.Model+":extractive-v1";await SaveAsync(note,a,ct);
     }
     public async Task PublishAsync(int actor,string stamp,SessionNoteForm form,CancellationToken ct)
     {
@@ -140,5 +140,6 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
     }
     public static Guid TaskKey(int session,string text)=>new(SHA256.HashData(Encoding.UTF8.GetBytes(session+"|"+NormalizeTask(text)))[..16]);
     private static string NormalizeTask(string text)=>Regex.Replace(text.Normalize().Trim().ToLowerInvariant(),@"\s+"," ");
+    private static string PreparationKey(string topic)=>Hash("bounded-topic-checklist-v1|"+topic);
     private static string Hash(string text)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 }

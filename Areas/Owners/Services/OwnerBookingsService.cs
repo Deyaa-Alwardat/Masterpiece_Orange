@@ -44,7 +44,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             Total = b.TotalFee,
             Retained = b.CancelPenalty,
             CancelReason = b.CancellationReason,
-            PayBy = b.PayBy,
+            ReviewBy=b.ReviewBy, PayBy = b.PayBy,
             Version = b.RowVersion
         };
     private IQueryable<OwnerDeskRequest> OwnedServices(int owner) =>

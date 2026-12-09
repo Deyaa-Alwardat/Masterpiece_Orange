@@ -74,7 +74,7 @@ public class SpaceManagementService(NexusDbContext dbContext) : ISpaceManagement
         space.DailyPrice = request.DailyPrice;
         space.HourlyPrice = request.HourlyPrice;
         space.Address = Clean(request.Address);
-        space.OpeningHours = Clean(request.OpeningHours);
+        space.OpeningHours = NEXUS_Masterpiece_Orange.Areas.Payments.Services.WorkspaceHours.Read(request.OpeningHours).Canonical;
         space.Description = Clean(request.Description);
         space.InstantApproval = request.InstantApproval;
     }

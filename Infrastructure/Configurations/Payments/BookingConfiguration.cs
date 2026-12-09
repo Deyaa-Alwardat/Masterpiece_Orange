@@ -22,7 +22,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             table.HasCheckConstraint("CK_bookings_payment_status", "payment_status IN ('unpaid', 'paid', 'invoiced', 'refunded')");
             table.HasCheckConstraint("CK_bookings_payment_method", "payment_method IN ('wallet', 'invoice')");
             table.HasCheckConstraint("CK_bookings_end_after_start", "end_time IS NULL OR end_time > start_time");
-            table.HasCheckConstraint("CK_bookings_cancel_reason", "cancel_reason IS NULL OR cancel_reason IN ('late', 'noshow')");
+            table.HasCheckConstraint("CK_bookings_cancel_reason", "cancel_reason IS NULL OR cancel_reason IN ('late', 'noshow', 'timeout')");
             table.HasCheckConstraint("CK_bookings_company_bills_by_invoice", "company_id IS NULL OR payment_method IS NULL OR payment_method = 'invoice'");
         });
         entity.HasKey(x => x.Id).HasName("PK_bookings");
@@ -53,6 +53,9 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         entity.Property(x => x.CancelPenalty).HasColumnName("cancel_penalty").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired().HasDefaultValue(0);
         entity.Property(x => x.CancellationReason).HasColumnName("cancel_reason").HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false);
         entity.Property(x => x.ApprovedAt).HasColumnName("approved_at").HasColumnType("datetime2");
+        entity.Property(x => x.ReviewBy).HasColumnName("review_by").HasColumnType("datetime2");
+        entity.Property(x => x.ReviewReminderSentAt).HasColumnName("review_reminder_sent_at").HasColumnType("datetime2");
+        entity.HasIndex(x=>x.ReviewBy).HasFilter("[status] = 'pending'").HasDatabaseName("IX_bookings_review_by");
         entity.Property(x => x.PayBy).HasColumnName("pay_by").HasColumnType("datetime2");
         entity.Property(x => x.PaidAt).HasColumnName("paid_at").HasColumnType("datetime2");
         entity.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("datetime2").IsRequired().HasDefaultValueSql("SYSUTCDATETIME()");

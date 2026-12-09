@@ -733,6 +733,14 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("request_id");
 
+                    b.Property<DateTime?>("ReviewBy")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("review_by");
+
+                    b.Property<DateTime?>("ReviewReminderSentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("review_reminder_sent_at");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -781,6 +789,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasDatabaseName("IX_bookings_payby")
                         .HasFilter("[status] = 'approved'");
 
+                    b.HasIndex("ReviewBy")
+                        .HasDatabaseName("IX_bookings_review_by")
+                        .HasFilter("[status] = 'pending'");
+
                     b.HasIndex("SpaceId", "BookingDate")
                         .HasDatabaseName("IX_bookings_space_date");
 
@@ -800,7 +812,7 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_bookings_base_fee_rule", "base_fee >= 0");
 
-                            t.HasCheckConstraint("CK_bookings_cancel_reason", "cancel_reason IS NULL OR cancel_reason IN ('late', 'noshow')");
+                            t.HasCheckConstraint("CK_bookings_cancel_reason", "cancel_reason IS NULL OR cancel_reason IN ('late', 'noshow', 'timeout')");
 
                             t.HasCheckConstraint("CK_bookings_company_bills_by_invoice", "company_id IS NULL OR payment_method IS NULL OR payment_method = 'invoice'");
 

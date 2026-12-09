@@ -41,3 +41,23 @@ The payment feature is a Development-only simulation. It accepts supplied demo i
 Git files are preserved. Build output (`bin`, `obj`), Visual Studio state (`.vs`), private uploads, local secrets and diagnostic output are excluded by `.gitignore`. The SDK and Visual Studio recreate their local folders automatically.
 
 Detailed implementation notes are in [docs/implementation.md](docs/implementation.md).
+
+## Conversational assistant
+
+Signed-in roles can ask questions naturally. The assistant answers nearest-reservation questions using current, scoped SQL records and shows expert recommendations inline using published profile evidence and verified review statistics. It supports short follow-ups such as the next reservation or prices of suggested experts. Chat is limited to verified NEXUS product information and permitted account records. It does not teach general SQL/programming or answer external topics. Unknown questions receive a bounded clarification rather than unrestricted model generation. Nearby-space requests ask for a governorate when location is missing, then show published options without inventing GPS distances or live availability. The chat supports expand/restore, readable code blocks and compact follow-up suggestions. Account rows and private expert notes are never sent to the model.
+
+Conversation context is protected, tied to the account, role and security stamp, expires after 20 minutes, and keeps at most two recent user questions and a short prior public guidance answer. It stays in page memory; New conversation clears it. The assistant cannot charge, cancel, book, approve or publish. Those actions remain on their reviewed confirmation pages. Chat expert comparisons do not create saved-search rows.
+
+Platform how-to knowledge lives in `Areas/AI/Services/PlatformGuide.cs`: verified payment methods and steps, role-specific navigation, messaging, reservations, cancellation, session notes, owner setup and admin review. Update this catalog when product workflows change. Common guidance remains available without model inference. Workspace opening hours are read directly from published SQL records; an unspecified space requires selection and missing hours are reported honestly. Only public product guidance and user questions reach the model. No private hours/drafts, bank details or write operations are exposed through chat.
+
+Session preparation uses four fixed questions about the booked topic: desired outcome, a relevant example, previous attempts and constraints. No external technical questions are generated. AI note drafts are extractive: each summary/task/follow-up must match an excerpt of the saved notes, after whitespace normalization; unsupported text is rejected before saving. This verifies text provenance, not the truth of the original notes or the semantic appropriateness of an action. The assigned expert must review, edit and explicitly share the result.
+
+## Reservation and portal consistency
+
+Workspace hours have one typed parser. Unknown schedules cannot be booked; legacy valid AM/PM schedules normalize to 24-hour times. New daily reservations snapshot their opening/closing time; historical records without a saved time retain their original timing. Signed reviews check the schedule as well as pricing. The workspace picker uses the same 30-minute grid as the server.
+
+Manual unpaid workspace requests have a review deadline (default 24 hours, capped by their start). The administrator can set `booking_review_hours` for new requests. A background worker sends one reminder, expires unpaid overdue requests, releases units and records notifications/audit entries. Future legacy pending requests receive a fresh grace window; paid/approved records are excluded. Expired manual holds stop blocking availability immediately. Migration `AddWorkspaceReviewDeadlines` adds nullable metadata without deleting records.
+
+The planner uses the same expert matcher and specialty-evidence ranking as the expert directory, then applies date, slot and remaining-budget checks. Historical rule-based searches remain readable; the retired expert-creation API directs clients to the current directory.
+
+Sign-in failures use one generic response. The stored account role controls successful routing, with per-account attempt protection supplementing the IP limiter. All MVC/API writes require antiforgery validation. Portal screens keep their primary tasks ahead of assistance; mobile uses a compact assistant button without a welcome overlay.

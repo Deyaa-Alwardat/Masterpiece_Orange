@@ -1,8 +1,9 @@
 @using NEXUS_Masterpiece_Orange.Areas.Payments.Services
 @model MemberBookingDetails
 @{ Layout = "_Layout"; var item = Model.Item!; }
+@if(item.Status=="pending"&&item.ReviewBy.HasValue){<div class="mb-notice" role="status"><strong>Owner review deadline:</strong> <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.ReviewBy.Value,DateTimeKind.Utc),BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm") (Amman)</time><p>The request expires without payment if it is not approved in time.</p></div>}
 <div class="mb-detail-top"><a class="mb-back" asp-action="Index" asp-route-tab="@item.Kind"><span aria-hidden="true">←</span> <span>Back to My bookings</span></a><button class="btn btn-ghost mb-print" type="button"><svg class="i"><use href="#i-file" /></svg><span>Print details</span></button></div>
-@if (item.Duration == "daily") { <p class="mb-policy">Full-day bookings use a 09:00 start in Jordan time for cancellation eligibility.</p> }
+@if (item.Duration == "daily") { <p class="mb-policy">@if(item.StartTime.HasValue){<span data-no-i18n>@item.StartTime.Value.ToString("HH:mm") – @item.EndTime?.ToString("HH:mm") (Amman). </span>}Daily reservations use the opening time saved with your booking; older reservations keep their original 09:00 start.</p> }
 @if (Model.ActionError is not null) { <div class="mb-notice error" role="alert">@Model.ActionError</div> }
 <div class="mb-detail-grid"><div class="mb-detail-main"><partial name="_Card" model="item" />
 <section class="mb-panel"><header><span class="mb-eyebrow">YOUR RESERVATION</span><h2>@(item.Kind == "spaces" ? "Workspace details" : "Session details")</h2></header><dl class="mb-facts"><div><dt>Reservation number</dt><dd data-no-i18n>@item.Reference</dd></div><div><dt>Booking status</dt><dd>@item.StatusLabel</dd></div>

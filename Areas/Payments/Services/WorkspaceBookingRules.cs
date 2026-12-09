@@ -28,29 +28,23 @@ public static class WorkspaceBookingRules
         var today = DateOnly.FromDateTime(BookingTime.JordanNow);
         if (request.BookingDate < today || request.BookingDate > today.AddDays(advanceDays))
             throw new BookingRuleException("Choose a date within the available booking window.");
+        var hours=WorkspaceHours.Read(space.OpeningHours);
         if (request.DurationType == "daily")
         {
             if (request.StartTime.HasValue || request.EndTime.HasValue) throw new BookingRuleException("Daily bookings do not use start or end times.");
+            if(!hours.SupportsDaily)throw new BookingRuleException("Use an hourly slot within one calendar day for an overnight workspace.");
         }
         else if (request.DurationType == "hourly")
         {
             if (!request.StartTime.HasValue || !request.EndTime.HasValue || request.EndTime <= request.StartTime ||
                 request.StartTime.Value.Ticks % TimeSpan.FromMinutes(30).Ticks != 0 || request.EndTime.Value.Ticks % TimeSpan.FromMinutes(30).Ticks != 0)
                 throw new BookingRuleException("Choose a valid hourly slot in 30-minute steps within one day.");
-            if (!WithinOpeningHours(space.OpeningHours, request.StartTime.Value, request.EndTime.Value))
+            if (!hours.Contains(request.StartTime.Value, request.EndTime.Value))
                 throw new BookingRuleException("The selected time is outside the workspace's opening hours.");
         }
         else throw new BookingRuleException("Choose a daily or hourly booking.");
-        if (BookingTime.StartUtc(request.BookingDate, request.DurationType == "hourly" ? request.StartTime : null) <= DateTime.UtcNow)
+        if (BookingTime.StartUtc(request.BookingDate, request.DurationType == "hourly" ? request.StartTime : hours.Opens) <= DateTime.UtcNow)
             throw new BookingRuleException("This start time has passed. Choose a future time or another date.");
-    }
-
-    private static bool WithinOpeningHours(string? hours, TimeOnly start, TimeOnly end)
-    {
-        if (string.IsNullOrWhiteSpace(hours) || hours.Contains("24/7", StringComparison.Ordinal)) return true;
-        var match = Regex.Match(hours, @"^\s*(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})\s*$");
-        if (!match.Success || !TimeOnly.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out var opens) || !TimeOnly.TryParse(match.Groups[2].Value, CultureInfo.InvariantCulture, out var closes)) return true;
-        return closes > opens ? start >= opens && end <= closes : start >= opens || end <= closes;
     }
 
     public static WorkspacePrice Calculate(Space space, IReadOnlyList<Unit> units, CreateBookingRequest request, decimal addons, WorkspaceRates rates)
@@ -72,9 +66,10 @@ public sealed record WorkspaceBookingReview(Guid RequestId, WorkspacePrice Price
     public DateTime? ExpiresAt { get; init; }
     public string? ActorRole { get; init; }
     public string? ActorStamp { get; init; }
-    public void Check(WorkspacePrice current, bool instant)
+    public string? ExpectedHours { get; init; }
+    public void Check(WorkspacePrice current, bool instant, string? hours=null)
     {
-        if (RequestId == Guid.Empty || current != Price || Instant != instant || ExpiresAt.HasValue && ExpiresAt <= DateTime.UtcNow)
+        if (RequestId == Guid.Empty || ExpectedHours is not null && ExpectedHours!=hours || current != Price || Instant != instant || ExpiresAt.HasValue && ExpiresAt <= DateTime.UtcNow)
             throw new DbUpdateConcurrencyException("Prices changed. Review the latest total before reserving.");
     }
 }

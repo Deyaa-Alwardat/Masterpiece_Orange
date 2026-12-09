@@ -22,9 +22,9 @@ public sealed class DashboardController(NexusDbContext db,IUserProfileService pr
    // Apply ownership and valid upcoming status before counting or selecting any rows.
    var spaces=from b in db.Bookings.AsNoTracking() join s in db.Spaces on b.SpaceId equals s.Id
     where b.UserId==userId&&(b.Status=="pending"||b.Status=="approved"||b.Status=="confirmed")&&
-    (b.BookingDate>today||b.BookingDate==today&&(b.DurationType=="daily"?dailyStart>time:b.StartTime>time))&&
-    !(b.Status=="approved"&&b.PayBy!=null&&b.PayBy<=utc)
-    select new MemberBookingItem{Id=b.Id,Kind="spaces",Name=s.Name,Date=b.BookingDate,StartTime=b.StartTime,Duration=b.DurationType,Status=b.Status,PaymentStatus=b.PaymentStatus,PayBy=b.PayBy,CompanyBooking=b.CompanyId!=null,Total=b.TotalFee};
+    (b.BookingDate>today||b.BookingDate==today&&((b.StartTime??dailyStart)>time))&&
+    !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=utc)&&!(b.Status=="approved"&&b.PayBy!=null&&b.PayBy<=utc)
+    select new MemberBookingItem{Id=b.Id,Kind="spaces",Name=s.Name,Date=b.BookingDate,StartTime=b.StartTime,Duration=b.DurationType,Status=b.Status,PaymentStatus=b.PaymentStatus,ReviewBy=b.ReviewBy,PayBy=b.PayBy,CompanyBooking=b.CompanyId!=null,Total=b.TotalFee};
    var sessions=from c in db.Consultations.AsNoTracking() join e in db.Experts on c.ExpertId equals e.Id join u in db.Users on e.UserId equals u.Id
     where c.UserId==userId&&(c.Status=="requested"||c.Status=="approved"||c.Status=="confirmed")&&
     (c.SessionDate>today||c.SessionDate==today&&c.SessionTime>time)&&!(c.Status=="approved"&&c.PayBy!=null&&c.PayBy<=utc)

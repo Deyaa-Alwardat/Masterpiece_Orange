@@ -21,6 +21,7 @@ public static class PlatformSettingCatalog
         new("workspace_commission","fees","Workspace commission (%)","Deducted from the workspace provider's base price.","8"),
         new("consultation_user_fee","fees","Expert session service fee (%)","Added to the customer's expert session price.","6"),
         new("consultation_commission","fees","Expert commission (%)","Deducted from the expert's base price.","10"),
+        new("booking_review_hours","bookings","Owner review window (hours)","Deadline for new unpaid manual workspace requests, capped by their start. Existing deadlines remain unchanged.","24",1,168,true),
         new("pay_hours","bookings","Payment window (hours)","Used when a new approval creates a payment deadline.","24",1,720,true),
         new("cancel_hours","bookings","Free cancellation window (hours)","Used when reviewing cancellation; previously saved refunds stay unchanged.","24",0,720,true),
         new("booking_window_days","bookings","Advance booking window (days)","Maximum days ahead for new workspace and expert session requests.","30",1,365,true),

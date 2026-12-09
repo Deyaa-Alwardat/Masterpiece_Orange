@@ -41,7 +41,7 @@
   [].forEach.call(document.querySelectorAll("link"), fixLink);
   document.write(
     '<link rel="stylesheet" href="' + base + '../css/rtl-extra.css?v=20261203-type1">' +
-    '<script src="' + base + 'i18n-ar.js?v=20261208-inbox1"><\/script>'
+    '<script src="' + base + 'i18n-ar.js?v=20261209-nav3"><\/script>'
   );
 
   /* ---- Intl / dates: Arabic words, Latin digits ---- */

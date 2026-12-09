@@ -39,7 +39,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
                 CompanyBooking = b.CompanyId != null, Date = b.BookingDate, StartTime = b.StartTime, EndTime = b.EndTime, Duration = b.DurationType,
                 Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, PaymentMethod = b.PaymentMethod, BaseFee = b.BaseFee,
                 ServiceFee = b.ServiceFee, AddonsFee = b.AddonsFee, Total = b.TotalFee, Discount = b.DiscountAmount,
-                Penalty = b.CancelPenalty, CancelReason = b.CancellationReason, PayBy = b.PayBy, PaidAt = b.PaidAt, CreatedAt = b.CreatedAt, RowVersion = b.RowVersion
+                Penalty = b.CancelPenalty, CancelReason = b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, PaidAt = b.PaidAt, CreatedAt = b.CreatedAt, RowVersion = b.RowVersion
             };
     }
 
@@ -62,7 +62,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         var utc = DateTime.UtcNow;
         if (filter.Status == "expired") rows = rows.Where(x => x.Status == "approved" && x.PayBy != null && x.PayBy <= utc);
         else if (filter.Status == "approved") rows = rows.Where(x => x.Status == "approved" && x.PaymentStatus == "unpaid" && !x.CompanyBooking && (x.PayBy == null || x.PayBy > utc) &&
-            (x.Date > today || x.Date == today && (x.Duration == "daily" ? new TimeOnly(9, 0) > time : x.StartTime > time)));
+            (x.Date > today || x.Date == today && ((x.StartTime??new TimeOnly(9,0))>time)));
         else if (filter.Status.Length > 0) rows = rows.Where(x => x.Status == filter.Status);
         if (filter.Q.Length > 0)
         {
@@ -85,7 +85,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         var today = DateOnly.FromDateTime(BookingTime.JordanNow);
         var time = TimeOnly.FromDateTime(BookingTime.JordanNow);
         result.PaymentCount = await Query(userId, filter.Tab).CountAsync(x => x.Status == "approved" && x.PaymentStatus == "unpaid" && !x.CompanyBooking &&
-            (x.PayBy == null || x.PayBy > utc) && (x.Date > today || x.Date == today && (x.Duration == "daily" ? new TimeOnly(9, 0) > time : x.StartTime > time)), ct);
+            (x.PayBy == null || x.PayBy > utc) && (x.Date > today || x.Date == today && ((x.StartTime??new TimeOnly(9,0))>time)), ct);
         var rows = Filter(userId, filter);
         result.MatchCount = await rows.CountAsync(ct);
         filter.Page = Math.Min(filter.Page, result.Pages);

@@ -87,21 +87,22 @@ public sealed class OwnerReservation
     public decimal Total { get; set; }
     public decimal Retained { get; set; }
     public string? CancelReason { get; set; }
+    public DateTime? ReviewBy { get; set; }
     public DateTime? PayBy { get; set; }
     public byte[] Version { get; set; } = [];
     public string Reference => "B-" + Id;
-    public DateTime EndsAt => Date.ToDateTime(Duration == "hourly" && End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(Duration == "hourly" && End.HasValue ? 0 : 1);
+    public DateTime EndsAt => Date.ToDateTime(End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(End.HasValue ? 0 : 1);
     public bool Ended => EndsAt <= BookingTime.JordanNow;
 
     public bool Allows(string action) => action switch
     {
-        "approve" => Status == "pending" && Payment == "unpaid" && SpaceStatus == "active" && BookingTime.StartUtc(Date, Duration == "hourly" ? Start : null) > DateTime.UtcNow,
-        "decline" => Status == "pending" && Payment == "unpaid",
+        "approve" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid" && SpaceStatus == "active" && BookingTime.StartUtc(Date, Start) > DateTime.UtcNow,
+        "decline" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid",
         "cancel" => Status is "approved" or "confirmed" && !(CompanyBooking && Payment == "paid") && !(Payment == "paid" && Ended),
         "noshow" => Status is "confirmed" or "completed" && !CompanyBooking && Payment == "paid" && PaymentMethod == "wallet" && Total > 0 && Ended && !HasReview && BookingTime.JordanNow <= EndsAt.AddHours(24),
         _ => false
     };
-    public string StatusLabel => Status switch
+    public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Status switch
     {
         "pending" => "Awaiting approval",
         "approved" => PayBy <= DateTime.UtcNow ? "Payment deadline passed" : "Awaiting payment",

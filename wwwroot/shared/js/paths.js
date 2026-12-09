@@ -27,6 +27,8 @@
       q = p.toString() ? "?" + p.toString() : "";
     }
     if (name === "login") return "/Users/Account/Login" + q;
+    if (name === "user-profile") return "/Users/Profile" + q;
+    if (name === "user-settings") return "/Users/Settings" + q;
     if (name === "user-planner") return "/Users/Planner" + q;
     if (name === "register") return "/Users/Account/Register" + q;
     if (name === "expert-settings") return "/Experts/Settings" + q;

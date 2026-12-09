@@ -35,7 +35,7 @@ public sealed class AdminManagementRecord
     public byte[] Version { get; set; } = [];
     public string Reference => Kind == "accounts" ? $"ACC-{Id}" : Kind == "bookings" ? $"BK-{Id}" : $"EX-{Id}";
     public bool HasEnded => Date is not null && (Kind == "bookings"
-        ? Date.Value.ToDateTime(Duration == "hourly" && End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(Duration == "hourly" && End.HasValue ? 0 : 1)
+        ? Date.Value.ToDateTime(End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(End.HasValue ? 0 : 1)
         : Date.Value.ToDateTime(Start ?? TimeOnly.MinValue).AddHours(1)) <= NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.JordanNow;
 }
 

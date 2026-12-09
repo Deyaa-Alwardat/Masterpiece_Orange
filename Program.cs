@@ -31,7 +31,9 @@ if (builder.Configuration["TestData:Action"] is not null)
 }
 if (developmentData) await DevelopmentDatabase.EnsureReadyAsync(builder.Configuration);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyDashboardService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyProfileService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyBookingService>();
@@ -51,6 +53,7 @@ builder.Services.AddScoped<MemberBookingsService>();
 builder.Services.AddScoped<DayPlanService>();
 builder.Services.AddScoped<SessionAssistantService>();
 builder.Services.AddScoped<AssistantHandoff>();
+builder.Services.AddScoped<AssistantConversation>();
 builder.Services.AddScoped<PlatformAssistantService>();
 builder.Services.AddHttpClient<OllamaPlatformAssistant>(client =>
 {
@@ -114,6 +117,8 @@ builder.Services.AddScoped<CompanyManagementService>();
 builder.Services.AddScoped<PayoutService>();
 builder.Services.AddScoped<LoyaltyService>();
 builder.Services.AddHostedService<CompletedBookingsWorker>();
+builder.Services.AddScoped<BookingReviewExpiryService>();
+builder.Services.AddHostedService<BookingReviewDeadlineWorker>();
 builder.Services.AddScoped<IAiMatchingService, AiMatchingService>();
 builder.Services.AddScoped<ExpertDirectoryService>();
 builder.Services.AddScoped<BootstrapAdminSeeder>();
@@ -181,7 +186,7 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("platform-assistant-ai", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("assistant-context", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));

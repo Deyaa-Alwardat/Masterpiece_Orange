@@ -452,23 +452,59 @@
       render(); load(true);
     };
 
-    /* ================= member top bar — the same bar on public pages and portal pages ================= */
+    /* A single, role-aware directory for public and member navigation. */
+    NX.exploreHTML = (role = "guest") => {
+      const accounts = {
+        user: [["user-dashboard","Dashboard"],["user-planner","Plan my day"],["user-bookings","My bookings"],["user-messages","Messages"],["user-saved","Saved"],["user-pass","Offers & rewards"],["user-wallet","Wallet & payments"],["user-feedback","My reviews"],["user-profile","My profile"],["user-settings","Settings"],["user-hub","All pages"]],
+        expert: [["expert-dashboard","Dashboard"],["expert-calendar","Calendar"],["expert-meetings","Sessions"],["expert-messages","Messages"],["expert-saved","Saved"],["expert-wallet","Wallet & payments"],["expert-feedback","My reviews"],["expert-profile","My profile"],["expert-settings","Settings"]],
+        owner: [["owner-dashboard","Dashboard"],["owner-inventory","My spaces"],["owner-bookings","Reservations"],["owner-messages","Messages"],["owner-financials","Financials"],["owner-feedback","Reviews"],["owner-profile","My profile"],["owner-settings","Settings"]],
+        company: [["company-dashboard","Dashboard"],["company-booking","Book for your team"],["company-bookings","My bookings"],["company-meetings","Sessions"],["company-messages","Messages"],["company-saved","Saved"],["company-reports","Reports"],["company-experts","Experts"],["company-feedback","Reviews"],["company-profile","My profile"],["company-settings","Settings"]],
+        admin: [["admin-dashboard","Dashboard"],["admin-approvals","Approvals"],["admin-management","Management"],["admin-financials","Financials"],["admin-feedback","Feedback"],["admin-profile","My profile"],["admin-settings","Settings"]]
+      };
+      const icon = key => key === 'services' ? 'tools' : /planner/.test(key) ? 'spark' : /saved/.test(key) ? 'heart' : /pass|feedback/.test(key) ? 'star' : /wallet|financials/.test(key) ? 'wallet' : /profile/.test(key) ? 'user' : /settings/.test(key) ? 'settings' : /messages/.test(key) ? 'chat' : /calendar|bookings|meetings|booking/.test(key) ? 'calendar' : /inventory|spaces/.test(key) ? 'building' : /experts/.test(key) ? 'briefcase' : /reports/.test(key) ? 'file' : 'grid';
+      const group = (title, entries) => '<section><h2>'+title+'</h2>'+entries.map(([key,label]) => '<a href="'+NX.page(key)+'">'+NX.ic(icon(key))+'<span>'+label+'</span></a>').join('')+'</section>';
+      const entries = accounts[role] || [];
+      const account = entries.filter(([key]) => /profile|settings|wallet|financials|hub/.test(key));
+      const work = entries.filter(([key]) => !/profile|settings|wallet|financials|hub/.test(key));
+      if(role === 'user' || role === 'company') work.splice(2,0,['services','Desk services']);
+      return '<div class="nx-explore"><button class="nx-explore-toggle" type="button" aria-expanded="false" aria-controls="nxExplorePanel">'+NX.ic('grid')+'<span>All pages</span></button><div class="nx-explore-panel" id="nxExplorePanel" hidden>'+group('Your workday',work)+group('Your account',account)+'</div></div>';
+
+    };
+    const closeExplore = (returnFocus = false) => document.querySelectorAll('.nx-explore-toggle[aria-expanded="true"]').forEach(button => {
+      button.setAttribute('aria-expanded','false'); button.nextElementSibling.hidden = true;
+      if(returnFocus) button.focus();
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('.nx-explore-toggle');
+      if(button){const opening = button.getAttribute('aria-expanded') !== 'true'; closeExplore(); button.setAttribute('aria-expanded',String(opening)); button.nextElementSibling.hidden=!opening;}
+      else if(!event.target.closest?.('.nx-explore-panel') || event.target.closest?.('.nx-explore-panel a')) closeExplore();
+    });
+    document.addEventListener('keydown', event => {if(event.key==='Escape')closeExplore(true);});
+    document.addEventListener('focusin', event => {if(!event.target.closest?.('.nx-explore'))closeExplore();});
+
+    /* Account navigation: each signed-in role gets its own destinations. */
     NX.memberBarHTML = (user, active) => {
-      const P = NX.page, cur = (id) => (active === id ? ' aria-current="page"' : "");
+      const P = NX.page, role = user.role, profile = NX.PROFILE_PAGE[role], cur = (id) => (active === id ? ' aria-current="page"' : "");
+      const primary = {
+        user: [["spaces","Spaces"],["experts","Experts"],["user-bookings","My bookings"]],
+        expert: [["expert-dashboard","Dashboard"],["expert-calendar","Calendar"],["expert-meetings","Sessions"]],
+        owner: [["owner-dashboard","Dashboard"],["owner-inventory","My spaces"],["owner-bookings","Reservations"]],
+        company: [["company-dashboard","Dashboard"],["company-booking","Book for your team"],["company-bookings","My bookings"]],
+        admin: [["admin-dashboard","Dashboard"],["admin-approvals","Approvals"],["admin-management","Management"]]
+      };
       const tip = NX.i18n && NX.i18n.rtl ? "Switch language: English" : "\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0644\u063a\u0629: \u0627\u0644\u0639\u0631\u0628\u064a\u0629";
       const lk = (id, href, label, badge) => `<a class="mbar-link" href="${href}"${cur(id)}>${label}${badge ? `<b class="side-badge" data-badge="${badge}" hidden></b>` : ""}</a>`;
       return `<header class="mbar" id="mbar"><div class="mbar-in">
         <a class="brand mbar-brand" href="${NX.home()}" aria-label="NEXUS — public site">${NX.LOGO}<span class="wordmark">NEXUS</span></a>
         <button class="icon-btn mbar-burger" id="mbarBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mbarNav">${NX.ic("menu")}</button>
-        <nav class="mbar-nav" id="mbarNav" aria-label="Member navigation">
-          ${lk("spaces", P("spaces"), "Spaces")}${lk("experts", P("experts"), "Experts")}${lk("user-bookings", P("user-bookings"), "My bookings")}${lk("user-messages", P("user-messages"), "Messages", "msg")}
-          ${lk("user-planner", P("user-planner"), "Plan my day")}${lk("user-wallet", P("user-wallet"), "Wallet")}${lk("user-hub", P("user-hub"), "All pages")}
-          <a class="mbar-link mbar-all" href="${P("user-dashboard")}"${cur("user-dashboard")}>${NX.ic("grid")}<span>Dashboard</span></a>
+        <nav class="mbar-nav" id="mbarNav" aria-label="Account navigation">
+          ${primary[role].map(([key,label]) => lk(key,P(key),label)).join("")}
+          ${NX.exploreHTML(role)}
         </nav>
         <div class="mbar-end">${NX.bellHTML()}
           <button class="lang-btn" id="langBtn" type="button" data-no-i18n title="${tip}" data-tip="${tip}" aria-label="${tip}">${NX.ic("translate")}</button>
           <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
-          <a class="mbar-me" href="${P("user-profile")}" aria-label="My profile — ${NX.esc(user.name)}"${cur("user-profile")}>${NX.userAvatar(user, 34)}</a>
+          <a class="mbar-me" href="${P(profile)}" aria-label="My profile — ${NX.esc(user.name)}"${cur(profile)}>${NX.userAvatar(user, 34)}</a>
           <button class="side-logout mbar-out" id="signOut" type="button" aria-label="Log out">${NX.ic("logout")}<span>Log out</span></button>
         </div></div></header>`;
     };
@@ -490,22 +526,8 @@
        Signed in: dashboard link + "My profile" + "Log out"; signed out: Sign in / Get started. */
     const u = NX.Auth && NX.Auth.user();
     document.body.dataset.cardRole = u?.role || "guest";
-    const slot = NX.$("#navUser");
-    if (slot && u) {
-      const home = NX.page(NX.ROLES[u.role].home);
-      const company = u.role === "company" ? (NX.DB?.find?.("companies", u.companyId) || {}).name : "";
-      const shown = company || u.name;
-      slot.classList.add("is-auth");
-      slot.innerHTML = NX.bellHTML() + `<a class="nav-me" href="${home}" title="My account" aria-label="My account — ${NX.esc(shown)}">${NX.userAvatar(u, 30)}<span class="nav-me-t"><b>My account</b><small>${NX.esc(NX.ROLES[u.role].label)}</small></span></a>
-        <button class="btn btn-ghost btn-sm nav-out" id="logout" type="button" aria-label="Log out">${NX.ic("logout")}<span>Log out</span></button>`;
-      NX.$("#logout").addEventListener("click", () => {
-        NX.Auth.logout();
-      });
-      NX.mountBell(u.role);
-    }
-    /* a signed-in member sees the SAME top bar on every page (public pages included) */
     const pubNav = NX.$("header.nav");
-    if (pubNav && u && u.role === "user") {
+    if (pubNav && u && NX.ROLES[u.role]) {
       const f = document.body.dataset.page || location.pathname.split("/").pop().replace(".html", "");
       const css = (href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); };
       css(NX.root + "shared/components/portal" + (NX.i18n && NX.i18n.rtl ? ".rtl" : "") + ".css?v=20261203-wallet2");
@@ -583,7 +605,7 @@
 
     // Upgrade the existing robot in place; keep human support separate.
     const assistantScript=document.createElement("script");
-    assistantScript.src=NX.root+"js/platform-assistant.js?v=20261208-companion8";
+    assistantScript.src=NX.root+"js/platform-assistant.js?v=20261209-home2";
     document.head.appendChild(assistantScript);
 
     /* footer: newsletter and back to top */

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>NEXUS_Masterpiece_Orange</RootNamespace>
     <UserSecretsId>nexus-masterpiece-orange</UserSecretsId>
-    <NuGetAudit>false</NuGetAudit>
+    <NuGetAudit>true</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Areas/Common/EmailTemplates/NexusLogo.html" LogicalName="Nexus.EmailLogo" />

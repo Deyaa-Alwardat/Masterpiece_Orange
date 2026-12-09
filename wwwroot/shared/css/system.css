@@ -312,3 +312,49 @@ p { line-height: 1.65; }
 .legacy-site{--panel:#fff;--bg:#f5f6fc;--text:#171b3e;--muted:#596483;--cyan-t:#087d99;--line:rgba(30,40,80,.12);--line-2:rgba(30,40,80,.2);--fill-2:rgba(100,90,180,.08)}.legacy-site .bell-wrap .i{width:18px;height:18px}.legacy-site .bell-pop .i{width:22px;height:22px}.legacy-site .bell-pop .link{color:var(--cyan-t)}
 
 body.notifications-open #nxChatWidget{visibility:hidden;pointer-events:none}
+
+/* Keep portal tasks in the first viewport; public landing pages keep their own design. */
+.oi-toolbar{display:flex;justify-content:flex-end;margin:0 0 18px}.cb-intro{padding-block:10px!important;margin-bottom:16px!important}.cb-intro p{margin:0!important}@media(max-width:600px){body[data-portal] .portal-topbar{padding-block:10px}body[data-portal] .portal-page-head{margin-block:16px}.pa-companion-bubble{display:none!important}}
+
+@media(max-width:600px){.cb-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.cb-steps li{padding:10px 7px!important;display:block!important;font-size:12px;line-height:1.5}.cb-steps li b{display:block;margin-bottom:4px}}
+
+/* Compact navigation with a complete, keyboard-accessible page directory. */
+.mbar-nav { overflow:visible; }
+.nx-explore { position:relative; align-self:center; }
+.nx-explore-toggle { display:flex; align-items:center; justify-content:space-between; gap:.65rem; min-height:44px; padding:.6rem .9rem; color:var(--text); background:var(--fill); border:1px solid var(--line); border-radius:12px; font:600 var(--text-sm) var(--f-body); cursor:pointer; }
+.nx-explore-toggle[aria-expanded="true"] { border-color:var(--violet,#7c5cff); }
+.nx-explore-panel { position:absolute; top:calc(100% + 14px); inset-inline-start:0; width:min(590px,calc(100vw - 32px)); max-height:calc(100dvh - 110px); overflow:auto; display:grid; grid-template-columns:1fr 1fr; gap:1.3rem; padding:1.3rem; background:var(--bg); border:1px solid var(--line-2); border-radius:20px; box-shadow:0 20px 65px #0003; z-index:100; text-align:start; }
+.nx-explore-panel[hidden] { display:none; }
+.nx-explore-panel section { min-width:0; }
+.nx-explore-panel h2 { margin:0 0 .65rem; padding:.3rem .6rem; color:var(--dim); font:600 var(--text-xs) var(--f-body); letter-spacing:.05em; }
+.nav-links .nx-explore-panel a,.mbar-nav .nx-explore-panel a { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem; border-radius:10px; color:var(--text); font:500 var(--text-sm)/1.4 var(--f-body); white-space:normal; }
+.nx-explore-panel a:hover,.nx-explore-panel a:focus-visible { background:var(--fill); }
+
+.mbar-in { gap:1.5rem; }
+.mbar-nav { gap:.35rem; }
+.mbar .wordmark { color:var(--text); }
+@media(min-width:981px) { .mbar-out { width:44px; padding:0; justify-content:center; }.mbar-out span { display:none; } }
+@media(max-width:980px) {
+ .nx-explore { align-self:stretch; }
+ .nx-explore-toggle { width:100%; }
+ .nx-explore-panel { position:static; width:100%; max-height:52dvh; margin-top:.65rem; box-shadow:none; padding:1rem; }
+ .mbar-nav.open,.nav-links.open { max-height:calc(100dvh - 90px); overflow-y:auto; }
+}
+@media(max-width:540px) { .nx-explore-panel { grid-template-columns:1fr; gap:.8rem; }.mbar-in { gap:.5rem; } }
+
+.mbar .mbar-nav { overflow:visible; }
+@media(min-width:981px) {
+ .mbar .mbar-nav { position:static; display:flex; flex-direction:row; align-items:center; padding:0; border:0; background:transparent; }
+ .mbar .mbar-burger { display:none; }
+ .portal-top .mbar-out { width:44px; }
+}
+@media(max-width:980px) { .mbar .mbar-nav.open { overflow-y:auto; } }
+
+
+/* Page destinations use the existing NEXUS icon system. */
+.nx-explore-toggle .i { width:18px; height:18px; flex:none; }
+.nav .nav-links .nx-explore-panel a,.mbar .mbar-nav .nx-explore-panel a { justify-content:flex-start; gap:.75rem; min-height:46px; color:var(--text); }
+.nx-explore-panel a .i { width:19px; height:19px; flex:none; color:var(--muted); }
+.nx-explore-panel a:hover .i { color:var(--violet,#7c5cff); }
+.nx-explore-panel { width:min(600px,calc(100vw - 32px)); gap:1.5rem; }
+@media(max-width:980px) { .nx-explore-panel { width:100%; } }

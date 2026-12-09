@@ -163,6 +163,7 @@ public class SpacesController(ISpaceManagementService management, WorkspaceDirec
     public async Task<IActionResult> Create(SaveSpaceRequest request, CancellationToken ct)
     {
         if(User.IsInRole("owner")) return StatusCode(409,"Use /Owners/Inventory to review and submit the latest workspace form.");
+        if(!WorkspaceHours.TryRead(request.OpeningHours,out _))ModelState.AddModelError(nameof(request.OpeningHours),"Enter valid opening hours, such as 09:00-18:00 or 24/7.");
         if (!ModelState.IsValid) return View(request);
         await management.CreateAsync(CurrentUserId(), request, ct);
         TempData["Message"] = "Your workspace was submitted for review.";
@@ -183,6 +184,7 @@ public class SpacesController(ISpaceManagementService management, WorkspaceDirec
     public async Task<IActionResult> Edit(int id, SaveSpaceRequest request, CancellationToken ct)
     {
         if(User.IsInRole("owner")) return StatusCode(409,"Use /Owners/Inventory to review and submit the latest workspace form.");
+        if(!WorkspaceHours.TryRead(request.OpeningHours,out _))ModelState.AddModelError(nameof(request.OpeningHours),"Enter valid opening hours, such as 09:00-18:00 or 24/7.");
         if (!ModelState.IsValid) return View(request);
         if (await management.UpdateAsync(CurrentUserId(), id, request, ct) is null) return NotFound();
         TempData["Message"] = "Your workspace changes were submitted.";

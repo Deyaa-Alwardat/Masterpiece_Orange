@@ -67,9 +67,11 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         await EnsureUnitsAreFreeAsync(unitIds, request, cancellationToken);
         var services = await GetAddonPricesAsync(space.Id, request.ServiceIds, cancellationToken);
         var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), rates);
-        review?.Check(price, space.InstantApproval);
+        var hours=WorkspaceHours.Read(space.OpeningHours);
+        review?.Check(price, space.InstantApproval,hours.Canonical);
         var instant = space.InstantApproval;
         var now = DateTime.UtcNow;
+        var reviewHours=await BookingReviewExpiryService.HoursAsync(dbContext,cancellationToken);
         var booking = new Booking
         {
             UserId = user.Id,
@@ -80,8 +82,8 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             SpaceId = space.Id,
             BookingDate = request.BookingDate,
             DurationType = request.DurationType,
-            StartTime = request.StartTime,
-            EndTime = request.EndTime,
+            StartTime = request.DurationType=="daily"?hours.Opens:request.StartTime,
+            EndTime = request.DurationType=="daily"?hours.DailyEnd:request.EndTime,
             People = request.People,
             Status = instant ? "approved" : "pending",
             BaseFee = price.Base,
@@ -92,7 +94,8 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             PaymentStatus = isCompanyBooking && instant ? "invoiced" : "unpaid",
             PaymentMethod = isCompanyBooking ? "invoice" : null,
             ApprovedAt = instant ? now : null,
-            PayBy = instant ? new[] { now.AddHours(rates.PaymentHours), BookingTime.StartUtc(request.BookingDate, request.DurationType == "hourly" ? request.StartTime : null) }.Min() : null
+            ReviewBy = instant?null:new[]{now.AddHours(reviewHours),BookingTime.StartUtc(request.BookingDate,request.DurationType=="daily"?hours.Opens:request.StartTime)}.Min(),
+            PayBy = instant ? new[] { now.AddHours(rates.PaymentHours), BookingTime.StartUtc(request.BookingDate, request.DurationType == "hourly" ? request.StartTime : hours.Opens) }.Min() : null
         };
 
         dbContext.Bookings.Add(booking);
@@ -157,14 +160,14 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
                             join space in dbContext.Spaces on booking.SpaceId equals space.Id
                             where booking.Id == bookingId && (isAdmin || space.OwnerId == actorId)
                             select new { Booking = booking, Space = space }).SingleOrDefaultAsync(cancellationToken);
-        if (result is null || result.Booking.Status != "pending") return null;
+        if (result is null || result.Booking.Status != "pending" || result.Booking.ReviewBy<=DateTime.UtcNow) return null;
 
         var bookingRecord = result.Booking;
         if (bookingRecord.PaymentStatus != "unpaid") throw new BookingRuleException("This pending request has a payment attached. Contact support before changing it.");
         if (expectedVersion is not null && !bookingRecord.RowVersion.SequenceEqual(expectedVersion))
             throw new DbUpdateConcurrencyException("This booking changed. Refresh before confirming again.");
         var now = DateTime.UtcNow;
-        var start = BookingTime.StartUtc(bookingRecord.BookingDate, bookingRecord.DurationType == "hourly" ? bookingRecord.StartTime : null);
+        var start = BookingTime.StartUtc(bookingRecord.BookingDate, bookingRecord.StartTime);
         if (approve && (start <= now || result.Space.Status != "active" ||
             !await dbContext.Users.AnyAsync(x => x.Id == result.Space.OwnerId && x.Status == "active" && (x.Role == "owner" || x.Role == "admin"), cancellationToken))) return null;
         var previousStatus = bookingRecord.Status;
@@ -204,7 +207,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         if (booking.CompanyId.HasValue)
             throw new BookingRuleException("Company bookings are paid through their invoice, not the member wallet.");
         if (booking.Status != "approved" || booking.PaymentStatus != "unpaid" || (booking.PayBy.HasValue && booking.PayBy <= DateTime.UtcNow)) return null;
-        if (BookingTime.StartUtc(booking.BookingDate, booking.DurationType == "hourly" ? booking.StartTime : null) <= DateTime.UtcNow)
+        if (BookingTime.StartUtc(booking.BookingDate, booking.StartTime) <= DateTime.UtcNow)
             throw new BookingRuleException("This booking has already started. Payment is no longer available.");
         try { await loyalty.ApplyToBookingAsync(userId, booking, couponCode, cancellationToken); }
         catch (InvalidOperationException exception) { throw new BookingRuleException(exception.Message); }
@@ -258,7 +261,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             (companyId.HasValue ? item.CompanyId == companyId && item.Payer == "company" : isAdmin || item.UserId == userId || isOwner && dbContext.Spaces.Any(space => space.Id == item.SpaceId && space.OwnerId == userId)), cancellationToken);
         if (booking is null || booking.Status is not ("pending" or "approved" or "confirmed")) return false;
         var providerCancellation = isOwner && await dbContext.Spaces.AnyAsync(space => space.Id == booking.SpaceId && space.OwnerId == userId, cancellationToken);
-        var startsAt = BookingTime.StartUtc(booking.BookingDate, booking.DurationType == "hourly" ? booking.StartTime : null);
+        var startsAt = BookingTime.StartUtc(booking.BookingDate, booking.StartTime);
         if (providerCancellation && booking.PaymentStatus == "paid" && BookingTime.HasEnded(booking))
             throw new BookingRuleException("This paid booking has ended. Contact support if a refund needs review.");
         if (!isAdmin && !providerCancellation && startsAt <= DateTime.UtcNow)
@@ -393,6 +396,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             where unitIds.Contains(bookingUnit.UnitId)
                 && booking.BookingDate == request.BookingDate
                 && booking.Status != "cancelled"
+                && !(booking.Status=="pending"&&booking.ReviewBy!=null&&booking.ReviewBy<=now)
                 && !(booking.Status == "approved" && booking.PayBy.HasValue && booking.PayBy.Value <= now)
             select new { booking.DurationType, booking.StartTime, booking.EndTime })
             .ToListAsync(cancellationToken);

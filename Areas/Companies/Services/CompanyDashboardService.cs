@@ -73,7 +73,7 @@ public sealed class CompanyDashboardService(NexusDbContext db, IUserProfileServi
         page.Team = await members.OrderBy(m => m.Name).ThenBy(m => m.Id).Take(5).Select(m => new CompanyTeamCard(m.Name, m.JobTitle)).ToListAsync(ct);
         // Only the actual booking account can submit a review; the dashboard does not impersonate colleagues.
         page.ReviewsDue = await bookings.CountAsync(b => b.UserId == userId && (b.Status == "completed" || b.Status == "confirmed") &&
-            (b.PaymentStatus == "paid" || b.PaymentStatus == "refunded") && (b.BookingDate < today || b.BookingDate == today && b.DurationType == "hourly" && b.EndTime <= time) && !db.Reviews.Any(r => r.BookingId == b.Id), ct)
+            (b.PaymentStatus == "paid" || b.PaymentStatus == "refunded") && (b.BookingDate < today || b.BookingDate == today && b.EndTime <= time) && !db.Reviews.Any(r => r.BookingId == b.Id), ct)
             + await sessions.CountAsync(s => s.UserId == userId && (s.Status == "completed" || s.Status == "confirmed") && (s.PaymentStatus == "paid" || s.PaymentStatus == "refunded") &&
                 (s.SessionDate < cutoffDate || s.SessionDate == cutoffDate && s.SessionTime <= cutoffTime) && !db.Reviews.Any(r => r.ConsultationId == s.Id), ct);
         var open = db.CompanyInvoices.AsNoTracking().Where(i => allowed.Any(c => c.Id == i.CompanyId) && (i.Status == "issued" || i.Status == "overdue") && i.Total > 0);

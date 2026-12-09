@@ -1,5 +1,7 @@
 /* pattern rules for strings built from a variable + fixed text (regex -> replacement) */
 NX.i18n.rules = [
+  [/^Request B-(\d+) expired without payment and its units were released\.$/, "انتهت مهلة الطلب B-$1 دون دفع وأصبحت وحداته متاحة."],
+  [/^Review B-(\d+) before (.+) \(Amman\)\.$/, "راجع الطلب B-$1 قبل $2 بتوقيت عمّان."],
   [/^Task (\d+)$/, "المهمة $1"],
   [/^Follow-up (\d+)$/, "المتابعة $1"],
   [/^Revision (\d+)$/, "النسخة $1"],

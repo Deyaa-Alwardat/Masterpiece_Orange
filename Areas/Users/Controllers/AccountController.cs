@@ -27,6 +27,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 public class AccountController(
     NexusDbContext dbContext,
     IPasswordHasher<User> passwordHasher,
+    LoginThrottle loginThrottle,
     IAntiforgery antiforgery,
     IWebHostEnvironment environment,
     VerificationDocumentService verificationDocuments,
@@ -208,14 +209,13 @@ public class AccountController(
         }
         var passwordResult = passwordHasher.VerifyHashedPassword(user ?? DummyUser,
             user?.PasswordHash ?? DummyPasswordHash, model.Password);
-        if (user is null)
-            return ShowLoginError(model, SafeNext(returnUrl), "We couldn't find an account with this email. Create an account first.");
-        if (user.Status != "active")
-            return ShowLoginError(model, SafeNext(returnUrl), "This account is not active yet. Please contact NEXUS support.");
-        if (user.Role != model.Role)
-            return ShowLoginError(model, SafeNext(returnUrl), $"This email belongs to the {RoleLabel(user.Role)} sign-in. Choose that account type and try again.");
-        if (passwordResult == PasswordVerificationResult.Failed)
-            return ShowLoginError(model, SafeNext(returnUrl), "The password is incorrect. Please try again.");
+        if (loginThrottle.Blocked(email) || user is null || user.Status != "active" || passwordResult == PasswordVerificationResult.Failed)
+        {
+            loginThrottle.Failed(email);
+            return ShowLoginError(model, SafeNext(returnUrl), "Unable to sign in with these details. Check your email and password, or try again later.");
+        }
+        loginThrottle.Succeeded(email);
+        // Authenticate once, then use the stored role. The selected sign-in tab cannot grant a role.
         if (passwordResult == PasswordVerificationResult.SuccessRehashNeeded)
         {
             // Refresh older password hashes after a successful sign-in.
@@ -390,7 +390,10 @@ public class AccountController(
             "admin" => "admin-dashboard.html",
             _ => "index.html"
         };
-        ViewData["Next"] = SafeNext(next) ?? "/pages/" + home;
+        var destination=SafeNext(next);
+        var targetRole=Regex.Match(destination??"",@"^/pages/(user|expert|owner|company|admin)-",RegexOptions.IgnoreCase);
+        if(targetRole.Success&&targetRole.Groups[1].Value!=role)destination=null;
+        ViewData["Next"] = destination ?? "/pages/" + home;
         ViewData["SessionRole"] = role;
         ViewData["SessionName"] = User.Identity?.Name ?? string.Empty;
         ViewData["SessionEmail"] = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;

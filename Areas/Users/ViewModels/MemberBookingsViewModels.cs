@@ -69,19 +69,20 @@ public sealed class MemberBookingItem
     public decimal Total { get; set; }
     public decimal Penalty { get; set; }
     public string? CancelReason { get; set; }
+    public DateTime? ReviewBy { get; set; }
     public DateTime? PayBy { get; set; }
     public DateTime? PaidAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public byte[] RowVersion { get; set; } = [];
-    public DateTime StartsAt => BookingTime.StartUtc(Date, Duration == "daily" ? null : StartTime);
+    public DateTime StartsAt => BookingTime.StartUtc(Date, StartTime);
     public bool Started => StartsAt <= DateTime.UtcNow;
     public bool Expired => Status == "approved" && PayBy.HasValue && PayBy <= DateTime.UtcNow;
     public bool Active => Status is "pending" or "requested" or "approved" or "confirmed";
-    public bool CanCancel => Active && !Started && !CompanyBooking;
+    public bool CanCancel => Active && !(Status=="pending"&&ReviewBy<=DateTime.UtcNow) && !Started && !CompanyBooking;
     public bool CanPay => Status == "approved" && PaymentStatus == "unpaid" && !Expired && !Started && !CompanyBooking;
     public bool CanJoin => Kind == "sessions" && Mode == "online" && Status == "confirmed" && PaymentStatus == "paid" &&
         DateTime.UtcNow >= StartsAt.AddMinutes(-15) && DateTime.UtcNow < StartsAt.AddHours(1);
-    public string StatusLabel => Expired ? "Payment expired" : Status switch
+    public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Expired ? "Payment expired" : Status switch
     {
         "pending" or "requested" => "Awaiting approval", "approved" => "Awaiting payment", "confirmed" => "Confirmed",
         "completed" => "Completed", "cancelled" => "Cancelled", "declined" => "Declined", _ => "Unavailable"

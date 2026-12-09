@@ -34,12 +34,12 @@ public sealed class OllamaExpertMatcher(HttpClient client, OllamaDayPlanner read
 {
     // Preserve readable Arabic for the model while retaining HTML-sensitive character escaping.
     private static readonly JsonSerializerOptions ModelJson = new() { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
-    public async Task<ExpertAiResult> MatchAsync(int userId, string stamp, ExpertMatchPrompt request, CancellationToken ct)
+    public async Task<ExpertAiResult> MatchAsync(int userId, string stamp, ExpertMatchPrompt request, CancellationToken ct, bool assistantOnly = false, DateOnly? availableDate=null)
     {
         Validator.ValidateObject(request, new ValidationContext(request), true);
         if (!string.IsNullOrWhiteSpace(request.City) && JordanGovernorates.Find(request.City) is null)
             throw new ValidationException("Choose a governorate from the list.");
-        await RequireAccount(userId, stamp, ct);
+        await RequireAccount(userId, stamp, ct, assistantOnly);
         if (!await LocalAiGate.Inference.WaitAsync(0, ct))
             throw new PlannerAiException("Local AI is busy. Try again shortly.");
         try
@@ -48,6 +48,13 @@ public sealed class OllamaExpertMatcher(HttpClient client, OllamaDayPlanner read
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(90));
             var published = await directory.GetPublicAsync(null, string.IsNullOrWhiteSpace(request.City) ? null : JordanGovernorates.Find(request.City)!.Name, request.MaxPrice, ct);
+            if(availableDate.HasValue)
+            {
+                var available=new List<ExpertResponse>();
+                foreach(var expert in published)
+                    if((await directory.GetSlotsAsync(expert.Id,availableDate.Value,1,"online",null,false,timeout.Token)).Count>0)available.Add(expert);
+                published=available;
+            }
             // Interpret the problem without profile text first. A profile cannot change this intent.
             var terms = published.Count > 0 ? await TopicsAsync(request, timeout.Token) : [];
             var candidates = published.Where(e => HasSpecialtyEvidence(e, terms)).ToArray();
@@ -55,7 +62,7 @@ public sealed class OllamaExpertMatcher(HttpClient client, OllamaDayPlanner read
             var assessments = new List<ExpertAssessment>();
             foreach (var batch in candidates.Chunk(8))
                 assessments.AddRange(await AssessAsync(request, batch, timeout.Token));
-            await RequireAccount(userId, stamp, ct);
+            await RequireAccount(userId, stamp, ct, assistantOnly);
             // Recheck withdrawal, changed profiles, price limits and account state after inference.
             var active = (await directory.GetPublicAsync(null, string.IsNullOrWhiteSpace(request.City) ? null : JordanGovernorates.Find(request.City)!.Name, request.MaxPrice, ct))
                 .Where(e => HasSpecialtyEvidence(e, terms)).ToDictionary(e => e.Id);
@@ -69,6 +76,7 @@ public sealed class OllamaExpertMatcher(HttpClient client, OllamaDayPlanner read
                 return new ExpertAiMatch(index + 1, expert, a.Reason, a.Fit, actual.ReviewCount, a.Evidence);
             }).ToArray();
             var outcome = matches.Length > 0 ? "matched" : published.Count == 0 ? "no_eligible" : terms.Count == 0 ? "clarify" : "no_relevant";
+            if (assistantOnly) return new(0, readiness.Model, matches, outcome);
             var query = new AiQuery
             {
                 UserId = userId, Purpose = "expert_ai", Prompt = request.Prompt.Trim(),
@@ -272,9 +280,9 @@ public sealed class OllamaExpertMatcher(HttpClient client, OllamaDayPlanner read
         }
         return result;
     }
-    private async Task RequireAccount(int id, string stamp, CancellationToken ct)
+    private async Task RequireAccount(int id, string stamp, CancellationToken ct, bool assistantOnly = false)
     {
-        if (!await db.Users.AnyAsync(u => u.Id == id && u.Status == "active" && u.SecurityStamp == stamp && (u.Role == "user" || u.Role == "company"), ct))
+        if (!await db.Users.AnyAsync(u => u.Id == id && u.Status == "active" && u.SecurityStamp == stamp && (u.Role == "user" || u.Role == "company" || assistantOnly && (u.Role == "expert" || u.Role == "owner" || u.Role == "admin")), ct))
             throw new UnauthorizedAccessException();
     }
     private static string Cut(string? value, int max) => string.IsNullOrWhiteSpace(value) ? "" : value[..Math.Min(value.Length, max)];

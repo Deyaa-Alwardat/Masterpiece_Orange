@@ -65,25 +65,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   const svcList = () => services.filter((k) => svcOptions().includes(k));
   const here = () => NX.page("space", { id, date, durationType, unitIds: picked.join(","), ...(isRoom() ? { type: unitType, ...(people ? { people } : {}) } : {}), ...(svcList().length ? { services: svcList().join(",") } : {}), ...(selectedZone ? { zone: selectedZone } : {}), ...(durationType === "hourly" ? { startTime, endTime } : {}) });
 
-  const rangeMinutes = () => {
-    if (/24\/7/i.test(sp.hours || "")) return [0, 1440];
-    const match = String(sp.hours || "").match(/(\d{1,2}:\d{2})\s*[\u2013\u2014-]\s*(\d{1,2}:\d{2})/);
-    if (!match) return [9 * 60, 18 * 60];
-    const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-    return [toMinutes(match[1].padStart(5, "0")), toMinutes(match[2].padStart(5, "0"))];
+  const minutes = value => { const [h,m]=String(value).split(':').map(Number);return h*60+m; };
+  const fmtTime = value => String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+  // The server publishes canonical hours. Unknown schedules never fall back to 09:00–18:00.
+  const hoursRanges = () => {
+    if(sp.hours==='24/7')return [[0,1410]];
+    const match=String(sp.hours||'').match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/);
+    if(!match)return [];
+    const open=minutes(match[1]),close=minutes(match[2]);
+    return close>open?[[open,close]]:[[0,close],[open,1410]];
   };
-  const fmtTime = (minutes) => (minutes === 1440 ? "24:00" : String(Math.floor(minutes / 60)).padStart(2, "0") + ":00");
-  const timeOptions = (minimum, maximum, current) =>
-    Array.from({ length: Math.max(0, (maximum - minimum) / 60 + 1) }, (_, i) => fmtTime(minimum + i * 60))
-      .map((time) => `<option value="${time}"${time === current ? " selected" : ""}>${esc(NX.fmtTime(time))}</option>`)
-      .join("");
-  const hourlyRange = () => {
-    const [open, close] = rangeMinutes();
-    return { first: Math.ceil(open / 60) * 60, last: Math.floor(close / 60) * 60 };
+  const hourlyRange = () => {const ranges=hoursRanges();return {first:ranges[0]?.[0]??0,last:ranges.at(-1)?.[1]??0};};
+  const timeOptions = (minimum,maximum,current,isEnd=false) => {
+    const options=[];
+    for(let value=Math.ceil(minimum/30)*30;value<=Math.min(1410,maximum);value+=30){
+      const valid=hoursRanges().some(([lo,hi])=>isEnd?value>lo&&value<=hi&&(!startTime||minutes(startTime)>=lo&&minutes(startTime)<value):value>=lo&&value+30<=hi);
+      if(valid){const time=fmtTime(value);options.push('<option value="'+time+'"'+(time===current?' selected':'')+'>'+esc(NX.fmtTime(time))+'</option>');}
+    }
+    return options.join('');
   };
-  const periodOk = () => !scheduleError && (durationType === "daily" || (startTime && endTime && startTime < endTime));
-  const canShowDesks = () => !isRoom() && !scheduleError && (durationType === "daily" || (startTime && endTime && startTime < endTime));
-  const unitCount = () => durationType === "hourly" ? (Number(endTime.slice(0, 2)) - Number(startTime.slice(0, 2))) : 1;
+  const validHourlyPeriod = () => startTime&&endTime&&startTime<endTime&&hoursRanges().some(([lo,hi])=>minutes(startTime)>=lo&&minutes(endTime)<=hi);
+  const periodOk = () => !scheduleError&&(durationType==='daily'||validHourlyPeriod());
+  const canShowDesks = () => !isRoom()&&periodOk();
+  const unitCount = () => durationType==='hourly'?(startTime&&endTime?(minutes(endTime)-minutes(startTime))/60:0):1;
   const baseAmount = () => {
     const r = pickedRoom();
     if (r) return durationType === "hourly" ? r.hourlyPrice * unitCount() : r.price;
@@ -245,7 +249,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="booking-period">
         <div class="field"><label for="durationType">Booking length</label><select id="durationType"><option value="daily"${durationType === "daily" ? " selected" : ""}>By day</option><option value="hourly"${durationType === "hourly" ? " selected" : ""}>By the hour</option></select></div>
         <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date" min="${NX.todayISO}" max="${NX.addDays(NX.todayISO, bookingWindow)}" value="${esc(date)}" required></div>
-        ${durationType === "hourly" ? (() => { const range = hourlyRange(); return `<div class="field"><label for="startTime">Start time</label><select id="startTime">${timeOptions(range.first, Math.max(range.first, range.last - 60), startTime)}</select></div><div class="field"><label for="endTime">End time</label><select id="endTime">${timeOptions(range.first + 60, range.last, endTime)}</select></div>`; })() : `<div class="field"><span class="lb">Daily rate</span><b>${isRoom() ? "per room" : NX.jod(sp.price) + " / desk"}</b></div>`}
+        ${durationType === "hourly" ? (() => { const range = hourlyRange(); return `<div class="field"><label for="startTime">Start time</label><select id="startTime">${timeOptions(range.first, Math.max(range.first, range.last - 30), startTime)}</select></div><div class="field"><label for="endTime">End time</label><select id="endTime">${timeOptions(range.first + 30, range.last, endTime,true)}</select></div>`; })() : `<div class="field"><span class="lb">Daily rate</span><b>${isRoom() ? "per room" : NX.jod(sp.price) + " / desk"}</b></div>`}
       </div>${scheduleError ? `<p class="err" role="alert">${esc(scheduleError)}</p>` : ""}
       ${pickerCard()}${isRoom() ? roomList() : ""}
     ${servicePicker()}</div>${reviews()}</div><aside class="sticky" id="side">${cta()}</aside></div>`;
@@ -253,16 +257,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (NX.photoGallery && $("#f3photos", root)) NX.photoGallery($("#f3photos", root), sp.photos, sp.name, sp.pano);
   }
   function setDefaultHourRange() {
-    const range = hourlyRange();
-    const now = new Date();
-    const nowMinutes = date === NX.todayISO ? now.getHours() * 60 + now.getMinutes() : range.first - 60;
-    const next = Math.max(range.first, Math.floor(nowMinutes / 60 + 1) * 60);
-    startTime = fmtTime(next);
-    endTime = fmtTime(Math.min(range.last, next + 60));
-    if (next >= range.last) {
-      startTime = "";
-      endTime = "";
-    }
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Amman',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const current=Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
+    const earliest=date===NX.todayISO?Math.floor(current/30+1)*30:0;
+    const range=hoursRanges().find(([lo,hi])=>Math.max(Math.ceil(lo/30)*30,earliest)+30<=hi);
+    if(!range){startTime='';endTime='';return;}
+    const next=Math.max(Math.ceil(range[0]/30)*30,earliest);startTime=fmtTime(next);endTime=fmtTime(Math.min(Math.floor(range[1]/30)*30,next+60));
   }
   async function refreshAvailability() {
     scheduleError = "";
@@ -384,9 +384,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (event.target.id === "startTime" || event.target.id === "endTime") {
       startTime = $("#startTime", root)?.value || "";
       endTime = $("#endTime", root)?.value || "";
-      if (event.target.id === "startTime" && startTime >= endTime) {
-        const next = Number(startTime.slice(0, 2)) + 1;
-        endTime = next === 24 ? "24:00" : String(next).padStart(2, "0") + ":00";
+      if (event.target.id === "startTime" && !validHourlyPeriod()) {
+        const start=minutes(startTime),range=hoursRanges().find(([lo,hi])=>start>=lo&&start+30<=hi);
+        endTime=range?fmtTime(Math.min(Math.floor(range[1]/30)*30,start+60)):'';
       }
       history.replaceState(null, "", here());
       await refreshAvailability();

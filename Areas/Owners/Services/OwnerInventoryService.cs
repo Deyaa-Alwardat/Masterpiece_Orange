@@ -427,7 +427,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         return
             from bu in db.BookingUnits.AsNoTracking()
             join b in db.Bookings.AsNoTracking() on bu.BookingId equals b.Id
-            where b.SpaceId == spaceId && (b.BookingDate > today || b.BookingDate == today && (b.DurationType == "daily" || !b.EndTime.HasValue || b.EndTime > time)) && (b.Status == "pending" || b.Status == "approved" && (!b.PayBy.HasValue || b.PayBy > utc) || b.Status == "confirmed")
+            where b.SpaceId == spaceId && (b.BookingDate > today || b.BookingDate == today && (b.DurationType == "daily" || !b.EndTime.HasValue || b.EndTime > time)) && (b.Status == "pending" && (b.ReviewBy==null||b.ReviewBy>utc) || b.Status == "approved" && (!b.PayBy.HasValue || b.PayBy > utc) || b.Status == "confirmed")
             select bu;
     }
 

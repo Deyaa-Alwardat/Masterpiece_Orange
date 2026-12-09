@@ -16,9 +16,10 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
         var rates = await WorkspaceBookingRules.RatesAsync(db, ct); filter.Normalize(rates.AdvanceDays);
         var date = filter.Date!.Value;
         var now = DateTime.UtcNow;
-        var isFuture = BookingTime.StartUtc(date, null) > now;
+        var publishedHours=await Active.Select(s=>new{s.Id,s.OpeningHours}).ToListAsync(ct);
+        var dailyAvailableIds=publishedHours.Where(s=>WorkspaceHours.TryRead(s.OpeningHours,out var h)&&h.SupportsDaily&&BookingTime.StartUtc(date,h.Opens)>now).Select(s=>s.Id).ToArray();
         var units = db.Units.AsNoTracking().Where(u => (filter.Type == "" || u.UnitType == filter.Type) && (filter.Zone == "" || u.Zone == filter.Zone));
-        var available = units.Where(u => !u.IsBlocked && isFuture && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))));
+        var available = units.Where(u => !u.IsBlocked && dailyAvailableIds.Contains(u.SpaceId) && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))));
         var spaces = Active;
         if (filter.Q.Length > 0) spaces = spaces.Where(s => s.Name.Contains(filter.Q) || s.Area.Contains(filter.Q) || s.City.Contains(filter.Q));
         if (filter.Type != "" || filter.Zone != "") spaces = spaces.Where(s => units.Any(u => u.SpaceId == s.Id));
@@ -50,7 +51,7 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
         page.Items = await sorted.Skip((filter.Page - 1) * 9).Take(9).ToListAsync(ct);
         var ids = page.Items.Select(s => s.Id).ToArray();
         var desks = await db.Units.AsNoTracking().Where(u => ids.Contains(u.SpaceId) && u.UnitType == "desk")
-            .OrderBy(u => u.Code).Select(u => new { u.SpaceId, Available = !u.IsBlocked && isFuture && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))) }).ToListAsync(ct);
+            .OrderBy(u => u.Code).Select(u => new { u.SpaceId, Available = !u.IsBlocked && dailyAvailableIds.Contains(u.SpaceId) && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))) }).ToListAsync(ct);
         var amenities = await (from link in db.SpaceAmenities.AsNoTracking() join a in db.Amenities on link.AmenityId equals a.Id where ids.Contains(link.SpaceId) orderby a.Label select new { link.SpaceId, a.Label }).ToListAsync(ct);
         foreach (var item in page.Items)
         {
@@ -79,7 +80,7 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
             space = new
             {
                 id = page.Space.Id.ToString(), name = page.Space.Name, area = page.Space.Area, city = page.Space.City,
-                description = page.Space.Description, address = page.Space.Address, hours = page.Space.OpeningHours,
+                description = page.Space.Description, address = page.Space.Address, hours = WorkspaceHours.TryRead(page.Space.OpeningHours,out var publishedHours)?publishedHours.Canonical:null,
                 price = page.Space.DailyPrice, hourlyPrice = page.Space.HourlyPrice, rating = page.Space.RatingAvg,
                 instant = page.Space.InstantApproval, hue = page.Space.Id % 3 switch { 1 => 300, 2 => 262, _ => 180 }, am = page.Amenities,
                 cover = page.Images.Where(i => i.IsCover).Select(i => "/Spaces/Spaces/Photo/" + i.Id).FirstOrDefault(),
@@ -104,7 +105,7 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
         try { WorkspaceBookingRules.ValidateSchedule(schedule.Request(id), space, rates.AdvanceDays); page.ScheduleValid = true; }
         catch (BookingRuleException ex) { page.Error = ex.Message; }
         var date = schedule.Date!.Value; var now = DateTime.UtcNow;
-        var holding = db.Bookings.AsNoTracking().Where(b => b.SpaceId == id && b.BookingDate == date && b.Status != "cancelled" && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now));
+        var holding = db.Bookings.AsNoTracking().Where(b => b.SpaceId == id && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now));
         if (schedule.DurationType == "hourly") holding = holding.Where(b => b.DurationType == "daily" || b.StartTime < schedule.EndTime && b.EndTime > schedule.StartTime);
         page.Units = await db.Units.AsNoTracking().Where(u => u.SpaceId == id && (schedule.Type == "" || u.UnitType == schedule.Type) && (schedule.Zone == "" || u.Zone == schedule.Zone))
             .OrderBy(u => u.UnitType).ThenBy(u => u.Code).Take(200)
