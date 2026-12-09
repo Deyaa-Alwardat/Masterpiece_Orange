@@ -5,8 +5,6 @@ obj/
 *.user
 *.suo
 build_alt/
-__pycache__/
-*.py[cod]
 App_Data/VerificationDocuments/
 
 # Local credentials, build output and diagnostics

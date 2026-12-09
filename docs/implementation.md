@@ -142,7 +142,7 @@ These pages are rendered by MVC controllers and Razor Views; form changes are ha
 
 - `translations/ar.json` is the editable Arabic dictionary; `translations/ar-rules.js` contains translations for text that includes changing values.
 - Run `node scripts/build-translations.js` after editing translations. It checks the dictionary and sample dynamic phrases, then updates both browser copies.
-- `scripts/rtl/generate.py` regenerates the right-to-left CSS files. It uses Python's standard library only.
+- `scripts/rtl/generate.js` regenerates the right-to-left CSS files. Run it with `node scripts/rtl/generate.js`; it uses built-in JavaScript modules only.
 ## Routes
 
 - `/` — original NEXUS landing page

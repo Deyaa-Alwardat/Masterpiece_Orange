@@ -1,6 +1,6 @@
 /* NEXUS i18n engine (English / Arabic). Loads first in the head.
    - language: ?lang=ar|en  >  localStorage "nx-lang"  >  en
-   - Arabic: dir="rtl", every stylesheet swapped for its generated *.rtl.css (scripts/rtl/generate.py),
+   - Arabic: dir="rtl", every stylesheet swapped for its generated *.rtl.css (scripts/rtl/generate.js),
      Local Arabic font, dates/numbers formatted for ar-JO with Latin digits, text/attributes translated from NX.AR.
    - Dynamic content is translated by a MutationObserver. Unknown strings (names, user text) pass through. */
 (function () {
