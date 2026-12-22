@@ -4615,6 +4615,7 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                 b.Property<string>("Hours").IsRequired().HasMaxLength(250).HasColumnType("nvarchar(250)");
                 b.Property<decimal>("BasePrice").HasPrecision(10,2).HasColumnType("decimal(10,2)");
                 b.Property<decimal>("Fee").HasPrecision(10,2).HasColumnType("decimal(10,2)");
+                b.Property<decimal?>("ServiceFeeRate").HasPrecision(5,2).HasColumnType("decimal(5,2)");
                 b.Property<decimal>("AddonPrice").HasPrecision(10,2).HasColumnType("decimal(10,2)");
                 b.Property<decimal>("Commission").HasPrecision(10,2).HasColumnType("decimal(10,2)");
                 b.Property<decimal>("Total").HasPrecision(10,2).HasColumnType("decimal(10,2)");

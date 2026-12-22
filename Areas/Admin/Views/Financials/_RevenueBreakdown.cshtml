@@ -3,9 +3,10 @@
     var payer = Model.Payer == "company" ? "Company" : "Customer";
     var provider = Model.Kind == "spaces" ? "Space owner" : "Expert";
     var platformDiscount = Math.Max(0m, Model.CustomerDiscount - Model.ProviderDiscount);
-    var feeRate = Model.ServiceFeeRate ?? (Model.BaseFee > 0m ? 100m * Model.ServiceFee / Model.BaseFee : (decimal?)null);
+    var feeBase = Model.BaseFee + (Model.Kind == "spaces" ? Model.AddonsFee : 0m);
+    var feeRate = Model.ServiceFeeRate ?? (feeBase > 0m ? 100m * Model.ServiceFee / feeBase : (decimal?)null);
     var feePercent = feeRate?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
-    var feeBasis = Model.ServiceFeeRate.HasValue && Model.AddonsFee > 0m ? "of booking + add-ons" : "of base price";
+    var feeBasis = Model.Kind == "spaces" && Model.AddonsFee > 0m ? "of booking + add-ons" : "of base price";
     var commissionRate = Model.BaseFee > 0m ? 100m * Model.Commission / Model.BaseFee : (decimal?)null;
     string Percent(decimal rate) => rate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
     string Money(decimal amount) => AdminFinancialPage.Money(amount) + " JOD";

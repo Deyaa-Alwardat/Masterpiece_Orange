@@ -3635,5 +3635,28 @@ COMMIT;
 GO
 
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222212600_RecordVenueOfferServiceFeeRate'
+)
+BEGIN
+    ALTER TABLE [company_venue_offers] ADD [ServiceFeeRate] decimal(5,2) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261222212600_RecordVenueOfferServiceFeeRate'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261222212600_RecordVenueOfferServiceFeeRate', N'10.0.12');
+END;
+GO
+
+COMMIT;
+GO
+
 SET NOEXEC OFF;
 GO

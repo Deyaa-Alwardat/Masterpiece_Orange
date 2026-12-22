@@ -74,7 +74,12 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         var offeredBase = review?.ApprovedCompanyOfferBase;
         if (offeredBase.HasValue && (!isCompanyBooking || user.Role != "company" || dbContext.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel != IsolationLevel.Serializable))
             throw new BookingRuleException("An owner-approved offer must be accepted from the company quote flow.");
-        var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), rates, offeredBase);
+        // Awarded offers carry the quoted rate into the booking. Pre-change quotes have
+        // no stored rate, so keep their quoted fee rather than repricing them at award.
+        var feeRate = offeredBase.HasValue ? review!.ApprovedCompanyOfferFeeRate : rates.UserFee;
+        var bookingRates = rates with { UserFee = feeRate ?? rates.UserFee };
+        var legacyVenueOfferFee = offeredBase.HasValue && feeRate is null ? review!.Price.Service : (decimal?)null;
+        var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), bookingRates, offeredBase, legacyVenueOfferFee);
         var hours=WorkspaceHours.Read(space.OpeningHours);
         review?.Check(price, space.InstantApproval || offeredBase.HasValue,hours.Canonical);
         var instant = space.InstantApproval || offeredBase.HasValue;
@@ -96,7 +101,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             Status = instant ? "approved" : "pending",
             BaseFee = price.Base,
             ServiceFee = price.Service,
-            ServiceFeeRate = rates.UserFee,
+            ServiceFeeRate = feeRate,
             AddonsFee = price.Addons,
             TotalFee = price.Total,
             OwnerCommission = price.Commission,

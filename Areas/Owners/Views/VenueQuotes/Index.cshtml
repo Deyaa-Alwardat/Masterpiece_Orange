@@ -118,6 +118,7 @@
          </details>
         </fieldset>
         <div class="vq-note vq-full vq-row"><span>Company total · @req.DayCount @(req.DayCount==1?"day":"days")</span><output data-vq-total aria-live="polite">—</output></div>
+        <p class="vq-muted vq-full">The company total includes a @Model.FeePercent.ToString("0.##", CultureInfo.InvariantCulture)% NEXUS event fee on the room package and paid add-ons.</p>
         <div class="vq-full"><button class="btn btn-primary" data-vq-send type="submit" disabled>Send offer to company</button><p class="vq-muted vq-send-note">Sending the offer doesn’t reserve the rooms. They’re checked again if the company accepts.</p></div>
        </form>
       }

@@ -172,7 +172,7 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         if(!spaceId.HasValue && page.Spaces.Count==1) spaceId=page.Spaces[0].Id;
         if(spaceId.HasValue && page.Spaces.Any(x=>x.Id==spaceId))
             page.SelectedSpace=await AvailabilityAsync(spaceId.Value,page.Request,ct);
-        page.FeePercent=(await WorkspaceBookingRules.RatesAsync(db,ct)).UserFee;
+        page.FeePercent=WorkspaceBookingRules.VenueOfferServiceFeeRate;
         return page;
     }
 
@@ -202,7 +202,8 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
             throw new BookingRuleException("A selected room is not available for every day in the requested range.");
         var addons=availability.Addons.Where(a=>form.ServiceIds.Contains(a.Id)).ToArray();
         if(addons.Length!=form.ServiceIds.Count) throw new BookingRuleException("A selected service is not available.");
-        var price=WorkspaceBookingRules.Calculate(space,units,booking,addons.Sum(x=>x.Price),rates,form.BasePrice);
+        var offerRates = rates with { UserFee = WorkspaceBookingRules.VenueOfferServiceFeeRate };
+        var price=WorkspaceBookingRules.Calculate(space,units,booking,addons.Sum(x=>x.Price),offerRates,form.BasePrice);
         var hours=WorkspaceHours.Read(space.OpeningHours);
         var now=DateTime.UtcNow;
         var expires=new[]{now.AddHours(form.ValidHours),BookingTime.StartUtc(req.VisitDate,req.Starts??hours.Opens)}.Min();
@@ -210,7 +211,7 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         db.CompanyVenueOffers.Add(new CompanyVenueOffer{RequestId=req.Id,SpaceId=space.Id,OwnerId=actor,UnitIds=JsonSerializer.Serialize(form.UnitIds),
             ServiceIds=JsonSerializer.Serialize(form.ServiceIds),Rooms=Clip(string.Join(", ",units.OrderBy(u=>u.Code).Select(u=>u.Name??u.Code)),1200),
             Addons=Clip(string.Join(", ",addons.Select(a=>a.Name)),1200),Included=form.Included?.Trim()??"",Capacity=units.Any()?units.Sum(x=>x.Capacity):0,
-            Hours=hours.Canonical,BasePrice=price.Base,Fee=price.Service,AddonPrice=price.Addons,Commission=price.Commission,Total=price.Total,
+            Hours=hours.Canonical,BasePrice=price.Base,Fee=price.Service,ServiceFeeRate=offerRates.UserFee,AddonPrice=price.Addons,Commission=price.Commission,Total=price.Total,
             CreatedAt=now,ExpiresAt=expires});
         await db.SaveChangesAsync(ct); if(tx is not null) await tx.CommitAsync(ct);
     }
@@ -254,7 +255,7 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
             foreach(var day in EventDays(req))
             {
                 var review=new WorkspaceBookingReview(Guid.NewGuid(),expected,true)
-                    {ActorRole="company",ActorStamp=stamp,ExpectedHours=offer.Hours,ExpiresAt=offer.ExpiresAt,ApprovedCompanyOfferBase=offer.BasePrice};
+                    {ActorRole="company",ActorStamp=stamp,ExpectedHours=offer.Hours,ExpiresAt=offer.ExpiresAt,ApprovedCompanyOfferBase=offer.BasePrice,ApprovedCompanyOfferFeeRate=offer.ServiceFeeRate};
                 var input=Booking(req,space.Id,units,addons); input.BookingDate=day;
                 var booked=await bookings.CreateAsync(actor,input,ct,review);
                 ids.Add(booked.Id);

@@ -36,6 +36,7 @@ public sealed class CompanyVenueOffer
     public string Hours { get; set; } = "";
     public decimal BasePrice { get; set; }
     public decimal Fee { get; set; }
+    public decimal? ServiceFeeRate { get; set; }
     public decimal AddonPrice { get; set; }
     public decimal Commission { get; set; }
     public decimal Total { get; set; }

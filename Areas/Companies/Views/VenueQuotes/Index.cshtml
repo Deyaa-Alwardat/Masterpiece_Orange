@@ -140,6 +140,7 @@
       <article class="vq-offer @(picked?"selected":"")">
        <div class="vq-row"><h3 dir="auto">@card.SpaceName</h3><span class="vq-badge">@(picked?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":expired?"Expired":"Active")</span></div>
        <div class="vq-total" dir="ltr">@J(o.Total*req.DayCount)</div><p class="vq-muted">@if(req.DayCount>1){<span>@J(o.Total) per day × @req.DayCount days · </span>}Final total · room package, add-ons and service fee</p>
+       <p class="vq-muted">NEXUS booking fee@(o.ServiceFeeRate.HasValue ? $" ({o.ServiceFeeRate.Value.ToString("0.##", CultureInfo.InvariantCulture)}%)" : ""): <span dir="ltr">@J(o.Fee*req.DayCount)</span></p>
        <dl class="vq-compare"><div><dt>Rooms</dt><dd dir="auto">@o.Rooms</dd></div><div><dt>Capacity</dt><dd>@o.Capacity people</dd></div><div><dt>Opening hours</dt><dd dir="auto">@o.Hours</dd></div>
        <div><dt>Included</dt><dd dir="auto">@string.Join(" · ",new[]{o.Addons,o.Included}.Where(s=>!string.IsNullOrWhiteSpace(s)).DefaultIfEmpty("Rooms and complimentary water"))</dd></div>
        <div><dt>Valid until (Amman)</dt><dd dir="ltr">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(o.ExpiresAt,DateTimeKind.Utc),BookingTime.Jordan).ToString("dd MMM, HH:mm")</dd></div></dl>

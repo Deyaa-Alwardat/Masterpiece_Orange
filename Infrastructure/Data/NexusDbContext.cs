@@ -74,5 +74,6 @@ public class NexusDbContext(DbContextOptions<NexusDbContext> options) : DbContex
         // Load feature mappings from their configuration classes.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NexusDbContext).Assembly);
         CompanyVenueQuoteSchemaV1.Apply(modelBuilder);
+        modelBuilder.Entity<CompanyVenueOffer>().Property(x => x.ServiceFeeRate).HasPrecision(5, 2);
     }
 }

@@ -14,6 +14,7 @@ public sealed record WorkspacePrice(decimal Base, decimal Service, decimal Addon
 public static class WorkspaceBookingRules
 {
     public const string ComplimentaryWaterCode = "bottled_water";
+    public const decimal VenueOfferServiceFeeRate = 12m;
 
     public static decimal Money(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
     public static async Task<WorkspaceRates> RatesAsync(NexusDbContext db, CancellationToken ct)
@@ -49,12 +50,12 @@ public static class WorkspaceBookingRules
             throw new BookingRuleException("This start time has passed. Choose a future time or another date.");
     }
 
-    public static WorkspacePrice Calculate(Space space, IReadOnlyList<Unit> units, CreateBookingRequest request, decimal addons, WorkspaceRates rates, decimal? approvedCompanyBase=null)
+    public static WorkspacePrice Calculate(Space space, IReadOnlyList<Unit> units, CreateBookingRequest request, decimal addons, WorkspaceRates rates, decimal? approvedCompanyBase = null, decimal? legacyVenueOfferFee = null)
     {
         decimal hours = request.DurationType == "hourly" ? (decimal)(request.EndTime!.Value - request.StartTime!.Value).TotalHours : 1m;
         var baseFee = Money(approvedCompanyBase ?? units.Sum(x => request.DurationType == "hourly" ? (x.HourlyPrice ?? space.HourlyPrice) * hours : x.DailyPrice ?? space.DailyPrice));
         var extra = Money(addons);
-        var service = Money((baseFee + extra) * rates.UserFee / 100m);
+        var service = legacyVenueOfferFee ?? Money((baseFee + extra) * rates.UserFee / 100m);
         var commission = Money(baseFee * rates.OwnerCommission / 100m);
         var total = Money(baseFee + service + extra);
         if (new[] { baseFee, service, extra, commission, total }.Any(x => x is < 0 or > 99_999_999.99m))
@@ -70,6 +71,7 @@ public sealed record WorkspaceBookingReview(Guid RequestId, WorkspacePrice Price
     public string? ActorStamp { get; init; }
     public string? ExpectedHours { get; init; }
     internal decimal? ApprovedCompanyOfferBase { get; init; }
+    internal decimal? ApprovedCompanyOfferFeeRate { get; init; }
     public void Check(WorkspacePrice current, bool instant, string? hours=null)
     {
         if (RequestId == Guid.Empty || ExpectedHours is not null && ExpectedHours!=hours || current != Price || Instant != instant || ExpiresAt.HasValue && ExpiresAt <= DateTime.UtcNow)
