@@ -1,0 +1,2 @@
+# Show SQL scripts as SQL in GitHub language statistics.
+*.sql linguist-language=SQL linguist-detectable=true
