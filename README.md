@@ -34,7 +34,7 @@ Public asset URLs such as `/css/...` and `/assets/...` map to files inside `wwwr
 
 EF Core entities and migrations define the active database schema. `docs/database/NEXUS_Database.sql` is an original design reference. Read-only SQL helpers under `scripts/sql` inspect application data; choose the database used by the running profile.
 
-The repository ships the database schema and migrations, not live records or backup files. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance.
+The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 34 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance.
 
 Payment simulation and PayPal Sandbox use test funds only. PayPal is off in the checked-in settings. Keep provider credentials and configuration local.
 
