@@ -15,8 +15,8 @@
 <title>Owner dashboard | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/owner-dashboard-sql.css?v=20261204-owner1" />
 
-<link rel="stylesheet" href="/css/owner-portal.css?v=20261221-owner3" />
-<script defer src="/js/owner-portal.js?v=20261222-owner-reports"></script>
+<link rel="stylesheet" href="/css/owner-portal.css?v=20261222-owner-refinement2" />
+<script defer src="/js/owner-portal.js?v=20261222-editorial1"></script>
 </head><body data-root="/" data-page="owner-dashboard" data-portal="owner" data-server-page="owner-dashboard">
 <a class="od-skip" href="#main">Skip to dashboard</a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
@@ -36,6 +36,10 @@
 </div>
 
 
+<div class="od-analytics">
+<section class="panel card"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div><div id="odEarnings"><ul class="od-chart-fallback">@foreach(var point in Model.Earnings){<li><span data-no-i18n>@point.label</span><strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div><p class="hint od-note">Completed paid bookings only, after commissions and owner-funded discounts. Upcoming income is an estimate.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Occupancy right now</h2></div><strong class="od-occupancy" data-no-i18n>@Model.OccupiedUnits <small>/ @Model.BookableUnits</small></strong><p class="hint">Booked desks and rooms in active spaces</p><progress data-total="@Model.BookableUnits" max="@Math.Max(1,Model.BookableUnits)" value="@Model.OccupiedUnits" aria-label="Occupied bookable units">@Model.OccupiedUnits</progress><p class="hint od-note">Blocked units and unpaid bookings are excluded. Refresh for the latest occupancy.</p></section>
+</div>
 <div class="g-main mt"><div class="stack">
 <section class="panel card" id="bookingRequests"><div class="panel-h"><h2>Booking requests</h2><a class="link" href="/Owners/Bookings?status=pending">View bookings</a><span class="od-badge">@Model.PendingRequests</span></div>
 @if(Model.Requests.Count == 0) { <div class="od-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><h3>You're all caught up</h3><p>New workspace requests will appear here.</p></div> }
@@ -52,9 +56,9 @@
 @foreach(var booking in Model.Today) { <article class="od-booking"><div class="grow"><h3 data-no-i18n>@booking.Guest</h3><p data-no-i18n>@booking.Space</p><p>@if(booking.Duration == "daily") { <span>Full day</span> } else { <span data-no-i18n>@booking.Start?.ToString("HH:mm") – @booking.End?.ToString("HH:mm")</span> }</p></div><span class="od-badge">Paid</span></article> }
 @if(Model.TodayCount > 12) { <p class="hint">Showing the first 12 bookings today.</p> }
 <p class="hint od-note">Bookings complete automatically after their scheduled end. All times are shown in Amman time.</p></section>
-<section class="panel card"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div><div id="odEarnings"><ul class="od-chart-fallback">@foreach(var point in Model.Earnings){<li><span data-no-i18n>@point.label</span><strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div><p class="hint od-note">Completed paid bookings only, after commissions and owner-funded discounts. Upcoming income is an estimate.</p></section>
+
 </div><aside class="stack">
-<section class="panel card"><div class="panel-h"><h2>Occupancy right now</h2></div><strong class="od-occupancy" data-no-i18n>@Model.OccupiedUnits <small>/ @Model.BookableUnits</small></strong><p class="hint">Booked desks and rooms in active spaces</p><progress data-total="@Model.BookableUnits" max="@Math.Max(1,Model.BookableUnits)" value="@Model.OccupiedUnits" aria-label="Occupied bookable units">@Model.OccupiedUnits</progress><p class="hint od-note">Blocked units and unpaid bookings are excluded. Refresh for the latest occupancy.</p></section>
+
 <section class="panel card"><div class="panel-h"><h2>Earnings snapshot</h2></div><div class="row"><span class="muted">Completed this month</span><b data-no-i18n>@Money(Model.EarnedThisMonth)</b></div><div class="row"><span class="muted">Upcoming net income</span><b data-no-i18n>@Money(Model.Upcoming)</b></div><p class="hint od-note">Payment and payout records are for the graduation project simulation. No real money is transferred.</p></section>
 <section class="panel card"><div class="panel-h"><h2>Your spaces</h2><span class="od-badge">@Model.TotalSpaces</span></div>
 @if(Model.Spaces.Count == 0) { <div class="od-empty"><h3>No spaces yet</h3><p>Add your first workspace and submit it for admin review.</p><a class="btn btn-primary" href="/Owners/Inventory?new=true">Add a space</a></div> }

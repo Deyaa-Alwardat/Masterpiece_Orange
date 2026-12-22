@@ -1,3 +1,4 @@
+@import url("./owner-reference.css?v=20261222-ref4");
 
 /* Owner workspace system. Original NEXUS controls and server forms remain the source of truth. */
 body[data-portal="owner"] {
@@ -59,7 +60,7 @@ body[data-portal="owner"] .od-space p{font-size:.88rem}
 .owner-period{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--fill)}
 .owner-period button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:7px;cursor:pointer;min-height:32px}
 .owner-period button[aria-pressed=true]{background:var(--panel);color:var(--violet-t);box-shadow:0 1px 4px #10172e12}
-.owner-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.owner-chart > svg{width:100%;height:auto;display:block;overflow:visible}
 .owner-chart text{font:12px var(--f-body);fill:var(--muted)}
 .owner-chart .owner-grid{stroke:var(--line);stroke-dasharray:4 5}
 .owner-chart .owner-line{stroke:var(--owner-violet);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -280,3 +281,110 @@ body[data-portal="owner"] .owner-unit-breakdown{font-size:.85rem;color:var(--mut
  body[data-portal="owner"] .os-workspace[data-management=true] .os-heading{flex-direction:row;align-items:center;justify-content:space-between}
 }
 @media(max-width:600px){body[data-portal="owner"] .owner-chart text{font-size:20px}}
+
+/* Editorial owner overview; operational stats and actions stay server-backed. */
+body[data-server-page="owner-dashboard"] #ownerOverview {
+  position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:18px;padding:clamp(18px,3vw,34px);margin-block-end:18px;border:1px solid var(--nx-ui-line);
+  border-radius:20px;background:var(--nx-ui-tint);box-shadow:none;
+}
+body[data-server-page="owner-dashboard"] #ownerOverview::after {
+  content:"";position:absolute;z-index:-1;inset-block:-30% -75%;inset-inline-end:8%;inline-size:clamp(120px,31%,320px);
+  border:1px solid color-mix(in srgb,var(--violet) 32%,transparent);border-radius:48% 48% 3% 3%;
+  box-shadow:22px 0 0 -1px var(--nx-ui-tint),23px 0 0 color-mix(in srgb,var(--violet) 22%,transparent),
+    44px 0 0 -1px var(--nx-ui-tint),45px 0 0 color-mix(in srgb,var(--violet) 16%,transparent);
+  transform:rotate(-22deg);pointer-events:none;
+}
+body[data-server-page="owner-dashboard"] #ownerOverview :is(h2,p,.od-eyebrow) {display:block}
+body[data-server-page="owner-dashboard"] #ownerOverview h2 {margin:.32rem 0 .38rem;font-size:clamp(1.35rem,2.8vw,2.15rem);font-weight:650;line-height:1.28}
+body[data-server-page="owner-dashboard"] #ownerOverview p {margin:0;max-width:54ch;color:var(--muted)}
+body[data-server-page="owner-dashboard"] #ownerOverview .od-eyebrow {font-size:.71rem;color:var(--nx-ui-purple);letter-spacing:.08em}
+html[dir="rtl"] body[data-server-page="owner-dashboard"] #ownerOverview .od-eyebrow {letter-spacing:normal}
+body[data-server-page="owner-dashboard"] #ownerOverview .od-badge {align-self:start;white-space:normal}
+body[data-server-page="owner-dashboard"] .od-analytics {
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;margin-block:18px;align-items:start;
+}
+body[data-server-page="owner-dashboard"] .od-analytics .panel {min-width:0}
+body[data-server-page="owner-dashboard"] .od-analytics .owner-occupancy {grid-template-columns:minmax(70px,112px) minmax(0,1fr)}
+body[data-server-page="owner-dashboard"] .od-analytics .owner-donut {inline-size:100%;max-inline-size:112px;height:auto}
+body[data-server-page="owner-dashboard"] .od-analytics .owner-period button {min-height:36px}
+body[data-portal="owner"] .pg-main :is(.ob-filters,.oi-filters,.ef-filters) {
+  background:var(--nx-ui-surface);border-color:var(--nx-ui-line);border-radius:14px;
+}
+body[data-portal="owner"] .pg-main .ob-card {border-color:var(--nx-ui-line);border-radius:14px}
+body[data-portal="owner"] .pg-main .ob-card header {padding-block-end:10px;border-block-end:1px solid var(--nx-ui-line)}
+body[data-portal="owner"] .pg-main .ob-card dl {background:var(--nx-ui-canvas);border-radius:10px;padding:10px}
+@media(max-width:800px) {body[data-server-page="owner-dashboard"] .od-analytics {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px) {
+  body[data-server-page="owner-dashboard"] #ownerOverview {grid-template-columns:minmax(0,1fr);gap:12px}
+  body[data-server-page="owner-dashboard"] #ownerOverview .od-badge {margin-inline-start:0;justify-self:start}
+  body[data-server-page="owner-dashboard"] #ownerOverview::after {opacity:.45}
+  body[data-server-page="owner-dashboard"] .od-analytics .panel {padding:16px}
+}
+/* Owner portal refinement based on the workspace editorial reference. */
+html body[data-portal="owner"] {
+  --f-body:"IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;
+  --f-head:var(--f-body);
+  --owner-ink:var(--text);
+  --nx-ui-radius:14px;
+  font-family:var(--f-body);
+}
+html body[data-portal="owner"] .pg-title h1 {
+  --f-head:Georgia,"IBM Plex Sans Arabic",serif;
+  font-size:clamp(1.8rem,3vw,2.5rem)!important;
+  font-weight:500;letter-spacing:-.035em;
+}
+html[dir="rtl"] body[data-portal="owner"] .pg-title h1 {--f-head:var(--f-body);letter-spacing:normal}
+html body[data-portal="owner"] .side {border-radius:18px}
+html body[data-portal="owner"] .side .side-link[aria-current="page"] {
+  background:#6542cb;color:white;border-color:transparent;
+}
+html body[data-portal="owner"] .side .side-link {font:500 .9rem/1.4 var(--f-body);min-height:42px}
+html body[data-portal="owner"] .side .side-role {font-size:.7rem;letter-spacing:.06em;color:var(--muted)}
+html body[data-portal="owner"] .pg-main .pg-head {margin-block-end:20px}
+html body[data-portal="owner"] .pg-main h2 {font-family:var(--f-body)!important;font-size:1.1rem;letter-spacing:-.02em}
+html body[data-portal="owner"] .pg-main :is(.stat,.panel,.oi-panel,.ob-panel) {border-radius:14px;box-shadow:0 2px 8px #22183b06}
+html body[data-portal="owner"] .pg-main .btn-primary {background:#6542cb;box-shadow:none}
+html body[data-portal="owner"] :is(.oi-dialog,.dlg) {
+  box-sizing:border-box;max-height:calc(100dvh - 32px);max-block-size:calc(100dvh - 32px);
+  border-radius:16px;border:1px solid var(--line-2);padding:0;overflow:auto;
+  scrollbar-width:thin;scroll-padding-block:80px;
+}
+html body[data-portal="owner"] .oi-dialog > header {
+  position:sticky;inset-block-start:0;z-index:3;background:var(--panel);
+  padding:16px 24px;border-block-end:1px solid var(--line);margin:0;
+}
+html body[data-portal="owner"] .oi-dialog > :is(form,p,.oi-notice) {margin:0;padding:18px 24px}
+html body[data-portal="owner"] .oi-dialog footer {
+  position:sticky;inset-block-end:0;z-index:2;background:var(--panel);
+  padding:14px 0;border-block-start:1px solid var(--line);
+}
+html body[data-portal="owner"] .oi-dialog > footer {padding-inline:24px}
+html body[data-portal="owner"] .oi-dialog :is(input,select,textarea) {font-size:1rem}
+html body[data-portal="owner"] .od-empty {padding:20px 12px}
+html body[data-portal="owner"] .od-empty h3 {font-family:var(--f-body)!important;font-size:1rem}
+html body[data-portal="owner"] .od-empty>.i {width:24px;height:24px;border-radius:10px}
+html body[data-server-page="owner-dashboard"] #ownerOverview {
+  background:linear-gradient(90deg,var(--panel) 30%,transparent 100%),url("/assets/about/empty-workspace.jpg") center/cover;
+  min-height:145px;
+}
+html body[data-server-page="owner-dashboard"] #ownerOverview::after {content:none}
+html body[data-server-page="owner-dashboard"] #ownerOverview h2 {font-size:clamp(1.4rem,2.5vw,2rem);max-width:22ch}
+html body[data-server-page="owner-dashboard"] #ownerOverview p {max-width:45ch}
+html body[data-server-page="owner-dashboard"] #ownerOverview .od-eyebrow {display:none}
+html body[data-portal="owner"] .ob-filters, html body[data-portal="owner"] .oi-filters {gap:12px;padding:16px;border-radius:14px}
+@media(max-width:680px) {
+ html body[data-portal="owner"] .pg-main {padding:18px 14px 80px}
+ html body[data-portal="owner"] .pg-actions {width:100%;gap:8px}
+ html body[data-portal="owner"] .pg-actions .btn {flex:1 1 auto}
+ html body[data-portal="owner"] .oi-dialog > header {padding:14px 16px}
+ html body[data-portal="owner"] .oi-dialog > :is(form,p,.oi-notice) {padding-inline:16px}
+ html body[data-portal="owner"] .oi-dialog .oi-form {grid-template-columns:minmax(0,1fr)}
+ html body[data-portal="owner"] .oi-dialog .oi-wide {grid-column:1}
+ html body[data-portal="owner"] .oi-dialog footer .btn {min-height:44px}
+ html body[data-server-page="owner-dashboard"] #ownerOverview {background:var(--panel-2);min-height:0}
+}
+
+body[data-portal="owner"] .owner-context { margin-block-start:12px;border-block-start:1px solid var(--line);padding-block-start:10px; }
+body[data-portal="owner"] .owner-context summary { color:var(--muted);font-size:.8rem;cursor:pointer;min-height:32px; }
+body[data-portal="owner"] .owner-context .od-note { border:0;margin:4px 0;padding:0; }

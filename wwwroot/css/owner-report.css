@@ -1,19 +1,131 @@
-/* Match the owner portal's compact launcher; keep the chat panel available. */
-body[data-page="owner-reports"] #nxChatWidget .pa-companion-bubble,
-body[data-page="owner-reports"] #nxChatWidget .pa-companion-play{display:none!important}
-.or-skip{position:absolute;z-index:200;inset-inline-start:14px;inset-block-start:10px;padding:8px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
+/* Reports share the owner portal's typography, colour and control scale. */
+.or-skip{position:absolute;z-index:200;inset-inline-start:14px;inset-block-start:10px;padding:8px 12px;background:var(--panel);color:var(--text)}
 .or-skip:not(:focus){clip-path:inset(50%)}
-.or-report .or-filters{align-items:center}
-.or-workspaces{display:flex;gap:6px;margin-inline-start:auto;max-width:100%}
-.or-workspaces select,.or-workspaces button{min-height:33px;border:1px solid #58828c;border-radius:8px;padding:4px 8px;background:#101e30;color:#f2faff;font:inherit}
-.or-workspaces select{max-width:min(48vw,230px)}
-.or-workspaces button{cursor:pointer}
-.or-report .afr-count{line-height:1.55}
-.or-report .afr-table{min-width:645px}
-.or-report .or-empty{padding:18px;border-top:1px solid var(--line);color:var(--muted)}
-.or-recent{border-top:1px solid var(--line);padding:0 17px 7px}
-.or-recent summary{padding:11px 0 4px;cursor:pointer;font-size:13px;font-weight:700;color:var(--cyan-t)}
-.or-recent .afr-deadlines{margin-top:6px}
-.or-report :is(a, button, select, summary):focus-visible{outline:2px solid var(--afr-accent);outline-offset:3px}
-@media(max-width:650px){.or-workspaces{margin-inline-start:0}.or-report .afr-money{padding-top:14px}.or-report .afr-table{font-size:12px}}
-
+html:root body[data-page="owner-reports"] {--afr-accent:var(--violet-t);--afr-ink:var(--text);--afr-soft:var(--muted)}
+html:root body[data-page="owner-reports"] .or-report {
+ --afr-accent:var(--violet-t);--afr-ink:var(--text);--afr-soft:var(--muted);
+ max-width:none;display:grid;gap:20px;
+}
+html:root body[data-page="owner-reports"] .pg-title h1 {--f-head:var(--f-body);font-size:30px!important;font-weight:600!important}
+html:root body[data-page="owner-reports"] .pg-title p {font-size:14px}
+html:root body[data-page="owner-reports"] .afr-kicker {display:none}
+html:root body[data-page="owner-reports"] .afr-hero {padding:0;border:0;border-radius:0;gap:14px;background:transparent;color:var(--text)}
+html:root body[data-page="owner-reports"] .afr-hero h2 {font-size:18px;color:var(--text)}
+html:root body[data-page="owner-reports"] .afr-export {
+ display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 16px;
+ border:1px solid transparent;border-radius:8px;background:var(--owner-purple);color:white;font:500 14px var(--f-body);
+}
+html:root body[data-page="owner-reports"] .afr-export svg {color:inherit;width:18px;height:18px}
+html:root body[data-page="owner-reports"] .afr-export:hover {background:#53318e}
+html:root body[data-page="owner-reports"] .afr-period {
+ display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;
+ background:var(--panel);border:1px solid var(--owner-border);border-radius:12px;color:var(--muted);font-size:14px;
+}
+.or-period-label {font-weight:600;color:var(--text)}
+html:root body[data-page="owner-reports"] .afr-period nav {background:var(--fill);border:1px solid var(--line);padding:3px;border-radius:8px;gap:3px}
+html:root body[data-page="owner-reports"] .afr-period nav a {display:flex;align-items:center;min-height:36px;padding:6px 12px;font-size:14px;gap:.25em;color:var(--muted)}
+html:root body[data-page="owner-reports"] .afr-period nav a[aria-current="page"] {background:var(--owner-purple);color:white;font-weight:600}
+html:root body[data-page="owner-reports"] .afr-period time {margin-inline-start:auto;font-size:13px}
+.or-workspaces {display:flex;gap:8px;max-width:100%}
+html:root body[data-page="owner-reports"] .or-workspaces :is(select,button) {min-height:40px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+.or-workspaces select {max-width:230px;min-width:0}
+.or-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
+.or-metrics>div {padding:20px;min-width:0;border:1px solid var(--owner-border);border-radius:12px;background:var(--panel)}
+.or-metrics>div:first-child {background:var(--panel-2);border-color:color-mix(in srgb,var(--violet) 25%,var(--line))}
+.or-metrics dt {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.or-metrics dt .i {width:20px;height:20px;color:var(--violet-t);flex:none}
+.or-metrics dd {margin:12px 0 8px;font:600 clamp(24px,2.1vw,32px)/1.2 var(--f-body);letter-spacing:-.035em;text-align:start;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.or-metric-note {font-size:13px;color:var(--muted);line-height:1.6}
+html:root body[data-page="owner-reports"] .afr-followup {border:1px solid var(--owner-border);border-radius:12px;background:var(--panel)}
+html:root body[data-page="owner-reports"] .afr-followup summary {padding:16px;font-size:14px;min-height:52px}
+html:root body[data-page="owner-reports"] .afr-followup-title {font-size:14px}
+html:root body[data-page="owner-reports"] .afr-followup-caption {font-size:13px}
+html:root body[data-page="owner-reports"] .afr-actions a {border-color:var(--line);background:var(--panel-2);padding:16px;color:var(--text);font-size:14px}
+html:root body[data-page="owner-reports"] .afr-actions strong {color:var(--violet-t);font-size:24px}
+html:root body[data-page="owner-reports"] .afr-summary {background:var(--panel);border:1px solid var(--owner-border);border-radius:12px;overflow:hidden}
+html:root body[data-page="owner-reports"] .afr-summary-head {padding:18px 20px;border-bottom:1px solid var(--line)}
+html:root body[data-page="owner-reports"] .afr-summary h2 {font-size:18px}
+html:root body[data-page="owner-reports"] .afr-ledger {color:var(--violet-t);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.afr-ledger .i {width:16px;height:16px}
+html:root body[data-page="owner-reports"] .or-empty {display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:35px 20px}
+.or-empty-icon {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--violet-bg);color:var(--violet-t)}
+.or-empty-icon .i {width:22px;height:22px}
+.or-empty p {max-width:45ch;font-size:15px;line-height:1.6;color:var(--muted)}
+.or-method {border-top:1px solid var(--line);padding:12px 20px}
+.or-method>summary {cursor:pointer;font-size:13px;color:var(--muted);min-height:32px}
+html:root body[data-page="owner-reports"] .or-method .afr-footnote {padding:8px 0 0;border:0;font-size:13px;line-height:1.7}
+html:root body[data-page="owner-reports"] .afr-table {min-width:700px;font-size:14px}
+html:root body[data-page="owner-reports"] .afr-table :is(td,th) {padding:14px 16px}
+html:root body[data-page="owner-reports"] .afr-table td {white-space:nowrap}
+html:root body[data-page="owner-reports"] .afr-table thead th {font-size:12px}
+html:root body[data-page="owner-reports"] .afr-table-wrap:focus-visible {outline:2px solid var(--violet-t);outline-offset:-3px}
+.or-recent {padding:12px 20px;border-top:1px solid var(--line)}
+.or-recent summary {cursor:pointer;color:var(--violet-t);font-size:14px;min-height:36px}
+html:root body[data-page="owner-reports"] :is(a,button,select,summary):focus-visible {outline:2px solid var(--violet-t);outline-offset:3px}
+body[data-page="owner-reports"] #nxChatWidget .pa-companion-bubble,body[data-page="owner-reports"] #nxChatWidget .pa-companion-play {display:none!important}
+@media(max-width:1100px){.or-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px) {
+ html:root body[data-page="owner-reports"] .afr-period {gap:10px;padding:14px}
+ html:root body[data-page="owner-reports"] .afr-period time {flex-basis:100%;margin-inline-start:0}
+ html:root body[data-page="owner-reports"] .afr-period nav a {min-height:40px}
+ .or-metrics {gap:10px}
+ .or-metrics>div {padding:15px}
+ .or-metrics dt {align-items:start;min-height:38px;font-size:13px}
+ .or-metrics dd {font-size:24px;margin-block:8px}
+ .or-workspaces {width:100%}
+ .or-workspaces select {flex:1;max-width:none;font-size:16px!important}
+ html:root body[data-page="owner-reports"] .afr-summary-head {padding:16px}
+ html:root body[data-page="owner-reports"] .afr-followup summary {align-items:center;flex-wrap:wrap}
+ html:root body[data-page="owner-reports"] .afr-actions {grid-template-columns:minmax(0,1fr)}
+ .or-method>summary {min-height:40px}
+}
+/* Static report surfaces: clear period controls and distinct metric hierarchy. */
+html:root body[data-page="owner-reports"] .or-report {gap:24px}
+html:root body[data-page="owner-reports"] .afr-period {padding:18px 20px;gap:18px;border-radius:16px;box-shadow:0 2px 4px rgb(38 22 65 / .025)}
+.or-period-label {display:inline-flex;align-items:center;gap:10px;font-size:14px}
+.or-period-label .i {width:20px;height:20px;color:var(--violet-t)}
+html:root body[data-page="owner-reports"] .afr-period nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border-radius:11px;background:var(--fill);border:1px solid var(--owner-border)}
+html:root body[data-page="owner-reports"] .afr-period nav a {justify-content:center;min-width:86px;min-height:42px;border-radius:8px;padding:9px 14px;font-weight:500;line-height:1.25;gap:5px;letter-spacing:0}
+html:root body[data-page="owner-reports"] .afr-period nav a:hover {color:var(--violet-t);background:var(--panel)}
+html:root body[data-page="owner-reports"] .afr-period nav a[aria-current="page"] {background:var(--owner-purple);color:#fff;box-shadow:0 2px 4px rgb(46 23 80 / .15)}
+html:root body[data-page="owner-reports"] .afr-period time {display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;min-height:42px;border:1px solid var(--owner-border);border-radius:10px;background:var(--panel);font-size:13px;font-weight:500;white-space:nowrap}
+.or-date-range .i {height:18px;width:18px;color:var(--violet-t);flex:none}
+.or-metrics {gap:16px}
+.or-metrics>div {padding:22px 22px 0;border-radius:16px;box-shadow:0 3px 6px rgb(38 22 65 / .025);overflow:hidden}
+.or-metrics dt {justify-content:flex-start;gap:12px;font-size:15px;font-weight:500;color:var(--text)}
+.or-metric-icon {width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--violet-bg);border:1px solid color-mix(in srgb,var(--violet-t) 16%,transparent);flex:none;color:var(--violet-t)}
+.or-metrics dt .i {height:22px;width:22px;color:inherit}
+.or-metrics dd {margin:22px 0 20px;font-size:clamp(28px,2.2vw,36px);font-weight:600;letter-spacing:-.04em}
+.or-metric-note {border-top:1px solid var(--owner-border);margin:0 -22px;padding:13px 22px;background:var(--fill);min-height:48px;display:flex;align-items:center;font-size:13px;line-height:1.5}
+.or-metrics>div:first-child {background:#6540ac;border-color:#6540ac;box-shadow:0 5px 12px rgb(81 44 143 / .13)}
+.or-metrics>div:first-child :is(dt,dd) {color:white}
+.or-metrics>div:first-child .or-metric-icon {background:rgb(255 255 255 / .13);border-color:rgb(255 255 255 / .2);color:white}
+.or-metrics>div:first-child .or-metric-note {background:rgb(0 0 0 / .07);border-color:rgb(255 255 255 / .16);color:#f2eaff}
+html:root body[data-page="owner-reports"] .afr-ledger {padding:9px 12px;border:1px solid var(--owner-border);border-radius:9px;background:var(--panel);font-size:14px;font-weight:600;min-height:40px;gap:8px}
+html:root body[data-page="owner-reports"] .afr-ledger:hover {background:var(--violet-bg);border-color:var(--violet-t)}
+html:root body[data-page="owner-reports"] .afr-summary {border-radius:16px}
+html:root body[data-page="owner-reports"] .afr-followup {border-radius:14px}
+html:root body[data-page="owner-reports"] .afr-followup summary {padding:18px 20px}
+html:root body[data-page="owner-reports"] :is(.or-report,.pg-head) *,html:root body[data-page="owner-reports"] :is(.or-report,.pg-head) *::before,html:root body[data-page="owner-reports"] :is(.or-report,.pg-head) *::after {animation:none!important;transition:none!important}
+@media(max-width:1100px){
+ html:root body[data-page="owner-reports"] .afr-period time {margin-inline-start:0}
+ .or-metrics dd {font-size:32px}
+}
+@media(max-width:650px){
+ html:root body[data-page="owner-reports"] .afr-period {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+ html:root body[data-page="owner-reports"] .afr-period nav {width:100%}
+ html:root body[data-page="owner-reports"] .afr-period nav a {min-width:0;padding:10px 8px}
+ html:root body[data-page="owner-reports"] .afr-period time {margin:0;white-space:normal;font-size:12px;gap:7px;padding:10px}
+ .or-metrics {gap:12px}
+ .or-metrics>div {padding:16px 14px 0}
+ .or-metrics dt {flex-direction:column;align-items:flex-start;gap:10px;font-size:14px;min-height:78px}
+ .or-metric-icon {width:36px;height:36px;border-radius:10px}
+ .or-metrics dt .i {width:20px;height:20px}
+ .or-metrics dd {font-size:clamp(22px,6vw,30px);margin:16px 0}
+ .or-metric-note {margin:0 -14px;padding:12px 14px;font-size:12px;min-height:60px}
+ html:root body[data-page="owner-reports"] .afr-summary-head {gap:12px}
+ html:root body[data-page="owner-reports"] .afr-ledger {font-size:13px}
+}
+/* Match the report selector's specificity so the metric footer reaches the card edges. */
+html:root body[data-page="owner-reports"] .or-metrics .or-metric-note {margin:0 -22px;padding:13px 22px}
+@media(max-width:650px){html:root body[data-page="owner-reports"] .or-metrics .or-metric-note{margin:0 -14px;padding:12px 14px}}

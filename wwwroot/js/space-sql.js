@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const source = NX.WorkspaceData;
   const id = NX.qs("id") || source.initial.space.id;
   const user = NX.Auth.user();
+  if(user?.role === "owner")document.body.classList.add("owner-space-preview");
   const canBook = !!user && (user.role === "user" || user.role === "company");
   const canSave = canBook || (!!user && user.role === "expert");
   let date = NX.qs("date") && NX.qs("date") >= NX.todayISO ? NX.qs("date") : source.initial.date,
@@ -232,12 +233,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (e) { host.remove(); }
   }
   function render() {
-    root.innerHTML = `<a class="back" href="${NX.page("spaces")}">${ic("arrow-l")} All spaces</a>
-    ${source.initial.notice ? `<div class="note" role="alert">${esc(source.initial.notice)}</div>` : ""}<header class="sx-hero${sp.cover ? " sx-has-cover" : ""}" style="--h:${sp.hue}">${sp.cover ? `<img class="sx-cover-image" src="${esc(sp.cover)}" alt=""/><span class="sx-cover-shade" aria-hidden="true"></span>` : ""}<div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start"><h1>${esc(sp.name)}</h1>
+    root.innerHTML = `<a class="back" href="${user?.role === "owner" ? "/Owners/Inventory" : NX.page("spaces")}">${ic("arrow-l")} <span>${user?.role === "owner" ? "Back to my spaces" : "All spaces"}</span></a>
+    ${source.initial.notice ? `<div class="note" role="alert">${esc(source.initial.notice)}</div>` : ""}<header class="sx-hero${sp.cover ? " sx-has-cover" : ""}" style="--h:${sp.hue}">${sp.cover ? `<img class="sx-cover-image" src="${esc(sp.cover)}" alt=""/><span class="sx-cover-shade" aria-hidden="true"></span>` : ""}<div class="ws-hero-content"><div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start"><h1>${esc(sp.name)}</h1>
       ${canSave ? `<button class="fav-b${fav ? " on" : ""}" id="favBtn" type="button" aria-pressed="${fav}" aria-label="Save space">${ic("heart")}</button>` : ""}</div>
       <div class="meta"><span>${ic("pin")} ${esc(sp.area)}, ${esc(sp.city)}</span>${root.dataset.mapLink ? `<a class="ws-map-jump ws-map-directions" href="${esc(root.dataset.mapLink)}" target="_blank" rel="noopener noreferrer"><span>${root.dataset.mapExact === "true" ? "Get directions" : "Search the area"}</span></a>` : ""}${sp.rating ? `<span class="rate">${ic("star")}${sp.rating}</span>` : ""}<span><b>${freeN()}</b> of ${sp.desks.length} desks free</span>${(sp.rooms || []).length ? `<span><b>${(sp.rooms || []).length}</b> rooms</span>` : ""}<span><b>${NX.jod(sp.price)}</b> / desk / day</span><span><b>${NX.jod(sp.hourlyPrice)}</b> / desk / hour</span></div>
       ${sp.description ? `<p class="muted" style="max-width:46rem;margin-top:.6rem">${esc(sp.description)}</p>` : ""}
-      <div class="chips-i">${sp.am.map((a) => `<span class="tag">${esc(NX.AMENITIES[a] || a)}</span>`).join("")}${sp.hours ? `<span class="tag">${ic("clock")} ${esc(sp.hours.replace(/\b\d{1,2}:\d{2}\b/g, (time) => NX.fmtTime(time)))}</span>` : ""}</div></header>
+      <div class="chips-i">${sp.am.map((a) => `<span class="tag">${esc(NX.AMENITIES[a] || a)}</span>`).join("")}${sp.hours ? `<span class="tag">${ic("clock")} ${esc(sp.hours.replace(/\b\d{1,2}:\d{2}\b/g, (time) => NX.fmtTime(time)))}</span>` : ""}</div></div></header>
     <div class="detail"><div class="stack-l" style="display:grid;gap:1.2rem;align-content:start">${galleryCard()}<div class="card pad">
       <h2 class="h3">What would you like to book?</h2>
       <div class="type-options" role="group" aria-label="Booking type">${["desk", "private", "team"].map((t) => {
@@ -253,6 +254,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>${scheduleError ? `<p class="err" role="alert">${esc(scheduleError)}</p>` : ""}
       ${pickerCard()}${isRoom() ? roomList() : ""}
     ${servicePicker()}</div>${reviews()}</div><aside class="sticky" id="side">${cta()}</aside></div>`;
+    document.body.dataset.themedControls="";
+    root.querySelectorAll("select").forEach(select=>select.dataset.nxSelect="");
+    if(NX.FormControls)NX.FormControls.enhance(root);
+    else if(!document.getElementById("spaceFormControls")){
+      const css=document.createElement("link");css.rel="stylesheet";css.href="/shared/components/form-controls.css";document.head.append(css);
+      const js=document.createElement("script");js.id="spaceFormControls";js.src="/js/workspace-controls.js";document.body.append(js);
+    }
     mountFloor();
     if (NX.photoGallery && $("#f3photos", root)) NX.photoGallery($("#f3photos", root), sp.photos, sp.name, sp.pano);
   }

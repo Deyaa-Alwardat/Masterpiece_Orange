@@ -1,6 +1,6 @@
 /* NEXUS themed form controls. Native fields remain the no-JavaScript fallback.
    Icons use the existing local Bootstrap Icons sprite (MIT, The Bootstrap Authors). */
-document.addEventListener('DOMContentLoaded', () => {
+function initWorkspaceControls() {
   'use strict';
   const root = document.querySelector('body[data-page="spaces"][data-server-page="workspaces"],body[data-page="contact"],body[data-page="register"],body[data-themed-controls]');
   if (!root) return;
@@ -35,9 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
     close();
     active = { trigger, panel };
     trigger.setAttribute('aria-expanded', 'true');
-    document.body.append(panel);
+    (trigger.closest("dialog[open]") || document.body).append(panel);
     position();
   }
+  document.addEventListener('close', event => {
+    if(active && event.target.contains(active.trigger))close();
+  },true);
   document.addEventListener('pointerdown', event => {
     if (active && !active.panel.contains(event.target) && !active.trigger.contains(event.target)) close();
   });
@@ -226,4 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     draw();open(trigger, panel);panel.querySelector('[data-date][tabindex="0"]')?.focus({ preventScroll: true });
   });
-});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initWorkspaceControls);
+else initWorkspaceControls();

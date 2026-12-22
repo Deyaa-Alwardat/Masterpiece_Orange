@@ -1,0 +1,767 @@
+/* Owner reference system. A compact sidebar, editorial banner and quiet data surfaces. */
+html:root body[data-portal="owner"] {
+ --f-body:"IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;
+ --f-head:"IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;
+ --owner-display:var(--f-body);
+ --owner-purple:#6540ac;
+ --owner-violet:#8a5ae4;
+ --nx-ui-action:var(--owner-purple);
+ --owner-surface:var(--panel);
+ --owner-canvas:var(--bg);
+ --owner-border:var(--line);
+ --owner-hero-veil:rgb(15 17 33 / .94);
+ font-size:15px;line-height:1.5;
+ background:var(--owner-canvas);
+}
+html:root[data-theme="light"] body[data-portal="owner"] {
+ --bg:#f7f8fb;--panel:#ffffff;--panel-2:#f1edf7;
+ --text:#28213b;--muted:#676173;--dim:#837a91;
+ --line:#ece6ee;--line-2:#ddd3e5;--fill:#f5f1f7;--fill-2:#ece5f3;
+ --violet-t:#6540ac;--violet-bg:#eee5fa;
+ --owner-canvas:#f7f8fb;--owner-border:#eae2ed;--owner-hero-veil:rgb(239 231 251 / .97);
+}
+html:root body[data-portal="owner"] :is(p,small,label,input,button,select,textarea,.sub,.hint,.btn,.side-link,.crumbs,td,th,.muted,.row,.su-t) {font-family:var(--f-body)!important;letter-spacing:normal}
+html:root body[data-portal="owner"] :is(h2,h3,h4) {--f-head:var(--f-body);font-weight:600!important;letter-spacing:-.015em}
+html:root body[data-portal="owner"] .portal {background:var(--owner-canvas);gap:0;padding:0}
+html:root body[data-portal="owner"] .portal-main {background:var(--owner-canvas);min-width:0}
+html:root body[data-portal="owner"] .side {
+ top:0;height:100dvh;padding:24px 14px 14px;border:0;border-inline-end:1px solid var(--owner-border);border-radius:0;
+ background:color-mix(in srgb,var(--panel) 82%,#bd9be8);box-shadow:none;backdrop-filter:none;gap:5px;
+}
+html:root body[data-portal="owner"] .side-brand {padding:0;gap:8px}
+html:root body[data-portal="owner"] .side-brand .wordmark {font-family:var(--f-body);font-size:20px;font-weight:700;letter-spacing:.015em}
+html:root body[data-portal="owner"] .side-brand svg {width:28px;height:28px}
+html:root body[data-portal="owner"] .side-head {padding:0 6px 18px}
+html:root body[data-portal="owner"] .side-role {padding:0;margin:0 6px 12px;font:500 11px/1.5 var(--f-body);color:var(--text);letter-spacing:.025em}
+html:root body[data-portal="owner"] .side-role .dot {display:none}
+html:root body[data-portal="owner"] .side-scroll {padding:0}
+html:root body[data-portal="owner"] .side-group+.side-group {margin-top:12px;padding-top:12px;border-top:1px solid var(--owner-border)}
+html:root body[data-portal="owner"] .side-group-t {display:none}
+html:root body[data-portal="owner"] .side-nav {gap:3px}
+html:root body[data-portal="owner"] .side .side-link {min-height:39px;padding:9px 10px;gap:10px;border:0;border-radius:7px;font:500 14px/1.4 var(--f-body);color:var(--text)}
+html:root body[data-portal="owner"] .side .side-link .i {width:16px;height:16px;color:var(--owner-purple)}
+html:root body[data-portal="owner"] .side .side-link[aria-current="page"] {background:var(--owner-purple);color:white;box-shadow:0 3px 8px #55318d1c}
+html:root body[data-portal="owner"] .side .side-link[aria-current="page"] .i {color:white}
+html:root body[data-portal="owner"] .side .side-link[aria-current="page"]::before {display:none}
+html:root body[data-portal="owner"] .side-user {margin-top:auto;padding:10px 0 0;border:0;border-radius:0;background:transparent}
+html:root body[data-portal="owner"] .side-acct {padding:8px 3px;gap:8px}
+html:root body[data-portal="owner"] .su-t {min-width:0}
+html:root body[data-portal="owner"] .su-t b {font:600 13px/1.5 var(--f-body)}
+html:root body[data-portal="owner"] .su-t span {display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;font:400 12px/1.5 var(--f-body)}
+html:root body[data-portal="owner"] .side-logout {margin-top:8px;border:1px solid var(--owner-border);background:transparent;border-radius:7px;font-size:13px;min-height:34px}
+html:root body[data-portal="owner"] .topbar {position:sticky;top:0;min-height:62px;margin:0;padding:10px 22px;border:0;border-bottom:1px solid var(--owner-border);border-radius:0;background:var(--owner-canvas);box-shadow:none;backdrop-filter:none;flex-wrap:nowrap}
+html:root body[data-portal="owner"] .topbar .top-home {padding:0;width:28px;height:30px;border:0;background:transparent}
+html:root body[data-portal="owner"] .top-home span {display:none}
+html:root body[data-portal="owner"] .topbar .crumbs {font-size:13px}
+html:root body[data-portal="owner"] .topbar :is(.icon-btn,.lang-btn,.theme-btn) {width:32px;min-width:32px;height:32px;border-radius:50%;background:transparent}
+html:root body[data-portal="owner"] .topbar .i {width:17px;height:17px}
+html:root body[data-portal="owner"] .portal-nav-search {max-width:285px;min-height:30px;border:1px solid var(--owner-border);border-radius:9px;padding-inline:10px;background:transparent}
+html:root body[data-portal="owner"] .portal-nav-search input {min-height:28px;font-size:13px}
+html:root body[data-portal="owner"] .pg-main {padding:18px 22px 32px;max-width:1600px;width:100%;margin:0 auto}
+html:root body[data-portal="owner"] .pg-head {margin-bottom:18px}
+html:root body[data-portal="owner"] .pg-title h1 {--f-head:var(--owner-display);font-size:28px!important;line-height:1.25;font-weight:400!important}
+html:root body[data-portal="owner"] .pg-title p {font-size:12px;line-height:1.5}
+html:root body[data-portal="owner"] .pg-ic {width:32px;height:32px;border-radius:9px}
+html:root body[data-portal="owner"] .btn {font-size:12px;line-height:1.4;font-weight:600;min-height:36px;padding:9px 14px;border-radius:7px}
+html:root body[data-portal="owner"] .pg-main .btn-primary {background:var(--owner-purple);box-shadow:none;border:1px solid transparent}
+html:root body[data-portal="owner"] .pg-main :is(.btn-secondary,.btn-ghost) {border:1px solid var(--owner-border);background:var(--panel);box-shadow:none}
+html:root body[data-portal="owner"] .pg-main :is(.panel,.stat,.ob-panel,.oi-panel,.settings-card,.profile-section) {border:1px solid var(--owner-border);border-radius:12px;background:var(--panel);box-shadow:0 2px 5px #2a163505}
+html:root body[data-portal="owner"] .pg-main :is(.panel-h h2,.panel-h h3) {font-size:16px;line-height:1.5;margin:0;letter-spacing:normal}
+html:root body[data-portal="owner"] .pg-main .panel {padding:18px}
+html:root body[data-portal="owner"] .pg-main .panel-h {margin:0 0 14px;gap:8px;align-items:center}
+html:root body[data-portal="owner"] .pg-main .panel-h a {margin-inline-start:auto;font:500 13px var(--f-body);color:var(--violet-t)}
+html:root body[data-portal="owner"] .od-badge {padding:3px 7px;font-size:12px;border-radius:5px}
+html:root body[data-portal="owner"] .owner-section-icon {display:inline-flex;vertical-align:middle;color:var(--violet-t);margin-inline-end:7px}
+html:root body[data-portal="owner"] .owner-section-icon .i {width:15px;height:15px}
+html:root body.owner-reference-dashboard .pg-head[hidden] {display:none!important}
+html:root body.owner-reference-dashboard #ownerOverview {
+ display:flex;align-items:center;justify-content:space-between;gap:20px;isolation:isolate;
+ min-height:180px;padding:24px 24px;margin:0 0 16px;overflow:hidden;border-radius:12px;
+ background:linear-gradient(90deg,var(--owner-hero-veil) 0%,var(--owner-hero-veil) 26%,transparent 66%),url("/assets/about/empty-workspace.jpg") center 56%/cover;
+ border:1px solid var(--owner-border);
+}
+html:root body.owner-reference-dashboard #ownerOverview::after {content:none}
+html:root body.owner-reference-dashboard #ownerOverview > div:first-child {border-inline-start:2px solid var(--owner-purple);padding-inline-start:20px;max-width:65%}
+html:root body.owner-reference-dashboard #ownerOverview h2 {--f-head:var(--owner-display);font:600 clamp(26px,2.5vw,34px)/1.12 var(--f-body)!important;letter-spacing:-.025em;margin:0 0 10px}
+html:root body.owner-reference-dashboard #ownerOverview h2 span {color:var(--owner-purple)}
+html:root body.owner-reference-dashboard #ownerOverview p {font-size:13px;line-height:1.5;max-width:45ch;color:var(--text);margin:0 0 10px}
+html:root body.owner-reference-dashboard #ownerOverview .od-eyebrow {display:none}
+html:root body.owner-reference-dashboard #ownerOverview .od-badge {display:flex;gap:5px;align-items:center;padding:0;background:transparent;border:0;color:var(--text);font-size:12px;margin:0}
+html:root body.owner-reference-dashboard #ownerOverview .od-badge .i {width:12px;height:12px}
+html:root body.owner-reference-dashboard .owner-hero-actions {display:grid;gap:8px;flex:none}
+html:root body.owner-reference-dashboard .owner-hero-actions .btn {min-height:36px;justify-content:center}
+html:root body.owner-reference-dashboard .owner-hero-actions .btn-secondary {background:var(--panel);opacity:.94}
+html:root body.owner-reference-dashboard .owner-hero-actions .i {width:13px;height:13px}
+html:root body.owner-reference-dashboard .g4 {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+html:root body.owner-reference-dashboard .pg-main .stat {
+ display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto auto;
+ column-gap:10px;row-gap:4px!important;padding:16px!important;min-width:0;
+}
+html:root body.owner-reference-dashboard .stat::after {display:none}
+html:root body.owner-reference-dashboard .od-stat-label {display:contents;font-size:13px;font-weight:400}
+html:root body.owner-reference-dashboard .od-stat-label .i {grid-area:1 / 1 / 4 / 2;align-self:start;width:34px;height:34px;padding:8px;border-radius:50%;background:var(--violet-bg);color:var(--owner-purple)}
+html:root body.owner-reference-dashboard .od-stat-label span {grid-area:1 / 2;color:var(--text)}
+html:root body.owner-reference-dashboard .stat>strong {grid-area:2 / 2;font:600 clamp(18px,2vw,24px)/1.15 var(--f-body)!important;letter-spacing:-.04em;white-space:normal}
+html:root body.owner-reference-dashboard .stat>strong small {font-size:12px}
+html:root body.owner-reference-dashboard .stat>small {grid-area:3 / 2;font-size:12px!important;line-height:1.4;color:var(--muted)}
+html:root body.owner-reference-dashboard .od-analytics {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin:0 0 16px}
+html:root body.owner-reference-dashboard .owner-chart-header {align-items:center}
+html:root body.owner-reference-dashboard .owner-period {border-radius:20px;border:1px solid var(--owner-border);padding:2px;background:transparent}
+html:root body.owner-reference-dashboard .owner-period button {min-height:25px!important;padding:3px 10px;font-size:12px;border-radius:15px}
+html:root body.owner-reference-dashboard .owner-period button[aria-pressed=true] {background:var(--owner-purple);color:white;box-shadow:none}
+html:root body.owner-reference-dashboard .owner-chart > svg {max-height:205px;min-height:155px}
+html:root body.owner-reference-dashboard .owner-chart text {font:13px var(--f-body)}
+html:root body.owner-reference-dashboard .owner-chart .owner-grid {stroke-dasharray:none;stroke-width:.6}
+html:root body.owner-reference-dashboard .owner-chart .owner-line {stroke:#9a6ae9;stroke-width:2}
+html:root body.owner-reference-dashboard .owner-chart-note {font-size:12px;line-height:1.5;margin:4px 0}
+html:root body.owner-reference-dashboard .owner-chart details {font-size:12px;margin:4px 0}
+html:root body.owner-reference-dashboard .od-analytics .owner-occupancy {position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;margin:20px 0 10px;align-items:center}
+html:root body.owner-reference-dashboard .od-analytics .owner-donut {width:150px;max-inline-size:none;height:150px;grid-area:1 / 1}
+html:root body.owner-reference-dashboard .owner-donut circle {stroke:color-mix(in srgb,var(--violet) 13%,var(--panel));stroke-width:10}
+html:root body.owner-reference-dashboard .owner-donut circle:last-child {stroke:#9870df}
+html:root body.owner-reference-dashboard .owner-donut-value {grid-area:1 / 1;text-align:center;font-size:27px;font-weight:600;z-index:1}
+html:root body.owner-reference-dashboard .owner-occupancy-key {margin-bottom:15px;padding-inline-start:14px;border-inline-start:5px solid #9260df}
+html:root body.owner-reference-dashboard .owner-occupancy-key:last-child {border-color:#d7c3f3}
+html:root body.owner-reference-dashboard .owner-occupancy-key span {display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+html:root body.owner-reference-dashboard .owner-occupancy-key b {font-size:18px}
+html:root body.owner-reference-dashboard .od-analytics .hint {font-size:12px;line-height:1.5}
+html:root body.owner-reference-dashboard .owner-context {margin-top:10px;padding-top:7px}
+html:root body.owner-reference-dashboard .owner-context summary {font-size:12px;min-height:20px}
+html:root body.owner-reference-dashboard .od-empty {padding:14px 8px;text-align:start;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+html:root body.owner-reference-dashboard .od-empty h3 {font-size:12px;margin:0;line-height:1.5}
+html:root body.owner-reference-dashboard .od-empty p {font-size:13px;margin:0;max-width:none}
+html:root body.owner-reference-dashboard .od-empty>.i {width:20px;height:20px;padding:7px;border-radius:8px;margin:0}
+html:root body.owner-reference-dashboard .g-main {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;gap:14px!important;margin-top:0}
+html:root body.owner-reference-dashboard .stack {gap:14px}
+html:root body.owner-reference-dashboard .od-space {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0}
+html:root body.owner-reference-dashboard .od-space h3 {font-size:12px}
+html:root body.owner-reference-dashboard .od-space p {font-size:13px;margin:0}
+html:root body.owner-reference-dashboard .od-space .od-badge {margin-inline-start:auto}
+html:root body.owner-reference-dashboard .row {font-size:13px;gap:10px;padding-block:9px}
+html:root body.owner-reference-dashboard .od-note {font-size:12px;line-height:1.5}
+@media(min-width:901px) {
+ html:root body[data-portal="owner"] .portal-side {grid-template-columns:210px minmax(0,1fr)}
+ html:root body[data-portal="owner"] .portal-side.collapsed {grid-template-columns:68px minmax(0,1fr)}
+}
+@media(max-width:1100px) {
+ html:root body[data-portal="owner"] .portal-nav-search {max-width:210px;flex:1;order:0}
+ html:root body.owner-reference-dashboard .stat {grid-template-columns:minmax(0,1fr)}
+ html:root body.owner-reference-dashboard .od-stat-label .i {display:none}
+ html:root body.owner-reference-dashboard .od-stat-label span {grid-area:1 / 1}
+ html:root body.owner-reference-dashboard .stat>strong {grid-area:2 / 1}
+ html:root body.owner-reference-dashboard .stat>small {grid-area:3 / 1}
+ html:root body.owner-reference-dashboard .od-analytics .owner-occupancy {grid-template-columns:120px minmax(0,1fr);gap:10px}
+ html:root body.owner-reference-dashboard .od-analytics .owner-donut {width:120px;height:120px}
+}
+@media(max-width:900px) {
+ html:root body[data-portal="owner"] .side {inset-block:0;inset-inline-start:0;height:100dvh;width:230px}
+ html:root body[data-portal="owner"] .topbar {padding:10px 14px}
+ html:root body[data-portal="owner"] .pg-main {padding:14px}
+ html:root body.owner-reference-dashboard .od-analytics,html:root body.owner-reference-dashboard .g-main {grid-template-columns:minmax(0,1fr)!important}
+ html:root body.owner-reference-dashboard .g4 {grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:root body.owner-reference-dashboard .pg-main .stat {padding:14px!important}
+ html:root body.owner-reference-dashboard #ownerOverview {min-height:185px;padding:20px;background:linear-gradient(90deg,var(--owner-hero-veil),var(--owner-hero-veil) 45%,transparent),url("/assets/about/empty-workspace.jpg") center/cover}
+ html:root body.owner-reference-dashboard #ownerOverview > div:first-child {max-width:100%;padding-inline-start:12px}
+ html:root body.owner-reference-dashboard #ownerOverview p {max-width:30ch}
+ html:root body.owner-reference-dashboard .owner-hero-actions {max-width:155px}
+ html:root body.owner-reference-dashboard .owner-hero-actions .btn {font-size:13px;padding:8px}
+}
+@media(max-width:540px) {
+ html:root body[data-portal="owner"] .portal-nav-search,html:root body[data-portal="owner"] .crumbs {display:none}
+ html:root body[data-portal="owner"] .topbar {min-height:56px}
+ html:root body[data-portal="owner"] .side .side-link {min-height:44px;font-size:13px}
+ html:root body[data-portal="owner"] .pg-main {padding:12px}
+ html:root body.owner-reference-dashboard #ownerOverview {display:grid;gap:16px}
+ html:root body.owner-reference-dashboard #ownerOverview h2 {font-size:25px!important}
+ html:root body.owner-reference-dashboard .owner-hero-actions {display:flex;max-width:100%;gap:8px}
+ html:root body.owner-reference-dashboard .owner-hero-actions .btn {min-height:42px;flex:1}
+ html:root body.owner-reference-dashboard .stat>small {font-size:13px!important}
+ html:root body.owner-reference-dashboard .od-stat-label span {font-size:14px}
+ html:root body.owner-reference-dashboard .stat>strong {font-size:22px!important}
+ html:root body.owner-reference-dashboard .owner-period button {min-height:36px!important}
+ html:root body.owner-reference-dashboard .pg-main .panel {padding:16px}
+ html:root body.owner-reference-dashboard .pg-main :is(.panel-h h2,.panel-h h3) {font-size:15px}
+ html:root body.owner-reference-dashboard .pg-main .panel-h a {font-size:12px;min-height:36px;display:inline-flex;align-items:center}
+ html:root body.owner-reference-dashboard .owner-chart-note,html:root body.owner-reference-dashboard .od-analytics .hint,html:root body.owner-reference-dashboard .owner-context summary {font-size:12px}
+ html:root body.owner-reference-dashboard .od-empty h3 {font-size:14px}
+ html:root body.owner-reference-dashboard .od-empty p {font-size:13px}
+ html:root body.owner-reference-dashboard .owner-context summary {min-height:36px}
+}
+html[dir="rtl"] body[data-portal="owner"] {--owner-display:"IBM Plex Sans Arabic",sans-serif}
+
+html:root body[data-page="owner-inventory"] .pg-head {
+ min-height:130px;padding:24px;border:1px solid var(--owner-border);border-radius:12px;
+ background:linear-gradient(90deg,var(--owner-hero-veil),var(--owner-hero-veil) 30%,transparent),url("/assets/about/empty-workspace.jpg") center 55% / cover;
+}
+html:root body[data-page="owner-inventory"] .pg-head .pg-ic {display:none}
+html:root body[data-page="owner-inventory"] .os-workspace-cards {gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+html:root body[data-page="owner-inventory"] .os-space-card {border-radius:12px;border-color:var(--owner-border);box-shadow:0 2px 6px #34214e08}
+html:root body[data-page="owner-inventory"] .os-space-card .tk {mask:none;-webkit-mask:none;border-radius:12px;overflow:hidden}
+html:root body[data-page="owner-inventory"] .sp-info {padding:16px}
+html:root body[data-page="owner-inventory"] .sp-info h3 {font:600 15px/1.5 var(--f-body)!important;letter-spacing:normal}
+html:root body[data-page="owner-inventory"] .sp-plan {min-height:165px}
+html:root body[data-page="owner-inventory"] .os-card-actions {padding-top:12px;margin-top:10px}
+html:root body[data-portal="owner"] :is(.ob-filters,.oi-filters) {padding:14px;border:1px solid var(--owner-border);background:var(--panel);box-shadow:none}
+html:root body[data-portal="owner"] :is(.ob-filters,.oi-filters) label {font-size:13px}
+html:root body[data-portal="owner"] :is(.ob-filters,.oi-filters) :is(input,select) {font-size:13px;min-height:38px;border-radius:7px}
+html:root body[data-portal="owner"] .mm-workspace {border:1px solid var(--owner-border);border-radius:12px;box-shadow:none}
+html:root body[data-portal="owner"] .mm-sidebar {background:var(--panel)}
+html:root body[data-portal="owner"] .mm-empty {background:var(--panel);border:0}
+html:root body[data-portal="owner"] .side-group+.side-group {margin-top:6px;padding-top:6px}
+html:root body[data-portal="owner"] .side .side-link {font-size:13px}
+html:root body[data-portal="owner"] .side-logout .i {width:16px;height:16px}
+html:root body.owner-reference-dashboard .od-stat-label span {font-size:12px}
+html:root body.owner-reference-dashboard .od-analytics .owner-chart > svg {max-height:175px}
+@media(max-width:900px){
+ html:root body.owner-reference-dashboard .g-main>aside {display:flex;flex-direction:column;align-items:stretch}
+}
+@media(max-width:540px){
+ html:root body[data-page="owner-inventory"] .pg-head {padding:18px;gap:16px;flex-wrap:wrap}
+ html:root body[data-portal="owner"] :is(.ob-filters,.oi-filters) :is(input,select) {font-size:16px;min-height:44px}
+ html:root body.owner-reference-dashboard .od-analytics .owner-chart > svg {max-height:none}
+}
+
+@media(max-width:1100px){
+ html:root body.owner-reference-dashboard .pg-main .stat {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;min-width:0}
+ html:root body.owner-reference-dashboard .pg-main .od-stat-label span {grid-area:1 / 1;min-width:0}
+ html:root body.owner-reference-dashboard .pg-main .stat>strong {grid-area:2 / 1;min-width:0;overflow-wrap:normal}
+ html:root body.owner-reference-dashboard .pg-main .stat>small {grid-area:3 / 1;min-width:0}
+}
+html:root body.owner-reference-dashboard .owner-donut circle:last-child {stroke-linecap:butt}
+
+html:root body.owner-reference-dashboard #ownerOverview h2 span {color:var(--violet-t)}
+
+/* Emphasize the workspace total, then keep the remaining metrics quiet. */
+html:root body[data-portal="owner"] .side .side-link {font-size:14px;min-height:42px}
+html:root body[data-portal="owner"] .btn {font-size:14px;min-height:40px}
+html:root body[data-portal="owner"] .pg-main {padding:22px 24px 36px}
+html:root body.owner-reference-dashboard #ownerOverview p {font-size:14px;line-height:1.6;max-width:48ch}
+html:root body.owner-reference-dashboard #ownerOverview .od-badge {font-size:12px}
+html:root body.owner-reference-dashboard #ownerOverview {min-height:184px}
+html:root body.owner-reference-dashboard .pg-main .stat {padding:20px!important;column-gap:12px;row-gap:7px!important}
+html:root body.owner-reference-dashboard .stat>small {font-size:12px!important;line-height:1.5}
+html:root body.owner-reference-dashboard .pg-main .stat.needs-attention {
+ background:linear-gradient(130deg,#8654da,#6540ac);border-color:transparent;color:white;
+}
+html:root body.owner-reference-dashboard .stat.needs-attention :is(.od-stat-label span,strong,small) {color:white}
+html:root body.owner-reference-dashboard .stat.needs-attention .od-stat-label .i {background:#ffffff26;color:white}
+.owner-active-meter {grid-column:2;display:block;width:100%;height:5px;border:0;appearance:none;background:#ffffff35;border-radius:8px}
+.owner-active-meter::-webkit-meter-bar {background:#ffffff35;height:5px;border:0}
+.owner-active-meter::-webkit-meter-optimum-value {background:var(--violet-t);border-radius:8px}
+.owner-active-meter::-moz-meter-bar {background:var(--violet-t)}
+html:root body.owner-reference-dashboard .stat:last-child {border-color:color-mix(in srgb,var(--violet) 32%,var(--line));box-shadow:0 3px 14px #6540ac0c}
+html:root body.owner-reference-dashboard .owner-chart-empty {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:210px;padding:22px 12px;text-align:center;
+}
+html:root body.owner-reference-dashboard .owner-empty-icon {display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body.owner-reference-dashboard .owner-empty-icon .i {width:23px;height:23px}
+html:root body.owner-reference-dashboard .owner-chart-empty h3 {font:600 18px/1.4 var(--f-body)!important;margin:0}
+html:root body.owner-reference-dashboard .owner-chart-empty p {font-size:14px;color:var(--muted);max-width:40ch;margin:0 0 5px}
+html:root body.owner-reference-dashboard .owner-chart-empty .i {width:17px;height:17px}
+html:root body.owner-reference-dashboard .owner-occupancy-key {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:10px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);
+}
+html:root body.owner-reference-dashboard .owner-occupancy-key span {font-size:14px;margin:0}
+html:root body.owner-reference-dashboard .owner-occupancy-key b {font-size:20px}
+html:root body.owner-reference-dashboard .od-analytics .owner-occupancy {grid-template-columns:155px minmax(0,1fr);gap:18px;margin:24px 0 20px}
+html:root body.owner-reference-dashboard .od-analytics .owner-donut {width:155px;height:155px}
+html:root body.owner-reference-dashboard .owner-donut-value {font-size:32px}
+html:root body.owner-reference-dashboard .od-empty {padding:14px 0;gap:6px 12px}
+html:root body.owner-reference-dashboard .od-empty h3 {font-size:15px}
+html:root body.owner-reference-dashboard .od-empty p {font-size:14px;line-height:1.6}
+html:root body.owner-reference-dashboard .owner-context summary {min-height:32px;font-size:13px;display:list-item}
+html:root body.owner-reference-dashboard .owner-context .od-note {font-size:13px}
+html:root body.owner-reference-dashboard .row {font-size:14px;padding-block:13px}
+html:root body.owner-reference-dashboard .od-space h3 {font-size:15px}
+html:root body.owner-reference-dashboard .od-space p {font-size:13px}
+html:root body.owner-reference-dashboard .od-badge {font-size:12px}
+html:root body.owner-reference-dashboard .od-analytics .hint {font-size:13px}
+@media(max-width:1100px) {
+ .owner-active-meter {grid-column:1}
+ html:root body.owner-reference-dashboard .od-analytics .owner-occupancy {grid-template-columns:130px minmax(0,1fr);gap:12px}
+ html:root body.owner-reference-dashboard .od-analytics .owner-donut {width:130px;height:130px}
+}
+@media(max-width:540px) {
+ html:root body[data-portal="owner"] .pg-main {padding:12px}
+ html:root body.owner-reference-dashboard .pg-main .stat {padding:15px!important}
+ html:root body.owner-reference-dashboard .stat>strong {font-size:25px!important}
+ html:root body.owner-reference-dashboard .stat>small {font-size:12px!important}
+ html:root body.owner-reference-dashboard #ownerOverview {padding:20px 16px}
+ html:root body.owner-reference-dashboard .owner-hero-actions .btn {font-size:13px;min-height:44px}
+ html:root body.owner-reference-dashboard .od-analytics .owner-occupancy {grid-template-columns:110px minmax(0,1fr);gap:12px}
+ html:root body.owner-reference-dashboard .od-analytics .owner-donut {width:110px;height:110px}
+ html:root body.owner-reference-dashboard .owner-occupancy-key {padding:8px;gap:6px}
+ html:root body.owner-reference-dashboard .owner-occupancy-key span {font-size:12px}
+ html:root body.owner-reference-dashboard .owner-context summary {min-height:40px}
+ html:root body.owner-reference-dashboard .owner-chart-empty {min-height:225px}
+}
+
+html:root body.owner-reference-dashboard .stat>strong {font-size:32px!important}
+@media(max-width:540px){html:root body.owner-reference-dashboard .stat>strong {font-size:26px!important}}
+
+/* The workday leads, followed by occupancy and financial detail. */
+html:root body.owner-reference-dashboard #ownerOverview {min-height:136px;padding:20px 24px}
+html:root body.owner-reference-dashboard #ownerOverview h2 {font-size:29px!important;line-height:1.1}
+html:root body.owner-reference-dashboard #ownerOverview p {font-size:14px;margin-bottom:6px}
+html:root body.owner-reference-dashboard #ownerOverview .od-badge {font-size:13px}
+html:root body.owner-reference-dashboard .stat:last-child {box-shadow:none;border-color:var(--owner-border)}
+html:root body.owner-reference-dashboard .stat>small {color:var(--muted);font-size:13px!important}
+html:root body.owner-reference-dashboard .stat.needs-attention>small {color:white}
+html:root body.owner-reference-dashboard .owner-active-meter {background:var(--line)}
+html:root body.owner-reference-dashboard .owner-active-meter::-webkit-meter-bar {background:var(--line)}
+.owner-workday {margin-block:22px}
+html:root body.owner-reference-dashboard .owner-workday>h2 {font:600 18px/1.5 var(--f-body)!important;margin:0 0 12px}
+.owner-workday-panels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.owner-workday-panels > section {min-width:0;height:100%}
+html:root body.owner-reference-dashboard .owner-workday-panels .panel-h {flex-wrap:wrap}
+html:root body.owner-reference-dashboard .owner-workday-panels .od-empty {display:block;padding:8px 0}
+html:root body.owner-reference-dashboard .owner-workday-panels .od-empty>.i {display:none}
+html:root body.owner-reference-dashboard .owner-workday-panels .od-empty h3 {margin-bottom:5px}
+html:root body.owner-reference-dashboard .owner-workday-panels .owner-context summary {font-size:13px}
+html:root body.owner-reference-dashboard .owner-chart-empty {min-height:160px;padding:16px 12px;gap:6px}
+html:root body.owner-reference-dashboard .owner-chart-empty p {font-size:14px}
+html:root body.owner-reference-dashboard .owner-empty-icon {width:36px;height:36px;border-radius:10px}
+html:root body.owner-reference-dashboard .owner-empty-icon .i {width:20px;height:20px}
+.owner-financial-breakdown {margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.owner-financial-breakdown>summary {cursor:pointer;color:var(--muted);font-size:13px;min-height:32px}
+html:root body.owner-reference-dashboard .owner-financial-breakdown>section {box-shadow:none;border:0;padding:10px 0 0}
+html:root body.owner-reference-dashboard .owner-financial-breakdown .panel-h {display:none}
+html:root body.owner-reference-dashboard .owner-space-list {margin-top:16px}
+html:root body.owner-reference-dashboard .owner-workday-panels .panel-h h2 {font-size:15px}
+@media(max-width:1200px){
+ .owner-workday-panels {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owner-workday-panels > section:last-child {grid-column:1 / -1}
+}
+@media(max-width:650px) {
+ html:root body.owner-reference-dashboard #ownerOverview {padding:18px;min-height:0}
+ html:root body.owner-reference-dashboard #ownerOverview h2 {font-size:26px!important}
+ .owner-workday-panels {grid-template-columns:minmax(0,1fr)}
+ .owner-workday {margin-block:18px}
+ html:root body.owner-reference-dashboard .owner-context summary, .owner-financial-breakdown>summary {min-height:40px}
+}
+
+html:root body.owner-reference-dashboard .stat:not(.needs-attention) .od-stat-label .i {color:var(--violet-t);background:var(--violet-bg)}
+
+/* A single workday surface keeps the three tasks aligned. */
+html:root body.owner-reference-dashboard #ownerOverview {min-height:180px}
+html:root body.owner-reference-dashboard .owner-workday-panels {
+ gap:0;border:1px solid var(--owner-border);border-radius:14px;background:var(--panel);overflow:hidden;
+}
+html:root body.owner-reference-dashboard .owner-workday-panels > .panel {
+ display:flex;flex-direction:column;gap:12px;height:auto;padding:20px;
+ border:0;border-radius:0;border-inline-end:1px solid var(--owner-border);box-shadow:none;background:transparent;
+}
+html:root body.owner-reference-dashboard .owner-workday-panels > .panel:last-child {border-inline-end:0}
+html:root body.owner-reference-dashboard .owner-workday-panels .panel-h {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;margin:0;
+}
+html:root body.owner-reference-dashboard .owner-workday-panels .panel-h h2 {font-size:16px;line-height:1.4}
+html:root body.owner-reference-dashboard .owner-workday-panels .panel-h .od-badge {
+ flex:none;background:var(--fill);color:var(--muted);border-color:var(--line);min-width:28px;text-align:center;
+}
+html:root body.owner-reference-dashboard .owner-workday-panels .od-empty {margin:0;padding:4px 0}
+html:root body.owner-reference-dashboard .owner-workday-panels .od-empty p {font-size:14px;line-height:1.6;margin:0}
+.owner-task-actions {margin-top:auto;padding-top:4px;display:flex}
+html:root body.owner-reference-dashboard .owner-task-actions a {
+ display:inline-flex;align-items:center;min-height:36px;color:var(--violet-t);font-size:14px;font-weight:500;text-decoration:none;
+}
+html:root body.owner-reference-dashboard .owner-task-actions a:hover {text-decoration:underline}
+.owner-workday-rules {margin-top:10px;font-size:13px;color:var(--muted)}
+.owner-workday-rules>summary {cursor:pointer;min-height:36px;display:list-item}
+.owner-workday-rules>div {padding:10px 0;line-height:1.7;max-width:80ch}
+.owner-workday-rules strong {color:var(--text)}
+html:root body.owner-reference-dashboard .owner-workday-rules p {margin:4px 0 0;border:0;padding:0;font-size:13px;line-height:1.7}
+html:root body.owner-reference-dashboard .pg-main .g4 .stat {
+ grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:auto auto auto;
+ align-content:start;gap:9px 12px!important;padding:20px!important;
+}
+html:root body.owner-reference-dashboard .pg-main .g4 .od-stat-label span {grid-area:1 / 1;font-size:14px;align-self:center}
+html:root body.owner-reference-dashboard .pg-main .g4 .od-stat-label .i {
+ display:block;grid-area:1 / 2;align-self:center;width:34px;height:34px;border-radius:10px;
+}
+html:root body.owner-reference-dashboard .pg-main .g4 .stat > strong {grid-area:2 / 1 / 3 / -1;font-size:32px!important;line-height:1.15}
+html:root body.owner-reference-dashboard .pg-main .g4 .stat > small {grid-area:3 / 1 / 4 / -1;font-size:13px!important;line-height:1.5}
+html:root body.owner-reference-dashboard .pg-main .g4 .owner-active-meter {grid-column:1 / -1}
+@media(min-width:651px) and (max-width:1200px) {
+ html:root body.owner-reference-dashboard .owner-workday-panels > .panel:nth-child(2) {border-inline-end:0}
+ html:root body.owner-reference-dashboard .owner-workday-panels > .panel:last-child {border-top:1px solid var(--owner-border)}
+}
+@media(max-width:650px) {
+ html:root body.owner-reference-dashboard #ownerOverview {min-height:200px}
+ html:root body.owner-reference-dashboard .owner-workday-panels > .panel {padding:18px;border-inline-end:0;border-bottom:1px solid var(--owner-border)}
+ html:root body.owner-reference-dashboard .owner-workday-panels > .panel:last-child {border-bottom:0}
+ html:root body.owner-reference-dashboard .owner-task-actions a {min-height:44px}
+ .owner-workday-rules>summary {min-height:44px}
+ html:root body.owner-reference-dashboard .pg-main .g4 .stat {grid-template-columns:minmax(0,1fr) 28px;padding:15px!important;gap:8px!important}
+ html:root body.owner-reference-dashboard .pg-main .g4 .od-stat-label .i {width:28px;height:28px;padding:6px}
+ html:root body.owner-reference-dashboard .pg-main .g4 .stat>strong {font-size:27px!important}
+ html:root body.owner-reference-dashboard .pg-main .g4 .od-stat-label span {font-size:13px}
+}
+
+html:root body.owner-reference-dashboard .owner-workday-panels {align-items:stretch}
+
+html:root body.owner-reference-dashboard .pg-main .g4 .stat {grid-template-rows:36px auto 1fr}
+@media(max-width:650px){html:root body.owner-reference-dashboard .pg-main .g4 .stat {grid-template-rows:40px auto 1fr}}
+
+/* Quiet days read as three actionable rows. Live request forms keep their full content. */
+html:root body.owner-reference-dashboard .owner-workday-panels {grid-template-columns:minmax(0,1fr)}
+html:root body.owner-reference-dashboard .owner-workday-panels > .panel {
+ height:auto;border-inline-end:0;border-top:0;border-bottom:1px solid var(--owner-border);padding:18px 22px;
+}
+html:root body.owner-reference-dashboard .owner-workday-panels > .panel:last-child {border:0}
+html:root body.owner-reference-dashboard .owner-workday-panels > .owner-quiet-task {
+ display:grid;grid-template-columns:40px minmax(0,1fr) 36px 150px;grid-template-rows:auto auto;
+ align-items:center;gap:4px 16px;padding:16px 22px;
+}
+.owner-task-icon {grid-area:1 / 1 / 3 / 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--violet-t);background:var(--violet-bg)}
+.owner-task-icon .i {width:20px;height:20px}
+html:root body.owner-reference-dashboard .owner-quiet-task .panel-h {display:contents}
+html:root body.owner-reference-dashboard .owner-quiet-task .panel-h h2 {grid-area:1 / 2;font-size:15px;line-height:1.5}
+html:root body.owner-reference-dashboard .owner-quiet-task .panel-h .od-badge {grid-area:1 / 3 / 3 / 4;justify-self:center}
+html:root body.owner-reference-dashboard .owner-quiet-task .od-empty {grid-area:2 / 2;margin:0;padding:0;font:400 14px/1.6 var(--f-body);color:var(--muted)}
+html:root body.owner-reference-dashboard .owner-quiet-task .owner-task-actions {grid-area:1 / 4 / 3 / 5;margin:0;padding:0;justify-content:flex-end}
+html:root body.owner-reference-dashboard .owner-quiet-task .owner-task-actions a {
+ display:inline-flex;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);font-size:13px;line-height:1.4;
+}
+html:root body.owner-reference-dashboard .owner-quiet-task .owner-task-actions a:hover {background:var(--fill);text-decoration:none;border-color:var(--violet-t)}
+@media(max-width:650px){
+ html:root body.owner-reference-dashboard .owner-workday-panels > .owner-quiet-task {
+  grid-template-columns:36px minmax(0,1fr) 30px;gap:5px 10px;padding:16px;
+ }
+ .owner-task-icon {width:36px;height:36px;border-radius:10px;align-self:start}
+ html:root body.owner-reference-dashboard .owner-quiet-task .panel-h h2 {font-size:15px}
+ html:root body.owner-reference-dashboard .owner-quiet-task .panel-h .od-badge {grid-area:1 / 3;align-self:start}
+ html:root body.owner-reference-dashboard .owner-quiet-task .od-empty {grid-area:2 / 2 / 3 / -1}
+ html:root body.owner-reference-dashboard .owner-quiet-task .owner-task-actions {grid-area:3 / 2 / 4 / -1;justify-content:flex-start;margin-top:5px}
+ html:root body.owner-reference-dashboard .owner-quiet-task .owner-task-actions a {min-height:44px}
+}
+/* Owner listing library. Photographs and management actions take priority. */
+html:root body.owner-spaces-library .pg-head {min-height:156px;padding:28px 30px;border-radius:16px;margin-bottom:24px}
+html:root body.owner-spaces-library .pg-title h1 {--f-head:var(--f-body);font:600 30px/1.25 var(--f-body)!important;letter-spacing:-.025em}
+html:root body.owner-spaces-library .pg-title p {font-size:15px;max-width:45ch;line-height:1.6}
+html:root body.owner-spaces-library #pgActions .btn {gap:9px;border-radius:10px;min-height:44px;font-size:14px}
+html:root body.owner-spaces-library .oi-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,260px) auto;align-items:end;gap:16px;padding:20px;border-radius:14px;margin-bottom:28px}
+html:root body.owner-spaces-library .oi-filters>div {min-width:0}
+html:root body.owner-spaces-library .oi-filters label {display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.owner-search-field {position:relative}
+.owner-search-field>.i {position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted);pointer-events:none}
+html:root body.owner-spaces-library .oi-filters input {width:100%;min-height:48px;padding-inline:42px 14px;font-size:15px;background:var(--panel);border:1px solid var(--line-2);border-radius:10px}
+html:root body.owner-spaces-library .oi-filters :is(.wd-control-trigger,button[type="submit"]) {min-height:48px;font-size:15px;border-radius:10px}
+html:root body.owner-spaces-library .oi-filters button[type="submit"] {display:flex;justify-content:center;align-items:center;gap:8px;padding-inline:20px;background:var(--owner-purple);border-color:var(--owner-purple);color:#fff}
+html:root body.owner-spaces-library .oi-filters .wd-control-trigger {background:var(--panel);border-color:var(--line-2);font:400 15px var(--f-body)}
+html:root body.owner-spaces-library .oi-filters>a {grid-column:1/-1;justify-self:start;font-size:14px;color:var(--violet-t)}
+html:root body.owner-spaces-library .oi-section-head {margin-bottom:18px;align-items:center}
+html:root body.owner-spaces-library .oi-section-head h2 {font-size:20px}
+html:root body.owner-spaces-library .oi-section-head .oi-help {border:1px solid var(--owner-border);background:var(--panel);border-radius:8px;padding:6px 10px;font-size:13px}
+html:root body.owner-spaces-library .os-workspace-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;justify-items:stretch}
+html:root body.owner-spaces-library .os-space-card {width:100%;max-width:none;min-width:0;border:1px solid var(--owner-border);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 4px 12px rgb(34 23 57 / .04);filter:none;transform:none!important;transition:none}
+html:root body.owner-spaces-library .os-space-card:hover {border-color:var(--line-2);box-shadow:0 4px 12px rgb(34 23 57 / .04);filter:none}
+html:root body.owner-spaces-library .os-space-card .tk {border:0;mask:none;-webkit-mask:none;box-shadow:none;border-radius:0;animation:none;transform:none}
+html:root body.owner-spaces-library .os-space-card .sp-plan {height:220px;min-height:0;border-radius:0;padding:16px;background:var(--violet-bg);overflow:hidden}
+html:root body.owner-spaces-library .os-space-card .os-has-cover::after {background:linear-gradient(180deg,rgb(9 10 24 / .2),transparent 55%,rgb(9 10 24 / .1))}
+html:root body.owner-spaces-library .os-space-card :is(.sp-dots,.sp-no) {display:none}
+html:root body.owner-spaces-library .sp-plan>.oi-status {position:absolute;inset-inline-start:16px;inset-block-start:16px;z-index:2;margin:0;padding:6px 10px;border:1px solid rgb(255 255 255 / .35);font-size:12px;line-height:1.3;box-shadow:0 2px 6px #0001}
+html:root body.owner-spaces-library .sp-plan>.oi-status[data-state="active"] {background:#e6f8ef;color:#146746}
+html:root body.owner-spaces-library .sp-plan>.oi-status[data-state="draft"] {background:#f3eefb;color:#6540ac}
+html:root body.owner-spaces-library .sp-plan>.oi-status[data-state="pending"] {background:#fff5dd;color:#84550c}
+html:root body.owner-spaces-library .sp-plan>.oi-status[data-state="paused"] {background:#eef0f5;color:#4b5061}
+html:root body.owner-spaces-library .sp-plan>.oi-status[data-state="rejected"] {background:#ffe8ed;color:#a32d49}
+html:root body.owner-spaces-library .sp-tag {inset-block-start:auto;inset-block-end:14px;inset-inline-end:14px;z-index:2;background:rgb(20 17 31 / .75);font:500 12px var(--f-body);border-radius:7px;padding:6px 9px;backdrop-filter:none}
+html:root body.owner-spaces-library .os-space-card .sp-info {display:flex;flex-direction:column;gap:10px;padding:22px;border:0;background:var(--panel)}
+html:root body.owner-spaces-library .sp-info h3 {font:600 20px/1.35 var(--f-body)!important;margin:0;color:var(--text)}
+html:root body.owner-spaces-library .sp-info .loc {display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.5}
+html:root body.owner-spaces-library .loc>.i {width:16px;height:16px;flex:none;color:var(--violet-t)}
+html:root body.owner-spaces-library .owner-unit-breakdown {display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 0;font-size:12px;line-height:1.4}
+.owner-spaces-library .owner-unit-breakdown>span {display:inline-flex;align-items:center;gap:5px;border:1px solid var(--owner-border);border-radius:7px;padding:7px 8px;background:var(--fill)}
+.owner-spaces-library .owner-unit-breakdown .i {width:15px;height:15px;flex:none;color:var(--violet-t)}
+html:root body.owner-spaces-library .sp-am {min-height:0;margin:0;gap:6px}
+html:root body.owner-spaces-library .sp-am:empty {display:none}
+html:root body.owner-spaces-library .sp-am span {font-size:12px;background:transparent;padding:3px 0;color:var(--muted)}
+.owner-spaces-library .sp-am span+span::before {content:'·';margin-inline-end:6px}
+html:root body.owner-spaces-library .sp-meta {margin:8px 0 0;gap:10px;flex-wrap:wrap}
+html:root body.owner-spaces-library .sp-meta b {font:600 24px/1.3 var(--f-body)}
+html:root body.owner-spaces-library .sp-meta small {font-size:13px;color:var(--muted)}
+html:root body.owner-spaces-library .os-card-rating {font-size:13px}
+html:root body.owner-spaces-library .os-card-rating b {font-size:15px}
+html:root body.owner-spaces-library .os-card-secondary {font-size:12px;color:var(--muted);margin:0;line-height:1.6}
+html:root body.owner-spaces-library .os-card-actions {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;border-top:1px solid var(--owner-border);padding-top:16px;margin-top:6px}
+html:root body.owner-spaces-library .os-card-actions :is(.btn,.sp-cta) {font:500 14px/1.4 var(--f-body);min-height:44px;padding:10px 13px;border-radius:9px;margin:0;box-shadow:none;white-space:normal;transform:none!important}
+html:root body.owner-spaces-library .os-card-actions .sp-cta {background:var(--owner-purple);color:#fff;border:1px solid var(--owner-purple)}
+html:root body.owner-spaces-library .os-card-actions .sp-cta:hover {background:#53318f}
+html:root body.owner-spaces-library .os-card-actions .sp-cta .i {transform:none}
+html:root body.owner-spaces-library :is(.os-space-card,.oi-filters,.pg-head) * {animation:none!important;transition:none!important}
+html:root body.owner-spaces-library .wd-control-popover {animation:none}
+html:root body.owner-spaces-library .wd-select-options>button {font:400 15px/1.5 var(--f-body);min-height:42px}
+html:root body.owner-spaces-library .oi-empty {padding:40px 24px;border-style:dashed;max-width:none}
+html:root body.owner-spaces-library .oi-empty h3 {font-size:22px}
+html:root body.owner-spaces-library .oi-empty p {font-size:15px;max-width:52ch;margin:12px auto 22px}
+@media(max-width:1250px){html:root body.owner-spaces-library .os-workspace-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ html:root body.owner-spaces-library .pg-head{padding:22px;min-height:154px;align-items:flex-start;gap:18px}
+ html:root body.owner-spaces-library .pg-title h1{font-size:27px!important}
+ html:root body.owner-spaces-library .oi-filters{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px}
+ html:root body.owner-spaces-library .oi-filters :is(input,.wd-control-trigger){font-size:16px}
+ html:root body.owner-spaces-library .os-workspace-cards{grid-template-columns:minmax(0,1fr);gap:18px}
+ html:root body.owner-spaces-library .os-space-card .sp-plan{height:210px}
+ html:root body.owner-spaces-library .os-space-card .sp-info{padding:18px}
+ html:root body.owner-spaces-library .oi-section-head{flex-wrap:wrap;gap:10px}
+ html:root body.owner-spaces-library .os-card-actions :is(.btn,.sp-cta){font-size:14px;padding-inline:10px}
+}
+html:root body.owner-spaces-library .os-space-card .tk {grid-template-rows:220px auto}
+html:root body.owner-spaces-library #inventorySearch {padding-inline-start:42px!important;padding-inline-end:14px!important}
+@media(max-width:720px){html:root body.owner-spaces-library .os-space-card .tk{grid-template-rows:210px auto}}
+@media(max-width:720px){
+ html:root body.owner-spaces-library .pg-head{background:linear-gradient(var(--owner-hero-veil),var(--owner-hero-veil)),url('/assets/about/empty-workspace.jpg') center / cover}
+}
+/* Workspace editor: one hierarchy for details, inventory, media and listing status. */
+html:root body.owner-workspace-editor .pg-head {min-height:140px;padding:26px 30px;border-radius:16px;margin-bottom:20px}
+html:root body.owner-workspace-editor .pg-title h1 {--f-head:var(--f-body);font:600 30px/1.25 var(--f-body)!important}
+html:root body.owner-workspace-editor .os-workspace {max-width:none}
+html:root body.owner-workspace-editor .os-workspace>a {display:inline-flex;align-items:center;gap:8px;min-height:36px;font:500 14px var(--f-body);color:var(--violet-t)}
+.owner-workspace-editor .os-workspace>a .i {width:17px;height:17px}
+html:root body.owner-workspace-editor .os-heading {margin:12px 0;gap:16px}
+html:root body.owner-workspace-editor .oi-eyebrow {font-size:11px;font-weight:600;letter-spacing:.09em;color:var(--violet-t)}
+html:root body.owner-workspace-editor .oi-status {font-size:13px;padding:7px 12px;border-radius:8px}
+html:root body.owner-workspace-editor .os-draft-note {max-width:none;padding:14px 18px;margin:0 0 20px;border:1px solid color-mix(in srgb,var(--amber-t) 28%,var(--line));border-inline-start:3px solid var(--amber-t);background:color-mix(in srgb,var(--amber-bg) 40%,var(--panel));border-radius:10px;font-size:14px;line-height:1.65;color:var(--text)}
+html:root body.owner-workspace-editor .os-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;margin:0 0 24px;background:var(--panel);border:1px solid var(--owner-border);border-radius:14px;scroll-margin-block-start:88px}
+html:root body.owner-workspace-editor .os-steps a {display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:12px 14px;border:1px solid transparent;border-radius:9px;background:transparent;font:500 15px var(--f-body);color:var(--muted);box-shadow:none;min-width:0}
+html:root body.owner-workspace-editor .os-steps a[aria-current="step"] {border-color:color-mix(in srgb,var(--violet-t) 22%,var(--line));background:var(--violet-bg);color:var(--violet-t);box-shadow:none}
+.owner-step-icon {display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--fill);flex:none}
+.owner-step-icon .i {width:18px;height:18px}
+html:root body.owner-workspace-editor .os-steps b {display:none}
+html:root body.owner-workspace-editor .os-step {padding:26px;border:1px solid var(--owner-border);border-radius:16px;box-shadow:0 3px 12px #24163805;min-width:0}
+html:root body.owner-workspace-editor .os-step h3 {font-size:22px!important;line-height:1.4;margin:4px 0 8px}
+html:root body.owner-workspace-editor .oi-section-head {align-items:center;gap:20px;margin-bottom:20px}
+html:root body.owner-workspace-editor .oi-section-head p,html:root body.owner-workspace-editor .oi-help {font-size:14px;line-height:1.7;color:var(--muted)}
+html:root body.owner-workspace-editor .os-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;gap:14px;margin:22px 0}
+html:root body.owner-workspace-editor .os-summary>div {min-width:0;border:1px solid var(--owner-border);background:var(--panel);border-radius:12px;padding:20px}
+html:root body.owner-workspace-editor .os-summary dt {display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.owner-workspace-editor .os-summary dt .i {height:18px;width:18px;flex:none;color:var(--violet-t)}
+html:root body.owner-workspace-editor .os-summary dd {font-size:18px;font-weight:600;line-height:1.6;margin:12px 0 0;overflow-wrap:anywhere}
+html:root body.owner-workspace-editor .os-service-chips {gap:8px;margin:20px 0 0}
+html:root body.owner-workspace-editor .os-service-chips span {padding:9px 13px;border:1px solid var(--owner-border);border-radius:8px;background:var(--violet-bg);color:var(--violet-t);font-size:13px}
+html:root body.owner-workspace-editor .os-current-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+html:root body.owner-workspace-editor .os-current-counts>div {border:1px solid var(--owner-border);border-radius:12px;padding:18px;background:var(--panel)}
+html:root body.owner-workspace-editor .os-current-counts b {display:block;font:600 30px/1.2 var(--f-body);color:var(--violet-t);margin-bottom:8px}
+html:root body.owner-workspace-editor .os-current-counts span {font-size:14px;color:var(--muted)}
+html:root body.owner-workspace-editor .os-batch {gap:18px;padding:22px;background:var(--fill);border:1px solid var(--owner-border);border-radius:12px}
+html:root body.owner-workspace-editor .os-batch label {font-size:14px;font-weight:500;line-height:1.5;min-height:42px}
+html:root body.owner-workspace-editor :is(.os-batch,.oi-dialog) :is(input:not([type=checkbox]):not([type=hidden]):not([type=file]),textarea,.wd-control-trigger) {min-height:48px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font:400 15px/1.5 var(--f-body);padding:11px 13px;max-width:100%;box-sizing:border-box}
+html:root body.owner-workspace-editor .os-hall-card {padding:18px 20px;background:var(--panel);border:1px solid var(--owner-border);border-radius:12px}
+html:root body.owner-workspace-editor .os-hall-card strong {font-size:16px}
+html:root body.owner-workspace-editor .os-unit-map {height:420px;border-radius:14px;margin:16px 0}
+html:root body.owner-workspace-editor .os-unit {background:var(--panel);border-radius:12px;padding:18px;font-size:14px;border-color:var(--owner-border)}
+html:root body.owner-workspace-editor .os-unit b {font-size:17px;color:var(--text)}
+html:root body.owner-workspace-editor .os-unit-details>summary,html:root body.owner-workspace-editor .os-optional-plan>summary {padding:14px 0;color:var(--violet-t);font-size:15px;line-height:1.6}
+html:root body.owner-workspace-editor .os-navigation {position:static;margin:20px 0 0;padding:16px 20px;border-radius:12px;box-shadow:none;gap:14px;background:var(--panel)}
+html:root body.owner-workspace-editor .os-navigation .btn {min-height:44px;font-size:14px;white-space:normal}
+html:root body.owner-workspace-editor .os-navigation #setupProgress {font-size:13px}
+html:root body.owner-workspace-editor .os-media-card {padding:22px;margin:22px 0 0;border:1px solid var(--owner-border);border-radius:12px;background:var(--panel)}
+html:root body.owner-workspace-editor .os-media-title {gap:18px;align-items:flex-start}
+html:root body.owner-workspace-editor .os-media-title h4 {font-size:18px!important;margin:0 0 8px}
+html:root body.owner-workspace-editor .os-media-title p {font-size:14px;line-height:1.65;max-width:65ch;color:var(--muted)}
+html:root body.owner-workspace-editor .os-cover-gallery {max-width:none;grid-template-columns:minmax(0,1fr);margin-block:20px}
+html:root body.owner-workspace-editor .os-cover-gallery .os-photo-open img {height:260px;width:100%;object-fit:cover}
+html:root body.owner-workspace-editor .os-photo-card {border-radius:12px;border-color:var(--owner-border);background:var(--panel)}
+html:root body.owner-workspace-editor .os-photo-card figcaption {padding:14px;font-size:14px}
+html:root body.owner-workspace-editor .os-file-picker {border:1px dashed var(--line-2);border-radius:12px;padding:24px;background:var(--fill);gap:8px}
+html:root body.owner-workspace-editor .os-file-picker strong {font-size:16px;color:var(--text)}
+html:root body.owner-workspace-editor .os-file-picker span {font-size:13px;color:var(--muted)}
+html:root body.owner-workspace-editor .oi-dialog {width:min(820px,calc(100vw - 32px));border-radius:16px}
+html:root body.owner-workspace-editor .oi-dialog .oi-field>label {display:block;font-size:14px;margin-bottom:8px;font-weight:500}
+html:root body.owner-workspace-editor .oi-dialog fieldset {background:var(--fill);border-radius:12px;border-color:var(--owner-border)}
+html:root body.owner-workspace-editor .oi-dialog legend {font-size:15px}
+html:root body.owner-workspace-editor .oi-dialog .oi-check input {accent-color:var(--owner-purple);width:18px;height:18px}
+html:root body.owner-workspace-editor .wd-select-options>button {font-size:15px;min-height:42px}
+html:root body.owner-workspace-editor .os-step :is(.btn-primary,.btn-secondary) {border-radius:9px;font-size:14px;min-height:44px}
+@media(max-width:900px){html:root body.owner-workspace-editor .os-batch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ html:root body.owner-workspace-editor .pg-head{padding:22px;min-height:120px}
+ html:root body.owner-workspace-editor .pg-title h1{font-size:25px!important}
+ html:root body.owner-workspace-editor .os-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;scroll-margin-block-start:76px}
+ html:root body.owner-workspace-editor .os-steps a{font-size:13px;padding:10px 8px;gap:7px}
+ .owner-step-icon{width:28px;height:28px}
+ html:root body.owner-workspace-editor .os-step{padding:18px}
+ html:root body.owner-workspace-editor .oi-section-head{flex-direction:column;align-items:stretch;gap:12px}
+ html:root body.owner-workspace-editor .os-summary{grid-template-columns:minmax(0,1fr);gap:10px}
+ html:root body.owner-workspace-editor .os-summary>div{padding:16px}
+ html:root body.owner-workspace-editor .os-current-counts{gap:8px}
+ html:root body.owner-workspace-editor .os-current-counts>div{padding:13px 10px}
+ html:root body.owner-workspace-editor .os-current-counts b{font-size:25px}
+ html:root body.owner-workspace-editor .os-current-counts span{font-size:12px;line-height:1.5;display:block}
+ html:root body.owner-workspace-editor .os-batch{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+ html:root body.owner-workspace-editor .os-batch label{min-height:0;margin-bottom:7px}
+ html:root body.owner-workspace-editor .os-batch-options,html:root body.owner-workspace-editor .os-batch>.oi-help{grid-column:1/-1}
+ html:root body.owner-workspace-editor .os-navigation{display:flex;flex-wrap:wrap;justify-content:space-between;padding:14px;gap:12px}
+ html:root body.owner-workspace-editor .os-navigation #setupProgress{order:-1;flex-basis:100%;text-align:center}
+ html:root body.owner-workspace-editor .os-navigation .btn{flex:1;font-size:13px;padding:10px}
+ html:root body.owner-workspace-editor .os-media-card{padding:16px}
+ html:root body.owner-workspace-editor .os-cover-gallery .os-photo-open img{height:190px}
+ html:root body.owner-workspace-editor .os-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:root body.owner-workspace-editor .os-unit-map{height:340px}
+ html:root body.owner-workspace-editor .oi-dialog :is(input,textarea,.wd-control-trigger){font-size:16px!important}
+}
+/* Motion is intentional and stops when the reader requests reduced motion. */
+@media(prefers-reduced-motion:no-preference){
+ html:root body.owner-spaces-library.owner-motion-cards .os-space-card{animation:owner-card-arrive .38s ease both!important;animation-delay:calc(var(--card-order,0)*45ms)!important;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease!important}
+ html:root body.owner-spaces-library.owner-motion-cards .os-space-card .os-card-cover{transition:transform .45s ease!important}
+ html:root body.owner-workspace-editor .os-step{animation:owner-panel-arrive .22s ease-out}
+ html:root body.owner-workspace-editor :is(.os-summary>div,.os-current-counts>div,.os-unit,.os-photo-card){transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+ html:root body.owner-workspace-editor .os-steps a{transition:background .18s ease,border-color .18s ease,color .18s ease}
+ html:root body.owner-spaces-library.owner-motion-cards .os-space-card:active{transform:scale(.992)!important}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:root body.owner-spaces-library.owner-motion-cards .os-space-card:hover{transform:translateY(-5px)!important;box-shadow:0 14px 30px rgb(55 30 95 / .13);border-color:color-mix(in srgb,var(--violet-t) 40%,var(--line))}
+ html:root body.owner-spaces-library.owner-motion-cards .os-space-card:hover .os-card-cover{transform:scale(1.045)}
+ html:root body.owner-workspace-editor :is(.os-summary>div,.os-current-counts>div,.os-unit,.os-photo-card):hover{transform:translateY(-3px);box-shadow:0 8px 18px #2416380b;border-color:var(--violet-t)}
+}
+@keyframes owner-card-arrive{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes owner-panel-arrive{from{opacity:.65;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){html:root body.owner-motion-cards :is(.os-space-card,.os-space-card *,.os-step,.os-summary>div,.os-current-counts>div,.os-unit,.os-photo-card,.os-steps a){animation:none!important;transition:none!important;translate:none!important;transform:none!important}}
+html:root body.owner-workspace-editor.owner-has-savebar #nxChatWidget {bottom:18px}
+/* Comfortable reading measure and compact workspace facts. */
+html:root body.owner-workspace-editor {--owner-content-width:1120px}
+html:root body.owner-workspace-editor .pg-head,html:root body.owner-workspace-editor .os-workspace {width:100%;max-width:var(--owner-content-width);margin-inline:auto;box-sizing:border-box}
+html:root body.owner-workspace-editor .os-step {padding:28px}
+html:root body.owner-workspace-editor .os-step h3 {font-size:24px!important}
+html:root body.owner-workspace-editor .oi-section-head {margin-bottom:22px}
+html:root body.owner-workspace-editor .oi-section-head p,html:root body.owner-workspace-editor .oi-help {font-size:16px;line-height:1.7}
+html:root body.owner-workspace-editor .oi-eyebrow {font-size:12px}
+html:root body.owner-workspace-editor .os-step :is(.btn-primary,.btn-secondary),html:root body.owner-workspace-editor .os-steps a {font-size:16px}
+html:root body.owner-workspace-editor .os-summary {overflow:visible}
+html:root body.owner-workspace-editor .os-summary dt {font-size:15px}
+html:root body.owner-workspace-editor .os-summary dd {font-size:19px}
+html:root body.owner-workspace-editor [data-step-panel="1"] .os-summary {gap:12px 16px;margin:0 0 24px;padding:0;background:transparent;border-radius:0}
+html:root body.owner-workspace-editor .os-summary>.owner-price-tile {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 22px;border:1px solid var(--owner-border);border-radius:12px;background:var(--fill);min-height:0;box-shadow:none}
+html:root body.owner-workspace-editor .owner-price-tile dt {color:var(--muted);font-weight:500;gap:10px}
+html:root body.owner-workspace-editor .owner-price-tile dt .i {width:20px;height:20px}
+html:root body.owner-workspace-editor .os-summary>.owner-price-tile dd {margin:0;font:600 28px/1.3 var(--f-body);letter-spacing:-.025em;color:var(--text)}
+html:root body.owner-workspace-editor .os-summary>.owner-setting-row {grid-column:1/-1;display:grid;grid-template-columns:minmax(190px,.7fr) minmax(0,1.3fr);align-items:center;gap:16px;border:0;border-bottom:1px solid var(--owner-border);border-radius:0;background:transparent;padding:16px 2px;box-shadow:none}
+html:root body.owner-workspace-editor .os-summary>.owner-setting-row dd {margin:0;font-size:17px;font-weight:500;line-height:1.55}
+html:root body.owner-workspace-editor .owner-listing-about {padding:0;margin:0 0 22px;max-width:78ch}
+html:root body.owner-workspace-editor .owner-listing-about h4 {font-size:17px!important;margin:0 0 12px}
+html:root body.owner-workspace-editor .owner-listing-about p {margin:8px 0;font-size:16px;line-height:1.75;color:var(--muted)}
+html:root body.owner-workspace-editor .owner-address {display:flex;align-items:center;gap:8px;color:var(--text)}
+.owner-listing-about .owner-address .i {height:18px;width:18px;flex:none;color:var(--violet-t)}
+html:root body.owner-workspace-editor .os-service-chips {border-top:1px solid var(--owner-border);padding-top:18px;margin:0;gap:10px}
+html:root body.owner-workspace-editor .os-service-chips span {font-size:14px;padding:9px 12px;background:var(--panel);color:var(--text);border-color:var(--owner-border)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:root body.owner-workspace-editor .os-summary>.owner-price-tile:hover {transform:translateY(-2px);box-shadow:0 6px 16px #2416380a;border-color:color-mix(in srgb,var(--violet-t) 30%,var(--line))}
+ html:root body.owner-workspace-editor .os-summary>.owner-setting-row:hover {transform:none;box-shadow:none;border-color:var(--owner-border);background:var(--fill)}
+}
+@media(max-width:650px){
+ html:root body.owner-workspace-editor .os-step{padding:20px 18px}
+ html:root body.owner-workspace-editor .os-step h3{font-size:22px!important}
+ html:root body.owner-workspace-editor .os-step :is(.btn-primary,.btn-secondary),html:root body.owner-workspace-editor .os-steps a{font-size:14px}
+ html:root body.owner-workspace-editor [data-step-panel="1"] .os-summary{grid-template-columns:minmax(0,1fr);gap:10px}
+ html:root body.owner-workspace-editor .os-summary>.owner-price-tile{padding:18px;gap:10px}
+ html:root body.owner-workspace-editor .os-summary>.owner-price-tile dd{font-size:26px}
+ html:root body.owner-workspace-editor .os-summary>.owner-setting-row{grid-template-columns:minmax(0,1fr);gap:9px;padding:15px 0}
+ html:root body.owner-workspace-editor .os-summary>.owner-setting-row dd{font-size:17px}
+}
+/* Studio composition: pricing, context and inventory are distinct surfaces. */
+html:root body.owner-workspace-editor .owner-details-studio,html:root body.owner-workspace-editor #spaceUnits {border:0;background:transparent;box-shadow:none;padding:0}
+html:root body.owner-workspace-editor .os-step>.oi-section-head {background:var(--panel);border:1px solid var(--owner-border);border-radius:14px;padding:22px 24px;margin-bottom:20px}
+html:root body.owner-workspace-editor .owner-studio-heading {position:relative;padding-inline-start:62px;min-height:50px}
+.owner-panel-symbol {width:44px;height:44px;display:grid;place-items:center;background:var(--violet-bg);border:1px solid color-mix(in srgb,var(--violet-t) 18%,transparent);color:var(--violet-t);border-radius:12px;flex:none}
+.owner-panel-symbol>.i {width:22px;height:22px}
+.owner-studio-heading>.owner-panel-symbol {position:absolute;inset-inline-start:0;top:4px}
+html:root body.owner-workspace-editor .owner-details-grid {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.owner-facts-column,.owner-context-column {min-width:0}
+.owner-context-column {display:grid;gap:20px}
+html:root body.owner-workspace-editor [data-step-panel="1"] .os-summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0}
+html:root body.owner-workspace-editor .os-summary>.owner-price-tile {padding:24px 20px;min-height:154px;border-radius:16px;border:1px solid var(--owner-border);background:var(--panel);gap:20px}
+html:root body.owner-workspace-editor .owner-price-tile dt {font-size:14px;align-items:start;line-height:1.5}
+html:root body.owner-workspace-editor .owner-price-tile dt .i {width:20px;height:20px;flex:none}
+html:root body.owner-workspace-editor .os-summary>.owner-price-tile dd {font-size:29px;line-height:1.2}
+html:root body.owner-workspace-editor .os-summary>.owner-price-tile:first-child {background:#6540ac;border-color:#6540ac;box-shadow:0 6px 14px #4f258b20}
+html:root body.owner-workspace-editor .owner-price-tile:first-child :is(dt,dd,svg) {color:white}
+html:root body.owner-workspace-editor .os-summary>.owner-setting-row {grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:10px;padding:19px 20px;border:1px solid var(--owner-border);border-radius:12px;background:var(--panel)}
+html:root body.owner-workspace-editor .owner-setting-row dt {font-size:14px}
+html:root body.owner-workspace-editor .os-summary>.owner-setting-row dd {font-size:17px;padding-inline-start:28px}
+html:root body.owner-workspace-editor .owner-listing-about {padding:24px;border:1px solid var(--owner-border);border-radius:16px;background:var(--panel);margin:0;max-width:none}
+html:root body.owner-workspace-editor .owner-listing-about h4,html:root body.owner-workspace-editor .owner-services-panel h4 {font-size:18px!important;margin:0 0 16px}
+html:root body.owner-workspace-editor .owner-listing-about p {font-size:15px;line-height:1.85;margin:10px 0 0}
+html:root body.owner-workspace-editor .owner-listing-about .owner-address {display:inline-flex;padding:6px 10px;border-radius:7px;background:var(--fill);color:var(--violet-t);font-size:14px;margin:0 0 4px}
+html:root body.owner-workspace-editor .owner-services-panel {padding:22px 24px;border:1px solid var(--owner-border);border-radius:16px;background:var(--panel)}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;padding:0;gap:10px}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips>span {display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:8px;row-gap:4px;padding:12px;border:1px solid var(--owner-border);border-radius:10px;background:var(--fill);min-width:0}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips .owner-service-symbol {grid-row:1/3;padding:0;border:0;border-radius:8px;display:grid;place-items:center;width:28px;height:28px;background:var(--violet-bg);color:var(--violet-t);align-self:center}
+.owner-service-symbol>.i {width:16px;height:16px}
+.owner-services-panel .os-service-chips strong {font:500 14px/1.4 var(--f-body);overflow-wrap:anywhere}
+.owner-services-panel .os-service-chips small {font:400 12px/1.4 var(--f-body);color:var(--muted)}
+html:root body.owner-workspace-editor .os-current-counts {gap:16px;margin:0 0 20px}
+html:root body.owner-workspace-editor .os-current-counts>div {position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:16px;row-gap:6px;align-items:center;padding:24px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--owner-border)}
+.owner-inventory-symbol {grid-row:1/3;width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:var(--violet-bg);color:var(--violet-t);border:1px solid color-mix(in srgb,var(--violet-t) 15%,transparent)}
+.owner-inventory-symbol>.i {width:25px;height:25px}
+html:root body.owner-workspace-editor .os-current-counts b {grid-column:2;font-size:34px;margin:0;color:var(--text)}
+html:root body.owner-workspace-editor .os-current-counts span:not(.owner-inventory-symbol) {grid-column:2;font-size:14px;line-height:1.5}
+html:root body.owner-workspace-editor .os-current-counts>div:first-child {border-color:#6540ac;background:#6540ac;color:#fff;box-shadow:0 6px 14px #4f258b20}
+html:root body.owner-workspace-editor .os-current-counts>div:first-child :is(b,span) {color:#fff}
+.owner-workspace-editor .os-current-counts>div:first-child .owner-inventory-symbol {background:#ffffff18;border-color:#ffffff30}
+html:root body.owner-workspace-editor .os-hall-card {border-style:dashed;background:var(--panel);padding:20px 24px;margin:0 0 20px}
+html:root body.owner-workspace-editor .os-hall-card .btn {background:var(--violet-bg);color:var(--violet-t);border-color:transparent}
+html:root body.owner-workspace-editor .os-batch {padding:24px;background:var(--panel);gap:20px;border-radius:16px;margin:0 0 28px;box-shadow:0 3px 12px #24163805}
+.owner-batch-heading {display:flex;align-items:center;gap:14px;grid-column:1/-1;border-bottom:1px solid var(--owner-border);padding-bottom:20px;margin-bottom:2px}
+html:root body.owner-workspace-editor .owner-batch-heading h4 {font-size:19px!important;margin:0 0 5px}
+html:root body.owner-workspace-editor .owner-batch-heading p {font-size:14px;color:var(--muted);margin:0}
+html:root body.owner-workspace-editor .os-batch label {min-height:40px;font-size:14px}
+html:root body.owner-workspace-editor .os-batch input,html:root body.owner-workspace-editor .os-batch .wd-control-trigger {background:var(--fill);font-size:16px;min-height:50px}
+html:root body.owner-workspace-editor .os-batch-options {border:1px solid var(--owner-border);padding:8px 14px;border-radius:9px;background:var(--fill)}
+html:root body.owner-workspace-editor .os-batch-options>summary {color:var(--violet-t);font-size:14px}
+html:root body.owner-workspace-editor .os-batch>.oi-help {font-size:14px}
+@media(max-width:950px){
+ html:root body.owner-workspace-editor .owner-details-grid{grid-template-columns:minmax(0,1fr)}
+ html:root body.owner-workspace-editor .owner-context-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ html:root body.owner-workspace-editor .os-current-counts>div{padding:18px;column-gap:12px}
+}
+@media(max-width:650px){
+ html:root body.owner-workspace-editor .os-step>.oi-section-head{padding:20px 18px}
+ html:root body.owner-workspace-editor .owner-studio-heading{padding-inline-start:52px}
+ .owner-studio-heading>.owner-panel-symbol{width:36px;height:36px;border-radius:10px}
+ html:root body.owner-workspace-editor .owner-studio-heading h3{font-size:21px!important}
+ html:root body.owner-workspace-editor .os-step>.oi-section-head p{font-size:14px}
+ html:root body.owner-workspace-editor .owner-details-grid{gap:16px}
+ html:root body.owner-workspace-editor [data-step-panel="1"] .os-summary{grid-template-columns:minmax(0,1fr)}
+ html:root body.owner-workspace-editor .os-summary>.owner-price-tile{min-height:0;padding:20px;gap:14px}
+ html:root body.owner-workspace-editor .os-summary>.owner-price-tile dd{font-size:29px}
+ html:root body.owner-workspace-editor .owner-context-column{grid-template-columns:minmax(0,1fr);gap:16px}
+ html:root body.owner-workspace-editor :is(.owner-listing-about,.owner-services-panel){padding:20px}
+ html:root body.owner-workspace-editor .os-current-counts{grid-template-columns:minmax(0,1fr);gap:10px}
+ html:root body.owner-workspace-editor .os-current-counts>div{padding:16px 18px;grid-template-columns:44px minmax(0,1fr) auto;gap:14px}
+ html:root body.owner-workspace-editor .os-current-counts .owner-inventory-symbol{grid-row:1;width:40px;height:40px}
+ html:root body.owner-workspace-editor .os-current-counts b{grid-column:3;grid-row:1;font-size:29px}
+ html:root body.owner-workspace-editor .os-current-counts span:not(.owner-inventory-symbol){grid-column:2;grid-row:1;font-size:15px}
+ html:root body.owner-workspace-editor .os-batch{padding:20px 18px;gap:16px}
+ html:root body.owner-workspace-editor .os-batch label{min-height:0}
+ .owner-batch-heading{align-items:flex-start}
+ html:root body.owner-workspace-editor .owner-batch-heading h4{font-size:18px!important}
+ html:root body.owner-workspace-editor .owner-batch-heading p{line-height:1.6;font-size:13px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:root body.owner-workspace-editor .owner-services-panel .os-service-chips>span{transition:transform .2s ease,border-color .2s ease}
+ html:root body.owner-workspace-editor .owner-services-panel .os-service-chips>span:hover{transform:translateY(-2px);border-color:var(--violet-t)}
+}
+/* Service categories have distinct, readable accents across both themes. */
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips>span {--service-tone:var(--violet-t);grid-template-columns:38px minmax(0,1fr);gap:5px 12px;padding:15px;border-color:color-mix(in srgb,var(--service-tone) 20%,var(--owner-border));background:color-mix(in srgb,var(--service-tone) 4%,var(--panel))}
+html:root body.owner-workspace-editor .os-service-chips>span[data-service-kind="coffee"] {--service-tone:#96601e}
+html:root body.owner-workspace-editor .os-service-chips>span[data-service-kind="projector"] {--service-tone:#4264b4}
+html:root body.owner-workspace-editor .os-service-chips>span[data-service-kind="snacks"] {--service-tone:#ae5229}
+html:root body.owner-workspace-editor .os-service-chips>span[data-service-kind="tea"] {--service-tone:#19765c}
+html:root:not([data-theme="light"]) body.owner-workspace-editor .os-service-chips>span[data-service-kind="coffee"] {--service-tone:#edbd72}
+html:root:not([data-theme="light"]) body.owner-workspace-editor .os-service-chips>span[data-service-kind="projector"] {--service-tone:#a8bcff}
+html:root:not([data-theme="light"]) body.owner-workspace-editor .os-service-chips>span[data-service-kind="snacks"] {--service-tone:#f5aa83}
+html:root:not([data-theme="light"]) body.owner-workspace-editor .os-service-chips>span[data-service-kind="tea"] {--service-tone:#80d5b7}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips .owner-service-symbol {width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--service-tone) 13%,var(--panel));color:var(--service-tone)}
+html:root body.owner-workspace-editor .owner-service-symbol>.i {width:21px;height:21px;display:block;fill:currentColor;stroke:none}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips strong {font-size:15px;align-self:end}
+html:root body.owner-workspace-editor .owner-services-panel .os-service-chips small {font-size:13px;color:var(--muted)}
+html:root body.owner-spaces-library .pg-head,html:root body.owner-workspace-editor .pg-head {max-width:none;width:100%;min-height:220px;padding:30px 34px;background-position:center 57%;background-size:cover;box-sizing:border-box}
+html:root body.owner-spaces-library .pg-title,html:root body.owner-workspace-editor .pg-title {max-width:48%;min-width:0}
+html:root body.owner-spaces-library .pg-title h1,html:root body.owner-workspace-editor .pg-title h1 {font-size:32px!important}
+html:root body.owner-spaces-library .pg-title p,html:root body.owner-workspace-editor .pg-title p {max-width:38ch;font-size:16px;line-height:1.6}
+@media(max-width:720px){
+ html:root body.owner-spaces-library .pg-head,html:root body.owner-workspace-editor .pg-head {min-height:205px;padding:24px 22px;background:linear-gradient(var(--owner-hero-veil),var(--owner-hero-veil)),url('/assets/about/empty-workspace.jpg') center / cover}
+ html:root body.owner-spaces-library .pg-title,html:root body.owner-workspace-editor .pg-title {max-width:100%}
+ html:root body.owner-spaces-library .pg-title h1,html:root body.owner-workspace-editor .pg-title h1 {font-size:27px!important}
+}

@@ -1926,3 +1926,106 @@ a.side-acct[aria-current="page"] {
     margin: 0;
   }
 }
+
+/* NEXUS Editorial: common presentation layer for all authenticated portals. */
+body[data-portal] {
+  --nx-ui-surface:var(--panel);
+  --nx-ui-ink:var(--text);
+  --nx-ui-line:var(--line);
+  --nx-ui-purple:var(--violet-t);
+  --nx-ui-tint:color-mix(in srgb,var(--violet) 10%,var(--panel));
+  --nx-ui-canvas:color-mix(in srgb,var(--violet) 3%,var(--bg));
+  --nx-ui-shadow:0 2px 12px rgb(24 19 54 / .045);
+  --nx-ui-radius:16px;
+}
+:root[data-theme="light"] body[data-portal] {--nx-ui-canvas:#f6f5fa;--nx-ui-line:#e8e4f0}
+body[data-portal] .portal-main {background:var(--nx-ui-canvas);min-width:0}
+body[data-portal] .portal-side .side {
+  background:color-mix(in srgb,var(--violet) 9%,var(--panel));
+  border-inline-end:1px solid var(--nx-ui-line);
+  backdrop-filter:none;
+}
+body[data-portal] .portal-side .side-link {border-radius:10px;min-height:42px}
+body[data-portal] .portal-side .side-link:is(:hover,[aria-current="page"]) {background:var(--nx-ui-tint);color:var(--nx-ui-purple)}
+body[data-portal] .portal-side .side-link[aria-current="page"] {font-weight:700;border-color:color-mix(in srgb,var(--violet) 25%,var(--nx-ui-line));box-shadow:none}
+body[data-portal] .portal-side .side-group-t {letter-spacing:.09em}
+html[dir="rtl"] body[data-portal] .portal-side .side-group-t {letter-spacing:normal}
+body[data-portal] .portal-side .topbar {background:var(--nx-ui-surface);border-color:var(--nx-ui-line);box-shadow:none}
+body[data-portal] .pg-head {align-items:center;gap:16px}
+body[data-portal] .pg-title h1 {font-size:clamp(1.42rem,2.5vw,2rem);line-height:1.2;text-wrap:balance}
+body[data-portal] .pg-title p {max-width:64ch}
+body[data-portal] .pg-actions {display:flex;flex-wrap:wrap;gap:8px}
+body[data-portal] .pg-main :is(.panel,.stat,.ob-panel,.ob-card,.oi-panel,.ef-panel,.settings-card,.profile-section,.ew-record,.report-panel,.report-card) {
+  border-color:var(--nx-ui-line);border-radius:var(--nx-ui-radius);box-shadow:var(--nx-ui-shadow);
+}
+body[data-portal] .pg-main :is(.stat strong,.ob-stats strong,td) {font-variant-numeric:tabular-nums}
+body[data-portal] .pg-main :is(.btn,.icon-btn) {border-radius:10px}
+body[data-portal] .pg-main .btn-primary {
+  background:var(--nx-ui-action,#6846ed);color:#fff;border-color:transparent;box-shadow:none;
+}
+body[data-portal] .pg-main .btn-primary:hover:not(:disabled) {background:#5536d0;box-shadow:none}
+body[data-portal] .pg-main :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea) {
+  border-radius:10px;border-color:var(--nx-ui-line);
+}
+body[data-portal] .pg-main :is(a,button,input,select,textarea,summary):focus-visible {outline:2px solid var(--nx-ui-purple);outline-offset:3px}
+body[data-portal] .pg-main table {border-spacing:0}
+body[data-portal] .pg-main thead th {background:var(--nx-ui-tint);font-weight:700;text-align:start;white-space:normal}
+body[data-portal] .pg-main :is(thead th,tbody td,tbody th) {border-color:var(--nx-ui-line)}
+body[data-portal] .pg-main tbody tr:hover td {background-color:color-mix(in srgb,var(--nx-ui-tint) 50%,transparent)}
+body[data-portal] dialog:modal {border-radius:20px;border:1px solid var(--nx-ui-line);box-shadow:0 15px 60px rgb(14 9 37 / .25);max-inline-size:calc(100% - 24px)}
+body[data-portal] dialog::backdrop {background:rgb(17 13 34 / .53)}
+body[data-portal] :is(.toast,.od-notice,.ob-notice,.wx-notice) {border-radius:12px;box-shadow:var(--nx-ui-shadow)}
+@media (max-width:680px) {
+  body[data-portal] .pg-head {align-items:flex-start;row-gap:10px}
+  body[data-portal] .pg-actions {max-width:100%}
+  body[data-portal] .pg-main :is(.btn,.side-link) {min-height:42px}
+  body[data-portal] .pg-main :is(.ob-panel,.oi-panel,.ef-panel) {min-inline-size:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-portal] :is(.side-link,.pg-main .btn,.portal-nav-search) {transition:none}
+}
+
+/* Shared Inbox: a restrained mailbox split; keep the existing mobile thread navigation. */
+body[data-portal] .mm-workspace {
+  border-radius:var(--nx-ui-radius);border-color:var(--nx-ui-line);box-shadow:var(--nx-ui-shadow);
+}
+body[data-portal] .mm-sidebar {background:var(--nx-ui-canvas);border-color:var(--nx-ui-line)}
+body[data-portal] .mm-search {border-radius:10px;border-color:var(--nx-ui-line)}
+body[data-portal] .mm-filters a[aria-current="page"],
+body[data-portal] .mm-thread[aria-current="page"] {background:var(--nx-ui-tint);color:var(--nx-ui-ink)}
+body[data-portal] .mm-thread[aria-current="page"] {border-color:color-mix(in srgb,var(--violet) 25%,var(--nx-ui-line))}
+body[data-portal] .mm-thread {border-radius:11px}
+body[data-portal] .mm-avatar {background:var(--nx-ui-tint);color:var(--nx-ui-purple);border-radius:12px}
+body[data-portal] :is(.mm-empty-pane,.mm-message-scroll) {background:var(--nx-ui-surface)}
+body[data-portal] .mm-conversation-context {border-color:var(--nx-ui-line)}
+body[data-portal] .mm-message {background:var(--nx-ui-canvas);border-color:var(--nx-ui-line)}
+body[data-portal] .mm-message.mm-mine {background:var(--nx-ui-tint);border-color:color-mix(in srgb,var(--violet) 25%,var(--nx-ui-line))}
+body[data-portal] .mm-composer {background:var(--nx-ui-surface);border-color:var(--nx-ui-line)}
+body[data-portal] .mm-search input:focus-visible {outline:none}
+
+/* Overview variants: role-specific content, shared hierarchy and quiet color. */
+body[data-portal] .pg-main :is(.ad-panel,.cd-panel,.md-panel,.md-stat) {
+  border-color:var(--nx-ui-line);border-radius:var(--nx-ui-radius);box-shadow:var(--nx-ui-shadow);
+}
+body[data-portal] .pg-main :is(.ad-hero,.cd-hero,.md-welcome,.ed-editorial-overview) {
+  position:relative;isolation:isolate;min-inline-size:0;
+  border:1px solid var(--nx-ui-line);border-radius:20px;background:var(--nx-ui-tint);
+  padding:clamp(16px,2.7vw,30px);box-shadow:none;
+}
+body[data-portal] .pg-main :is(.ad-hero,.cd-hero,.md-welcome,.ed-editorial-overview) h2 {
+  color:var(--nx-ui-ink);font-size:clamp(1.35rem,2.5vw,2.05rem);line-height:1.27;
+}
+body[data-portal] .pg-main :is(.ad-hero,.cd-hero,.md-welcome,.ed-editorial-overview) p {color:var(--muted);max-inline-size:60ch}
+body[data-portal] .pg-main :is(.ad-hero,.cd-hero,.md-welcome)::before,
+body[data-portal] .pg-main :is(.ad-hero,.cd-hero,.md-welcome)::after {display:none}
+body[data-portal] .pg-main :is(.ad-stats,.cd-stats,.md-stats) {gap:clamp(10px,1.5vw,18px)}
+body[data-portal] .pg-main :is(.ad-stats .ad-panel,.cd-stats .cd-panel,.md-stat) {min-inline-size:0;background:var(--nx-ui-surface)}
+body[data-portal] .pg-main :is(.ad-stats,.cd-stats,.md-stats) strong {font-variant-numeric:tabular-nums;line-height:1.16}
+body[data-portal] .pg-main .ed-editorial-overview {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block-end:18px}
+body[data-portal] .pg-main .ed-editorial-overview :is(h2,p) {margin:0}
+body[data-portal] .pg-main .ed-editorial-overview p {margin-block-start:6px}
+body[data-portal] .pg-main .ed-editorial-overview .btn {flex:none}
+@media(max-width:620px){
+  body[data-portal] .pg-main .ed-editorial-overview {align-items:start;flex-direction:column}
+  body[data-portal] .pg-main :is(.md-welcome,.cd-hero,.ad-hero) {align-items:start}
+}

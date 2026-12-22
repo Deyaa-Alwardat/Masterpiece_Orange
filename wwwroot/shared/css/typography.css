@@ -13,46 +13,20 @@
 @font-face { font-family: "Unbounded"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../assets/fonts/Unbounded-Bold.ttf") format("truetype"); }
 
 :root {
-  --f-body: "Libre Baskerville", "Noto Naskh Arabic", Georgia, serif;
-  --f-head: var(--f-body);
-  --f-logo: "Unbounded", "IBM Plex Sans", sans-serif;
-
-  /* rem respects the reader's browser font-size preference. */
-  --text-xs: .875rem; /* 14px: captions, badges and helper text */
-  --text-sm: 1rem; /* 16px: labels, navigation and buttons */
-  --text-base: 1.125rem; /* 18px: body copy and primary reading */
-  --text-lg: 1.25rem; /* 20px: prominent text */
-  --text-xl: 1.5rem; /* 24px: card headings */
-  --fs-xs: var(--text-xs);
-  --fs-sm: var(--text-sm);
-  --fs-md: var(--text-base);
-  --fs-lg: var(--text-lg);
-  --fs-h3: clamp(1.375rem, 1.8vw, 1.5rem);
-  --fs-h2: clamp(1.75rem, 3vw, 2.25rem);
-  --fs-h1: clamp(2rem, 4vw, 2.75rem);
+  --f-body:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-head:var(--f-body);--f-display:var(--f-body);
+  --f-logo:"Unbounded","IBM Plex Sans",sans-serif;
+  --text-xs:.8125rem;--text-sm:.875rem;--text-base:1rem;
+  --text-lg:1.25rem;--text-xl:1.5rem;
+  --fs-xs:var(--text-xs);--fs-sm:var(--text-sm);--fs-md:var(--text-base);--fs-lg:var(--text-lg);
+  --fs-h3:clamp(1.375rem,1.8vw,1.5rem);--fs-h2:clamp(1.75rem,3vw,2.25rem);--fs-h1:clamp(2rem,4vw,2.75rem);
 }
-html[lang="ar"], html[dir="rtl"] {
-  --f-body: "Noto Naskh Arabic", "Libre Baskerville", Georgia, serif;
-  --f-head: var(--f-body);
-}
-body { font-family: var(--f-body); font-size: var(--text-base); line-height: 1.65; }
-button, input, select, textarea { font-family: var(--f-body); }
-h1, h2, h3, h4, h5, h6 { font-family: var(--f-head); }
-small { font-size: var(--text-xs); }
-
-/* One reading family across headings, cards, navigation and form controls. */
-@font-face { font-family:"Libre Baskerville";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../assets/fonts/LibreBaskerville-Variable.ttf") format("truetype"); }
-@font-face { font-family:"Noto Naskh Arabic";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../assets/fonts/NotoNaskhArabic-Variable.ttf") format("truetype"); }
-:root { --f-display:var(--f-body); }
-body,button,input,select,textarea,nav,.btn,.button { font-family:var(--f-body); }
-h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h { font-family:var(--f-head)!important;font-synthesis:none;letter-spacing:-.035em; }
-h1,h2,.h1,.h2,.sh-h { font-weight:400!important;line-height:1.2; }
-h3,h4,h5,h6,.h3 { font-weight:500!important;line-height:1.45; }
-html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h) { letter-spacing:0;line-height:1.55; }
-
-/* Brand typography across public pages and all account portals. */
-@font-face { font-family:"Unbounded";font-style:normal;font-weight:200 900;font-display:swap;src:url("../../assets/fonts/Unbounded-Variable.ttf") format("truetype"); }
-:root { --f-body:"Unbounded","IBM Plex Sans Arabic",sans-serif;--f-head:var(--f-body);--f-display:var(--f-body);--text-base:1rem;--text-sm:.875rem;--text-xs:.8125rem; }
-html[lang="ar"],html[dir="rtl"] { --f-body:"IBM Plex Sans Arabic","Unbounded",sans-serif;--f-head:var(--f-body);--f-display:var(--f-body); }
-h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h { font-family:var(--f-head)!important;letter-spacing:-.025em; }
-body,input,button,select,textarea { font-family:var(--f-body); }
+html[lang="ar"],html[dir="rtl"] {--f-body:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;--f-head:var(--f-body);--f-display:var(--f-body)}
+body {font-family:var(--f-body);font-size:var(--text-base);line-height:1.65}
+button,input,select,textarea,nav,.btn,.button {font-family:var(--f-body)}
+h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h {font-family:var(--f-head)!important;font-synthesis:none;font-weight:600!important;letter-spacing:-.025em;line-height:1.3}
+html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h) {letter-spacing:0;line-height:1.5}
+small {font-size:var(--text-xs)}
+/* Links use colour, surface and focus outlines rather than text underlines. */
+html body a:any-link,html body a:any-link:is(:hover,:focus,:active) {text-decoration:none!important}
+html body a:focus-visible {outline:2px solid var(--violet-t,var(--violet));outline-offset:3px}

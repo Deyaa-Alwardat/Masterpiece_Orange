@@ -25,6 +25,11 @@
  @if (Model.Status != "approved") {
   <div class="banner ed-notice" role="status"><svg class="i"><use href="#i-clock" /></svg><div><strong>@(Model.Status == "pending" ? "Profile under review." : "Profile not approved.")</strong><p>@(Model.Status == "pending" ? "An admin is checking your profile. You will appear in the expert directory once approved." : "Your expert profile is not currently available for new sessions. Contact support for help.")</p></div></div>
  }
+
+<section class="ed-editorial-overview" aria-labelledby="expertOverviewTitle">
+    <div><h2 id="expertOverviewTitle">Overview</h2><p>Review requests, upcoming sessions and earnings.</p></div>
+    <a href="/Experts/Calendar" class="btn btn-secondary"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Calendar</span></a>
+</section>
  <div class="g4">
   <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-inbox" /></svg><span>New requests</span></span><strong>@Model.RequestsCount</strong><small>Waiting for your answer</small></section>
   <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Upcoming sessions</span></span><strong>@Model.UpcomingCount</strong><small>Confirmed and paid</small></section>

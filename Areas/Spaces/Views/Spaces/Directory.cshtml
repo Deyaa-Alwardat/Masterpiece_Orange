@@ -33,6 +33,15 @@
     <div class="wd-search-field"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><div><label for="visitDate">Visit date</label><input id="visitDate" type="date" name="date" required value="@f.Date?.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" max="@today.AddDays(Model.Window).ToString("yyyy-MM-dd")" /></div></div>
     <button class="btn btn-primary" type="submit"><span>Find spaces</span><svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></button>
 </form>
+
+<nav class="wrap wd-collection" aria-label="Workspace type">
+    @foreach (var kind in new[] { (Key:"desk", Label:"Desk", Icon:"#i-building"), (Key:"private", Label:"Private room", Icon:"#i-building"), (Key:"team", Label:"Team room", Icon:"#i-users") })
+    {
+        <a href="@Link("type", f.Type == kind.Key ? "" : kind.Key)" aria-current="@(f.Type == kind.Key ? "true" : null)">
+            <svg class="i" aria-hidden="true"><use href="@kind.Icon" /></svg><span>@kind.Label</span>
+        </a>
+    }
+</nav>
 <div class="wrap wd-layout" id="workspace-results">
     <aside class="wd-sidebar" aria-labelledby="directoryFiltersTitle">
         <details class="wd-filter-panel" id="workspaceFilterPanel" open>
