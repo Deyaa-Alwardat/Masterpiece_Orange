@@ -6,7 +6,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 public sealed class StartTestPayment
 {
     public Guid RequestId { get; set; } = Guid.NewGuid();
-    [Required, RegularExpression("^(card|orange_money|cliq)$")]
+    [Required, RegularExpression("^(card|cliq|paypal)$")]
     public string Provider { get; set; } = "card";
     [Range(typeof(decimal), "1", "2000")]
     public decimal Amount { get; set; } = 25m;
@@ -40,9 +40,15 @@ public sealed record DemoVerificationView(Guid Nonce, string MaskedAccount, Date
 
 public sealed class MemberWalletPage : MemberBookingsPage
 {
-    public MemberWalletPage() { Title = "Wallet & payments"; Subtitle = "Your balance, payment history and test checkout."; }
+    public MemberWalletPage() { Title = "Wallet & payments"; Subtitle = "Your balance and payment history."; }
     public decimal Balance { get; set; }
     public bool SimulationEnabled { get; set; }
+    public bool PayPalEnabled { get; set; }
+    public bool PayPalReady { get; set; }
+    public bool PayPalSandbox { get; set; }
+    public string PayPalClientId { get; set; } = "";
+    public PayPalPayment? PayPal { get; set; }
+    public List<PayPalPayment> PayPalHistory { get; set; } = [];
     public int Page { get; set; } = 1;
     public bool HasNext { get; set; }
     public List<WalletTransaction> Transactions { get; set; } = [];
@@ -50,7 +56,7 @@ public sealed class MemberWalletPage : MemberBookingsPage
     public StartTestPayment Form { get; set; } = new();
     public SimulatedPayment? Payment { get; set; }
     public DemoVerificationView? Verification { get; set; }
-    public string Purpose { get; set; } = "Add test funds to your wallet";
+    public string Purpose { get; set; } = "Add funds to your wallet";
     public static string ProviderName(string provider) => provider switch
     { "card" => "Visa / Mastercard", "orange_money" => "Orange Money", "cliq" => "CliQ · JoPACC", _ => "Unavailable" };
 }

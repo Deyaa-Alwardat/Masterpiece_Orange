@@ -262,3 +262,24 @@
     align-items: flex-start;
   }
 }
+
+.foot .brand .wordmark { color:var(--text);font-family:var(--f-logo); }
+
+/* Restore the large NEXUS wordmark and the original three-column footer. */
+.foot .foot-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.65fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);padding-block:3rem 2.5rem; }
+.foot .brand .wordmark { color:var(--text); }
+.foot-contact-link { display:inline-flex;align-items:center;gap:.65rem;padding:.8rem 1rem;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--violet-t);font-size:var(--text-sm);font-weight:500;text-decoration:none; }
+.foot-contact-link .i { width:17px;height:17px; }
+.foot-help-link { display:block;margin-top:1rem;color:var(--muted);font-size:var(--text-xs);line-height:1.8; }
+.foot .foot-news p { max-width:34ch;line-height:1.9;margin-bottom:1.1rem; }
+.foot .foot-bottom { gap:1.2rem;flex-wrap:wrap;padding-block:1.5rem; }
+.foot .foot-mark { display:block;font-size:clamp(4rem,18vw,16rem);line-height:1;letter-spacing:0;text-align:center;padding-inline:1rem;margin:0;direction:ltr;-webkit-text-stroke:1px color-mix(in srgb,var(--muted) 30%,transparent); }
+.foot.compact .foot-mark { display:none; }
+.foot a:focus-visible,.foot button:focus-visible { outline:2px solid var(--violet-t);outline-offset:4px; }
+@media(max-width:800px){.foot .foot-grid{grid-template-columns:1fr 1fr;gap:1.8rem;}.foot .foot-brand{grid-column:1/-1;}}
+@media(max-width:520px){.foot .foot-grid{grid-template-columns:1fr;gap:1.8rem;padding-block:2rem;}.foot .foot-brand,.foot .foot-news{grid-column:auto;}.foot .foot-bottom{align-items:flex-start;}.foot .foot-mark{font-size:17.5vw;}}
+
+/* Use the same dark-stroke logo in the header and footer. */
+.brand svg { background:#fff;border-radius:9px; }
+.foot-email-address { display:inline-block;margin-top:.9rem;color:var(--muted);font-size:var(--text-xs);direction:ltr;text-decoration:none; }
+.foot-email-address:hover { color:var(--violet-t);text-decoration:underline; }

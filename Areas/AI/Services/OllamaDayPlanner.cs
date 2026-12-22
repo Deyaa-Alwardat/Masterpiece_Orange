@@ -30,7 +30,7 @@ public sealed class OllamaDayPlanner(HttpClient client, IConfiguration configura
         catch (Exception e) when (e is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or OperationCanceledException) { return false; }
     }
 
-    public async Task<DayPlanCriteria> UnderstandAsync(string prompt, CancellationToken ct)
+    public async Task<DayPlanCriteria> UnderstandAsync(string prompt, CancellationToken ct, bool forChat = false)
     {
         if (!Enabled) throw new PlannerAiException("Local AI is disabled. You can still plan using the fields below.");
         if (string.IsNullOrWhiteSpace(prompt) || prompt.Trim().Length is < 5 or > 1200)
@@ -53,6 +53,7 @@ public sealed class OllamaDayPlanner(HttpClient client, IConfiguration configura
                 expertTopic should be short English search keywords translated from the stated expertise (e.g. SQL databases, software, UX design).
                 Use daily unless hours are requested. Times must be HH:mm in 24-hour Jordan time, or null.
                 Example: "4 people tomorrow in Irbid, a quiet meeting room, 60 JOD total, and a SQL expert" means people=4,city=Irbid,maxBudget=60,zone=quiet,unitType=team,needExpert=true,expertTopic=SQL.
+                For chat, the input may contain multiple chronological user replies. Combine their facts and let the latest explicit correction override older details. A standalone SQL, UX, or .NET reply after an expert request supplies the specialty. A bare date or group size in a later reply completes that field. Never invent a date, city, headcount, specialty, price, or missing end time. If the user only gives a start time, set hourly and leave the end null. "Meeting room" and "غرفة اجتماع" mean team. "Private room" is private. The price budget is optional.
                 Return only these JSON fields: people,city,maxBudget,date,zone,unitType,durationType,startTime,endTime,adjacent,needExpert,expertTopic.
                 """;
             using var response = await client.PostAsJsonAsync("api/chat", new
@@ -65,7 +66,7 @@ public sealed class OllamaDayPlanner(HttpClient client, IConfiguration configura
             if (response.Content.Headers.ContentLength > 1_000_000) throw new PlannerAiException("The local model returned an invalid response. Use the planning fields.");
             using var envelope = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(timeout.Token), cancellationToken: timeout.Token);
             var content = envelope.RootElement.GetProperty("message").GetProperty("content").GetString();
-            return Parse(content ?? "", prompt);
+            return Parse(content ?? "", prompt, forChat);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         { throw new PlannerAiException("Local AI took too long. Your request is preserved; try again or use the planning fields."); }
@@ -76,7 +77,7 @@ public sealed class OllamaDayPlanner(HttpClient client, IConfiguration configura
         finally { Inference.Release(); }
     }
 
-    public static DayPlanCriteria Parse(string content, string prompt)
+    public static DayPlanCriteria Parse(string content, string prompt, bool forChat = false)
     {
         using var json = JsonDocument.Parse(content);
         var root = json.RootElement;
@@ -91,15 +92,15 @@ public sealed class OllamaDayPlanner(HttpClient client, IConfiguration configura
         var date = Text("date"); var start = Text("startTime"); var end = Text("endTime");
         var form = new DayPlanCriteria
         {
-            Prompt = prompt.Trim(), People = root.TryGetProperty("people", out var people) && people.ValueKind == JsonValueKind.Number ? people.GetInt32() : 1,
+            Prompt = prompt.Trim(), People = root.TryGetProperty("people", out var people) && people.ValueKind == JsonValueKind.Number ? people.GetInt32() : forChat ? 0 : 1,
             City = JordanGovernorates.Find(Text("city"))?.Name ?? Text("city"), MaxBudget = root.TryGetProperty("maxBudget", out var budget) && budget.ValueKind == JsonValueKind.Number ? budget.GetDecimal() : null,
-            Date = date is null ? WorkspaceFilters.DefaultDate : DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Date = date is null ? (forChat ? default : WorkspaceFilters.DefaultDate) : DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture),
             Zone = Text("zone") ?? "any", UnitType = Text("unitType") ?? "any", DurationType = Text("durationType") ?? "daily",
             StartTime = start is null ? null : TimeOnly.ParseExact(start, "HH:mm", CultureInfo.InvariantCulture),
             EndTime = end is null ? null : TimeOnly.ParseExact(end, "HH:mm", CultureInfo.InvariantCulture),
             Adjacent = Flag("adjacent"), NeedExpert = Flag("needExpert"), ExpertTopic = Text("expertTopic")
         };
-        Validator.ValidateObject(form, new ValidationContext(form), true);
+        if (!forChat) Validator.ValidateObject(form, new ValidationContext(form), true);
         return form;
     }
 

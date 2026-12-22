@@ -1,0 +1,17 @@
+@using System.Security.Claims
+@using System.Text.Json
+@using NEXUS_Masterpiece_Orange.Areas.Companies.ViewModels
+@model CompanyVenueQuotePage
+@{
+ Layout=null;
+ var role=Model.Owner?"owner":"company";
+ var screen=role+"-venue-quotes";
+ var user=new{id=User.FindFirstValue(ClaimTypes.NameIdentifier),role,name=User.Identity?.Name??"",email="",avatar=(string?)null};
+}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="robots" content="noindex"><meta name="referrer" content="same-origin"><title>Event requests | NEXUS</title><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1"><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1"><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1"><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3"><link rel="stylesheet" href="~/css/company-venue-quotes.css" asp-append-version="true"></head>
+<body data-root="/" data-page="@screen" data-portal="@role" data-server-page="@screen">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script>
+<div id="nx-portal"></div><div id="venueQuotesContent">@RenderBody()</div>
+<script src="/shared/js/paths.js?v=20261222-venue-quotes"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261222-company-ai"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261222-venue-quotes"></script>
+<script src="/js/company-venue-quotes.js?v=20261222-edit-rtl"></script></body></html>

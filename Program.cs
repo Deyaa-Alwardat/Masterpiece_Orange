@@ -23,6 +23,9 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
 var developmentData = DevelopmentDatabase.Configure(builder);
+builder.Configuration["ConnectionStrings:NexusDatabase"] = LocalSqlConnection.PreferSharedMemory(
+    builder.Configuration.GetConnectionString("NexusDatabase"), builder.Environment.IsDevelopment(), OperatingSystem.IsWindows());
+var authenticationDatabaseUnavailable = new object();
 if (builder.Configuration["TestData:Action"] is not null)
 {
     if (!developmentData) throw new InvalidOperationException("Data preparation requires TestData:Enabled=true in Development.");
@@ -34,9 +37,11 @@ if (developmentData) await DevelopmentDatabase.EnsureReadyAsync(builder.Configur
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<RegistrationCodes>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyDashboardService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyProfileService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyBookingService>();
+builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyVenueQuoteService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyBookingsService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyMeetingsPageService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Companies.Services.CompanyReportsService>();
@@ -50,11 +55,13 @@ builder.Services.AddScoped<ISpaceRepository, SpaceRepository>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 builder.Services.AddScoped<UserSettingsService>();
 builder.Services.AddScoped<MemberBookingsService>();
+builder.Services.AddScoped<MemberReportsService>();
 builder.Services.AddScoped<DayPlanService>();
 builder.Services.AddScoped<SessionAssistantService>();
 builder.Services.AddScoped<AssistantHandoff>();
 builder.Services.AddScoped<AssistantConversation>();
 builder.Services.AddScoped<PlatformAssistantService>();
+builder.Services.AddScoped<GuestAssistantService>();
 builder.Services.AddHttpClient<OllamaPlatformAssistant>(client =>
 {
     client.BaseAddress = new Uri("http://127.0.0.1:11434/");
@@ -77,7 +84,9 @@ builder.Services.AddHttpClient<OllamaDayPlanner>(client =>
     client.Timeout = TimeSpan.FromSeconds(50);
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Experts.Services.ExpertDashboardService>();
+builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Experts.Services.ExpertReportService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Owners.Services.OwnerDashboardService>();
+builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Owners.Services.OwnerReportService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Owners.Services.OwnerInventoryService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Owners.Services.OwnerFloorPlanService>();
 builder.Services.AddScoped<NEXUS_Masterpiece_Orange.Areas.Owners.Services.OwnerBookingsService>();
@@ -98,10 +107,15 @@ builder.Services.AddScoped<BrowserPushService>();
 builder.Services.AddScoped<IBrowserPushSender, BrowserPushSender>();
 builder.Services.AddHttpClient("browser-push", client => client.Timeout = TimeSpan.FromSeconds(10))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddHostedService<BrowserPushWorker>();
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<BrowserPushWorker>();
 builder.Services.AddScoped<IBookingWorkflowService, BookingWorkflowService>();
 builder.Services.AddScoped<WalletTopUpService>();
 builder.Services.AddScoped<SimulatedPaymentService>();
+builder.Services.AddSingleton<PayPalOptions>();
+builder.Services.AddHttpClient<PayPalGateway>(client => client.Timeout = TimeSpan.FromSeconds(30)).RedactLoggedHeaders(["Authorization"]);
+builder.Services.AddScoped<PayPalPaymentService>();
+builder.Services.AddScoped<CompanyPayPalSandboxService>();
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<PayPalReconciliationWorker>();
 builder.Services.AddScoped<PaymentVerificationService>();
 builder.Services.AddScoped<CompanyInvoiceService>();
 builder.Services.AddScoped<MessagingService>();
@@ -116,9 +130,9 @@ builder.Services.AddScoped<AdminSettingsService>();
 builder.Services.AddScoped<CompanyManagementService>();
 builder.Services.AddScoped<PayoutService>();
 builder.Services.AddScoped<LoyaltyService>();
-builder.Services.AddHostedService<CompletedBookingsWorker>();
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<CompletedBookingsWorker>();
 builder.Services.AddScoped<BookingReviewExpiryService>();
-builder.Services.AddHostedService<BookingReviewDeadlineWorker>();
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<BookingReviewDeadlineWorker>();
 builder.Services.AddScoped<IAiMatchingService, AiMatchingService>();
 builder.Services.AddScoped<ExpertDirectoryService>();
 builder.Services.AddScoped<BootstrapAdminSeeder>();
@@ -137,7 +151,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.LoginPath = "/Users/Account/Login";
         options.AccessDeniedPath = "/Users/Account/Denied";
-        options.Cookie.Name = developmentData ? "Nexus.DevelopmentData.Auth" : "Nexus.Auth";
+        options.Cookie.Name = builder.Environment.IsDevelopment() && builder.Configuration.GetValue("CompanyCycle:Enabled", false) ? "Nexus.CompanyCycle.Auth" : developmentData ? "Nexus.DevelopmentData.Auth" : "Nexus.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Lax;
@@ -167,13 +181,27 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             }
 
             var db = context.HttpContext.RequestServices.GetRequiredService<NexusDbContext>();
-            var current = await db.Users.AsNoTracking()
-                .Where(user => user.Id == userId)
-                .Select(user => new { user.Status, user.Role, user.SecurityStamp })
-                .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
+            (string Status, string Role, string? SecurityStamp)? current;
+            try
+            {
+                var user = await db.Users.AsNoTracking().Where(u => u.Id == userId)
+                    .Select(u => new { u.Status, u.Role, u.SecurityStamp })
+                    .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
+                current = user is null ? null : (user.Status, user.Role, user.SecurityStamp);
+            }
+            catch (Exception ex) when (ex.GetBaseException() is Microsoft.Data.SqlClient.SqlException)
+            {
+                // Fail closed without deleting a still-valid cookie on a transient database outage.
+                var sql = (Microsoft.Data.SqlClient.SqlException)ex.GetBaseException();
+                context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Nexus.Session")
+                    .LogWarning("Could not revalidate a session in SQL Server. SQL error {SqlError}.", sql.Number);
+                context.HttpContext.Items[authenticationDatabaseUnavailable] = true;
+                context.RejectPrincipal();
+                return;
+            }
             var oldRole = context.Principal!.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
             var oldStamp = context.Principal.FindFirst("nexus_security_stamp")?.Value;
-            if (current is null || current.Status != "active" || current.Role != oldRole || current.SecurityStamp != oldStamp)
+            if (current is null || current.Value.Status != "active" || current.Value.Role != oldRole || current.Value.SecurityStamp != oldStamp)
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -186,6 +214,9 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("platform-assistant-ai", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("guest-assistant-public", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("assistant-context", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -238,6 +269,9 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("owner-booking-actions", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.AddPolicy("expert-report-export", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 4, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     options.AddPolicy("owner-booking-export", context => RateLimitPartition.GetFixedWindowLimiter(
         context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 4, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
@@ -559,6 +593,32 @@ app.Use(async (context, next) =>
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (!context.Items.ContainsKey(authenticationDatabaseUnavailable))
+    {
+        await next();
+        return;
+    }
+    context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+    context.Response.Headers["Retry-After"] = "5";
+    context.Response.Headers["Cache-Control"] = "no-store";
+    if (HttpMethods.IsHead(context.Request.Method)) return;
+    var html = context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
+    if (!html)
+    {
+        await context.Response.WriteAsJsonAsync(new { error = "NEXUS could not verify your session because its database is temporarily unavailable. Try again shortly." }, context.RequestAborted);
+        return;
+    }
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.WriteAsync("""
+        <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>NEXUS temporarily unavailable</title><main style="max-width:42rem;margin:12vh auto;padding:1rem;font-family:system-ui,sans-serif">
+        <h1>NEXUS temporarily unavailable</h1><p>We couldn't verify your session because the database connection is temporarily unavailable.
+        Refresh this page in a moment. You don't need to sign in again.</p>
+        <p lang="ar" dir="rtl">الاتصال بقاعدة البيانات منقطع مؤقتًا. حدّث الصفحة بعد شوي. ما في داعي تسجّل دخول من جديد.</p></main></html>
+        """, context.RequestAborted);
+});
 app.UseRateLimiter(); // Account-specific settings limits need the authenticated user id.
 app.UseAuthorization();
 app.MapControllers();

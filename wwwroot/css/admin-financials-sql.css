@@ -8,3 +8,20 @@ body[data-server-page="admin-financials"] .am-dialog>header{position:sticky;inse
 /* Keep confirmation controls still while the pointer crosses their edge. */
 body[data-server-page="admin-financials"] .am-dialog .btn:hover{transform:none}
 #adminFinancialsContent{max-width:1280px;margin:30px auto;padding:20px}
+
+/* Revenue cards: a quick summary, with the calculation on demand. */
+.af-revenue-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px;border-block:1px solid var(--line);padding:12px 0}
+.af-revenue-summary>div{min-width:0;display:grid;align-content:space-between;gap:5px}
+.af-revenue-summary dt,.af-revenue-note,.af-revenue-lines dt{color:var(--muted);font-size:13px;line-height:1.45}
+.af-revenue-summary dd,.af-revenue-lines dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:start}
+.af-revenue-summary dd{font-size:15px}
+.af-revenue-summary>div:last-child dd{color:var(--cyan-t)}
+.af-revenue-detail{margin-block:0 12px}
+.af-revenue-detail summary{width:fit-content;padding:5px 0;cursor:pointer;font-size:13px;font-weight:700;color:var(--cyan-t)}
+.af-revenue-detail summary:focus-visible{outline:2px solid var(--cyan-t);outline-offset:3px;border-radius:3px}
+.af-revenue-lines{margin:6px 0 0;padding:6px 10px;background:var(--fill);border-radius:8px}
+.af-revenue-lines>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0}
+.af-revenue-lines dd{font-size:13px;white-space:nowrap}
+.af-revenue-detail .af-revenue-note{margin:8px 0 0}
+@media(max-width:420px){.af-revenue-summary dt{font-size:12px}.af-revenue-summary dd{font-size:13px}}
+

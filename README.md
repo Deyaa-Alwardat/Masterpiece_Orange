@@ -19,7 +19,7 @@ A workspace booking and expert consultation platform built with ASP.NET Core MVC
 
 1. Open `NEXUS_Masterpiece_Orange.sln` in Visual Studio with the .NET 10 SDK installed.
 2. Start local SQL Server and configure the `NexusDatabase` connection string using User Secrets or environment variables.
-3. Choose the normal project profile and press F5. Pending EF Core migrations are applied at startup.
+3. Choose **NEXUS Masterpiece Orange** and press F5. The normal profile uses `NexusWorkspaceCodeFirstDb` by default; pending EF Core migrations apply at startup.
 4. To use the existing seeded database and accounts, select **NEXUS Development Data**. This uses `NexusWorkspace_TestData` and does not reset existing data.
 
 To prepare the optional seed on a new machine, run from the project directory:
@@ -34,7 +34,9 @@ Public asset URLs such as `/css/...` and `/assets/...` map to files inside `wwwr
 
 EF Core entities and migrations define the active database schema. `docs/database/NEXUS_Database.sql` is an original design reference. Read-only SQL helpers under `scripts/sql` inspect application data; choose the database used by the running profile.
 
-The payment feature is a Development-only simulation. It accepts supplied demo identifiers and verification codes; no real money is transferred.
+The repository ships the database schema and migrations, not live records or backup files. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance.
+
+Payment simulation and PayPal Sandbox use test funds only. PayPal is off in the checked-in settings. Keep provider credentials and configuration local.
 
 ## Source control
 

@@ -253,3 +253,11 @@ body[data-page="home"] .nav.scrolled .nav-in { background: color-mix(in srgb, va
 @media (max-width: 360px) {
   .nav-actions .btn-sm { padding-inline: .6rem; }
 }
+
+.brand svg { background:#fff;border-radius:9px; }
+
+/* Slightly smaller navigation type while preserving comfortable click targets. */
+.nav .nav-links>a,.nav .nav-actions #navUser>.btn { font-size:.8125rem; }
+.nav .nav-links>a { padding:.6rem .65rem;min-height:40px;display:inline-flex;align-items:center; }
+.mbar .mbar-nav>.mbar-link,.mbar .mbar-out { font-size:.8125rem; }
+@media(max-width:900px){.nav .nav-links>a{font-size:.875rem;}}

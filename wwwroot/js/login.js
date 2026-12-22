@@ -10,6 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const PAGE_MODE = ["login", "register", "forgot", "reset"].includes(document.body.dataset.authFlow)
     ? document.body.dataset.authFlow
     : ["login", "register"].includes(document.body.dataset.authPage) ? document.body.dataset.authPage : "login";
+  document.body.classList.toggle("login-arranged", PAGE_MODE === "login");
+  document.body.classList.toggle("register-arranged", PAGE_MODE === "register");
+  const registrationDraft = { common: {}, roles: {} };
+  const otpText = (en, ar) => document.documentElement.lang.startsWith("ar") ? ar : en;
+  let renderTimer = 0;
+  let loginChooser = null;
   if (!document.getElementById("authServerState") && location.pathname.toLowerCase().endsWith("/pages/" + PAGE_MODE + ".html")) {
     location.replace(`/Users/Account/${PAGE_MODE === "register" ? "Register" : "Login"}${location.search}`);
     return;
@@ -138,12 +144,29 @@ document.addEventListener("DOMContentLoaded", () => {
   /* choose a portal: update copy, orbit, address bar and the form */
   function selectRole(r) {
     if (r === ROLE || !ROLE_IDS.includes(r)) return;
+    if (PAGE_MODE === "register") {
+      // Keep drafts only in this page's memory; never persist credentials to browser storage.
+      ["fName", "fEmail", "fCity", "fPass", "fPass2"].forEach(id => {
+        const input = $("#" + id, root); if (input) registrationDraft.common[id] = input.value;
+      });
+      const draft = registrationDraft.roles[ROLE] ||= {};
+      ["fTitle", "fCompany", "fIndustry"].forEach(id => {
+        const input = $("#" + id, root); if (input) draft[id] = input.value;
+      });
+    }
     ROLE = r;
     applyRole(true);
     const currentUrl = new URL(location.href);
     currentUrl.searchParams.set("role", ROLE);
     history.replaceState(null, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
-    render(true);
+    if (PAGE_MODE === "login" && $("form", root)) {
+      // Account selection changes context, not the credential form or its input state.
+      $("input[name='Role']", root).value = ROLE;
+      $(".form-sub", root).textContent = NX.i18n.t(`Sign in to the ${COPY.nouns} portal.`);
+      $(".forgot-row a", root).href = `/Users/Account/ForgotPassword?role=${encodeURIComponent(ROLE)}`;
+      return;
+    }
+    render(false);
   }
 
   const field = (id, type, label, extra = "") => {
@@ -152,7 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const select = (id, label, opts) => {
     const names = { fCity: "City", fIndustry: "Industry" };
-    return `<div class="fl"><select id="${id}" name="${names[id] || id}" class="sel" aria-label="${label}">${opts.map((o) => `<option>${o}</option>`).join("")}</select></div>`;
+    return `<div class="fl reg-select"><label class="reg-select-label" for="${id}">${label}</label><select id="${id}" name="${names[id] || id}" class="sel" required><option value="" disabled selected>${label}</option>${opts.map((o) => `<option value="${NX.esc(o)}">${NX.esc(o)}</option>`).join("")}</select><div class="err" role="alert"></div></div>`;
   };
   let NEEDS_DOCS = ["expert", "owner", "company"].includes(ROLE);
   let step = 1;
@@ -192,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mode === "login")
       return `${nativeForm("login")}
       <div><h2 class="form-title">Welcome back</h2><p class="form-sub">Sign in to the ${COPY.nouns} portal.</p>${NX.qs("next") ? `<div class="banner" role="status">Sign in or create an account to continue.</div>` : ""}</div>
-      ${field("fEmail", "email", "Email", "email")}${field("fPass", "password", "Password", "current-password")}<div class="forgot-row"><a class="link" href="/Users/Account/ForgotPassword?role=${encodeURIComponent(ROLE)}">Forgot password?</a></div>
+      <div class="login-role-slot"></div>${field("fEmail", "email", "Email", "email")}${field("fPass", "password", "Password", "current-password")}<div class="forgot-row"><a class="link" href="/Users/Account/ForgotPassword?role=${encodeURIComponent(ROLE)}">Forgot password?</a></div>
       <div class="err banner" id="fErr" role="alert" hidden></div>${submit("Sign in")}</form>`;
     if (ROLE === "admin")
       return `<div class="admin-register-state" role="status"><span class="admin-register-kicker">STAFF ACCESS</span><h2 class="form-title">Admin accounts are managed by NEXUS</h2><p class="form-sub">Public sign-up is not available for administrators. Choose another account type below to create an account, or sign in to the admin console.</p><a class="btn btn-primary btn-lg" href="${NX.page("login", { role: "admin", next: NX.qs("next") })}">Go to admin sign in</a></div>`;
@@ -217,8 +240,16 @@ document.addEventListener("DOMContentLoaded", () => {
             ]) + select("fCity", "Governorate", ["Amman", "Ajloun", "Aqaba", "Balqa", "Irbid", "Jerash", "Karak", "Ma'an", "Madaba", "Mafraq", "Tafilah", "Zarqa"])
           : select("fCity", "Governorate", ["Amman", "Ajloun", "Aqaba", "Balqa", "Irbid", "Jerash", "Karak", "Ma'an", "Madaba", "Mafraq", "Tafilah", "Zarqa"]);
     return `${nativeForm("register").replace('novalidate>', 'enctype="multipart/form-data" novalidate>')}
-      <div><h2 class="form-title">Create your ${COPY.nouns} account</h2><p class="form-sub">${NEEDS_DOCS ? "Step 1 of 2: your details. Next, you upload a verification document." : "It takes less than a minute."}</p>${NX.qs("next") ? `<div class="banner" role="status">Create your account to continue with your booking.</div>` : ""}</div>
-      <div class="reg-s1" id="regS1">${field("fName", "text", ROLE === "company" ? "Your full name" : "Full name", "name")}${extra}${field("fEmail", "email", "Email", "email")}${field("fPass", "password", "Password", "new-password")}
+      <div><h2 class="form-title">Create your ${COPY.nouns} account</h2><p class="form-sub">${NX.esc(NX.i18n.t("Your account, one step at a time."))}</p>${NX.qs("next") ? `<div class="banner" role="status">Create your account to continue with your booking.</div>` : ""}</div>
+      <div class="register-role-slot"></div>
+      <ol class="register-progress" aria-label="${NX.esc(NX.i18n.t("Registration progress"))}">${["Your details", "Password", ...(NEEDS_DOCS ? ["Verification"] : [])].map((label, i) => `<li data-reg-progress="${i + 1}"><span>${i + 1}</span><b>${NX.esc(NX.i18n.t(label))}</b></li>`).join("")}</ol>
+      <section class="reg-panel reg-s1" id="regS1" data-register-step="1" aria-label="${NX.esc(NX.i18n.t("Your details"))}">${field("fName", "text", ROLE === "company" ? "Your full name" : "Full name", "name")}${field("fEmail", "email", "Email", "email")}${extra}
+      <button type="button" class="btn btn-ghost" id="sendCode">${otpText("Send verification code", "إرسال رمز التأكيد")}</button>
+      <div class="fl"><input id="fCode" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder=" "><label for="fCode">${otpText("6-digit email code", "رمز البريد المكوّن من 6 أرقام")}</label><div class="err" role="alert"></div></div>
+      <p id="codeStatus" class="registration-email-note" role="status" aria-live="polite">${otpText("We’ll email a 6-digit verification code to the address above.", "سنرسل رسالة إلى البريد الإلكتروني أعلاه تحتوي على رمز تحقق من ٦ أرقام.")}</p>
+      <input type="hidden" name="EmailVerificationTicket"></section>
+      <section class="reg-panel reg-security" id="regSecurity" data-register-step="2" hidden aria-label="${NX.esc(NX.i18n.t("Password"))}">${field("fPass", "password", "Password", "new-password")}
+      <div class="password-guide"><p>${NX.esc(NX.i18n.t("Password requirements"))}</p>
       <div class="meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
       <ul class="pw-rules" id="pwRules" aria-live="polite" aria-label="Password requirements">
         <li data-r="len"><i></i><span>At least 8 characters</span></li>
@@ -226,14 +257,17 @@ document.addEventListener("DOMContentLoaded", () => {
         <li data-r="digit"><i></i><span>A number</span></li>
         <li data-r="case" class="opt"><i></i><span>Upper and lower case (stronger)</span></li>
         <li data-r="sym" class="opt"><i></i><span>A symbol such as ! or # (stronger)</span></li>
-      </ul>
-      ${field("fPass2", "password", "Confirm password", "new-password")}</div>
-      ${NEEDS_DOCS ? `<div class="reg-s2" id="regS2" hidden><button class="reg-back" type="button" id="regBack">${NX.ic("arrow-l")}<span>Back</span></button><div class="vf-reg"><h3 class="vf-reg-h">${NX.ic("shield")} Verification documents</h3><p class="form-sub">Upload a document that proves you are ${ROLE === "expert" ? "an expert" : ROLE === "owner" ? "a space owner" : "a registered company"}. An admin reviews it before your account is verified.</p><div id="vfHost"></div></div><input type="hidden" name="VerificationDocumentType" id="fVerificationDocumentType"></div>` : ""}
-      <div class="err banner" id="fErr" role="alert" hidden></div>${submit(NEEDS_DOCS ? "Next" : "Create account")}</form>`;
+      </ul></div>
+      ${field("fPass2", "password", "Confirm password", "new-password")}</section>
+      ${NEEDS_DOCS ? `<section class="reg-panel reg-s2" id="regS2" data-register-step="3" hidden aria-label="${NX.esc(NX.i18n.t("Verification"))}"><div class="vf-reg"><h3 class="vf-reg-h">${NX.ic("shield")} Verification documents</h3><p class="form-sub">${ROLE === "owner" ? NX.i18n.t("Required: a deed or lease contract, plus a business licence.") : ROLE === "expert" ? NX.i18n.t("Attach a CV or professional certificate, or add your portfolio link. One is enough.") : NX.i18n.t("Attach at least one company document for admin review.")}</p><div id="vfHost"></div></div><input type="hidden" name="VerificationDocumentType" id="fVerificationDocumentType"></section>` : ""}
+      <div class="err banner" id="fErr" role="alert" hidden></div><div class="register-actions"><button class="reg-back" type="button" id="regBack" hidden>${NX.ic("arrow-l")}<span>Back</span></button>${submit("Next")}</div></form>`;
   }
 
   function render(animate) {
+    clearTimeout(renderTimer);
     const paint = () => {
+      const firstPaint = !root.firstElementChild;
+      const restoreChooserFocus = loginChooser?.contains(document.activeElement);
       if (tabs) {
         tabs.dataset.mode = mode;
         $$('[role=tab]', tabs).forEach((t) =>
@@ -241,13 +275,23 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
       root.innerHTML = view();
+      if (PAGE_MODE === "login" && loginChooser) $(".login-role-slot", root)?.append(loginChooser);
+      if (PAGE_MODE === "register" && loginChooser) $(".register-role-slot", root)?.append(loginChooser);
       root.classList.remove("out");
-      root.classList.add("in");
+      root.classList.toggle("in", firstPaint && !NX.reduced);
       bind();
+      if (PAGE_MODE === "register" && ROLE !== "admin") {
+        Object.entries({ ...registrationDraft.common, ...registrationDraft.roles[ROLE] }).forEach(([id, value]) => {
+          const input = $("#" + id, root); if (input) { input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
+        setStep(1, false);
+        if (serverState()?.dataset.error) { $("#fErr", root).textContent = serverState().dataset.error; $("#fErr", root).hidden = false; }
+      }
+      if (restoreChooserFocus) loginChooser.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
     };
     if (animate && !NX.reduced) {
       root.classList.add("out");
-      setTimeout(paint, 180);
+      renderTimer = setTimeout(paint, 180);
     } else paint();
   }
 
@@ -264,16 +308,22 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
-  function setStep(n) {
+  function setStep(n, focus = true) {
     step = n;
-    const s1 = $("#regS1", root), s2 = $("#regS2", root), lbl = $(".go .lbl", root), sub = $(".form-sub", root);
-    if (!s1 || !s2) return;
-    s1.hidden = n !== 1;
-    s2.hidden = n !== 2;
-    lbl.textContent = n === 1 ? "Next" : "Create account";
-    if (sub) sub.textContent = n === 1 ? "Step 1 of 2: your details. Next, you upload a verification document." : "Step 2 of 2: upload a document that proves who you are.";
-    s2.classList.toggle("in", n === 2);
-    if (n === 2) { const d = $(".vf-drop", s2); if (d) d.focus(); } else { const f = $("#fName", root); if (f) f.focus(); }
+    const panels = $$("[data-register-step]", root);
+    if (!panels.length) return;
+    panels.forEach(panel => { panel.hidden = Number(panel.dataset.registerStep) !== n; });
+    $$("[data-reg-progress]", root).forEach(item => {
+      const index = Number(item.dataset.regProgress);
+      item.classList.toggle("is-done", index < n);
+      if (index === n) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
+    });
+    $(".go .lbl", root).textContent = NX.i18n.t(n === (NEEDS_DOCS ? 3 : 2) ? "Create account" : "Next");
+    $(".go", root).setAttribute("aria-label", NX.i18n.t(n === (NEEDS_DOCS ? 3 : 2) ? "Create account" : n === 1 ? "Continue to password" : "Continue to verification"));
+    $("#regBack", root).hidden = n === 1;
+    $(".register-role-slot", root).hidden = n !== 1;
+    $("#fErr", root).hidden = true;
+    if (focus) $("[data-register-step]:not([hidden]) input, [data-register-step]:not([hidden]) .vf-drop", root)?.focus({ preventScroll: true });
   }
   function bind() {
     step = 1;
@@ -282,16 +332,36 @@ document.addEventListener("DOMContentLoaded", () => {
     if (confirmation) { confirmation.focus({ preventScroll: true }); return; }
     const form = $("form", root);
     if (!form) return;
+    if (mode === "register") {
+      const email = form.elements.Email, code = $("#fCode", form), send = $("#sendCode", form);
+      const status = $("#codeStatus", form), ticket = form.elements.EmailVerificationTicket;
+      email.addEventListener("input", () => { ticket.value = ""; code.value = ""; status.textContent = otpText("We’ll email a 6-digit verification code to the address above.", "سنرسل رسالة إلى البريد الإلكتروني أعلاه تحتوي على رمز تحقق من ٦ أرقام."); });
+      send.addEventListener("click", async () => {
+        if (!email.reportValidity()) return;
+        send.disabled = true;
+        const address = email.value;
+        try {
+          await postCode(form, "SendRegistrationCode");
+          if (email.value !== address) return;
+          ticket.value = ""; code.value = "";
+          status.textContent = otpText(`We’ve sent a verification email to ${address}. Check your inbox or Spam folder and enter the 6-digit code here. The code expires in 2 minutes.`, `أرسلنا رسالة تحقق إلى ${address}. افتح البريد الوارد أو الرسائل غير المرغوبة، ثم أدخل رمز التحقق المكوّن من ٦ أرقام هنا. تنتهي صلاحيته خلال دقيقتين.`);
+          send.textContent = otpText("Resend email code", "إعادة إرسال رمز التحقق");
+          code.focus();
+        } catch (error) { status.textContent = error.message; }
+        finally { send.disabled = false; }
+      });
+    }
     if (mode === "register" && NEEDS_DOCS) registrationDocPicker = NX.docPicker($("#vfHost", root), ROLE);
     const back = $("#regBack", root);
-    if (back) back.addEventListener("click", () => setStep(1));
+    if (back) back.addEventListener("click", () => setStep(Math.max(1, step - 1)));
     $$(".eye", root).forEach((b) =>
       b.addEventListener("click", () => {
-        const inp = $("#fPass");
+        const inp = b.closest(".fl").querySelector("input");
         const show = inp.type === "password";
         inp.type = show ? "text" : "password";
-        b.setAttribute("aria-label", show ? "Hide password" : "Show password");
-        b.firstElementChild.firstElementChild.setAttribute("href", show ? "#i-lock" : "#i-eye");
+        b.setAttribute("aria-label", NX.i18n.t(show ? "Hide password" : "Show password"));
+        b.setAttribute("aria-pressed", String(show));
+        b.firstElementChild.firstElementChild.setAttribute("href", show ? "#i-eye-off" : "#i-eye");
       }),
     );
     const meter = $(".meter", root);
@@ -300,7 +370,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const paintPass = () => {
       const v = $("#fPass").value;
       let s = 0;
-      if (rules) $$("li", rules).forEach((li) => li.classList.toggle("ok", !!v && RULES[li.dataset.r](v)));
+      if (rules) $$("li", rules).forEach((li) => {
+        const met = !!v && RULES[li.dataset.r](v);
+        li.classList.toggle("ok", met);
+        li.setAttribute("aria-label", NX.i18n.t(met ? "Met" : "Not met") + ": " + li.textContent.trim());
+      });
       if (meter) {
         if (v.length >= 8) s++;
         if (v.length >= 11) s++;
@@ -308,12 +382,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (RULES.digit(v) && RULES.sym(v)) s++;
         if (!v) s = 0;
         meter.dataset.s = s;
-        $("span", meter).textContent = ["", "Weak", "Fair", "Good", "Strong"][s];
+        $("span", meter).textContent = NX.i18n.t(["", "Weak", "Fair", "Good", "Strong"][s]);
       }
       const p2 = $("#fPass2");
       if (p2) { const f = p2.closest(".fl"); f.classList.toggle("ok", !!p2.value && p2.value === v); if (p2.value && p2.value !== v) { f.classList.add("bad"); $(".err", f).textContent = "Passwords do not match."; } else if (f.classList.contains("bad")) { f.classList.remove("bad"); $(".err", f).textContent = ""; } }
     };
-    if (rules) { $("#fPass").addEventListener("input", paintPass); const p2 = $("#fPass2"); if (p2) p2.addEventListener("input", paintPass); }
+    if (rules) { $("#fPass").setAttribute("aria-describedby", "pwRules"); $("#fPass").addEventListener("input", paintPass); const p2 = $("#fPass2"); if (p2) p2.addEventListener("input", paintPass); }
     /* ticks on valid name / email / company as the visitor types */
     const CHECKS = { fName: (v) => v.trim().length >= 2, fEmail: (v) => /^\S+@\S+\.\S+$/.test(v.trim()), fCompany: (v) => v.trim().length >= 2, fTitle: (v) => v.trim().length >= 4 };
     if (mode === "register") Object.keys(CHECKS).forEach((id) => { const el = $("#" + id, root); if (el) { const run = () => el.closest(".fl").classList.toggle("ok", CHECKS[id](el.value)); el.addEventListener("input", run); el.addEventListener("blur", () => { if (el.value && !CHECKS[id](el.value)) el.closest(".fl").classList.add("bad"), ($(".err", el.closest(".fl")).textContent = id === "fEmail" ? "Enter a valid email address." : "Please complete this field."); }); } });
@@ -336,9 +410,15 @@ document.addEventListener("DOMContentLoaded", () => {
         i.closest(".fl").classList.remove("bad");
         $(".err", i.closest(".fl")).textContent = "";
         $("#fErr").hidden = true;
+        if (rules && ["fPass", "fPass2"].includes(i.id)) paintPass();
       }),
     );
     form.addEventListener("submit", onSubmit);
+    if (mode === "register") $$("select", root).forEach(select => select.addEventListener("change", () => {
+      const field = select.closest(".fl");
+      if (field) { field.classList.remove("bad"); $(".err", field).textContent = ""; }
+      $("#fErr", root).hidden = true;
+    }));
   }
 
   const bad = (id, msg) => {
@@ -352,16 +432,85 @@ document.addEventListener("DOMContentLoaded", () => {
     card.classList.add("shake");
   };
 
+  async function postCode(form, action, code) {
+    const body = new URLSearchParams({ email: form.elements.Email.value.trim(),
+      __RequestVerificationToken: form.elements.__RequestVerificationToken.value });
+    if (code !== undefined) body.set("code", code);
+    let response;
+    try { response = await fetch("/Users/Account/" + action, { method: "POST", body }); }
+    catch { throw new Error(otpText("Connection failed. Try again.", "تعذّر الاتصال. حاول مرة أخرى.")); }
+    if (response.status === 429) throw new Error(otpText("Please wait a minute before trying again.", "انتظر دقيقة قبل المحاولة مجددًا."));
+    if (!response.ok) throw new Error(action === "VerifyRegistrationCode" && response.status === 400
+      ? otpText("Invalid or expired code. Check it or request a new one.", "الرمز خاطئ أو منتهي الصلاحية. تحقّق منه أو اطلب رمزًا جديدًا.")
+      : otpText("Email verification is unavailable. Try again shortly.", "تعذّر تأكيد البريد حاليًا. حاول بعد قليل."));
+    return response;
+  }
+
+  async function onRegisterSubmit(e) {
+    const form = e.currentTarget;
+    const value = id => $("#" + id, root)?.value || "";
+    const validations = [
+      [1, "fName", value("fName").trim().length >= 2, "Please enter your name."],
+      [1, "fEmail", /^\S+@\S+\.\S+$/.test(value("fEmail").trim()), "Enter a valid email address."],
+      [1, "fCity", !!value("fCity"), "Choose your governorate."],
+      ...(ROLE === "expert" ? [[1, "fTitle", value("fTitle").trim().length >= 3, "Enter a professional headline."]] : []),
+      ...(ROLE === "company" ? [[1, "fCompany", value("fCompany").trim().length >= 2, "Enter your company name."], [1, "fIndustry", !!value("fIndustry"), "Choose your industry."]] : []),
+      [2, "fPass", value("fPass").length >= 8 && /[A-Za-z]/.test(value("fPass")) && /\d/.test(value("fPass")), "Use 8+ characters with at least one letter and one number."],
+      [2, "fPass2", !!value("fPass2") && value("fPass2") === value("fPass"), "Passwords do not match."]
+    ];
+    const finalStep = NEEDS_DOCS ? 3 : 2;
+    const failed = validations.filter(([section, , valid]) => !valid && (section === step || step === finalStep));
+    if (failed.length) {
+      if (failed[0][0] !== step) setStep(failed[0][0], false);
+      failed.forEach(([, id, , message]) => bad(id, NX.i18n.t(message)));
+      shake();
+      const invalid = $("#" + failed[0][1], root);
+      const trigger = document.getElementById(failed[0][1] + "Trigger");
+      if (trigger) trigger.setAttribute("aria-invalid", "true");
+      (trigger || invalid)?.focus(); return;
+    }
+    if (step === 1 && !form.elements.EmailVerificationTicket.value) {
+      const code = value("fCode").trim().replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+      if (!/^\d{6}$/.test(code)) {
+        bad("fCode", otpText("Request and enter your 6-digit code.", "اطلب رمز التأكيد وأدخل أرقامه الستة."));
+        $("#fCode", form).focus(); return;
+      }
+      const button = $(".go", form), address = form.elements.Email.value;
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const response = await postCode(form, "VerifyRegistrationCode", code);
+        const result = await response.json();
+        if (form.elements.Email.value !== address || !form.isConnected) return;
+        form.elements.EmailVerificationTicket.value = result.ticket;
+      } catch (error) { bad("fCode", error.message); return; }
+      finally { button.disabled = false; }
+    }
+    if (step < finalStep) { setStep(step + 1); return; }
+    if (NEEDS_DOCS) {
+      if (!registrationDocPicker || !registrationDocPicker.check()) { shake(); return; }
+      const input = $(".vf-file", root), transfer = new DataTransfer();
+      registrationDocPicker.uploadFiles().forEach(file => transfer.items.add(file));
+      input.name = "VerificationFiles"; input.files = transfer.files;
+      $("#fVerificationDocumentType", root).value = registrationDocPicker.docType();
+      form.querySelectorAll('[name="VerificationDocumentTypes"]').forEach(el => el.remove());
+      registrationDocPicker.documentTypes().forEach(type => {
+        const hidden = document.createElement("input");
+        hidden.type = "hidden"; hidden.name = "VerificationDocumentTypes"; hidden.value = type;
+        form.appendChild(hidden);
+      });
+    }
+    const btn = $(".go", root); btn.classList.add("loading"); btn.disabled = true;
+    scene?.surge();
+    HTMLFormElement.prototype.submit.call(form);
+  }
+
   function onSubmit(e) {
     e.preventDefault();
+    if (mode === "register") { onRegisterSubmit(e); return; }
     const email = ($("#fEmail")?.value || $("#fResetEmail")?.value || "").trim(),
-      pass = $("#fPass")?.value || "",
-      name = mode === "register" ? $("#fName").value.trim() : "";
+      pass = $("#fPass")?.value || "";
     let ok = true;
-    if (mode === "register" && name.length < 2) {
-      bad("fName", "Please enter your name.");
-      ok = false;
-    }
     if (mode !== "reset" && !/^\S+@\S+\.\S+$/.test(email)) {
       bad("fEmail", "Enter a valid email address.");
       ok = false;
@@ -384,30 +533,10 @@ document.addEventListener("DOMContentLoaded", () => {
       bad("fPass2", "Confirm your password.");
       ok = false;
     }
-    if (mode === "register" && ROLE === "expert" && $("#fTitle").value.trim().length < 3) {
-      bad("fTitle", "Enter a professional headline.");
-      ok = false;
-    }
-    if (mode === "register" && ROLE === "company" && $("#fCompany").value.trim().length < 2) {
-      bad("fCompany", "Enter your company name.");
-      ok = false;
-    }
     if (!ok) {
       shake();
       const first = $(".fl.bad input", root); if (first) first.focus();
       return;
-    }
-    if (mode === "register" && NEEDS_DOCS && step === 1) {
-      setStep(2);
-      return;
-    }
-    if (mode === "register" && NEEDS_DOCS) {
-      if (!registrationDocPicker || !registrationDocPicker.check()) { shake(); return; }
-      const input = $(".vf-file", root), transfer = new DataTransfer();
-      registrationDocPicker.uploadFiles().forEach((file) => transfer.items.add(file));
-      input.name = "VerificationFiles";
-      input.files = transfer.files;
-      $("#fVerificationDocumentType", root).value = registrationDocPicker.docType();
     }
     const btn = $(".go", root);
     btn.classList.add("loading");
@@ -450,6 +579,13 @@ document.addEventListener("DOMContentLoaded", () => {
     admin: "The whole network, in one view",
   };
   const stage = $("#stage"), sceneEl = $("#scene");
+  if (["login", "register"].includes(PAGE_MODE)) {
+    loginChooser = document.createElement("section");
+    loginChooser.className = PAGE_MODE === "login" ? "login-role-selector" : "register-role-selector";
+    loginChooser.setAttribute("aria-labelledby", "sceneCap");
+    loginChooser.append($("#sceneCap"), $("#orbitNav"));
+    root.before(loginChooser);
+  }
   const portalMark = $("#portalMark");
   if (portalMark && NX.LOGO) portalMark.innerHTML = NX.LOGO;
   const RGB = { user: "41,214,240", expert: "124,92,255", owner: "52,214,160", company: "62,139,255", admin: "255,194,75" };
@@ -457,20 +593,19 @@ document.addEventListener("DOMContentLoaded", () => {
   function syncPass(swap) {
     stage.style.setProperty("--cs", RGB[ROLE]);
     document.querySelector(".auth").style.setProperty("--cs", RGB[ROLE]);
-    $("#sceneCap").innerHTML = PAGE_MODE === "register"
-      ? NX.esc(NX.i18n.t("Choose an account type below to open its registration form."))
+    $("#sceneCap").innerHTML = PAGE_MODE === "login" ? NX.esc(NX.i18n.t("Choose your account type")) : PAGE_MODE === "register"
+      ? NX.esc(NX.i18n.t("Choose your account type"))
       : NX.esc(NX.i18n.t("Choose an account type below to sign in."));
     if (scene) scene.setRole(ROLE);
   }
   /* choosing a portal: the scene turns to it, the card re-tints and its content glides to the new role (no page reload) */
   function go(r) {
     if (r === ROLE || !ROLE_IDS.includes(r)) return;
-    card.classList.remove("rolechg"); void card.offsetWidth; card.classList.add("rolechg");
     selectRole(r);
   }
   try {
     scene = NX.LoginScene.create(sceneEl, {
-      roles: ROLE_IDS,
+      roles: PAGE_MODE === "register" ? ROLE_IDS.filter(r => r !== "admin") : ROLE_IDS,
       icons: Object.fromEntries(ROLE_IDS.map((r) => [r, NX.ic(ICON[r])])),
       labels: Object.fromEntries(ROLE_IDS.map((r) => [r, NX.esc(NX.i18n.t(NX.ROLES[r].label))])),
       names: {

@@ -42,7 +42,7 @@
     "</nav>" +
     '<div class="nav-actions">' +
     '<button class="lang-btn" id="langBtn" type="button" data-no-i18n title="' + LTIP + '" data-tip="' + LTIP + '" aria-label="' + LTIP + '"><svg class="i" aria-hidden="true"><use href="#i-translate"/></svg></button>' +
-    '<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>' +
+    '<button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun" /></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon" /></svg></button>' +
     '<span id="navUser"><a class="btn btn-ghost btn-sm" href="' +
     P("login") +
     '">Sign in</a><a class="btn btn-primary btn-sm" href="' +

@@ -33,7 +33,8 @@ public class LoyaltyService(NexusDbContext db)
         var completed = await CountCompletedAsync(userId, ct);
         var pointsPerJod = await GetIntSettingAsync("points_per_jod", 10, ct);
         var balance = ledger.Sum(item => item.Points);
-        var offerCards = offers.Select(offer => ToOfferResponse(offer, balance, completed, uses, memberUses, allCoupons, today)).ToArray();
+        var rewardTotals = await RewardClaimCountsAsync(ct);
+        var offerCards = offers.Select(offer => ToOfferResponse(offer, balance, completed, uses, memberUses, allCoupons, today, rewardTotals)).ToArray();
         var couponCards = await (from coupon in db.Coupons.AsNoTracking().Where(item => item.UserId == userId)
                                  join offer in db.Offers.AsNoTracking() on coupon.OfferId equals offer.Id
                                  orderby coupon.CreatedAt descending
@@ -121,7 +122,8 @@ public class LoyaltyService(NexusDbContext db)
             ? await db.PointsLedger.Where(item => item.UserId == userId).SumAsync(item => (int?)item.Points, ct) ?? 0
             : 0;
         var completed = userId.HasValue ? await CountCompletedAsync(userId.Value, ct) : 0;
-        return offers.Select(offer => ToOfferResponse(offer, balance, completed, uses, memberUses, coupons, JordanToday())).ToArray();
+        var rewardTotals = await RewardClaimCountsAsync(ct);
+        return offers.Select(offer => ToOfferResponse(offer, balance, completed, uses, memberUses, coupons, JordanToday(), rewardTotals)).ToArray();
     }
 
     // Return all offers for the admin management screen.
@@ -129,7 +131,8 @@ public class LoyaltyService(NexusDbContext db)
     {
         var offers = await db.Offers.AsNoTracking().OrderByDescending(item => item.Id).ToListAsync(ct);
         var uses = await db.OfferUses.AsNoTracking().Where(item => item.Status == "used").ToListAsync(ct);
-        return offers.Select(item => ToOfferResponse(item, 0, 0, uses, [], [], JordanToday())).ToArray();
+        var rewardTotals = await RewardClaimCountsAsync(ct);
+        return offers.Select(item => ToOfferResponse(item, 0, 0, uses, [], [], JordanToday(), rewardTotals)).ToArray();
     }
 
     // Create or update one database-backed offer.
@@ -388,8 +391,13 @@ public class LoyaltyService(NexusDbContext db)
         throw new LoyaltyRuleException("A unique coupon code could not be generated. Try again.");
     }
 
+    private Task<Dictionary<int, int>> RewardClaimCountsAsync(CancellationToken ct) =>
+        db.Coupons.AsNoTracking().Where(coupon => coupon.Status != "void")
+            .GroupBy(coupon => coupon.OfferId).Select(group => new { OfferId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(row => row.OfferId, row => row.Count, ct);
+
     private OfferResponse ToOfferResponse(Offer offer, int balance, int completed, IReadOnlyList<OfferUse> allUses,
-        IReadOnlyList<OfferUse> userUses, IReadOnlyList<Coupon> coupons, DateOnly today)
+        IReadOnlyList<OfferUse> userUses, IReadOnlyList<Coupon> coupons, DateOnly today, IReadOnlyDictionary<int, int> rewardTotals)
     {
         var state = "available";
         string? reason = null;
@@ -398,7 +406,7 @@ public class LoyaltyService(NexusDbContext db)
         var claimedCoupons = coupons.Count(item => item.OfferId == offer.Id && item.Status != "void");
         if (!offer.IsActive) { state = "inactive"; reason = "This offer is paused."; }
         else if (offer.ExpiresAt.HasValue && offer.ExpiresAt.Value < today) { state = "expired"; reason = "This offer has expired."; }
-        else if (offer.TotalLimit > 0 && (offer.Audience == "reward" ? claimedCoupons : uses) >= offer.TotalLimit)
+        else if (offer.TotalLimit > 0 && (offer.Audience == "reward" ? rewardTotals.GetValueOrDefault(offer.Id) : uses) >= offer.TotalLimit)
         { state = "inactive"; reason = "This offer has reached its use limit."; }
         else if (offer.Audience == "reward" && offer.PerUserLimit > 0 && claimedCoupons >= offer.PerUserLimit)
         { state = "locked"; reason = "You reached the redemption limit for this reward."; }
@@ -406,7 +414,7 @@ public class LoyaltyService(NexusDbContext db)
         { state = "locked"; reason = "There are not enough points for this reward."; }
         else if ((offer.Audience == "member" || offer.Audience == "reward") && completed < offer.MinCompletedBookings)
         { state = "locked"; reason = "Complete more paid bookings or sessions to unlock this offer."; }
-        else if (offer.PerUserLimit > 0 && personalUses >= offer.PerUserLimit)
+        else if (offer.Audience != "reward" && offer.PerUserLimit > 0 && personalUses >= offer.PerUserLimit)
         { state = "used"; reason = "You already used this offer."; }
         return new OfferResponse(offer.Id, offer.Code, offer.Title, offer.Description, offer.Audience,
             offer.DiscountType, offer.DiscountValue, offer.MaxDiscount, offer.MinSpend, offer.AppliesTo,

@@ -12,6 +12,8 @@ public class Space
     public decimal DailyPrice { get; set; }
     public decimal HourlyPrice { get; set; }
     public string? Address { get; set; }
+    public decimal? MapLatitude { get; set; }
+    public decimal? MapLongitude { get; set; }
     public string? OpeningHours { get; set; }
     public bool InstantApproval { get; set; } = false;
     public decimal? RatingAvg { get; set; }

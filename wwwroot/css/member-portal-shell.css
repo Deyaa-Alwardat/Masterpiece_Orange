@@ -1,0 +1,13 @@
+/* The member keeps public-style top links and the same responsive navigation shell as the other roles. */
+.portal-member { grid-template-rows: auto 1fr; }
+.portal-member > .mbar { grid-column: 1 / -1; z-index: 55; }
+.portal-member .portal-main { min-width: 0; }
+.portal-member .member-side-toggle { display: none; flex: none; }
+@media (min-width: 901px) {
+  .portal-member > .side { top: 74px; height: calc(100dvh - 88px); max-height: calc(100dvh - 88px); }
+}
+@media (max-width: 900px) {
+  .portal-member > .side { z-index: 65; }
+  .portal-member > .side-scrim { z-index: 60; }
+  .portal-member .member-side-toggle { display: inline-grid; margin-inline-start: auto; order: 3; }
+}

@@ -1,0 +1,44 @@
+/* NEXUS portal styling; this sheet is scoped to venue quotes. */
+.vq-page{max-width:1320px;margin:auto;padding:clamp(16px,2.6vw,34px);color:var(--txt,var(--text,#111c47))}
+.vq-intro{margin-block-end:clamp(16px,2.5vw,28px);padding:clamp(18px,3vw,34px);border:1px solid var(--border,rgba(120,127,160,.22));border-radius:22px;background:linear-gradient(115deg,color-mix(in srgb,#635bff 11%,transparent),transparent 72%),var(--card2,var(--surface,#fff))}
+.vq-kicker{display:block;font-size:.72rem;font-weight:750;letter-spacing:.12em;color:var(--accent,#5a4dfa);margin-block-end:6px}
+.vq-intro h1,.vq-page h2,.vq-page h3,.vq-page p{margin:0}.vq-intro h1{font-size:clamp(1.7rem,3.4vw,2.55rem)}.vq-intro p,.vq-section-head p,.vq-muted{color:var(--muted,#68728b);font-size:.91rem;line-height:1.55}.vq-intro p,.vq-section-head p{margin-block-start:.42rem}
+.vq-layout{display:grid;grid-template-columns:minmax(220px,.39fr) minmax(0,1fr);gap:16px;align-items:start}.vq-main{display:grid;gap:16px;min-width:0}
+.vq-panel{background:var(--card2,var(--surface,#fff));border:1px solid var(--border,rgba(120,127,160,.22));border-radius:18px;padding:clamp(14px,2vw,24px)}.vq-panel h2{font-size:clamp(1.08rem,2vw,1.45rem)}.vq-section-head{margin-block-end:16px}.vq-index .vq-row{margin-block-end:8px}
+.vq-row,.vq-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vq-actions{justify-content:start;margin-block-start:14px}
+.vq-list-entry{display:block;text-decoration:none;color:inherit;padding:11px 9px;border-radius:11px;margin-block-start:5px;border:1px solid transparent;overflow-wrap:anywhere}.vq-list-entry:hover,.vq-list-entry.active{border-color:color-mix(in srgb,var(--accent,#635bff) 28%,transparent);background:color-mix(in srgb,var(--accent,#635bff) 9%,transparent)}
+.vq-list-entry small,.vq-facts small,.vq-option small{display:block;color:var(--muted,#68728b);margin-block-start:3px}.vq-link{font-size:.85rem}.vq-badge{display:inline-block;border-radius:999px;padding:3px 8px;background:color-mix(in srgb,var(--accent,#635bff) 12%,transparent);font-size:.7rem;font-weight:700;white-space:nowrap}
+.vq-alert,.vq-note{border:1px solid var(--border,rgba(120,127,160,.22));padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--accent,#635bff) 6%,transparent);overflow-wrap:anywhere}.vq-alert{margin-block-end:12px}.vq-danger{border-inline-start:4px solid #cb7544}
+.vq-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vq-full{grid-column:1/-1}.vq-form label,.vq-choose label{display:grid;gap:5px;font-weight:600;font-size:.88rem}.vq-form :is(input:not([type=radio]):not([type=checkbox]),select,textarea),.vq-choose select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border,rgba(120,127,160,.3));border-radius:9px;background:var(--card2,var(--surface,#fff));color:inherit;font:inherit}.vq-form fieldset{border:1px solid var(--border,rgba(120,127,160,.22));border-radius:11px;padding:8px 12px;min-width:0;margin:0}.vq-form legend{font-weight:650;padding-inline:4px}.vq-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.vq-form .vq-options label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border,rgba(120,127,160,.22));border-radius:8px;font-weight:500}.vq-choose{display:flex;align-items:end;gap:10px;margin-block-end:16px}.vq-choose label{flex:1;min-width:0} .vq-page :focus-visible{outline:2px solid var(--accent,#635bff);outline-offset:2px}
+.vq-facts,.vq-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}.vq-facts div,.vq-compare div{padding-block:5px}.vq-facts dt,.vq-compare dt{color:var(--muted,#68728b);font-size:.8rem}.vq-facts dd,.vq-compare dd{margin:3px 0 0;font-weight:600;font-size:.88rem;overflow-wrap:anywhere}.vq-facts small{font-size:.78rem}.vq-note p{margin-block-start:4px;white-space:pre-line}.vq-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}.vq-offer{border:1px solid var(--border,rgba(120,127,160,.22));border-radius:13px;padding:14px;min-width:0}.vq-offer.selected{border-color:var(--accent,#5c52ee)}.vq-total{width:fit-content;font-size:1.4rem;font-weight:750;margin-block-start:8px}.vq-confirm{margin-block-start:12px;border-top:1px solid var(--border,rgba(120,127,160,.22));padding-block-start:10px}.vq-confirm summary{cursor:pointer;font-weight:700}.vq-confirm p{font-size:.84rem;margin-block:8px;color:var(--muted,#68728b)}
+:root[data-theme=dark] .vq-panel,:root[data-theme=dark] .vq-intro,:root[data-theme=dark] .vq-form :is(input:not([type=radio]):not([type=checkbox]),select,textarea),:root[data-theme=dark] .vq-choose select{background-color:var(--card2,#151c32)}
+@media(max-width:760px){.vq-layout{grid-template-columns:minmax(0,1fr)}.vq-index{max-height:260px;overflow:auto}}
+@media(max-width:390px){.vq-form{grid-template-columns:minmax(0,1fr)}.vq-choose{flex-wrap:wrap}.vq-choose label{flex-basis:100%}}
+
+.vq-form .vq-time-select label{display:flex;align-items:center;gap:9px}.vq-time-select input{margin:0}.vq-form input:disabled{opacity:.55}
+
+/* Owner queue and a single decision panel. */
+.vq-owner .vq-index h2{font-size:1rem}
+.vq-owner .vq-list-entry{padding:12px 10px}
+.vq-owner-list-date{display:block;font-size:.75rem;color:var(--muted,#68728b);margin-top:6px}
+.vq-owner-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--border,rgba(120,127,160,.25))}
+.vq-owner-facts dt,.vq-owner-facts small{font-size:.77rem;color:var(--muted,#68728b)}
+.vq-owner-facts dd{font-weight:650;margin:4px 0 0;font-size:.91rem}.vq-owner-facts small{display:block;font-weight:400;margin-top:2px}
+.vq-owner-brief .vq-note{margin-top:12px}
+.vq-owner-space{margin-bottom:14px}
+.vq-cannot{border:1px solid color-mix(in srgb,#c88a36 40%,transparent);border-inline-start:4px solid #c88a36;background:color-mix(in srgb,#d59231 9%,transparent);border-radius:12px;padding:14px 16px}
+.vq-cannot .vq-kicker{color:inherit;opacity:.76}.vq-cannot h3{font-size:1.1rem}.vq-cannot p{margin-top:7px;font-size:.91rem;line-height:1.55}
+.vq-secondary{margin-top:11px;border-top:1px solid var(--border,rgba(120,127,160,.25));padding-top:10px}.vq-secondary summary{font-size:.88rem;font-weight:650;cursor:pointer}
+.vq-secondary ul{padding:0;list-style:none;margin:7px 0 0}.vq-secondary li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 3px;font-size:.84rem}
+.vq-secondary .vq-options,.vq-secondary textarea{margin-top:7px}.vq-step .vq-options{margin-block:8px}.vq-step .vq-form{margin-top:6px}.vq-send-note{margin-top:7px!important}
+.vq-owner-sent{border:1px solid var(--border,rgba(120,127,160,.22));border-radius:12px;padding:12px;margin-top:8px}
+@media(max-width:820px){.vq-owner-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Group invoices by event while keeping each daily payment separate. */
+.vq-payment-summary{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--fill);min-width:0}.vq-payment-summary h3{margin:0 0 9px}
+.vq-payment-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:8px}.vq-payment-totals div{padding:8px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.vq-payment-totals dt{font-size:.84rem;color:var(--muted)}.vq-payment-totals dd{margin:3px 0 0;font-weight:700;overflow-wrap:anywhere}
+.vq-payment-days{padding:0;list-style:none;display:grid;gap:7px}.vq-payment-days li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto);align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.vq-payment-days .vq-actions{margin:0;flex-wrap:wrap}.vq-payment-days time{white-space:nowrap;font-weight:600}
+@media(max-width:760px){.vq-payment-days li{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.vq-payment-days .vq-actions{grid-column:1/-1}}
+
+.vq-withdraw form{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.vq-withdraw label{display:flex;align-items:center;gap:7px}.vq-withdraw .btn{white-space:normal}.vq-withdraw .btn-danger{border:1px solid currentColor;color:var(--danger-t,#a83a38)}

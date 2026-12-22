@@ -28,6 +28,7 @@ public class AccountController(
     NexusDbContext dbContext,
     IPasswordHasher<User> passwordHasher,
     LoginThrottle loginThrottle,
+    RegistrationCodes registrationCodes,
     IAntiforgery antiforgery,
     IWebHostEnvironment environment,
     VerificationDocumentService verificationDocuments,
@@ -50,6 +51,34 @@ public class AccountController(
     }
 
     [HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
+    public async Task<IActionResult> SendRegistrationCode([FromForm] string email, CancellationToken cancellationToken)
+    {
+        email = (email ?? "").Trim().ToLowerInvariant();
+        if (email.Length is 0 or > 150 || !System.Net.Mail.MailAddress.TryCreate(email, out var address) ||
+            address.Address != email) return BadRequest();
+        var code = registrationCodes.Issue(email);
+        if (code is null) return StatusCode(429);
+        try
+        {
+            await emailSender.SendRegistrationCodeAsync(email, code, cancellationToken);
+            return NoContent();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogWarning(exception, "Registration code delivery failed.");
+            return StatusCode(503);
+        }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult VerifyRegistrationCode([FromForm] string email, [FromForm] string code)
+    {
+        var ticket = registrationCodes.Verify((email ?? "").Trim().ToLowerInvariant(), code ?? "");
+        return ticket is null ? BadRequest() : Ok(new { ticket });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
     [RequestSizeLimit(16 * 1024 * 1024), RequestFormLimits(MultipartBodyLengthLimit = 16 * 1024 * 1024)]
     public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken)
     {
@@ -63,15 +92,22 @@ public class AccountController(
             return ShowRegisterError(model, "Enter your professional headline.");
         if (model.Role == "company" && string.IsNullOrWhiteSpace(model.CompanyName))
             return ShowRegisterError(model, "Enter your company name.");
+        string? portfolioUrl = null;
         if (model.Role is "expert" or "owner" or "company")
         {
-            if (!IsValidRegistrationDocumentType(model.Role, model.VerificationDocumentType))
-                return ShowRegisterError(model, "Choose a valid document type.");
-            try { await verificationDocuments.ValidateFilesAsync(model.VerificationFiles, cancellationToken); }
+            try
+            {
+                portfolioUrl = VerificationDocumentRules.ValidatePortfolioUrl(model.Role, model.PortfolioUrl);
+                VerificationDocumentRules.Resolve(model.Role, model.VerificationDocumentTypes, model.VerificationDocumentType, model.VerificationFiles.Count, portfolioUrl is not null);
+                if (model.VerificationFiles.Count > 0)
+                    await verificationDocuments.ValidateFilesAsync(model.VerificationFiles, cancellationToken);
+            }
             catch (InvalidOperationException exception) { return ShowRegisterError(model, exception.Message); }
         }
 
         var email = model.Email.Trim().ToLowerInvariant();
+        if (!registrationCodes.Consume(email, model.EmailVerificationTicket))
+            return ShowRegisterError(model, "Please verify your email again before creating your account.");
         User? registeredUser = null;
         try
         {
@@ -157,8 +193,10 @@ public class AccountController(
             {
                 await verificationDocuments.SubmitAsync(registeredUser!.Id, new SubmitVerificationRequest
                 {
-                    DocumentType = model.VerificationDocumentType!,
-                    Files = model.VerificationFiles
+                    DocumentType = model.VerificationDocumentType ?? "",
+                    DocumentTypes = model.VerificationDocumentTypes,
+                    Files = model.VerificationFiles,
+                    PortfolioUrl = portfolioUrl
                 }, cancellationToken);
             }
             catch (Exception exception) when (exception is InvalidOperationException or DbUpdateException or SqlException or IOException)
@@ -171,7 +209,7 @@ public class AccountController(
 
         TempData["AuthSuccess"] = model.Role == "user"
             ? "Your account is ready. Please sign in."
-            : "Your account and documents were submitted. Sign in while NEXUS reviews your application.";
+            : "Your account and verification evidence were submitted. Sign in while NEXUS reviews your application.";
         return RedirectToAction(nameof(Login), new { role = model.Role });
     }
 
@@ -393,7 +431,7 @@ public class AccountController(
         var destination=SafeNext(next);
         var targetRole=Regex.Match(destination??"",@"^/pages/(user|expert|owner|company|admin)-",RegexOptions.IgnoreCase);
         if(targetRole.Success&&targetRole.Groups[1].Value!=role)destination=null;
-        ViewData["Next"] = destination ?? "/pages/" + home;
+        ViewData["Next"] = destination ?? (role == "user" ? "/Users/Dashboard" : "/pages/" + home);
         ViewData["SessionRole"] = role;
         ViewData["SessionName"] = User.Identity?.Name ?? string.Empty;
         ViewData["SessionEmail"] = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
@@ -458,14 +496,6 @@ public class AccountController(
 
     private static bool ValidRole(string? role) => role is "user" or "expert" or "owner" or "company" or "admin";
 
-    private static bool IsValidRegistrationDocumentType(string role, string? documentType) => role switch
-    {
-        "expert" => documentType is "National ID or passport" or "Professional certificate" or "Licence or portfolio" or "Other",
-        "owner" => documentType is "Property ownership deed" or "Lease contract" or "Business licence" or "Other",
-        "company" => documentType is "Commercial registration" or "Tax certificate" or "Chamber of commerce card" or "Other",
-        _ => false
-    };
-
     private static string RoleLabel(string role) => role switch
     {
         "expert" => "expert",
@@ -505,5 +535,34 @@ public class AccountController(
     }
 
     [HttpGet]
-    public IActionResult Denied() => View();
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Denied(string? returnUrl = null)
+    {
+        // An old tab can still point to another portal after switching accounts.
+        // Redirect only known dashboard entry routes, never protected records or arbitrary URLs.
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("user") &&
+            !string.IsNullOrEmpty(returnUrl) && returnUrl.Length <= 512 &&
+            Regex.IsMatch(returnUrl.Split('?', 2)[0].TrimEnd('/'),
+                @"^(?:/(?:Experts|Owners|Companies|Admin)/Dashboard|/pages/(?:expert|owner|company|admin)-dashboard\.html)$", RegexOptions.IgnoreCase))
+            return RedirectToAction("Index", "Dashboard", new { area = "Users" });
+
+        // A legacy report bookmark may be open under the owner account. Only switch
+        // to its own protected report. Never accept the supplied URL as a destination.
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("owner") &&
+            !string.IsNullOrEmpty(returnUrl) && returnUrl.Length <= 512)
+        {
+            var delimiter = returnUrl.IndexOf('?');
+            var path = (delimiter >= 0 ? returnUrl[..delimiter] : returnUrl).TrimEnd('/');
+            if (path.Equals("/Admin/Financials/Report", StringComparison.OrdinalIgnoreCase) ||
+                path.Equals("/Admin/Financials/ReportExcel", StringComparison.OrdinalIgnoreCase))
+            {
+                var values = delimiter >= 0 ? QueryHelpers.ParseQuery(returnUrl[delimiter..]) : null;
+                var days = values != null && values.TryGetValue("days", out var range) &&
+                    range.Count == 1 && int.TryParse(range[0], out var parsed) && parsed is 7 or 30 or 90 ? parsed : 30;
+                return RedirectToAction("Index", "Reports", new { area = "Owners", days });
+            }
+        }
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
 }

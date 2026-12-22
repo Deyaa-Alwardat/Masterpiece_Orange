@@ -110,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (video.error) showPosterFallback();
     syncVideoButton();
-  } else {
+  } else if (video || videoButton) {
     console.error("Hero video elements are missing:", {
       video: !!video,
       button: !!videoButton,
@@ -128,15 +128,23 @@ document.addEventListener("DOMContentLoaded", () => {
       social: ["Social zone", "A desk where talking and collaborating is welcome."]
     };
     const num = (d) => "Desk " + (+String(d.id).replace(/\D/g, ""));
-    const boot = async () => {
-      let sp = null;
+    const previewUnavailable = () => {
+      const box = room.closest('.room-showcase'); if(box){box.hidden=true;box.setAttribute('aria-busy','false');}
+      const fallback = $('#roomFallback'); if(fallback)fallback.hidden=false;
+    };
+    const boot = async (sample = false) => {
+      let sp = sample ? NX.HomeDemo.preview : null;
       try {
+        if (!sample) {
         const response = await fetch("/Home/WorkspacePreview", { credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000) });
         if (response.ok) sp = await response.json();
+        if (!sp && response.status === 404) sp = NX.HomeDemo.preview;
+        }
+        NX.HomeDemo.mark("preview",!!sp?.demo);
       } catch (e) { sp = null; }
-      if (!sp || !(sp.desks || []).length || !NX.Room3D) { const box = room.closest(".room-showcase"); if (box) box.hidden = true; return; }
+      if (!sp || !(sp.desks || []).length || !NX.Room3D) { previewUnavailable(); return; }
       const rooms = sp.rooms || [];
-      const gone = (d) => d.busy || d.blocked;
+      const gone = (d) => Boolean(d.busy || d.blocked);
       const unit = (id) => sp.desks.find((x) => x.id === id) || rooms.find((x) => x.id === id);
       const free = sp.desks.filter((d) => !gone(d));
       const mapped = free.filter(d => !sp.layout?.unplaced?.includes(d.id));
@@ -144,17 +152,39 @@ document.addEventListener("DOMContentLoaded", () => {
       const show = () => {
         const d = unit(pick), isRoom = !sp.desks.includes(d);
         const z = isRoom ? [d.type === "team" ? "Team room" : "Private room", "Fits up to " + d.capacity + " people."] : ZONE[d.zone] || ["", ""];
+        $t("#roomSpaceName",sp.name);
+        $t("#roomLayoutCaption",T(sp.layout ? "Owner layout" : "Automatic layout"));
         $t("#roomTitle", d.name || T(num(d)));
         $t("#roomZone", T(z[0])); const zb = $("#roomZone"); if (zb) zb.hidden = !z[0];
-        $t("#roomDesc", sp.name + " · " + T(z[1]) + (sp.layout ? " · " + (sp.layout.unplaced?.includes(d.id) ? T("Location not set; open details to choose from the list.") : T("Owner floor plan")) : ""));
-        $t("#roomStatusTxt", T(gone(d) ? "Unavailable" : "Available") + " · " + sp.date);
+        $t("#roomDesc", T(z[1]) + (sp.layout?.unplaced?.includes(d.id) ? " · " + T("Location not set; open details to choose from the list.") : ""));
+        $t("#roomStatusTxt", sp.demo ? T(gone(d) ? "Example: unavailable desk" : "Example: available desk") : T(gone(d) ? "Unavailable" : "Available") + " · " + new Intl.DateTimeFormat(NX.i18n?.rtl ? "ar-JO-u-nu-latn" : "en-GB", {day:"numeric",month:"short",timeZone:"Asia/Amman"}).format(new Date(sp.date+"T12:00:00+03:00")));
         const st = $("#roomStatus"); if (st) st.classList.toggle("is-busy", gone(d));
-        $t("#roomRate", sp.rating ? sp.rating + "★" : "—");
+        $("#roomRatingStat").hidden = !sp.rating;
+        $t("#roomRate", sp.rating ? sp.rating + " ★" : "");
         $t("#roomPrice", NX.jod ? NX.jod(d.price) : "");
         $t("#roomFree", free.length + "/" + sp.desks.length);
-        const open = $("#roomOpen"); if (open) open.href = sp.detailsUrl;
+        const capacity = $("#roomCapacity");
+        capacity.max = sp.desks.length;
+        capacity.value = free.length;
+        const open = $("#roomOpen");
+        if (open) {
+          open.href = sp.demo ? "/Spaces/Spaces" : sp.detailsUrl;
+          if (sp.demo) open.firstChild.textContent = T("Browse all spaces") + " ";
+        }
         const reserve = $("#reserveDesk");
-        if (reserve) { reserve.disabled = gone(d); reserve.textContent = T(isRoom ? "Choose this room" : "Choose this desk"); }
+        $("#roomBookingExample").hidden = !sp.demo;
+        if (sp.demo) {
+          const visitDate = new Intl.DateTimeFormat(NX.i18n?.rtl ? "ar-JO" : "en-GB", {
+            dateStyle: "long", timeZone: "Asia/Amman"
+          }).format(new Date(sp.date + "T12:00:00+03:00"));
+          $t("#exampleDate", visitDate);
+          $("#exampleDate").dateTime = sp.date;
+        }
+        if (reserve) {
+          reserve.hidden = !!sp.demo;
+          reserve.disabled = gone(d) || !!sp.demo;
+          reserve.textContent = T(isRoom ? "Choose this room" : "Choose this desk");
+        }
         if (map) map.set(sp.desks, rooms, [pick]);
       };
       try {
@@ -163,22 +193,28 @@ document.addEventListener("DOMContentLoaded", () => {
           onPick: (id) => {
             const d = unit(id);
             if (!d) return;
-            if (gone(d)) { if (NX.toast) NX.toast(T("That one is taken today. Pick a green one."), true); return; }
+            if (gone(d)) { if (NX.toast) NX.toast(T("That unit is unavailable for this date. Choose another."), true); return; }
             pick = id; show();
           }
         });
-      } catch (e) { const box = room.closest(".room-showcase"); if (box) box.hidden = true; return; }
+      } catch (e) { previewUnavailable(); return; }
       show();
+      room.closest(".room-showcase")?.setAttribute("aria-busy","false");
       const reserve = $("#reserveDesk");
       if (reserve) reserve.addEventListener("click", () => {
         const selected = unit(pick);
-        if (selected && !gone(selected)) location.assign(selected.chooseUrl);
+        if (selected && !gone(selected) && !sp.demo && selected.chooseUrl) location.assign(selected.chooseUrl);
       });
     };
-    boot();
+    // Wait for the published inventory before requesting a floor plan.
+    document.addEventListener("nx:inventory", ({detail}) => {
+      if(detail) boot(detail.previewDemo === true || detail.desks === 0);
+      else previewUnavailable();
+    }, {once:true});
+
   }
 
-  /* ---------- Bento: AI demo (typing → tags → result) + mini plan ---------- */
+  /* ---------- Decorative mini desk plan ---------- */
   const miniPlan = $("#miniPlan");
   if (miniPlan) {
     const availableDesks = [];
@@ -198,50 +234,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 1100);
     } else if (availableDesks[2]) {
       availableDesks[2].classList.add("pick");
-    }
-  }
-
-  const demoSection = $(".bento-ai");
-  const typeElement = $("#demoType");
-  const tagsElement = $("#demoTags");
-  const result = $("#demoRes");
-
-  if (demoSection && typeElement && tagsElement && result) {
-    const phrase = "Our database is slow and the app keeps lagging";
-
-    async function runDemo() {
-      for (;;) {
-        typeElement.textContent = "";
-        tagsElement.innerHTML = "";
-        result.classList.remove("show");
-        for (const character of phrase) {
-          typeElement.textContent += character;
-          await NX.sleep(reducedMotion ? 0 : 38);
-        }
-        await NX.sleep(reducedMotion ? 0 : 500);
-        for (const tag of ["Databases", "Software engineering"]) {
-          tagsElement.insertAdjacentHTML("beforeend", `<span class="tag acc">${tag}</span>`);
-          await NX.sleep(reducedMotion ? 0 : 380);
-        }
-        await NX.sleep(reducedMotion ? 0 : 350);
-        result.classList.add("show");
-        if (reducedMotion) return;
-        await NX.sleep(4200);
-      }
-    }
-
-    if ("IntersectionObserver" in window) {
-      const demoObserver = new IntersectionObserver(
-        (entries) => {
-          if (!entries[0].isIntersecting) return;
-          demoObserver.disconnect();
-          runDemo();
-        },
-        { threshold: 0.3 }
-      );
-      demoObserver.observe(demoSection);
-    } else {
-      runDemo();
     }
   }
 

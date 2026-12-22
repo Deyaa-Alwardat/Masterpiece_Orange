@@ -215,7 +215,7 @@
           .join("");
       const card = (
         e,
-      ) => `<article class="card ex-card no-tilt" data-spot><div class="ex-head">${NX.userAvatar ? NX.userAvatar(e) : NX.avatar(e.name)}<div><h3>${esc(e.name)}</h3><span class="tag acc">${esc(needLabel(e.skills && e.skills[0]))}</span>${cityChip(e)}</div>${heart(e)}</div>
+      ) => `<article class="card ex-card no-tilt" data-spot><div class="ex-head">${NX.userAvatar ? NX.userAvatar(e) : NX.avatar(e.name)}<div><h3>${esc(e.name)}</h3><span class="tag acc">${esc(needLabel(e.skills && e.skills[0]))}</span>${cityChip(e)}</div>${user?.role === "company" ? "" : heart(e)}</div>
         <div class="row2">${rate(e.rating)}<span class="muted" style="font-size:var(--text-sm)">${e.n ? e.n + " sessions" : "New expert"}</span></div>
         ${availRow(e)}
         <div class="ex-foot"><div><b>${NX.jod(e.rate)}</b><span>/ session</span></div><button class="btn btn-ghost btn-sm" data-consult="${e.id}" type="button">Book session</button></div></article>`;
@@ -273,7 +273,7 @@
       });
 
       /* ---------- booking dialog ---------- */
-      let c = null;
+      let bookingOpening = false;
       let submitting = false;
       root.addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-consult]");
@@ -290,21 +290,38 @@
           NX.toast("Switch to a member or company account to book sessions.", true);
           return;
         }
-        openBooking(e, b);
+        if (user.role === "company") {
+          location.assign("/Companies/Experts/Expert?" + new URLSearchParams({id:String(e.id),full:"true"}));
+          return;
+        }
+        openBooking(e, b).catch(error => NX.toast(error.message || 'Could not load available times.', true));
       });
 
       async function openBooking(e, trigger) {
-        const [quote, slots] = await Promise.all([NX.Api.consultQuote(e.id), NX.Api.expertSlots(e.id, true, e.modes[0] || 'online')]);
-        const co = user.role === "company" ? await NX.Api.myCompany() : null;
-        c = {
-          e,
-          mode: null,
-          slot: null,
+        if (bookingOpening) return;
+        bookingOpening = true;
+        const t = value => NX.i18n?.t(value) ?? value;
+        const readAvailability = async () => {
+          if (NX.Api.consultAvailability) return NX.Api.consultAvailability(e.id);
+          const [online, onsite] = await Promise.all([
+            e.modes.includes("online") ? NX.Api.expertSlots(e.id, false, "online") : [],
+            e.modes.includes("space") ? NX.Api.expertSlots(e.id, false, "space") : []
+          ]);
+          return { online, locations: onsite.length ? [{ id: e.spaceId, name: sname(e.spaceId), slots: onsite }] : [] };
         };
+        let quote, availability, co;
+        try {
+          [quote, availability, co] = await Promise.all([NX.Api.consultQuote(e.id), readAvailability(), user.role === "company" ? NX.Api.myCompany() : null]);
+        } finally { bookingOpening = false; }
+        const c = { mode: null, spaceId: null, slot: null };
         NX.dlg.open(`${NX.dlg.head("Book a consultation", esc(e.name) + " — " + esc(e.title))}
           <form class="dlg-b" id="cForm" novalidate>
             ${co && co.status !== "approved" ? `<div class="banner">${ic("alert")}<span>Your company account is waiting for admin approval. You can browse, but booking unlocks after approval.</span></div>` : ""}
-            <div class="field"><span class="lb">Session type</span><div class="pills" id="cMode" role="group" aria-label="Session type">${e.modes.map((m) => `<button type="button" class="pill" data-mode="${m}" aria-pressed="false">${MODES[m].en}</button>`).join("")}</div><div class="err" id="cModeErr" role="alert"></div>${e.spaceId && sname(e.spaceId) ? `<p class="hint" id="cLocation" hidden></p>` : ""}</div>
+            <div class="field"><span class="lb">Session type</span><div class="c-mode-options" id="cMode" role="group" aria-label="Session type">
+              <div><button type="button" class="pill" data-mode="online" aria-pressed="false" aria-describedby="cOnlineState">Online</button><small id="cOnlineState"></small></div>
+              <div><button type="button" class="pill" data-mode="space" aria-pressed="false" aria-describedby="cInPersonState">In person</button><small id="cInPersonState"></small></div>
+            </div><div class="err" id="cModeErr" role="alert"></div></div>
+            <div class="field c-location-field" id="cLocation" hidden><label for="cPlace">Workspace</label><select id="cPlace"></select></div>
             <div class="field"><span class="lb" id="cSlotLabel">Choose a time</span><div class="pills c-slot-list" id="cSlot" role="group" aria-labelledby="cSlotLabel"></div><div class="err" id="cErr" role="alert"></div><p class="hint">Availability is checked again when you submit. Your selected time is not guaranteed until your booking is confirmed.</p><p class="hint c-demo-note">Limitation: time slots cannot be locked across separate browsers.</p></div>
             ${co ? `<div class="field"><label for="cWho">Booked for</label><select id="cWho">${co.team.map((m) => `<option>${esc(m.name)}</option>`).join("")}</select></div>` : ""}
             <div class="field"><label for="cNote">What would you like to discuss?</label><textarea id="cNote" rows="3" maxlength="300">${esc((problem || ta.value.trim()).slice(0,300))}</textarea><div class="err" id="cNote-e" role="alert"></div></div>
@@ -354,57 +371,66 @@
           f.querySelector('#cNote').maxLength = 300;
         }
         const slotBox = NX.$("#cSlot", f);
+        const modeBox = NX.$("#cMode", f);
         const location = NX.$("#cLocation", f);
-        const renderSlots = (available) => {
-          if (c.slot && !available.some((s) => !s.taken && s.date === c.slot.date && s.time === c.slot.time))
-            c.slot = null;
-          slotBox.innerHTML = available.some((s) => !s.taken)
-            ? available
-                .slice(0, 12)
-                .map((s) =>
-                  s.taken
-                    ? `<button type="button" class="pill is-taken" disabled aria-disabled="true" title="Already booked">${esc(s.label)}<small> · Booked</small></button>`
-                    : `<button type="button" class="pill" data-date="${s.date}" data-time="${s.time}" aria-pressed="${!!c.slot && c.slot.date === s.date && c.slot.time === s.time}">${esc(s.label)}</button>`,
-                )
-                .join("")
-            : '<p class="note">No open times this week. Check back soon.</p>';
-        };
-        renderSlots(slots);
+        const place = NX.$("#cPlace", f);
+        const submitButton = NX.$('button[type="submit"]', f);
+        const canSubmit = () => !!c.slot && !!c.mode && !submitting && !(co && co.status !== "approved");
+        const chosenPlace = () => availability.locations.find(entry => String(entry.id) === String(c.spaceId));
+        function showSlots() {
+          const slots = (c.mode === "online" ? availability.online : c.mode === "space" ? chosenPlace()?.slots ?? [] : []).filter(s => !s.taken);
+          if (c.slot && !slots.some(s => s.date === c.slot.date && s.time === c.slot.time)) c.slot = null;
+          slotBox.innerHTML = slots.length ? slots.map(s =>
+            `<button type="button" class="pill" data-date="${esc(s.date)}" data-time="${esc(s.time)}" aria-pressed="${!!c.slot && c.slot.date === s.date && c.slot.time === s.time}">${esc(s.label)}</button>`
+          ).join("") : `<p class="note">${esc(t("No available times for this selection."))}</p>`;
+          submitButton.disabled = !canSubmit();
+          return slots;
+        }
+        function chooseMode(mode) {
+          c.mode = mode;
+          c.slot = null;
+          c.spaceId = mode === "space" ? availability.locations[0]?.id ?? null : null;
+          location.hidden = mode !== "space";
+          place.disabled = mode !== "space";
+          place.replaceChildren(...availability.locations.map(s => new Option(s.name + (s.city ? " · " + s.city : ""), s.id)));
+          NX.$$("button", modeBox).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode)));
+          NX.$("#cModeErr", f).textContent = "";
+          NX.$("#cErr", f).textContent = "";
+          return showSlots();
+        }
+        function applyAvailability(preferred) {
+          const online = availability.online.some(s => !s.taken), onsite = availability.locations.some(s => s.slots.some(x => !x.taken));
+          NX.$('[data-mode="online"]', modeBox).disabled = !online;
+          NX.$('[data-mode="space"]', modeBox).disabled = !onsite;
+          NX.$("#cOnlineState", f).textContent = online ? "" : t("No online times available");
+          NX.$("#cInPersonState", f).textContent = onsite ? "" : t("No in-person times available");
+          return chooseMode(preferred === "space" && onsite ? "space" : online ? "online" : onsite ? "space" : null);
+        }
+        const visibleSlots = applyAvailability();
         if(NX.expertsReady && NX.qs('expert')===String(e.id)){
           const topic=NX.qs('topic');if(topic)NX.$('#cNote',f).value=topic.slice(0,300);
-          const suggested=slots.find(s=>!s.taken&&s.date===NX.qs('date')&&s.time===NX.qs('time'));
-          if(suggested&&e.modes.includes('online')){
-            c.mode='online';c.slot={date:suggested.date,time:suggested.time};
-            NX.$('#cMode [data-mode="online"]',f)?.setAttribute('aria-pressed','true');
-            [...slotBox.querySelectorAll('[data-date]')].find(button=>button.dataset.date===suggested.date&&button.dataset.time===suggested.time)?.setAttribute('aria-pressed','true');
+          const suggested=visibleSlots.find(s=>s.date===NX.qs('date')&&s.time===NX.qs('time'));
+          if(suggested&&c.mode==="online"){
+            c.slot={date:suggested.date,time:suggested.time};showSlots();
           }
         }
-        f.addEventListener("click", async (ev) => {
-          const m = ev.target.closest("[data-mode]"),
-            s = ev.target.closest("[data-date]");
-          const press = (box, bb) =>
-            NX.$$("button", box).forEach((x) => x.setAttribute("aria-pressed", x === bb));
-          if (m) {
-            c.mode = m.dataset.mode;
-            press(NX.$("#cMode"), m);
-            NX.$("#cModeErr").textContent = "";
-            if (location) {
-              const hasLocation = c.mode === "space" || c.mode === "inperson";
-              location.hidden = !hasLocation;
-              location.textContent = hasLocation ? "Location · " + sname(e.spaceId) : "";
-            }
-            try {
-              renderSlots(await NX.Api.expertSlots(e.id, true, c.mode || e.modes[0]));
-            } catch (error) {
-              NX.toast(error.message || "Available times could not be refreshed.", true);
-            }
-          }
-          if (s) {
-            c.slot = { date: s.dataset.date, time: s.dataset.time };
-            press(NX.$("#cSlot"), s);
-            NX.$("#cErr").textContent = "";
+        place.addEventListener("change", ()=>{
+          if (submitting || c.mode !== "space") return;
+          c.spaceId = Number(place.value); c.slot = null; NX.$("#cErr",f).textContent=""; showSlots();
+        });
+        f.addEventListener("click", (ev) => {
+          if (submitting) return;
+          const mode = ev.target.closest("#cMode [data-mode]");
+          const slot = ev.target.closest("#cSlot [data-date][data-time]");
+          if (mode && !mode.disabled) chooseMode(mode.dataset.mode);
+          if (slot && !slot.disabled) {
+            c.slot = { date: slot.dataset.date, time: slot.dataset.time };
+            NX.$$("button", slotBox).forEach(btn=>btn.setAttribute("aria-pressed",String(btn===slot)));
+            NX.$("#cErr", f).textContent="";
+            submitButton.disabled = !canSubmit();
           }
         });
+
         f.addEventListener("submit", async (ev) => {
           ev.preventDefault();
           const note = NX.$("#cNote");
@@ -430,7 +456,7 @@
               time: c.slot.time,
               topic: note.value,
               bookedBy: NX.$("#cWho") ? NX.$("#cWho").value : undefined,
-              spaceId: e.spaceId,
+              spaceId: c.mode === "space" ? c.spaceId : null,
             });
             requestSucceeded = true;
             NX.dlg.close();
@@ -449,21 +475,19 @@
             );
             if (opts.onBooked) opts.onBooked(rec);
           } catch (error) {
-            if (/time slot|no longer available/i.test(error.message || "")) {
-              c.slot = null;
-              NX.$("#cErr").textContent = "That time is no longer available. Please select another time.";
-              try {
-                renderSlots(await NX.Api.expertSlots(e.id, true, c.mode || e.modes[0]));
-              } catch (refreshError) {
-                NX.toast(refreshError.message || "Available times could not be refreshed.", true);
-              }
+            if (/time slot|no longer available|not available at that time|just booked|opening hours|workspace is unavailable/i.test(error.message || "")) {
+              const preferred = c.mode;
+              c.slot = null; showSlots();
+              try { availability = await readAvailability(); applyAvailability(preferred); }
+              catch (refreshError) { NX.toast(refreshError.message || "Available times could not be refreshed.", true); }
+              NX.$("#cErr", f).textContent = t("That time is no longer available. Please select another time.");
             } else {
               NX.toast(error.message || "Your request could not be submitted. Please try again.", true);
             }
           } finally {
             submitting = false;
             if (submit.isConnected) {
-              submit.disabled = false;
+              submit.disabled = !canSubmit();
               submit.textContent = original;
             }
           }
@@ -479,7 +503,7 @@
       const pre = NX.qs("expert");
       if (pre && canBook) {
         const e = experts.find((x) => String(x.id) === pre);
-        if (e) openBooking(e);
+        if (e) openBooking(e).catch(error => NX.toast(error.message || "Could not load available times.", true));
       }
     },
   };

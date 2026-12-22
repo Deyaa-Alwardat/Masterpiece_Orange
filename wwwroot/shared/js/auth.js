@@ -37,6 +37,7 @@
     register() { throw new Error("Registration is handled securely by the NEXUS server."); },
     logout() {
       sessionStorage.removeItem("nx_store_session");
+      sessionStorage.removeItem("nx_expert_home_draft");
       location.href = "/Users/Account/Logout";
     },
     audit() {},

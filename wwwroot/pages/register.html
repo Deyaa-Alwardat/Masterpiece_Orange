@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="../shared/js/i18n-boot.js?v=20261209-nav3"></script>
+    <script src="../shared/js/i18n-boot.js?v=20261215-register-story1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#060916" />
@@ -12,12 +12,15 @@
     </script>
     <title>Create account | NEXUS</title>
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
-    <link rel="stylesheet" href="../shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/footer.css?v=20261203-type1" />
+    <link rel="stylesheet" href="../shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
     <link rel="stylesheet" href="../css/login.css?v=20261203-type1" />
     <link rel="stylesheet" href="../shared/css/charts.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/css/system.css?v=20261209-nav3" />
+    <link rel="stylesheet" href="../shared/css/system.css?v=verification-portfolio-v1" />
+    <link rel="stylesheet" href="../shared/components/form-controls.css?v=20261215-form-controls1" />
+    <link rel="stylesheet" href="../css/register-arranged.css?v=20261215-register-light1" />
+    <link rel="stylesheet" href="../css/register-pavilion.css?v=2" />
   </head>
   <body data-root="../" data-page="register" data-auth-page="register" data-role="user">
     <div id="nx-navbar" data-active=""></div>
@@ -25,21 +28,15 @@
     <main id="main">
       <section class="auth">
         <div class="stage" id="stage">
-          <div class="stage-copy">
-            <span class="eyebrow"><span class="live-dot"></span><span id="stEye">Member sign in</span></span>
-            <h1 id="stH">One network.<br /><span class="rotor" aria-live="off"><b>every workday.</b><b>every workspace.</b><b>every connection.</b></span></h1>
-          </div>
+          <div class="stage-copy" hidden><span id="stEye"></span><span id="stH"></span></div>
           <div class="scene" id="scene">
-            <canvas aria-hidden="true"></canvas>
-            <div class="portal-visual" aria-hidden="true">
-              <div class="portal-orbit portal-orbit-a"><i></i></div>
-              <div class="portal-orbit portal-orbit-b"><i></i></div>
-              <div class="portal-orbit portal-orbit-c"><i></i></div>
-              <div class="portal-gate"><div class="portal-gate-face"><span class="portal-mark" id="portalMark" aria-hidden="true"></span><strong>NEXUS</strong><small>WORK · CONNECT · GROW</small><span class="portal-gate-light"></span></div></div>
-              <div class="portal-float portal-person portal-member"><span class="portal-float-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg></span><span><small>COMMUNITY</small><b>Member</b></span></div>
-              <div class="portal-float portal-person portal-expert"><span class="portal-float-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6M18 5l.8 1.7 1.7.8-1.7.8L18 10l-.8-1.7-1.7-.8 1.7-.8L18 5Z"/></svg></span><span><small>LOCAL TALENT</small><b>Expert</b></span></div>
-              <div class="portal-float portal-person portal-owner"><span class="portal-float-icon"><svg viewBox="0 0 24 24"><path d="M4 20V7l8-4 8 4v13M8 20v-6h8v6M8 9h.01M12 9h.01M16 9h.01"/></svg></span><span><small>FLEXIBLE SPACES</small><b>Space owner</b></span></div>
-              <div class="portal-float portal-person portal-company"><span class="portal-float-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2.8 19c.5-3.4 2.6-5 6.2-5s5.7 1.6 6.2 5M17 6a3 3 0 0 1 0 5.8M17 14c2.5.2 3.9 1.8 4.3 4.2"/></svg></span><span><small>FOR ORGANIZATIONS</small><b>Company</b></span></div>
+            <canvas hidden aria-hidden="true"></canvas>
+            <div class="pavilion" aria-hidden="true">
+              <img src="../assets/register-pavilion.png" alt="" width="1536" height="1024"/>
+              <div class="room expert"></div><div class="room company"></div>
+              <div class="room user"></div><div class="room owner"></div>
+              <div class="entry"><i></i><i></i></div>
+              <div class="steps"><i></i><i></i><i></i></div>
             </div>
             <div class="portals" id="orbitNav" role="radiogroup" aria-label="Choose your portal"></div>
           </div>
@@ -53,7 +50,7 @@
             <p class="auth-switch" id="authSwitch"><span id="authSwitchCopy">Already have an account?</span> <a class="link" id="authSwitchLink" href="/Users/Account/Login?role=user">Sign in</a></p>
             <p class="guest">
               Just looking around?
-              <a class="link" href="spaces.html"
+              <a class="link" href="/Spaces/Spaces"
                 >Explore spaces as a guest <svg class="i"><use href="#i-arrow-r" /></svg
               ></a>
             </p>
@@ -70,17 +67,20 @@
 
     <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
     <div id="toasts" aria-live="polite"></div>
-    <script src="../shared/js/paths.js?v=20261209-home2"></script>
-    <script src="../shared/components/navbar.js?v=20261109"></script>
-    <script src="../shared/components/footer.js?v=20261109"></script>
+    <script src="../shared/js/paths.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/components/navbar.js?v=20261212-classic-theme1"></script>
+    <script src="../shared/components/footer.js?v=20261212-logo-mail1"></script>
     <script src="../shared/js/store.js?v=20261109"></script>
     <script src="../shared/js/data.js?v=20261109"></script>
     <script src="../shared/js/auth.js?v=20261201a"></script>
     <script src="../shared/js/api.js?v=20261109"></script>
-    <script src="../shared/js/ui.js?v=20261209-roles1"></script>
+    <script src="../shared/js/ui.js?v=verification-portfolio-v1"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/login-scene.js?v=20261128b"></script>
-    <script src="../js/login.js?v=20261201a"></script>
+    <script src="../js/register-portrait-motion.js?v=20261215-register-story1"></script>
+    <script src="../js/register-pavilion.js?v=1"></script>
+    <script src="../js/login-scene.js?v=20261215-register-story1"></script>
+    <script src="../js/login.js?v=verification-portfolio-v1"></script>
+    <script src="../js/workspace-controls.js?v=20261215-form-controls1"></script>
   </body>
 </html>

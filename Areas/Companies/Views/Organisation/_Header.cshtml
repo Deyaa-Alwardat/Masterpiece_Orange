@@ -2,5 +2,5 @@
 @if(TempData["OrganisationNotice"] is string notice){<p class="cs-notice" role="status">@notice</p>}
 @if(TempData["OrganisationError"] is string error){<p class="cb-alert" role="alert">@error</p>}
 @if(Model.Error is not null){<p class="cb-alert" role="alert">@Model.Error</p>}
-<nav class="cb-actions"><a class="btn btn-ghost" href="/Companies/Settings">Settings &amp; support</a><a class="btn btn-ghost" asp-action="Team">Team contacts</a><a class="btn btn-ghost" asp-action="Invoices">Company invoices</a><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></nav>
+<nav class="cb-actions"><a class="btn btn-ghost" href="/Companies/Settings">Settings &amp; support</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Team">Team contacts</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Invoices">Company invoices</a><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></nav>
 @if(!Model.Account.CanBook && Model.Error is null){<p class="cb-alert">An approved linked company is required to manage team contacts and invoices.</p>}

@@ -30,22 +30,22 @@
      When it ends the normal page carries on below. Edit the cams, the timings (travel / hold, in screen heights) and the captions here. */
   var STOPS = [
     { id: "top", label: "Building", tag: "", zones: ["roof", "hot", "lounge", "offices", "team", "experts", "lobby", "services"], hold: 0.7, travel: 0,
-      cam: { shift: [0.45, 0], amb: 1, pl: 1, m: { shift: [0, -0.5] } } },
+      cam: { shift: [0.45, 0], amb: 1, pl: 1, m: { shift: [0, -0.44] } } },
     { id: "t-lobby", label: "Lobby", tag: "Lobby · Ground floor", zones: ["lobby", "services"], side: "end", w: "25rem", travel: 1.0, hold: 0.9,
       cap: { h: "Start at the front desk", p: "Book a desk across Jordan, then request services right from your seat.", href: "#how", a: "How it works" },
-      cam: { eye: [-4.4, 2.8, 5.0], at: [-8.0, 1.3, -3.2], fov: 0.8, shift: [-0.34, 0], amb: 0.9, pl: 1.1, via: [[7, 8, 25], [1.5, 3.2, 12]], m: { shift: [0, 0.2], fov: 0.9 } } },
+      cam: { eye: [-4.4, 2.3, 4.75], at: [-8.0, 1.3, -3.2], fov: 0.8, shift: [-0.34, 0], amb: 0.9, pl: 1.1, via: [[1.5, 5, 26], [0.12, 1.8, 11], [0, 1.72, 5.65], [-1.8, 2.15, 4.3]], m: { shift: [0, 0.2], fov: 0.9 } } },
     { id: "t-services", label: "Desk services", tag: "Desk services · Ground floor", zones: ["services"], side: "start", w: "25rem", travel: 0.8, hold: 0.9,
       cap: { h: "Ask for help from your seat", p: "Coffee, printing, Wi-Fi or maintenance, delivered to your desk.", href: "pages/services.html", a: "View services" },
-      cam: { eye: [2.0, 1.75, 3.2], at: [0.3, 1.7, -2.6], fov: 0.82, shift: [0.34, 0], amb: 0.9, pl: 1.1, m: { shift: [0, 0.2], fov: 0.9 } } },
+      cam: { eye: [1.85, 1.87, 1.35], at: [0.45, 1.48, -3.35], fov: 0.82, shift: [0.34, 0], amb: 0.9, pl: 1.1, m: { at: [-0.12, 1.48, -3.35], shift: [0, 0.2], fov: 1.02 } } },
     { id: "t-work", label: "Workspaces", tag: "Private offices & team table · Floor 1", zones: ["offices", "team", "hot", "lounge"], side: "end", w: "25rem", travel: 1.0, hold: 0.9,
       cap: { h: "Pick your space on a live floor plan", p: "Desks, private offices and team rooms, each one bookable.", href: "pages/spaces.html", a: "Explore workspaces" },
-      cam: { eye: [3.6, 7.3, 5.1], at: [-0.2, 4.3, -1.6], fov: 0.82, shift: [-0.4, 0], amb: 0.9, pl: 1.1, via: [[0.6, 1.8, 7.2], [1.3, 4.3, 7.2]], m: { shift: [0, 0.2], fov: 0.9 } } },
+      cam: { eye: [2.9, 6.0, 4.86], at: [-0.2, 4.3, -1.6], fov: 0.82, shift: [-0.4, 0], amb: 0.9, pl: 1.1, via: [[0.4, 1.8, 8.5], [1.3, 5.4, 9.2]], m: { shift: [0, 0.2], fov: 0.9 } } },
     { id: "t-experts", label: "Experts", tag: "Expert room · Floor 1", zones: ["experts"], side: "start", w: "25rem", travel: 0.8, hold: 0.9,
       cap: { h: "Bring in a vetted expert", p: "Describe what you need and meet the right person.", href: "pages/experts.html", a: "Find an expert" },
-      cam: { eye: [5.8, 6.7, 5.1], at: [8.0, 4.7, -3.0], fov: 0.8, shift: [0.3, 0], amb: 0.9, pl: 1.1, m: { shift: [0, 0.2], fov: 0.9 } } },
+      cam: { eye: [7.02, 5.48, 0.85], at: [8.61, 4.94, -3.45], fov: 0.86, shift: [0.3, 0], amb: 0.9, pl: 1.1, m: { shift: [0, 0.2], fov: 0.9 } } },
     { id: "t-roof", label: "Roof terrace", tag: "Roof terrace · NEXUS sign", zones: ["roof"], side: "start", w: "25rem", travel: 1.0, hold: 0.9,
       cap: { h: "Ready when you are", p: "Create an account and book your first desk.", href: "pages/login.html", a: "Get started" },
-      cam: { eye: [4.5, 14.2, 13.5], at: [-0.5, 11.8, -2.8], fov: 0.72, shift: [0.3, 0], amb: 1, pl: 1, m: { shift: [0, 0.22], fov: 0.75, eye: [3, 15.5, 30], at: [0, 12.8, -3.6] } } },
+      cam: { eye: [4.5, 14.8, 15.2], at: [0.5, 12.3, -2.8], via: [[6.9, 5.75, 5.1], [5.8, 7.2, 10.8], [5.1, 11.5, 14]], fov: 0.74, shift: [0.3, 0], amb: 1, pl: 1, m: { shift: [0, 0.22], fov: 0.75, eye: [3, 15.5, 30], at: [0, 12.8, -3.6] } } },
   ];
   var ZONE_STOP = { lobby: "t-lobby", services: "t-services", offices: "t-work", team: "t-work", hot: "t-work", lounge: "t-work", experts: "t-experts", roof: "t-roof" };
   /* navbar links on this page that have a stop (every other link keeps going to its own page) */
@@ -86,7 +86,7 @@
     if (media) mv(media, stage);
     mv(scene, stage);
     scene.classList.add("jy");
-    var skip = doc.createElement("a"); skip.className = "jy-skip"; skip.href = "#footer"; skip.textContent = T("Skip the building tour");
+    var skip = doc.createElement("a"); skip.className = "jy-skip"; skip.href = "#spaces"; skip.textContent = rtl ? "\u062a\u062e\u0637\u064a \u0627\u0644\u062c\u0648\u0644\u0629" : "Skip tour";
     stage.appendChild(skip);
 
     var panels = {}; /* id -> element */
@@ -117,9 +117,9 @@
       var sid = ZONE_STOP[c.dataset.zone], st = STOPS.filter(function (s) { return s.id === sid; })[0];
       var nm = $("span", c).textContent;
       c.setAttribute("aria-label", T("Go to") + " " + nm + (st ? " — " + T(st.label) : ""));
-      c.title = nm;
+      c.removeAttribute("title");
     });
-    var hint = $(".hs-hint", scene); if (hint) hint.textContent = T("Scroll to step inside · tap a dot to jump to a room");
+    var hint = $(".hs-hint", scene); if (hint) hint.hidden = true;
     var info = $("#heroInfo"); if (info) info.hidden = true;
 
     /* progress dots */
@@ -140,12 +140,13 @@
     /* ---------- timeline (scroll distance in viewport heights) ---------- */
     var L = [], total = 0, vh = 1, top0 = 0;
     function layout() {
-      var tm = mobile ? 0.8 : 1, hm = mobile ? 1.15 : 1; /* phones: shorter travel, a little more reading time */
+      var tm = mobile ? 0.72 : 0.88, hm = mobile ? 0.78 : 0.82; /* phones: shorter travel, a little more reading time */
       L = []; var t = 0;
       STOPS.forEach(function (s, i) { var tr = i ? s.travel * tm : 0, ho = s.hold * hm; L.push({ a: t, b: t + tr, c: t + tr + ho }); t += tr + ho; });
       total = t;
       vh = stage.offsetHeight || window.innerHeight;
       journey.style.height = Math.round((total + 1) * vh) + "px";
+      back.querySelector("span").textContent = T(mobile ? "Building" : "Back to building");
       var navH = nav ? nav.offsetHeight : 0;
       doc.documentElement.style.setProperty("--jy-nav", navH + "px");
       journey.style.marginTop = -navH + "px";
@@ -162,6 +163,7 @@
     function camFor(i) {
       var s = STOPS[i], c = s.cam, o = mobile && c.m ? c.m : {};
       var sh = o.shift || c.shift || [0, 0];
+      if (mobile && i === 0 && vh < 750) sh = [0,-0.51];
       return { eye: o.eye || c.eye, at: o.at || c.at, via: o.via || c.via, fov: o.fov || c.fov || 0.52, sx: sh[0] * dirm, sy: sh[1], amb: c.amb || 1, pl: c.pl || 1 };
     }
     function sample(p) {
@@ -191,36 +193,31 @@
       if (!seg.travel) return poseOf(seg.i, seg.i === 0 ? 1 : 0);
       var t = ease(seg.u), a = poseOf(seg.from, seg.from === 0 ? Math.max(0, 1 - seg.u * 4) : 0), b = poseOf(seg.i, 0), via = camFor(seg.i).via || [];
       return {
-        eye: catmull([a.eye].concat(via, [b.eye]), t), at: lerpV(a.at, b.at, t), fov: lerp(a.fov, b.fov, t),
+        eye: catmull([a.eye].concat(via, [b.eye]), t), at: seg.i === 1 ? catmull([a.at, [0, 1.65, -2], b.at], t) : lerpV(a.at, b.at, t), fov: lerp(a.fov, b.fov, t),
         sx: lerp(a.sx, b.sx, t), sy: lerp(a.sy, b.sy, t), amb: lerp(a.amb, b.amb, t), pl: lerp(a.pl, b.pl, t),
       };
     }
 
     /* ---------- DOM state from the same sample ---------- */
     var last = [];
-    function panelOpacity(i, seg) {
-      var inT = 0.38, outT = 0.28;
-      if (seg.travel) {
-        if (i === seg.i) return ease((seg.u - (1 - inT)) / inT);
-        if (i === seg.from) return 1 - ease(seg.u / outT);
-        return 0;
-      }
-      return i === seg.i ? 1 : 0;
+    // Keep captions readable if scrolling pauses between rooms. CSS owns the fade.
+    function panelVisible(i, seg) {
+      if (S.dest >= 0 && i !== S.dest) return false;
+      if (!seg.travel) return i === seg.i;
+      if (i === seg.from) return seg.u < (i === 0 ? 0.055 : 0.12);
+      return i === seg.i && seg.u > 0.84;
     }
     function applyDom(seg) {
+      journey.classList.toggle("is-travelling", seg.travel);
       var activeI = seg.travel ? (seg.u > 0.5 ? seg.i : seg.from) : seg.i;
       STOPS.forEach(function (s, i) {
-        var o = panelOpacity(i, seg), el = panels[s.id];
-        if (S.dest >= 0 && i !== S.dest) o = 0; /* during a jump only the destination reveals itself */
-        if (last[i] !== undefined && Math.abs(last[i] - o) < 0.004 && (o > 0.02) === (last[i] > 0.02)) return;
-        last[i] = o;
-        el.style.opacity = o.toFixed(3);
-        var inn = seg.travel && i === seg.i;
-        el.style.transform = o >= 0.999 ? "none" : "translateY(" + ((inn ? 1 - o : -(1 - o)) * 14).toFixed(1) + "px)";
-        var off = o < 0.02;
-        el.style.visibility = off ? "hidden" : "visible";
-        el.style.pointerEvents = o < 0.5 ? "none" : "";
-        if ("inert" in el) el.inert = o < 0.5; /* hidden or fading panels take no clicks and no focus */
+        var show = panelVisible(i, seg), el = panels[s.id];
+        if (last[i] === show) return;
+        last[i] = show;
+        el.style.opacity = show ? "1" : "0";
+        el.style.transform = show ? "none" : "translateY(10px)";
+        el.style.visibility = show ? "visible" : "hidden";
+        if ("inert" in el) el.inert = !show;
       });
       if (activeI !== S.active) {
         S.active = activeI;
@@ -245,7 +242,7 @@
     var tPrev = performance.now();
     api.J.hook = function () {
       var now = performance.now(), dt = Math.min(0.25, (now - tPrev) / 1000); tPrev = now; /* real elapsed time, so a slow device still catches up in the same wall-clock time */
-      var k = 1 - Math.exp(-dt * 6.5), d = S.p - S.ps;
+      var k = 1 - Math.exp(-dt * 5.2), d = S.p - S.ps;
       S.ps = Math.abs(d) < 0.0006 ? S.p : S.ps + d * k;
       curSeg = sample(S.ps);
       applyDom(curSeg);
@@ -256,7 +253,7 @@
       var sid = ZONE_STOP[zone];
       if (STOPS[S.active].zones.indexOf(zone) > -1 && S.active > 0) goTo(0); else goTo(sid);
     };
-    api.J.distMul = mobile ? 1.75 : 1.7;
+    api.J.distMul = mobile ? 1.27 : 1.7;
     api.setJourney(true);
     doc.documentElement.classList.add("jy-on");
 
@@ -278,7 +275,7 @@
       if (instant || reduced) { jump(y); S.p = S.ps = readScroll(); S.dest = -1; curSeg = sample(S.ps); applyDom(curSeg); return; }
       var y0 = window.pageYOffset, dist = y - y0, dur = Math.min(2600, 700 + Math.abs(dist / vh) * 330), t0 = performance.now();
       var tick = function (now) {
-        var u = Math.min(1, (now - t0) / dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        var u = Math.min(1, (now - t0) / dur), e = u * u * (3 - 2 * u);
         jump(y0 + dist * e);
         if (u < 1) anim = requestAnimationFrame(tick); else { anim = 0; S.dest = -1; curSeg = sample(S.ps); applyDom(curSeg); }
       };
@@ -297,6 +294,19 @@
     }
 
     /* ---------- controls ---------- */
+    skip.addEventListener("click", function (event) {
+      var spaces = doc.getElementById("spaces");
+      if (!spaces || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      stopAnim();
+      jump(window.pageYOffset + spaces.getBoundingClientRect().top - (nav ? nav.offsetHeight : 0));
+      S.ps = S.p = readScroll();
+      var heading = spaces.querySelector("h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
+    });
     dots.forEach(function (d) { d.addEventListener("click", function () { goTo(+d.dataset.i); }); });
     back.addEventListener("click", function () { goTo(0); });
     cue.addEventListener("click", function () { goTo(1); });
@@ -341,10 +351,12 @@
     /* ---------- resize / phone <-> desktop: keep the visitor's place ---------- */
     var rz = 0;
     function relayout() {
-      var keep = S.p; mobile = mq.matches;
+      var keep = S.p, below = keep > total + 0.9;
+      var distanceBelow = window.pageYOffset - top0 - (total + 1) * vh;
+      mobile = mq.matches;
       layout(); last = [];
-      if (S.dest < 0 && !anim) { jump(Math.round(top0 + Math.min(keep, total) * vh)); S.p = S.ps = readScroll(); }
-      curSeg = sample(S.ps); applyDom(curSeg); api.J.distMul = mobile ? 1.75 : 1.7; api.resize();
+      if (S.dest < 0 && !anim) { jump(Math.round(top0 + (below ? (total + 1) * vh + distanceBelow : Math.min(keep, total) * vh))); S.p = S.ps = readScroll(); }
+      curSeg = sample(S.ps); applyDom(curSeg); api.J.distMul = mobile ? 1.27 : 1.7; api.resize();
     }
     new ResizeObserver(function () { clearTimeout(rz); rz = setTimeout(function () { if (Math.abs(stage.offsetHeight - vh) > 1 || mq.matches !== mobile) relayout(); }, 120); }).observe(stage);
     window.addEventListener("load", function () { layout(); S.p = S.ps = readScroll(); });

@@ -1,0 +1,67 @@
+@using System.Globalization
+@model MemberWalletPage
+@{
+    Layout = "~/Areas/Users/Views/Wallet/_Layout.cshtml";
+    var payment = Model.PayPal!;
+    var completed = payment.Status == "completed";
+    var reservationId = payment.BookingId ?? payment.ConsultationId;
+    var kind = payment.BookingId.HasValue ? "spaces" : "sessions";
+}
+@if (payment.BookingId.HasValue)
+{
+    <a class="mb-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@payment.BookingId" asp-route-kind="spaces">Back to reservation</a>
+    @await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", 4)
+
+}
+else {
+<a class="mb-back" href="/Users/Wallet">← <span>Back to wallet</span></a>
+}
+<div class="dpay-grid nx-paypal-checkout">
+    <section class="dpay-panel">
+        <span class="mw-test-badge">@(Model.PayPalSandbox ? "PAYPAL SANDBOX · No real money" : "PAYPAL · Secure checkout")</span>
+        <h2>@(completed ? "Payment verified" : "Pay securely with PayPal")</h2>
+        @if (completed)
+        {
+            <p>Your payment was verified with PayPal and credited to your NEXUS wallet.</p>
+            @if (reservationId.HasValue)
+            {
+                <p>One step left: review your reservation and confirm payment from your funded wallet. Availability is checked again before confirmation.</p>
+                <a class="btn btn-primary" href="/Users/Bookings/Details?id=@reservationId&kind=@kind&intent=pay&wallet=true#confirm-action">Review and confirm reservation</a>
+            }
+            else { <a class="btn btn-primary" href="/Users/Wallet">View wallet</a> }
+        }
+        else
+        {
+            <p>PayPal will open a secure window. NEXUS never receives your card number or PayPal password.</p>
+            <p>@(reservationId.HasValue ? "This payment funds your wallet for the selected reservation. Review and confirm the reservation after payment." : "This payment adds funds to your NEXUS wallet.")</p>
+            @if (Model.PayPalReady && payment.CreatedAt.AddMinutes(30) > DateTime.UtcNow)
+            {
+                <div id="nxPayPalCheckout" data-payment="@payment.Id" data-client-id="@Model.PayPalClientId" data-sandbox="@Model.PayPalSandbox.ToString().ToLowerInvariant()" data-usd="@payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture)">
+                    @Html.AntiForgeryToken()
+                    <div id="nxPayPalButtons" aria-label="PayPal payment buttons"></div>
+                    <p id="nxPayPalMessage" role="status" aria-live="polite">Loading PayPal…</p>
+                    <button type="button" id="nxPayPalRetry" class="btn btn-secondary" hidden>Retry loading PayPal</button>
+                </div>
+            }
+            else { <p role="status">@(Model.PayPalReady ? "Checkout expired. Check payment status before starting another checkout." : "PayPal is not configured yet. Contact platform support.")</p> }
+            <form action="/Users/PayPal/Check" method="post" class="nx-paypal-check-form">
+                @Html.AntiForgeryToken()<input name="id" type="hidden" value="@payment.Id" />
+                <button type="submit" class="btn btn-secondary">Check payment status</button>
+            </form>
+            <p class="mb-footnote">Closed the PayPal window or lost connection? Check the existing payment before trying again. Closing the window does not confirm or cancel a payment.</p>
+        }
+    </section>
+    <aside class="dpay-panel dpay-summary">
+        <span class="mb-eyebrow">PAYMENT SUMMARY</span><h2>@(reservationId.HasValue ? "Reservation wallet funding" : "Wallet top-up")</h2>
+        <dl class="mw-summary">
+            <div><dt>Wallet credit</dt><dd data-no-i18n>@payment.AmountJod.ToString("F2") JOD</dd></div>
+            <div><dt>Checkout conversion rate</dt><dd data-no-i18n>1 JOD = @payment.UsdPerJod.ToString("0.######") USD</dd></div>
+            <div class="mw-summary-total"><dt>PayPal total</dt><dd data-no-i18n>@payment.AmountUsd.ToString("F2") USD</dd></div>
+            <div><dt>Status</dt><dd>@(completed ? "Verified" : "Awaiting payment")</dd></div>
+            @if (payment.CaptureId is not null) { <div><dt>PayPal transaction</dt><dd data-no-i18n>@payment.CaptureId</dd></div> }
+        </dl>
+        <p>PayPal charges in USD. Your wallet receives the JOD amount shown above. This conversion rate is fixed for this checkout. Your bank or PayPal may apply additional currency conversion fees.</p>
+        @if (Model.PayPalSandbox) { <p class="mb-footnote">Sandbox transactions use test accounts and do not transfer real money.</p> }
+        <small data-no-i18n>@payment.Id</small>
+    </aside>
+</div>

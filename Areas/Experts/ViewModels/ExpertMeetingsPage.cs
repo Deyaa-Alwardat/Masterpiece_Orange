@@ -22,6 +22,7 @@ public sealed class ExpertMeetingsPage
     public int Total { get; set; }
     public int Requests { get; set; }
     public int Upcoming { get; set; }
+    public int AwaitingPayment { get; set; }
     public int Completed { get; set; }
     public int All { get; set; }
     public decimal EarnedNet { get; set; }
@@ -30,7 +31,7 @@ public sealed class ExpertMeetingsPage
     public string Intent { get; set; } = "";
     public string? ActionError { get; set; }
     public string ReviewToken { get; set; } = "";
-    public static string NormalTab(string? tab) => tab is "requests" or "upcoming" or "completed" or "all" ? tab : "requests";
+    public static string NormalTab(string? tab) => tab is "requests" or "upcoming" or "payment" or "completed" or "all" ? tab : "requests";
 }
 public sealed class ExpertMeetingItem
 {
@@ -75,5 +76,5 @@ public sealed class ConfirmExpertMeeting
     [Range(1,int.MaxValue)] public int Id { get; set; }
     [Required,RegularExpression("^(approve|decline|cancel)$")] public string Action { get; set; } = "";
     [Required,StringLength(4096)] public string ReviewToken { get; set; } = "";
-    [RegularExpression("^(requests|upcoming|completed|all)$")] public string ReturnTab { get; set; } = "all";
+    [RegularExpression("^(requests|upcoming|payment|completed)$")] public string ReturnTab { get; set; } = "all";
 }

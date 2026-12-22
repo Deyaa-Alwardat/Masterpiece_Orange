@@ -1,0 +1,118 @@
+@model AdminFinancialPage
+@using NEXUS_Masterpiece_Orange.Areas.Admin.Services
+@{
+    Layout = "_Layout";
+    var report = Model.Report!;
+    string Money(decimal amount) => AdminFinancialPage.Money(amount) + " JOD";
+    var count = report.Cycles.Sum(r => r.Count);
+    var collected = report.Cycles.Sum(r => r.Gross);
+    var provider = report.Cycles.Sum(r => r.Provider);
+    var platform = report.Cycles.Sum(r => r.Platform);
+    var showSplit = collected > 0 && provider >= 0 && platform >= 0;
+    var splitWidth = showSplit ? (100m * provider / collected).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + "%" : "0%";
+    var followUp = report.InvoiceReviews + report.PayoutReviews + report.ExpiringCount;
+}
+<div class="afr-report">
+    <section class="afr-hero" aria-labelledby="afrTitle">
+        <div class="afr-toolbar">
+            <div>
+                <p class="afr-kicker">FINANCIAL REPORT</p>
+                <h2 id="afrTitle">Bookings &amp; revenue</h2>
+            </div>
+            <a asp-action="ReportExcel" asp-route-days="@report.Days" class="afr-export">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Download Excel</span>
+            </a>
+        </div>
+        <div class="afr-period">
+            <nav aria-label="Report period">
+                @foreach (var range in new[] { 7, 30, 90 })
+                {
+                    <a asp-action="Report" asp-route-days="@range" aria-current="@(range == report.Days ? "page" : null)"><span data-no-i18n>@range</span> days</a>
+                }
+            </nav>
+            <span data-no-i18n dir="ltr">@report.From.ToString("dd MMM yyyy") – @report.Through.ToString("dd MMM yyyy")</span>
+        </div>
+        <div class="afr-money">
+            <div class="afr-collected">
+                <span>Total paid by customers</span>
+                <strong dir="ltr" data-no-i18n>@AdminFinancialPage.Money(collected) <small>JOD</small></strong>
+                <span class="afr-count"><b data-no-i18n>@count</b> paid bookings &amp; sessions</span>
+            </div>
+            <div class="afr-split">
+                <h3>Where the money went</h3>
+                @if (showSplit)
+                {
+                    <div class="afr-bar" aria-hidden="true"><span style="width:@splitWidth"></span></div>
+                }
+                <dl class="afr-split-values">
+                    <div><dt><i aria-hidden="true"></i>Providers</dt><dd dir="ltr" data-no-i18n>@Money(provider)</dd></div>
+                    <div><dt><i aria-hidden="true"></i>NEXUS</dt><dd dir="ltr" data-no-i18n>@Money(platform)</dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section class="afr-followup" aria-label="Needs follow-up">
+        <details open="@(followUp > 0)">
+            <summary>
+                <span class="afr-status-dot @(followUp > 0 ? "afr-status-active" : "")" aria-hidden="true"></span>
+                <span class="afr-followup-title">Needs follow-up</span>
+                <span class="afr-followup-caption">
+                    @if (followUp > 0) { <b data-no-i18n>@followUp</b><span> open items</span> }
+                    else { <span>Nothing needs attention</span> }
+                </span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="afr-followup-content">
+                <div class="afr-actions">
+                    <a asp-action="Index" asp-route-tab="invoices" asp-route-state="pending"><span>Invoice references to review</span><strong data-no-i18n>@report.InvoiceReviews</strong></a>
+                    <a asp-action="Index" asp-route-tab="payouts" asp-route-state="pending"><span>Open payout requests</span><strong data-no-i18n>@report.PayoutReviews</strong></a>
+                    <div><span>Payment deadlines in 24h</span><strong data-no-i18n>@report.ExpiringCount</strong></div>
+                </div>
+                @if (report.Expiring.Count > 0)
+                {
+                    <ul class="afr-deadlines">
+                        @foreach (var item in report.Expiring)
+                        {
+                            var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PayBy, DateTimeKind.Utc), AdminFinanceReportQuery.Amman);
+                            <li>
+                                <a asp-controller="Management" asp-action="Details" asp-route-kind="@item.Kind" asp-route-id="@item.Id" data-no-i18n>@item.Reference</a>
+                                <span>@(item.Kind == "sessions" ? "Expert session" : item.Payer == "company" ? "Company booking" : "Member booking")</span>
+                                <time data-no-i18n dir="ltr">@local.ToString("dd MMM, HH:mm")</time>
+                                <b data-no-i18n dir="ltr">@Money(item.Amount)</b>
+                            </li>
+                        }
+                    </ul>
+                    @if (report.ExpiringCount > report.Expiring.Count) { <p class="afr-muted">Showing the six earliest deadlines.</p> }
+                }
+            </div>
+        </details>
+    </section>
+
+    <section class="afr-summary" aria-labelledby="afrSummary">
+        <div class="afr-summary-head">
+            <div><p class="afr-kicker">PAYMENT BREAKDOWN</p><h2 id="afrSummary">By booking type</h2></div>
+            <a asp-action="Index" asp-route-tab="revenue" class="afr-ledger">Revenue ledger <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="afr-table-wrap" tabindex="0" role="region" aria-label="Breakdown table">
+            <table class="afr-table">
+                <thead><tr><th scope="col">Booking type</th><th scope="col">Paid</th><th scope="col">Customers paid</th><th scope="col">Provider share</th><th scope="col">NEXUS share</th></tr></thead>
+                <tbody>
+                    @foreach (var row in report.Cycles)
+                    {
+                        var name = row.Key == "member" ? "Member bookings" : row.Key == "company" ? "Company bookings" : "Expert sessions";
+                        <tr>
+                            <th scope="row"><span class="afr-flow afr-flow-@row.Key">@name</span></th>
+                            <td><span class="afr-row-count" data-no-i18n>@row.Count</span></td>
+                            <td data-no-i18n>@Money(row.Gross)</td>
+                            <td data-no-i18n>@Money(row.Provider)</td>
+                            <td data-no-i18n>@Money(row.Platform)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="afr-muted afr-footnote">By payment date, Amman time. Excludes cancellations, wallet top-ups and subscriptions. NEXUS share is before expenses.</p>
+    </section>
+</div>

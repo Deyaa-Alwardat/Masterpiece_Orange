@@ -15,6 +15,7 @@ public class ApprovalDocumentConfiguration : IEntityTypeConfiguration<ApprovalDo
         entity.HasKey(x => x.Id).HasName("PK_approval_documents");
         entity.Property(x => x.Id).HasColumnName("id").HasColumnType("int").IsRequired().ValueGeneratedOnAdd();
         entity.Property(x => x.ApprovalId).HasColumnName("approval_id").HasColumnType("int").IsRequired();
+        entity.Property(x => x.DocumentType).HasColumnName("document_type").HasMaxLength(60);
         entity.Property(x => x.FileName).HasColumnName("file_name").HasColumnType("nvarchar(80)").HasMaxLength(80).IsRequired();
         entity.Property(x => x.MimeType).HasColumnName("mime_type").HasColumnType("varchar(60)").HasMaxLength(60).IsUnicode(false);
         entity.Property(x => x.SizeBytes).HasColumnName("size_bytes").HasColumnType("int");

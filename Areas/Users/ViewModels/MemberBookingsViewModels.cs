@@ -52,6 +52,7 @@ public sealed class MemberBookingItem
     public string City { get; set; } = "";
     public string? Address { get; set; }
     public int? SpaceId { get; set; }
+    public int? ExpertId { get; set; }
     public bool CompanyBooking { get; set; }
     public DateOnly Date { get; set; }
     public TimeOnly? StartTime { get; set; }
@@ -65,6 +66,7 @@ public sealed class MemberBookingItem
     public decimal BaseFee { get; set; }
     public decimal ServiceFee { get; set; }
     public decimal AddonsFee { get; set; }
+    public decimal Commission { get; set; }
     public decimal Discount { get; set; }
     public decimal Total { get; set; }
     public decimal Penalty { get; set; }
@@ -103,6 +105,9 @@ public sealed class MemberBookingDetails : MemberBookingsPage
     public decimal Refund { get; set; }
     public decimal CancellationPenalty { get; set; }
     public decimal WalletBalance { get; set; }
+    public NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.OfferValidationResponse? CouponPreview { get; set; }
+    public string? CouponError { get; set; }
+    public decimal WalletPayable => CouponPreview?.PayableAmount ?? Item?.Total ?? 0m;
     public int CancellationHours { get; set; } = 24;
     public string? ActionError { get; set; }
 }
@@ -112,4 +117,19 @@ public sealed class ConfirmMemberBookingAction
     [Range(1, int.MaxValue)] public int Id { get; set; }
     [Required, RegularExpression("^(spaces|sessions)$")] public string Kind { get; set; } = "";
     [Required, StringLength(4096)] public string ReviewToken { get; set; } = "";
+}
+
+public sealed record MemberCouponBookingChoice(MemberBookingItem Item, NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.OfferValidationResponse Discount);
+
+public sealed class MemberCouponUsePage : MemberBookingsPage
+{
+    public int CouponId { get; set; }
+    public string CouponTitle { get; set; } = "";
+    public string BookingType { get; set; } = "Workspaces and expert sessions";
+    public decimal MinSpend { get; set; }
+    public string? CouponNotice { get; set; }
+    public IReadOnlyList<MemberCouponBookingChoice> Choices { get; set; } = [];
+    public int Page { get; set; } = 1;
+    public bool CanGoBack => Page > 1;
+    public bool CanGoNext { get; set; }
 }

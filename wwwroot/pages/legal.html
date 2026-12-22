@@ -2,23 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="../shared/js/i18n-boot.js?v=20261209-nav3"></script>
+    <script src="../shared/js/i18n-boot.js?v=20261212-legal1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#060916" />
     <meta
       name="description"
-      content="NEXUS privacy, terms and cookie information for this prototype."
+      content="NEXUS privacy, booking terms, payment simulation and browser storage information."
     />
     <script>
       document.documentElement.classList.add("js");
     </script>
     <title>Legal | NEXUS</title>
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
-    <link rel="stylesheet" href="../shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/footer.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../css/legal.css?v=20261203-type1" />
+    <link rel="stylesheet" href="../shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
+    <link rel="stylesheet" href="../css/legal.css?v=20261212-legal1" />
     <link rel="stylesheet" href="../shared/css/charts.css?v=20261203-type1" />
     <link rel="stylesheet" href="../shared/css/system.css?v=20261209-nav3" />
   </head>
@@ -26,72 +26,43 @@
     <div id="nx-navbar" data-active=""></div>
     <main id="main">
       <div class="wrap legal">
-        <header class="page-head">
-          <span class="eyebrow">Legal</span>
-          <h1>Privacy, terms &amp; cookies</h1>
-          <p>
-            This site is a preview of the NEXUS platform. The notes below describe how it
-            behaves; they are not a binding legal agreement.
-          </p>
-        </header>
-        <nav class="legal-tabs" aria-label="Legal sections">
-          <a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#cookies">Cookies</a>
-        </nav>
-        <section class="card pad" id="privacy">
-          <h2>Privacy</h2>
-          <p>
-            This is a screens-only preview. Nothing you enter is stored, saved or sent anywhere —
-            sample data is generated in your browser and disappears when you refresh.
-          </p>
-          <p>
-            The newsletter form stores your email address in your browser only. Clearing site data
-            removes it.
-          </p>
-          <p>
-            Card details typed into the checkout are validated in the page and never stored;
-            only the last four digits are kept to label a payment.
-          </p>
+        <header class="page-head"><span class="eyebrow">Your information &amp; your choices</span><h1>Privacy, terms &amp; cookies</h1><p>Understand what NEXUS stores, how bookings work and which browser features keep your account connected.</p><span class="legal-updated">Updated: 12 December 2026</span></header>
+        <nav class="legal-tabs" aria-label="Legal sections"><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#cookies">Cookies</a></nav>
+        <section class="legal-section" id="privacy" aria-labelledby="privacyTitle"><div class="legal-section-heading"><svg class="i" aria-hidden="true"><use href="#i-shield" /></svg><h2 id="privacyTitle">Privacy</h2></div>
+          <h3>Information you provide</h3><p>NEXUS stores account and profile information, bookings, messages, reviews and uploaded files needed to provide its services. Information submitted through account features is saved on the server; it is not erased by refreshing the page.</p>
+          <h3>How information is used</h3><p>Your information supports sign-in, reservations, communication, payments records and account management. Owners, experts and company users can access the records permitted for their role and the service involved. Administrators manage applications and platform operations.</p>
+          <h3>AI assistance</h3><p>Requests sent to the assistant or expert matching are processed by the configured AI service. Account answers use information available to the signed-in account. Expert session notes are reviewed by the expert before they are shared. Avoid including passwords, payment secrets or unnecessary sensitive information in prompts.</p>
+          <h3>Account protection &amp; support</h3><p>Passwords are hashed on the server. Account access is controlled by sign-in and role permissions. Clearing browser storage does not delete server records. Contact NEXUS with questions about your account or stored information.</p>
         </section>
-        <section class="card pad" id="terms">
-          <h2>Terms of use</h2>
-          <p>
-            Bookings, payments, payouts and invoices in this environment are simulated. No money is
-            charged or transferred, and invoices are not tax documents.
-          </p>
-          <p>
-            Sign-in passwords are hashed with a simple function and offer no real
-            security. Do not enter real passwords or personal data.
-          </p>
-          <p>
-            A production launch will replace this layer with a real backend, real payment
-            processing and legally reviewed terms.
-          </p>
+        <section class="legal-section" id="terms" aria-labelledby="termsTitle"><div class="legal-section-heading"><svg class="i" aria-hidden="true"><use href="#i-file" /></svg><h2 id="termsTitle">Terms of use</h2></div>
+          <h3>Using your account</h3><p>Provide accurate account details, protect your sign-in information and use only the features available to your role. Do not access another user’s information or upload content you are not entitled to share.</p>
+          <h3>Bookings &amp; availability</h3><p>A request may require approval from the workspace owner or expert. Review the date, time, capacity, price, approval status and cancellation rules shown for your booking. Availability is checked again when a reservation is submitted.</p>
+          <h3>Payment simulation</h3><p>The current checkout is a payment simulation. No real card charge or external wallet transfer is made. Use only the demo card, wallet and verification details shown during checkout. Do not enter a real card security code. Simulation records and receipts are not proof of a real bank transaction or tax documents.</p>
+          <h3>AI suggestions &amp; decisions</h3><p>Expert suggestions help you compare available profiles. They do not guarantee a particular outcome. You choose your expert, review booking details and confirm actions on the relevant page.</p>
         </section>
-        <section class="card pad" id="cookies">
-          <h2>Cookies &amp; storage</h2>
-          <p>
-            NEXUS sets no cookies. It uses browser storage for your session, theme preference, sample
-            data and remembered choices. You can clear this at any time in your browser settings, or
-            reset the sample data from the admin console.
-          </p>
-          <p>Google Fonts are loaded from Google's servers to display the NEXUS typography.</p>
+        <section class="legal-section" id="cookies" aria-labelledby="cookiesTitle"><div class="legal-section-heading"><svg class="i" aria-hidden="true"><use href="#i-settings" /></svg><h2 id="cookiesTitle">Cookies &amp; browser storage</h2></div>
+          <h3>Essential cookies</h3><p>NEXUS uses authentication cookies to keep you signed in and anti-forgery protection for account actions. These are required for protected features. Blocking cookies may prevent sign-in or form submissions.</p>
+          <h3>Preferences &amp; temporary drafts</h3><p>Browser storage remembers preferences such as language and theme, along with interface state and temporary matching drafts. Some preferences remain after the browser is closed. Signing out or clearing site data removes local state according to the feature; it does not erase your account history on the server.</p>
+          <h3>Fonts, icons &amp; external links</h3><p>The fonts and Bootstrap Icons used on this page are served with the site. Links to other websites follow those websites’ own privacy and storage practices.</p>
+          <h3>Managing your browser data</h3><p>Use your browser’s site settings to review or remove cookies and stored data for NEXUS. Removing authentication cookies signs you out; removing preferences can reset your language and appearance settings.</p>
         </section>
+        <aside class="legal-help"><h2>Need more information?</h2><p>Contact the NEXUS team about account, booking or privacy questions.</p><a class="btn btn-primary" href="contact.html">Contact NEXUS <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></a></aside>
       </div>
     </main>
     <div id="nx-footer"></div>
     <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
     <div id="toasts" aria-live="polite"></div>
-    <script src="../shared/js/paths.js?v=20261209-home2"></script>
-    <script src="../shared/components/navbar.js?v=20261109"></script>
-    <script src="../shared/components/footer.js?v=20261109"></script>
-    <script src="../shared/js/store.js?v=20261109"></script>
-    <script src="../shared/js/data.js?v=20261109"></script>
-    <script src="../shared/js/seed.js?v=20261109"></script>
-    <script src="../shared/js/auth.js?v=20261109"></script>
-    <script src="../shared/js/api.js?v=20261109"></script>
-    <script src="../shared/js/ui.js?v=20261209-roles1"></script>
-    <script src="../shared/js/format.js?v=20261109"></script>
-    <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/legal.js?v=20261109"></script>
+    <script src="../shared/js/paths.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/components/navbar.js?v=20261212-classic-theme1"></script>
+    <script src="../shared/components/footer.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/js/store.js?v=20261212-legal1"></script>
+    <script src="../shared/js/data.js?v=20261212-legal1"></script>
+    <script src="../shared/js/seed.js?v=20261212-legal1"></script>
+    <script src="../shared/js/auth.js?v=20261212-legal1"></script>
+    <script src="../shared/js/api.js?v=20261212-legal1"></script>
+    <script src="../shared/js/ui.js?v=20261212-classic-theme1"></script>
+    <script src="../shared/js/format.js?v=20261212-legal1"></script>
+    <script src="../shared/js/charts.js?v=20261212-legal1"></script>
+    <script src="../js/legal.js?v=20261212-legal1"></script>
   </body>
 </html>

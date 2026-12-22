@@ -1,4 +1,14 @@
 @{
     ViewData["Title"] = "Access denied";
+    var home = User.IsInRole("owner") ? "/Owners/Dashboard"
+        : User.IsInRole("admin") ? "/Admin/Dashboard"
+        : User.IsInRole("expert") ? "/Experts/Dashboard"
+        : User.IsInRole("company") ? "/Companies/Dashboard"
+        : User.IsInRole("user") ? "/Users/Bookings"
+        : "/";
 }
-<section class="form-card"><h1>Access denied</h1><p>Your account does not have access to that page.</p><a class="button" asp-area="" asp-controller="Home" asp-action="Index">Return home</a></section>
+<section class="form-card" aria-labelledby="denied-title" style="background:#fff;color:#162239">
+    <h1 id="denied-title" style="color:inherit">This page is not available to your account</h1>
+    <p style="color:#40516a">You’re still signed in. Go back to your dashboard to see the pages for your role.</p>
+    <a class="button" href="@home">@(home == "/" ? "Return home" : "Go to my dashboard")</a>
+</section>

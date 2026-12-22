@@ -26,7 +26,7 @@ public record AdminApprovalResponse(
     string Status, DateTime SubmittedAt, string? Note, string? DocType,
     IReadOnlyList<AdminApprovalDocumentResponse> Documents);
 
-public record AdminApprovalDocumentResponse(int Id, string FileName, string? MimeType, int? SizeBytes);
+public record AdminApprovalDocumentResponse(int Id, string FileName, string? MimeType, int? SizeBytes, string? DocumentType = null);
 
 public record AdminUserResponse(int Id, string Name, string Email, string Role, string Status, DateTime CreatedAt);
 

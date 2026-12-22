@@ -30,7 +30,7 @@ public sealed class ExpertsController(NexusDbContext db,IAiMatchingService match
   catch(Exception ex)when(DatabaseError(ex)){return Unavailable(ex);}
  }
  [HttpGet]
- public async Task<IActionResult> Expert(int id,CancellationToken ct)
+ public async Task<IActionResult> Expert(int id,CancellationToken ct,bool full=false)
  {
   try{
    var companyId=await CompanyId(ct);if(companyId is null)return Forbid();
@@ -41,7 +41,9 @@ public sealed class ExpertsController(NexusDbContext db,IAiMatchingService match
    var model=new MemberExpertPreview{Expert=expert,Fee=fee,Total=total};
    var slots=await directory.GetSlotsAsync(id,DateOnly.FromDateTime(BookingTime.JordanNow),7,"online",null,false,ct);
    model.Slots=slots.Where(s=>!s.Taken).DistinctBy(s=>new{s.Date,s.Time}).Take(60).Select(s=>new MemberExpertSlot(s.Date,s.Time,tokens.Protect(JsonSerializer.Serialize(new CompanySessionToken(UserId,Stamp,companyId.Value,id,s.Date,s.Time,total,DateTime.UtcNow.AddMinutes(5)))))).ToList();
-   return PartialView("_Expert",model);
+   if(!full)return PartialView("_Expert",model);
+   ViewData["CompanyExpertPreview"]=model;
+   return View("ReviewExpert", new MemberMatchingPage{Profile=await profiles.GetProfileAsync(UserId,ct)});
   }catch(Exception ex)when(DatabaseError(ex)){logger.LogWarning(ex,"Expert preview unavailable.");return StatusCode(503);}
  }
  [HttpPost,ValidateAntiForgeryToken,EnableRateLimiting("member-booking-actions"),RequestSizeLimit(8192)]

@@ -12,16 +12,54 @@ document.addEventListener('DOMContentLoaded', () => {
       const svg = document.importNode(parsed.documentElement, true); svg.style.background = 'transparent';
       const theme = () => svg.classList.toggle('theme-dark', document.documentElement.dataset.theme !== 'light');
       theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      document.querySelectorAll('.wx-map-label').forEach(link => {
+      const figure=map.closest('.gov-map'),links=[...document.querySelectorAll('.wx-map-label')];
+
+      const items=JSON.parse(document.getElementById('workspaceMapData')?.textContent||'[]');
+      const preview=document.createElement('div');preview.className='wd-map-preview wd-map-space';preview.hidden=true;preview.id='governoratePreview';preview.setAttribute('role','region');preview.setAttribute('aria-label',t('Workspace details'));
+      const copy=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('span'),rate=document.createElement('p'),action=document.createElement('a'),close=document.createElement('button'),pager=document.createElement('div'),previous=document.createElement('button'),next=document.createElement('button'),pageNumber=document.createElement('span');
+      name.tabIndex=-1;copy.append(name,status,rate);action.className='btn btn-primary';action.textContent=t('View details');close.type='button';close.className='wd-map-dismiss';close.setAttribute('aria-label',t('Close'));close.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-close" /></svg>';
+      previous.type=next.type='button';previous.setAttribute('aria-label',t('Previous workspace'));next.setAttribute('aria-label',t('Next workspace'));previous.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-arrow-back" /></svg>';next.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg>';pager.className='wd-map-pager';pager.append(previous,pageNumber,next);preview.append(copy,pager,action,close);const tip=document.createElement('span');tip.className='wd-map-tip';tip.setAttribute('aria-hidden','true');tip.style.right='auto';tip.style.transform='translateX(-50%) rotate(45deg)';preview.append(tip);figure.append(preview);
+      let anchor=null,regionItems=[],index=0;
+      function position(){if(preview.hidden||!anchor)return;const f=figure.getBoundingClientRect(),pin=anchor.getBoundingClientRect(),width=preview.offsetWidth;const center=pin.left+pin.width/2-f.left;const left=Math.max(8,Math.min(f.width-width-8,center-width/2));preview.style.left=left+'px';preview.style.top=(pin.top-f.top-preview.offsetHeight-12)+'px';tip.style.left=Math.max(18,Math.min(width-18,center-left))+'px';}
+      function dismiss(){preview.hidden=true;links.forEach(link=>link.setAttribute('aria-expanded','false'));svg.querySelectorAll('.gov-area').forEach(shape=>shape.setAttribute('aria-expanded','false'));}
+      close.addEventListener('click',dismiss);figure.addEventListener('keydown',event=>{if(event.key==='Escape'){dismiss();map.focus();}});window.addEventListener('resize',position);new ResizeObserver(position).observe(figure);
+      document.addEventListener('pointerdown',event=>{if(!figure.contains(event.target))dismiss();});map.tabIndex=-1;
+      function render(){const item=regionItems[index];name.textContent=item?item.name:t(anchor.dataset.name);status.textContent=item?item.area+' · '+t(item.city):t('No published workspaces here yet.');rate.textContent=item?t('From')+' '+Number(item.price).toFixed(2)+' '+t('JOD / day'):'';rate.hidden=!item;action.hidden=!item;if(item)action.href=item.url;pager.hidden=regionItems.length<2;pageNumber.textContent=(index+1)+' / '+regionItems.length;preview.hidden=false;position();}
+      previous.addEventListener('click',()=>{index=(index-1+regionItems.length)%regionItems.length;render();});next.addEventListener('click',()=>{index=(index+1)%regionItems.length;render();});
+      function select(link){anchor=link;regionItems=items.filter(item=>item.governorate===new URL(link.href).searchParams.get('city'));index=0;
+        links.forEach(item=>{const selected=item===link;item.classList.toggle('active',selected);item.setAttribute('aria-expanded',String(selected));const shape=svg.querySelector('#'+item.dataset.shape);shape?.classList.toggle('gov-selected',selected);shape?.setAttribute('aria-expanded',String(selected));});
+        render();name.focus({preventScroll:true});
+      }
+      links.forEach(link => {
         const shape = svg.querySelector('#' + link.dataset.shape); if (!shape) return;
         shape.classList.add('gov-area'); shape.classList.toggle('gov-selected', link.classList.contains('active'));
-        shape.setAttribute('tabindex', '0'); shape.setAttribute('role', 'link'); shape.setAttribute('aria-label', link.textContent.trim());
-        shape.addEventListener('click', () => location.assign(link.href));
-        shape.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); location.assign(link.href); } });
+        const label=t(link.dataset.name)+', '+link.dataset.workspaceCount+' '+t('published workspaces');
+        shape.setAttribute('tabindex', '0'); shape.setAttribute('role', 'button'); shape.setAttribute('aria-label', label);shape.setAttribute('aria-controls',preview.id);shape.setAttribute('aria-expanded','false');
+        link.setAttribute('aria-label',label);link.setAttribute('aria-controls',preview.id);link.setAttribute('aria-expanded','false');
+        shape.addEventListener('click', () => select(link));
+        shape.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(link); } });
+        link.addEventListener('click',event=>{event.preventDefault();select(link);});
+        const pin=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');pin.setAttribute('class','i wd-region-pin');pin.setAttribute('aria-hidden','true');use.setAttribute('href','#i-pin');pin.append(use);link.append(pin);
       });
       map.replaceChildren(svg);
+      figure.classList.add('wd-map-ready');
     } catch (_) { /* The governorate links and search remain usable if the map cannot load. */ }
   })();
+
+  // Native GET forms remain functional without JavaScript; enhance the catalogue only.
+  const filterPanel=document.getElementById('workspaceFilterPanel');
+  if(filterPanel){
+    const mobile=matchMedia('(max-width:850px)');
+    const arrange=()=>{filterPanel.open=!mobile.matches;};arrange();mobile.addEventListener('change',arrange);
+    const budget=document.getElementById('maxPrice'),range=document.getElementById('budgetRange');
+    range?.addEventListener('input',()=>{budget.value=range.value;});
+    budget?.addEventListener('input',()=>{if(budget.value!==''&&budget.validity.valid)range.value=String(Math.min(Number(range.max),Number(budget.value)));});
+    document.querySelectorAll('[data-visit-date]').forEach(time=>{const date=new Date(time.dateTime+'T12:00:00');if(!Number.isNaN(date.getTime()))time.textContent=new Intl.DateTimeFormat(NX.i18n.rtl?'ar-JO-u-nu-latn':'en-GB',{dateStyle:'medium',timeZone:'Asia/Amman'}).format(date);});
+    document.querySelectorAll('.wd-cover').forEach(image=>{
+      const fallback=()=>{const card=image.closest('.wd-card');card?.classList.remove('has-cover');const caption=card?.querySelector('.wd-plan-caption');if(caption)caption.textContent=t('Desk availability preview');image.remove();};
+      image.addEventListener('error',fallback,{once:true});if(image.complete&&!image.naturalWidth)fallback();
+    });
+  }
 
   const schedule = document.getElementById('workspaceSchedule'), selection = document.getElementById('workspaceSelection');
   if (schedule && selection) {
@@ -45,7 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const extras = [...selection.querySelectorAll('[name="Selection.ServiceIds"]:checked')];
       const count = Number(people.value), capacity = units.reduce((sum, unit) => sum + Number(unit.dataset.capacity), 0);
       const base = round(units.reduce((sum, unit) => sum + Number(unit.dataset.price), 0) * Number(selection.dataset.hours));
-      const fee = round(base * Number(selection.dataset.fee) / 100), addons = round(extras.reduce((sum, extra) => sum + Number(extra.dataset.price), 0));
+      const addons = round(extras.reduce((sum, extra) => sum + Number(extra.dataset.price), 0));
+      const fee = round((base + addons) * Number(selection.dataset.fee) / 100);
       document.getElementById('selectedUnitCount').textContent = units.length;
       document.getElementById('estimatedBase').textContent = money(base); document.getElementById('estimatedFee').textContent = money(fee);
       document.getElementById('estimatedAddons').textContent = money(addons); document.getElementById('estimatedTotal').textContent = money(round(base + fee + addons));

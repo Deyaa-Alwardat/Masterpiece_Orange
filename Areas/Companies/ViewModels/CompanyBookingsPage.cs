@@ -17,6 +17,7 @@ public sealed class CompanyBookingsPage
     public CompanyReservationItem? Detail { get; set; }
     public List<string> Units { get; set; } = [];
     public List<string> Services { get; set; } = [];
+    public int? InvoiceId { get; set; }
     public string? InvoiceNumber { get; set; }
     public bool TransferPending { get; set; }
     public string? CancelToken { get; set; }

@@ -1,0 +1,27 @@
+.nx-reservation {
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    list-style:none; padding:16px 4px; margin:18px auto 24px;
+    background:rgba(135,112,243,.06); border:1px solid rgba(143,125,230,.23); border-radius:20px;
+}
+.nx-reservation li {
+    display:grid; justify-items:center; align-content:start; gap:7px; position:relative;
+    text-align:center; font-size:clamp(10px,2.6vw,13px); line-height:1.35; overflow-wrap:anywhere;
+}
+.nx-reservation li:not(:last-child)::after {
+    content:""; position:absolute; inset-inline-start:calc(50% + 19px);
+    width:calc(100% - 38px); top:15px; height:2px; background:rgba(143,125,230,.25);
+}
+.nx-reservation li.done::after { background:#39bba3 }
+.nx-reservation li span {
+    display:grid; place-items:center; width:32px; height:32px; box-sizing:border-box;
+    border:1px solid rgba(143,125,230,.4); border-radius:50%; font-weight:750;
+}
+.nx-reservation .done span { background:#96efda; color:#114439 }
+.nx-reservation [aria-current] span { background:#7044df; color:white; box-shadow:0 0 0 4px rgba(137,103,255,.2) }
+.nx-reservation li:not(.done,[aria-current]) b { opacity:.72; font-weight:500 }
+.nx-visit { display:grid; gap:6px; margin-block:12px; overflow-wrap:anywhere; line-height:1.5; font-size:14px }
+
+@media (max-width: 560px) {
+    .nx-reservation li { font: 11px/1.35 system-ui, sans-serif }
+    .nx-reservation li b { font-weight: 600; letter-spacing: -.2px }
+}

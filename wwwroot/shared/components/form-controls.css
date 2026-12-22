@@ -1,0 +1,23 @@
+/* Shared NEXUS form language, adapted from the workspace directory controls.
+   Icons use the local Bootstrap Icons sprite (MIT, The Bootstrap Authors). */
+.wd-control-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:1px solid var(--line-2);border-radius:13px;color:var(--text);background:color-mix(in srgb,var(--violet-t) 4%,var(--panel));font:inherit;font-size:.73rem;line-height:1.6;text-align:start;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.wd-control-trigger>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.wd-control-trigger>.i{display:block;width:14px;height:14px;flex:none;color:var(--violet-t)}
+.wd-control-trigger:hover{border-color:var(--violet-t)}
+.wd-control-trigger:focus-visible,.wd-control-trigger[aria-expanded="true"]{outline:2px solid var(--violet-t);outline-offset:2px;box-shadow:0 0 0 5px #7c5cff0c}
+.wd-control-trigger[aria-invalid="true"],.fl.bad>.wd-control-trigger{border-color:var(--danger,#ef647b)}
+.wd-control-trigger:disabled{opacity:.5;cursor:default}
+.wd-control-popover{position:fixed;z-index:1500;box-sizing:border-box;overflow:auto;padding:7px;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--violet-t) 30%,var(--line));border-radius:14px;box-shadow:0 16px 45px #080d2830;font-family:inherit;scrollbar-width:thin;scrollbar-color:var(--violet-t) transparent;animation:wd-control-in .16s ease-out}
+.wd-select-options{max-height:320px}
+.wd-select-options>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:var(--muted);text-align:start;font:inherit;font-size:.7rem;line-height:1.65;cursor:pointer}
+.wd-select-options>button .i{flex:none;width:15px;height:15px;color:var(--violet-t);visibility:hidden}
+.wd-select-options>button[aria-selected="true"]{background:#7c5cff16;color:var(--violet-t);font-weight:600}
+.wd-select-options>button[aria-selected="true"] .i{visibility:visible}
+.wd-select-options>button:hover,.wd-select-options>button:focus-visible{background:#7c5cff0c;color:var(--text);outline:2px solid var(--violet-t);outline-offset:-2px}
+.wd-select-options>button:disabled{opacity:.5;cursor:default}
+.nx-field input:not([type="checkbox"]):not([type="radio"]),.nx-field textarea{box-sizing:border-box;width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line-2);border-radius:13px;background:color-mix(in srgb,var(--violet-t) 4%,var(--panel));color:var(--text);font:inherit;font-size:.73rem}
+.nx-field :is(input,textarea):focus-visible{outline:2px solid var(--violet-t);outline-offset:2px;box-shadow:0 0 0 5px #7c5cff0c}
+.nx-field label{display:block;margin-bottom:8px;font-size:.68rem;color:var(--muted)}
+html[dir="rtl"] .wd-control-trigger,html[dir="rtl"] .wd-select-options>button,html[dir="rtl"] .nx-field :is(input,textarea){font-size:.95rem}
+@keyframes wd-control-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.wd-control-popover{animation:none}.wd-control-trigger{transition:none}}

@@ -15,7 +15,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 
 [Area("Users"), Authorize(Roles = "user")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class WalletController(NexusDbContext db, SimulatedPaymentService payments, PaymentVerificationService verification, IUserProfileService profiles, MemberBookingsService reservations,
+public sealed class WalletController(NexusDbContext db, SimulatedPaymentService payments, PaymentVerificationService verification, PayPalPaymentService paypal, PayPalOptions paypalOptions, IUserProfileService profiles, MemberBookingsService reservations,
     ILogger<WalletController> logger) : Controller
 {
     [HttpGet]
@@ -32,6 +32,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
                 HasNext = transactions.Count > 15,
                 Transactions = transactions.Take(15).ToList(),
                 Balance = await db.WalletTransactions.Where(x => x.UserId == UserId).SumAsync(x => (decimal?)x.Amount, ct) ?? 0m,
+                PayPalHistory = await db.Set<NEXUS_Masterpiece_Orange.Core.Entities.Payments.PayPalPayment>().AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).Take(20).ToListAsync(ct),
                 Payments = await db.SimulatedPayments.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.Id).Take(20).ToListAsync(ct)
             };
             return await PageAsync("Index", model, ct);
@@ -42,10 +43,10 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     [HttpGet]
     public async Task<IActionResult> AddFunds(int? reservationId, string kind = "spaces", CancellationToken ct = default)
     {
-        if (!payments.Enabled) return NotFound();
+        if (!payments.Enabled && !paypalOptions.Enabled) return NotFound();
         try
         {
-            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind } };
+            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : "card" } };
             if (reservationId.HasValue)
             {
                 if (kind is not ("spaces" or "sessions")) return NotFound();
@@ -54,6 +55,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
                 if (!page.Item.CanPay) return RedirectToAction("Details", "Bookings", new { id = reservationId.Value, kind });
                 model.Form.Amount = page.Item.Total;
                 model.Balance = page.WalletBalance;
+                if (kind == "spaces") ViewData["WorkspaceBooking"] = page;
                 model.Purpose = "Pay for reservation " + (kind == "spaces" ? "B-" : "S-") + reservationId;
             }
             return await PageAsync("AddFunds", model, ct);
@@ -64,14 +66,19 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(8192)]
     public async Task<IActionResult> Start(StartTestPayment form, CancellationToken ct)
     {
-        if (!payments.Enabled) return NotFound();
+        if (!payments.Enabled && !paypalOptions.Enabled) return NotFound();
         if (!ModelState.IsValid) return BadRequest("Choose a payment method and an amount from 1 to 2,000 JOD.");
         try
         {
+            if (form.Provider == "paypal")
+            {
+                var providerPayment = await paypal.StartAsync(UserId, Stamp, form, ct);
+                return RedirectToAction("Checkout", "PayPal", new { id = providerPayment.Id });
+            }
             var result = await payments.StartAsync(UserId, form, ct);
             return RedirectToAction(nameof(Checkout), new { id = result.Id });
         }
-        catch (Exception ex) when (ex is PaymentSimulationException or ValidationException)
+        catch (Exception ex) when (ex is PaymentSimulationException or PayPalException or ValidationException)
         { TempData["WalletError"] = ex.Message; return RedirectToAction(nameof(AddFunds), new { form.ReservationId, form.Kind }); }
         catch (Exception ex) when (DatabaseError(ex)) { return ActionFailed(ex); }
     }
@@ -122,6 +129,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     {
         page.Profile = await profiles.GetProfileAsync(UserId, ct);
         page.SimulationEnabled = payments.Enabled;
+        page.PayPalEnabled = paypalOptions.Enabled; page.PayPalReady = paypalOptions.Ready; page.PayPalSandbox = paypalOptions.Sandbox;
         return View(view, page);
     }
     private IActionResult ActionFailed(Exception ex)

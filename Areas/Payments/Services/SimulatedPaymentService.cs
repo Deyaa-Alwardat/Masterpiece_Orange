@@ -15,11 +15,12 @@ public sealed class SimulatedPaymentService(NexusDbContext db, IHostEnvironment 
     MemberBookingsService reservations, IBookingWorkflowService bookings, ConsultationWorkflowService sessions)
 {
     // A production deployment cannot expose buttons that create simulated funds.
-    public bool Enabled => environment.IsDevelopment() && configuration.GetValue("Payments:SimulationEnabled", false);
+    public bool Enabled => environment.IsDevelopment() && configuration.GetValue("Payments:SimulationEnabled", false) && !(configuration.GetValue("PayPal:Enabled", false) && configuration["PayPal:Environment"] == "Live");
 
     public async Task<SimulatedPayment> StartAsync(int userId, StartTestPayment form, CancellationToken ct)
     {
         EnsureEnabled();
+        if (form.Provider == "paypal") throw new PaymentSimulationException("PayPal requires provider verification.");
         Validator.ValidateObject(form, new ValidationContext(form), true);
         if (form.RequestId == Guid.Empty || decimal.Round(form.Amount, 2) != form.Amount)
             throw new PaymentSimulationException("Use an amount from 1 to 2,000 JOD with at most two decimal places.");

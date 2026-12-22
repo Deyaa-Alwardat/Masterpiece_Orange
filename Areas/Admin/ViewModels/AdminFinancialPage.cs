@@ -19,6 +19,15 @@ public sealed class AdminRevenueItem
     public decimal Gross { get; set; }
     public decimal Net { get; set; }
     public decimal Cut { get; set; }
+    public string Payer { get; set; } = "";
+    public decimal BaseFee { get; set; }
+    public decimal AddonsFee { get; set; }
+    public decimal ServiceFee { get; set; }
+    public decimal? ServiceFeeRate { get; set; }
+    public decimal Commission { get; set; }
+    public decimal CustomerDiscount { get; set; }
+    public decimal ProviderDiscount { get; set; }
+    public DateTime? PaidAt { get; set; }
     public string Reference => (Kind == "spaces" ? "BK-" : "EX-") + Id;
 }
 public sealed class AdminFinancialRecord
@@ -44,6 +53,8 @@ public sealed class AdminFinancialPage
 {
     public string Name { get; set; } = "";
     public AdminFinancialQuery Query { get; set; } = new();
+    public AdminFinanceReport? Report { get; set; }
+    internal AdminInvoiceReviewChecks? InvoiceChecks { get; set; }
     public decimal Gross { get; set; }
     public decimal Revenue { get; set; }
     public decimal AwaitingPayout { get; set; }

@@ -21,29 +21,47 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
         var units = db.Units.AsNoTracking().Where(u => (filter.Type == "" || u.UnitType == filter.Type) && (filter.Zone == "" || u.Zone == filter.Zone));
         var available = units.Where(u => !u.IsBlocked && dailyAvailableIds.Contains(u.SpaceId) && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))));
         var spaces = Active;
+        var serviceOptions = await db.Services.AsNoTracking().Where(service => service.Kind == "addon" && service.Code != WorkspaceBookingRules.ComplimentaryWaterCode &&
+            db.SpaceServices.Any(link => link.ServiceId == service.Id && Active.Any(space => space.Id == link.SpaceId)))
+            .OrderBy(service => service.Name).Select(service => new WorkspaceServiceOption(service.Id, service.Name)).ToListAsync(ct);
+        foreach (var selectedService in filter.ServiceIds)
+            spaces = spaces.Where(space => db.SpaceServices.Any(link => link.SpaceId == space.Id && link.ServiceId == selectedService &&
+                db.Services.Any(service => service.Id == link.ServiceId && service.Kind == "addon")));
+        if (filter.InstantOnly) spaces = spaces.Where(s => s.InstantApproval);
+        if (filter.MinRating.HasValue) spaces = spaces.Where(s => s.RatingAvg >= filter.MinRating.Value);
         if (filter.Q.Length > 0) spaces = spaces.Where(s => s.Name.Contains(filter.Q) || s.Area.Contains(filter.Q) || s.City.Contains(filter.Q));
         if (filter.Type != "" || filter.Zone != "") spaces = spaces.Where(s => units.Any(u => u.SpaceId == s.Id));
         if (filter.AvailableOnly) spaces = spaces.Where(s => available.Any(u => u.SpaceId == s.Id));
-        var cities = await spaces.GroupBy(s => s.City).Select(g => new { City = g.Key, Count = g.Count() }).ToListAsync(ct);
-        var counts = JordanGovernorates.All.ToDictionary(g => g.Key, g => cities.Where(c => g.Cities.Contains(c.City, StringComparer.OrdinalIgnoreCase)).Sum(c => c.Count));
-        var governorate = JordanGovernorates.Find(filter.City);
-        if (governorate is not null) spaces = spaces.Where(s => governorate.Cities.Contains(s.City));
         // Join before MIN so SQL Server aggregates two local columns, not an outer reference.
         var prices = from unit in units
-                     join workspace in db.Spaces on unit.SpaceId equals workspace.Id
+                     join workspace in Active on unit.SpaceId equals workspace.Id
                      where !unit.IsBlocked
                      select new { unit.SpaceId, Price = unit.DailyPrice ?? workspace.DailyPrice };
+        var priceCeiling = Math.Max(1m, decimal.Ceiling(await Active.Select(s =>
+            prices.Where(p => p.SpaceId == s.Id).Select(p => (decimal?)p.Price).Min() ?? s.DailyPrice)
+            .Select(p => (decimal?)p).MaxAsync(ct) ?? 100m));
+        if (filter.MaxPrice.HasValue) spaces = spaces.Where(s => (prices.Where(p => p.SpaceId == s.Id).Select(p => (decimal?)p.Price).Min() ?? s.DailyPrice) <= filter.MaxPrice.Value);
+        var cities = await spaces.GroupBy(s => s.City).Select(g => new { City = g.Key, Count = g.Count() }).ToListAsync(ct);
+        var counts = JordanGovernorates.All.ToDictionary(g => g.Key, g => cities.Where(c => g.Cities.Contains(c.City, StringComparer.OrdinalIgnoreCase)).Sum(c => c.Count));
+        // Lightweight public map metadata spans all result pages and governorates.
+        var mapItems = await spaces.OrderBy(s => s.Name).ThenBy(s => s.Id).Select(s => new WorkspaceCard {
+            Id=s.Id, Name=s.Name, Area=s.Area, City=s.City, Instant=s.InstantApproval,
+            Price=prices.Where(p=>p.SpaceId==s.Id).Select(p=>(decimal?)p.Price).Min()??s.DailyPrice
+        }).ToListAsync(ct);
+        var governorate = JordanGovernorates.Find(filter.City);
+        if (governorate is not null) spaces = spaces.Where(s => governorate.Cities.Contains(s.City));
         var rows = spaces.Select(s => new WorkspaceCard
         {
             Id = s.Id, Name = s.Name, Area = s.Area, City = s.City, Description = s.Description, Instant = s.InstantApproval, Rating = s.RatingAvg,
             Price = prices.Where(p => p.SpaceId == s.Id).Select(p => (decimal?)p.Price).Min() ?? s.DailyPrice,
             Units = units.Count(u => u.SpaceId == s.Id), Free = available.Count(u => u.SpaceId == s.Id)
         });
-        var page = new WorkspaceDirectoryPage { Filters = filter, GovernorateCounts = counts, Window = rates.AdvanceDays, Count = await rows.CountAsync(ct) };
+        var page = new WorkspaceDirectoryPage { Filters = filter, Services = serviceOptions, GovernorateCounts = counts, MapItems = mapItems, Window = rates.AdvanceDays, PriceCeiling = priceCeiling, Count = await rows.CountAsync(ct) };
         filter.Page = Math.Min(filter.Page, page.Pages);
         var sorted = filter.Sort switch
         {
             "price" => rows.OrderBy(x => x.Price).ThenBy(x => x.Id),
+            "price_desc" => rows.OrderByDescending(x => x.Price).ThenBy(x => x.Id),
             "free" => rows.OrderByDescending(x => x.Free).ThenBy(x => x.Id),
             "name" => rows.OrderBy(x => x.Name).ThenBy(x => x.Id),
             _ => rows.OrderByDescending(x => x.Rating).ThenBy(x => x.Id)
@@ -53,8 +71,10 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
         var desks = await db.Units.AsNoTracking().Where(u => ids.Contains(u.SpaceId) && u.UnitType == "desk")
             .OrderBy(u => u.Code).Select(u => new { u.SpaceId, Available = !u.IsBlocked && dailyAvailableIds.Contains(u.SpaceId) && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))) }).ToListAsync(ct);
         var amenities = await (from link in db.SpaceAmenities.AsNoTracking() join a in db.Amenities on link.AmenityId equals a.Id where ids.Contains(link.SpaceId) orderby a.Label select new { link.SpaceId, a.Label }).ToListAsync(ct);
+        var photos = await db.SpaceImages.AsNoTracking().Where(i => ids.Contains(i.SpaceId) && i.Kind == "photo").OrderByDescending(i => i.IsCover).ThenBy(i => i.Id).Select(i => new { i.SpaceId, i.Id }).ToListAsync(ct);
         foreach (var item in page.Items)
         {
+            item.CoverImageId = photos.Where(i => i.SpaceId == item.Id).Select(i => (int?)i.Id).FirstOrDefault();
             item.DeskAvailability = desks.Where(d => d.SpaceId == item.Id).Select(d => d.Available).ToList();
             item.Amenities = amenities.Where(a => a.SpaceId == item.Id).Select(a => a.Label).Take(3).ToList();
         }
@@ -113,7 +133,7 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
                 schedule.DurationType == "hourly" ? u.HourlyPrice ?? space.HourlyPrice : u.DailyPrice ?? space.DailyPrice,
                 page.ScheduleValid && !u.IsBlocked && !db.BookingUnits.Any(link => link.UnitId == u.Id && holding.Any(b => b.Id == link.BookingId)))).ToListAsync(ct);
         page.Images = await db.SpaceImages.AsNoTracking().Where(i=>i.SpaceId==id).OrderByDescending(i=>i.IsCover).ThenBy(i=>i.Id).Select(i=>new WorkspaceImage(i.Id,i.Kind,i.IsCover)).ToListAsync(ct);
-        page.Addons = await (from link in db.SpaceServices.AsNoTracking() join s in db.Services on link.ServiceId equals s.Id where link.SpaceId == id && s.Kind == "addon" orderby s.Name select new WorkspaceAddon(s.Id, s.Name, link.Price)).ToListAsync(ct);
+        page.Addons = await (from link in db.SpaceServices.AsNoTracking() join s in db.Services on link.ServiceId equals s.Id where link.SpaceId == id && s.Kind == "addon" && s.Code != WorkspaceBookingRules.ComplimentaryWaterCode orderby s.Name select new WorkspaceAddon(s.Id, s.Name, link.Price)).ToListAsync(ct);
         page.Amenities = await (from link in db.SpaceAmenities.AsNoTracking() join a in db.Amenities on link.AmenityId equals a.Id where link.SpaceId == id orderby a.Label select a.Label).ToListAsync(ct);
         page.Reviews = await (from r in db.Reviews.AsNoTracking() join b in db.Bookings on r.BookingId equals b.Id where b.SpaceId == id && b.Status == "completed" && b.UserId == r.AuthorId orderby r.CreatedAt descending select new WorkspaceFeedback(r.Rating, r.Comment, r.CreatedAt)).Take(4).ToListAsync(ct);
         page.Selection = new() { SpaceId = id, BookingDate = date, DurationType = schedule.DurationType, StartTime = schedule.StartTime, EndTime = schedule.EndTime };

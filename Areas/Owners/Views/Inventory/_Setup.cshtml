@@ -4,16 +4,19 @@
 @{
     var space = Model.Selected!;
     var version = Convert.ToBase64String(space.RowVersion);
-    var stepNames = new[] { "Details & services", "Desks & rooms", "Cover & photos", "Review & submit" };
+    var managing = space.Status is "active" or "paused";
+    var stepNames = new[] { "Details", "Desks & rooms", "Photos", managing ? "Overview" : "Review & submit" };
     var floor = Model.Images.Any(i => i.Kind == "floor");
+    var hallCount = Model.Units.Count(u => u.Unit.UnitType == "team" && u.Unit.Capacity > OwnerUnitEdit.MeetingRoomCapacity);
+    var meetingCount = Model.Units.Count(u => u.Unit.UnitType == "team") - hallCount;
 }
-<section class="os-workspace" id="selectedWorkspace">
+<section class="os-workspace" id="selectedWorkspace" data-management="@managing.ToString().ToLowerInvariant()">
     <a class="link" href="/Owners/Inventory">← <span>All your spaces</span></a>
     <header class="os-heading">
-        <div><span class="oi-eyebrow">YOUR WORKSPACE, STEP BY STEP</span><h2 data-no-i18n>@space.Name</h2><p data-no-i18n>@space.Area · @space.City</p></div>
+        <div><span class="oi-eyebrow">@(managing ? "WORKSPACE MANAGEMENT" : "CREATE YOUR WORKSPACE")</span><h2 data-no-i18n>@space.Name</h2><p data-no-i18n>@space.Area · @space.City</p></div>
         <span class="oi-status" data-state="@space.Status">@(space.Status == "draft" ? "Draft — only you can see it" : space.Status == "pending" ? "Under review" : space.Status == "active" ? "Active" : space.Status == "paused" ? "Paused" : "Rejected")</span>
     </header>
-    <p class="os-draft-note">Your progress is saved after each step. Send the workspace to the admin only when everything is ready. Editing a listing returns it to draft; existing reservations stay unchanged.</p>
+    <p class="os-draft-note">@(managing ? "Saving changes returns this approved listing to draft for review. Existing reservations are kept." : space.Status == "pending" ? "Your complete workspace has been sent for admin review. We will notify you when its status changes." : "Save your details, units and photos, then submit the complete workspace once for admin review.")</p>
     <nav class="os-steps" aria-label="Workspace setup steps">
         @for (var i = 1; i <= 4; i++) {
             <a href="/Owners/Inventory?space=@space.Id&step=@i" data-setup-step="@i" aria-current="@(i == Model.Step ? "step" : null)"><b data-no-i18n>@i.ToString("D2")</b><span>@stepNames[i-1]</span></a>
@@ -29,8 +32,9 @@
 
     <section class="oi-panel os-step" data-step-panel="2" id="spaceUnits" aria-labelledby="unitsHeading">
         <header class="oi-section-head"><div><span class="oi-eyebrow">STEP 02</span><h3 id="unitsHeading">Desks &amp; rooms</h3><p>Set the total number of desks and rooms. Saving the same totals will not add duplicates.</p></div></header>
-        <div class="os-current-counts"><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="desk")</b><span>Saved desks</span></div><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="private")</b><span>Saved private rooms</span></div><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="team")</b><span>Saved meeting rooms</span></div></div>
-        <form asp-action="Batch" method="post" class="os-batch" data-inventory-submit data-counts="@JsonSerializer.Serialize(new[]{Model.Units.Count(u=>u.Unit.UnitType=="desk"),Model.Units.Count(u=>u.Unit.UnitType=="private"),Model.Units.Count(u=>u.Unit.UnitType=="team")})">
+        <div class="os-current-counts"><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="desk")</b><span>Saved desks</span></div><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="private")</b><span>Saved private rooms</span></div><div><b data-no-i18n>@meetingCount</b><span>Saved meeting rooms</span></div></div>
+        <div class="os-hall-card"><div><strong>Event halls</strong><p class="oi-help">For groups of 31 to 100. Add each hall by the capacity it can safely seat.</p>@if(hallCount > 0){<span class="oi-help"><b data-no-i18n>@hallCount</b> <span>saved event halls</span></span>}</div><a class="btn btn-secondary" asp-action="Index" asp-route-space="@space.Id" asp-route-step="2" asp-route-addHall="true">Add an event hall</a></div>
+        <form asp-action="Batch" method="post" class="os-batch" data-inventory-submit data-event-halls="@hallCount" data-counts="@JsonSerializer.Serialize(new[]{Model.Units.Count(u=>u.Unit.UnitType=="desk"),Model.Units.Count(u=>u.Unit.UnitType=="private"),meetingCount})">
             <input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="UseTotals" value="true" type="hidden"/>
             <div><label for="batchDesks">Desks</label><input id="batchDesks" name="Desks" type="number" min="0" max="200" value="@Model.Batch.Desks" required/></div>
             <div><label for="batchPrivate">Private rooms</label><input id="batchPrivate" name="PrivateRooms" type="number" min="0" max="200" value="@Model.Batch.PrivateRooms" required/></div>
@@ -44,23 +48,23 @@
             <p class="oi-help">Click a desk or room in the 3D view to edit its details. The list below works with the keyboard too.</p>
             <script type="application/json" id="ownerUnitVisual">@Html.Raw(JsonSerializer.Serialize(Model.Visual))</script><div id="ownerUnitMap" class="r3d-host os-unit-map"></div>
             <p class="oi-help">This 3D preview is generated from your saved desk and room counts. Photos do not change the furniture.</p>
-            <details class="os-unit-details"><summary>All units — edit individually</summary><div class="os-unit-grid">@foreach(var card in Model.Units){var u=card.Unit;var edit=new{id=u.Id,code=u.Code,name=u.Name??"",type=u.UnitType,zone=u.Zone??"",capacity=u.Capacity,dailyPrice=u.DailyPrice,hourlyPrice=u.HourlyPrice,blocked=u.IsBlocked};<button class="os-unit" type="button" data-edit-unit="@JsonSerializer.Serialize(edit)"><b data-no-i18n>@u.Code</b><span>@(u.UnitType=="desk"?"Desk":u.UnitType=="private"?"Private room":"Team room")</span><span data-no-i18n>@(u.DailyPrice??space.DailyPrice) JOD / day</span>@if(card.HasReservations){<small>Has reservations</small>}</button>}</div></details>
+            <details class="os-unit-details"><summary>All units — edit individually</summary><div class="os-unit-grid">@foreach(var card in Model.Units){var u=card.Unit;var edit=new{id=u.Id,code=u.Code,name=u.Name??"",type=u.UnitType,zone=u.Zone??"",capacity=u.Capacity,dailyPrice=u.DailyPrice,hourlyPrice=u.HourlyPrice,blocked=u.IsBlocked};<button class="os-unit" type="button" data-edit-unit="@JsonSerializer.Serialize(edit)"><b data-no-i18n>@u.Code</b><span>@(u.UnitType=="desk"?"Desk":u.UnitType=="private"?"Private room":u.Capacity>OwnerUnitEdit.MeetingRoomCapacity?"Event hall":"Meeting room")</span><span><b data-no-i18n>@u.Capacity</b> <span>seats</span></span><span data-no-i18n>@(u.DailyPrice??space.DailyPrice) JOD / day</span>@if(card.HasReservations){<small>Has reservations</small>}</button>}</div></details>
         }else{<div class="os-empty"><h4>Start with your unit counts</h4><p>For example: 10 desks, 2 private rooms and 1 meeting room.</p></div>}
     </section>
 
     <partial name="_Media" model="Model" />
 
     <section class="oi-panel os-step" data-step-panel="4" aria-labelledby="reviewHeading">
-        <span class="oi-eyebrow">STEP 04</span><h3 id="reviewHeading">Review &amp; submit</h3><p class="oi-help">Check the complete listing before sending it to the admin.</p>
+        <span class="oi-eyebrow">@(managing ? "LISTING STATUS" : "STEP 04")</span><h3 id="reviewHeading">@(managing ? "Workspace overview" : space.Status == "pending" ? "Submitted for review" : "Review & submit")</h3><p class="oi-help">@(managing ? "Manage visibility and review your saved workspace details." : "Check the complete listing and its approval status here.")</p>
         <a class="link" href="/Owners/Inventory">Back to my spaces</a>
-        <dl class="os-summary"><div><dt>Workspace</dt><dd data-no-i18n>@space.Name</dd></div><div><dt>Desks &amp; rooms</dt><dd data-no-i18n>@Model.Units.Count</dd></div><div><dt>Workspace photos</dt><dd data-no-i18n>@Model.Images.Count(i=>i.Kind=="photo")</dd></div><div><dt>Floor layout</dt><dd>@(floor?"Uploaded floor plan":"Automatic layout")</dd></div></dl>
-        @if(Model.SetupIssues.Count>0){<div class="os-checklist" role="status"><h4>Before you submit</h4><ul>@foreach(var issue in Model.SetupIssues){<li>@issue</li>}</ul><p>Use the steps above to complete your listing. Your progress is saved.</p></div>}else{<div class="oi-notice success">Your workspace is ready for review.</div>}
+        <dl class="os-summary"><div><dt>Workspace</dt><dd data-no-i18n>@space.Name</dd></div><div><dt>Desks &amp; rooms</dt><dd><span data-no-i18n>@Model.Units.Count(c=>c.Unit.UnitType=="desk")</span> desks · <span data-no-i18n>@Model.Units.Count(c=>c.Unit.UnitType=="private")</span> private · <span data-no-i18n>@meetingCount</span> meeting rooms @if(hallCount>0){<text> · </text><span data-no-i18n>@hallCount</span><text> event halls</text>}</dd></div><div><dt>Workspace photos</dt><dd data-no-i18n>@Model.Images.Count(i=>i.Kind=="photo")</dd></div><div><dt>Floor layout</dt><dd>@(floor?"Uploaded floor plan":"Automatic layout")</dd></div></dl>
+        @if(Model.SetupIssues.Count>0){<div class="os-checklist" role="status"><h4>Before you submit</h4><ul>@foreach(var issue in Model.SetupIssues){<li>@issue</li>}</ul><p>Use the steps above to complete your listing. Your progress is saved.</p></div>}else{<div class="oi-notice success" role="status">@(space.Status == "active" ? "Your workspace is live and available for booking." : space.Status == "paused" ? "Your workspace is paused and hidden from new bookings." : space.Status == "pending" ? "Your complete workspace is waiting for admin approval." : "Your workspace is ready for review.")</div>}
         @if(space.Status is "draft" or "rejected"){
             <form asp-action="ChangeState" method="post" data-inventory-submit><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="Action" value="submit" type="hidden"/><button class="btn btn-primary" type="submit" disabled="@(Model.SetupIssues.Count>0||ViewData["InventoryConflict"] is true)">Send complete workspace for review</button></form>
         }else if(space.Status=="pending"){
             <p class="oi-notice">This listing is under admin review. Return it to draft if you need to finish or change its setup.</p><form asp-action="ChangeState" method="post" data-inventory-submit><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><input name="Action" value="return-draft" type="hidden"/><button class="btn btn-secondary" type="submit">Continue editing as draft</button></form>
         }else if(space.Status is "active" or "paused"){
-            <div class="oi-toolbar">@if(space.Status=="active"){<a class="btn btn-secondary" href="/Spaces/Spaces/Details/@space.Id">View public page</a>}<form asp-action="ChangeState" method="post" data-confirm="Change listing visibility? Existing reservations are kept."><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><button class="btn btn-ghost" name="Action" value="@(space.Status=="active"?"pause":"resume")">@(space.Status=="active"?"Pause listing":"Resume listing")</button></form></div>
+            <div class="oi-toolbar">@if(space.Status=="active"){<a class="btn btn-primary" href="/Spaces/Spaces/Details/@space.Id">View public page</a>}<form asp-action="ChangeState" method="post" data-confirm="Change listing visibility? Existing reservations are kept."><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><button class="btn btn-ghost" name="Action" value="@(space.Status=="active"?"pause":"resume")">@(space.Status=="active"?"Pause listing":"Resume listing")</button></form></div>
         }
     </section>
     <footer class="os-navigation"><a class="btn btn-ghost" href="/Owners/Inventory?space=@space.Id&step=@Math.Max(1,Model.Step-1)" data-step-back>Previous step</a><span class="oi-help" id="setupProgress" aria-live="polite"></span><a class="btn btn-primary" href="/Owners/Inventory?space=@space.Id&step=@Math.Min(4,Model.Step+1)" data-step-next>Next: photos &amp; layout →</a></footer>

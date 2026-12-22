@@ -30,6 +30,9 @@ public sealed class OwnerInventoryPage
 
 public sealed record OwnerInventoryCard(int Id, string Name, string City, string Area, string Status, decimal Daily, decimal Hourly, int Units, int Blocked, int? Cover)
 {
+    public int Desks { get; init; }
+    public int PrivateRooms { get; init; }
+    public int MeetingRooms { get; init; }
     public decimal? Rating { get; init; }
     public List<string> Amenities { get; set; } = [];
 }
@@ -65,6 +68,9 @@ public sealed class OwnerSpaceEdit : IValidatableObject
     [StringLength(200)]
     public string? Address { get; set; }
 
+    [StringLength(1000)]
+    public string? MapLocation { get; set; }
+
     [StringLength(500)]
     public string? Description { get; set; }
     public TimeOnly Opens { get; set; } = new(9, 0);
@@ -75,6 +81,8 @@ public sealed class OwnerSpaceEdit : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
+        if (!NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.TryParse(MapLocation, out _))
+            yield return new(NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.ValidationMessage, [nameof(MapLocation)]);
         if (Name.Trim().Length < 2 || Area.Trim().Length < 2 || Name.Any(char.IsControl) || Area.Any(char.IsControl))
             yield return new("Enter a clear workspace name and neighbourhood.");
         if (!UpdateProfileRequest.Governorates.Contains(City.Trim(), StringComparer.OrdinalIgnoreCase))
@@ -101,6 +109,10 @@ public sealed class OwnerAddonEdit
 
 public sealed class OwnerUnitEdit : IValidatableObject
 {
+    public const int MeetingRoomCapacity = 30;
+    public const int MaximumHallCapacity = 100;
+    public bool CreateEventHall { get; set; }
+
     [Range(1, int.MaxValue)]
     public int SpaceId { get; set; }
 
@@ -122,7 +134,7 @@ public sealed class OwnerUnitEdit : IValidatableObject
     [RegularExpression("^(quiet|social)$")]
     public string? Zone { get; set; } = "quiet";
 
-    [Range(1, 30)]
+    [Range(1, MaximumHallCapacity)]
     public int Capacity { get; set; } = 1;
 
     [Range(typeof(decimal), "0.5", "100000")]
@@ -135,7 +147,9 @@ public sealed class OwnerUnitEdit : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         if (Type == "desk" && Capacity != 1 || Type == "private" && Capacity > 8)
-            yield return new("Desks seat one person; private rooms seat up to eight; team rooms seat up to thirty.");
+            yield return new("Desks seat one person and private rooms seat up to eight.", [nameof(Capacity)]);
+        if (CreateEventHall && (Id != 0 || Type != "team" || Capacity <= MeetingRoomCapacity))
+            yield return new($"Event halls seat {MeetingRoomCapacity + 1} to {MaximumHallCapacity} people.", [nameof(Capacity)]);
         if (DailyPrice.HasValue && decimal.Round(DailyPrice.Value, 2) != DailyPrice || HourlyPrice.HasValue && decimal.Round(HourlyPrice.Value, 2) != HourlyPrice)
             yield return new("Prices must use at most two decimal places.");
     }

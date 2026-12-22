@@ -1,0 +1,18 @@
+/* Location is an independent section and does not change booking or the floor plan. */
+.ws-location { padding-block: 1.2rem 2.5rem; scroll-margin-top: 5rem; }
+.ws-location-card { display: grid; align-items: start; grid-template-columns: 1fr; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.75rem); border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card-a, var(--bg)); }
+.ws-location-copy h2 { margin-block: .2rem .45rem; }
+.ws-location-kicker { color: var(--cyan-t, var(--muted)); font-weight: 700; font-size: .72rem; letter-spacing: .1em; }
+.ws-location-address { font-weight: 600; }
+.ws-location-help { max-width: 50ch; color: var(--muted); margin-block: .4rem .85rem; }
+.ws-location-map { border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; }
+.ws-location-map summary { padding: .85rem 1rem; font-weight: 650; cursor: pointer; background: var(--fill); }
+.ws-location-frame iframe { display: block; width: 100%; height: clamp(230px, 32vw, 345px); border: 0; }
+.ws-location-frame small { display: block; padding: .5rem .75rem; color: var(--muted); }
+.ws-map-jump { display: inline-flex; align-items: center; gap: .35em; color: inherit; text-decoration: none; }
+.ws-map-jump span { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 840px) {
+  .ws-location-card:has(.ws-location-map) { grid-template-columns: minmax(230px,.85fr) minmax(0,1.15fr); }
+}
+.ws-map-directions { padding: .28rem .65rem; border: 1px solid var(--line-2); border-radius: 99px; font-weight: 650; }
+.ws-map-directions:hover, .ws-map-directions:focus-visible { background: var(--fill); }

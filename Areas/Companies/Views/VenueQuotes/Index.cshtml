@@ -1,0 +1,159 @@
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Companies.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Companies.Services
+@using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@using NEXUS_Masterpiece_Orange.Core.Entities.Spaces
+@model CompanyVenueQuotePage
+@{
+ Layout="~/Areas/Companies/Views/VenueQuotes/_Layout.cshtml";
+ var area=Model.Owner?"Owners":"Companies";
+ var req=Model.Request;
+ var now=DateTime.UtcNow;
+ var today=DateOnly.FromDateTime(BookingTime.JordanNow);
+ string J(decimal value)=>CompanyDashboardPage.Money(value);
+ string SpanDays(CompanyVenueRequest r)=>r.DayCount==1?r.VisitDate.ToString("dd MMM yyyy"):$"{r.VisitDate:dd MMM yyyy} – {r.EndDate:dd MMM yyyy}";
+ string State(CompanyVenueRequest r)=>r.WithdrawnAt.HasValue?"Withdrawn":r.BookingId.HasValue?"Booked":r.VisitDate<today?"Past":"Open";
+ var canWithdraw=!Model.Owner&&req is not null&&!req.WithdrawnAt.HasValue&&!req.BookingId.HasValue&&req.VisitDate>=today;
+ string Slots(CompanyVenueRequest r)=>r.Starts.HasValue?$"{r.Starts:HH:mm}–{r.Ends:HH:mm} · Amman":"Full day";
+}
+<div class="vq-page">
+ <header class="vq-intro"><span class="vq-kicker">NEXUS · EVENTS</span><h1>@(Model.Owner?"Event requests":"Request venue offers")</h1>
+  <p>@(Model.Owner?"See event needs in your city and send an offer from one of your listed spaces.":"Tell spaces what your team needs. Compare real offers and book the one that fits.")</p>
+ </header>
+ @if(TempData["VenueError"] is string problem){<p class="vq-alert vq-danger" role="alert">@problem</p>}
+ @if(TempData["VenueNotice"] is string notice){<p class="vq-alert" role="status">@notice</p>}
+ <div class="vq-layout">
+  <aside class="vq-panel vq-index" aria-label="Event requests">
+   <div class="vq-row"><h2>@(Model.Owner?"Requests near you":"Your requests")</h2>@if(!Model.Owner&&req is not null){<a class="vq-link" href="/Companies/VenueQuotes">New request</a>}</div>
+   @if(Model.Requests.Count==0){<p class="vq-muted">@(Model.Owner?"No matching requests for your published spaces yet.":"No requests yet. Start with your event details.")</p>}
+   @foreach(var r in Model.Requests)
+   {
+    <a class="vq-list-entry @(req?.Id==r.Id?"active":"")" asp-area="@area" asp-action="Index" asp-route-id="@r.Id" aria-current="@(req?.Id==r.Id?"page":null)">
+     <span class="vq-row"><strong dir="auto">@r.Title</strong><span class="vq-badge">@State(r)</span></span>
+     <small dir="auto">@r.City · @SpanDays(r) · @r.People people</small>
+    </a>
+   }
+  </aside>
+  <main class="vq-main">
+   @if(Model.Editor is {} editor && !Model.Owner)
+   {
+    <partial name="_EventRequestForm" model="editor" />
+   }
+   else if(req is null && !Model.Owner)
+   {
+    <partial name="_EventRequestForm" model="@(new VenueRequestEditor(new VenueRequestForm()))" />
+   }
+   else if(req is not null)
+   {
+    <section class="vq-panel">
+     <div class="vq-row"><div class="vq-section-head"><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge">@State(req)</span></div>
+     <dl class="vq-facts"><div><dt>Where</dt><dd>@req.City</dd></div><div><dt>When</dt><dd>@SpanDays(req)<small>@Slots(req)@(req.DayCount>1?" each day":"")</small></dd></div><div><dt>Attendees</dt><dd>@req.People</dd></div><div><dt>Room setup</dt><dd>@(req.SingleRoom?"One room for everyone":"Multiple rooms allowed")</dd></div></dl>
+     @if(req.Needs.Length>0){<div class="vq-note"><strong>Requested services</strong><p dir="auto">@req.Needs</p></div>}
+     @if(!Model.Owner)
+     {
+      @if(Model.EditBlockReason is null)
+      {
+       <div class="vq-actions"><a class="btn btn-ghost" asp-area="Companies" asp-action="Edit" asp-route-id="@req.Id">Edit request</a></div>
+      }
+      else
+      {
+       <p class="vq-muted">@Model.EditBlockReason</p>
+      }
+     }
+     @if(req.WithdrawnAt.HasValue)
+     {
+      <p class="vq-note" role="status">This request was withdrawn. Existing offers remain visible for reference but cannot be accepted.</p>
+     }
+     else if(canWithdraw)
+     {
+      <details class="vq-confirm vq-withdraw"><summary>Withdraw request</summary>
+       <p>Workspaces can no longer send offers and this request cannot be reopened. Existing offers will stay in your history. No booking or payment is created.</p>
+       <form method="post" asp-area="Companies" asp-action="Withdraw">
+        <input type="hidden" name="requestId" value="@req.Id">
+        <label><input type="checkbox" name="confirmWithdrawal" value="true" required> I want to withdraw this request.</label>
+        <button class="btn btn-danger" type="submit">Confirm withdrawal</button>
+       </form>
+      </details>
+     }
+     @if(!Model.Owner && req.BookingId.HasValue)
+     {
+      <section class="vq-payment-summary" aria-labelledby="vq-payment-heading">
+       <h3 id="vq-payment-heading">Event payments</h3>
+       @if (Model.BookedDays.Count == 0)
+       { <p class="vq-muted">No event invoices are available yet.</p> }
+       else
+       {
+        <dl class="vq-payment-totals">
+         <div><dt>Paid across event days</dt><dd data-no-i18n>@J(Model.BookedDays.Where(day => day.IsPaid).Sum(day => day.Amount))</dd></div>
+         <div><dt>Outstanding across event days</dt><dd data-no-i18n>@J(Model.BookedDays.Where(day => day.IsOutstanding).Sum(day => day.Amount))</dd></div>
+        </dl>
+        <p class="vq-muted">Each day has its own invoice. An outstanding amount can include a payment reference awaiting review.</p>
+        <ul class="vq-payment-days">
+         @foreach(var booked in Model.BookedDays)
+         {
+          <li>
+           <div><time data-no-i18n datetime="@booked.Date.ToString("yyyy-MM-dd")">@booked.Date.ToString("dd MMM yyyy")</time> <span class="vq-badge">@booked.StateLabel</span></div>
+           <strong data-no-i18n>@(booked.InvoiceId.HasValue ? J(booked.Amount) : "—")</strong>
+           <div class="vq-actions"><a class="btn btn-ghost" href="/Companies/Bookings/Details/@booked.BookingId?kind=spaces">Open booking</a>
+           @if(booked.InvoiceId is int invoiceId)
+           { <a class="btn @(booked.IsOutstanding && !booked.AwaitingReview ? "btn-primary" : "btn-ghost")" href="/Companies/Organisation/Invoice/@invoiceId">@(booked.IsOutstanding && !booked.AwaitingReview ? "Review company invoice" : "View company invoice")</a> }</div>
+          </li>
+         }
+        </ul>
+       }
+      </section>
+     }
+    </section>
+    @if(Model.Owner && !req.WithdrawnAt.HasValue && !req.BookingId.HasValue && req.VisitDate>=today)
+    {
+     <section class="vq-panel">
+      <div class="vq-section-head"><span class="vq-kicker">02 · YOUR OFFER</span><h2>Build a venue offer</h2><p>The rooms are not held when you send an offer. An accepted offer is your approval to book at the displayed price, if the rooms are still available.</p></div>
+      @if(Model.Spaces.Count==0){<p class="vq-muted">No additional published workspace to quote in this city.</p>}
+      else{
+       <form method="get" asp-area="Owners" asp-action="Index" class="vq-choose"><input type="hidden" name="id" value="@req.Id"><label>Workspace<select name="spaceId" required><option value="">Choose your workspace</option>@foreach(var space in Model.Spaces){<option value="@space.Id" selected="@(Model.SelectedSpace?.Space.Id==space.Id)">@space.Name</option>}</select></label><button class="btn btn-ghost">Check rooms</button></form>
+      }
+      @if(Model.SelectedSpace is {} spacePage)
+      {
+       var rooms=spacePage.Units.Where(x=>x.Type is "team" or "private").ToArray();
+       <form method="post" asp-area="Owners" asp-action="Submit" class="vq-form" data-vq-offer data-days="@req.DayCount" data-fee="@Model.FeePercent.ToString(CultureInfo.InvariantCulture)">
+        <input type="hidden" name="RequestId" value="@req.Id"><input type="hidden" name="SpaceId" value="@spacePage.Space.Id"><input type="hidden" name="BriefVersion" value="@CompanyVenueQuoteService.BriefVersion(req)">
+        <fieldset class="vq-full"><legend>@(req.DayCount>1?"Rooms available on every day":"Available rooms")</legend><div class="vq-options">
+        @foreach(var room in rooms){<label class="vq-option"><input type="@(req.SingleRoom?"radio":"checkbox")" name="UnitIds" value="@room.Id" disabled="@(!room.Available||req.SingleRoom&&room.Capacity<req.People)"><span><strong dir="auto">@(room.Name??room.Code)</strong><small>@room.Capacity seats · @(!room.Available?"Unavailable":req.SingleRoom&&room.Capacity<req.People?"Too small":"Available")</small></span></label>}
+        </div>@if(!rooms.Any(x=>x.Available&&(!req.SingleRoom||x.Capacity>=req.People))){<p class="vq-muted">No room in this workspace meets the request.</p>}</fieldset>
+        @if(spacePage.Addons.Count>0){<fieldset class="vq-full"><legend>Include catalogue add-ons</legend><div class="vq-options">@foreach(var addon in spacePage.Addons){<label><input type="checkbox" name="ServiceIds" value="@addon.Id" data-addon="@addon.Price.ToString(CultureInfo.InvariantCulture)"> @addon.Name · @J(addon.Price)</label>}</div></fieldset>}
+        <label>Room package per day (JOD)<input name="BasePrice" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" required></label>
+        <label>Offer valid for (hours)<input name="ValidHours" type="number" min="1" max="72" value="24" required></label>
+        <label class="vq-full">Other items included <span class="vq-muted">Optional</span><textarea name="Included" rows="2" maxlength="650" placeholder="Confirm the extras you can provide at the quoted price"></textarea></label>
+        <div class="vq-note vq-full vq-row"><span>Company total for @req.DayCount @(req.DayCount==1?"day":"days"), including fees</span><output data-vq-total aria-live="polite">—</output></div>
+        <div class="vq-full"><button class="btn btn-primary" type="submit" disabled="@(!rooms.Any(x=>x.Available&&(!req.SingleRoom||x.Capacity>=req.People)))">Send offer to company</button></div>
+       </form>
+      }
+     </section>
+    }
+    <section class="vq-panel">
+     <div class="vq-section-head"><span class="vq-kicker">@(Model.Owner?"SUBMITTED":"02 · COMPARE")</span><h2>@(Model.Owner?"Your offers":"Venue offers") <span class="vq-badge">@Model.Offers.Count</span></h2>
+      <p>@(req.WithdrawnAt.HasValue?"These offers are kept for reference. None can be accepted now.":Model.Owner?"Only your own offers are shown here.":"Compare capacity, what’s included, and the final price. Your company pays by invoice after accepting.")</p></div>
+     @if(Model.Offers.Count==0){<div class="vq-note">@(Model.Owner?"You haven't sent an offer for this request.":req.WithdrawnAt.HasValue?"No offers were received before withdrawal.":"No offers yet. When a workspace responds, its offer will appear here.")</div>}
+     <div class="vq-offers">
+     @foreach(var card in Model.Offers){var o=card.Offer;var picked=req.AcceptedOfferId==o.Id;var expired=o.ExpiresAt<=now;
+      <article class="vq-offer @(picked?"selected":"")">
+       <div class="vq-row"><h3 dir="auto">@card.SpaceName</h3><span class="vq-badge">@(picked?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":expired?"Expired":"Active")</span></div>
+       <div class="vq-total" dir="ltr">@J(o.Total*req.DayCount)</div><p class="vq-muted">@if(req.DayCount>1){<span>@J(o.Total) per day × @req.DayCount days · </span>}Final total · room package, add-ons and service fee</p>
+       <dl class="vq-compare"><div><dt>Rooms</dt><dd dir="auto">@o.Rooms</dd></div><div><dt>Capacity</dt><dd>@o.Capacity people</dd></div><div><dt>Opening hours</dt><dd dir="auto">@o.Hours</dd></div>
+       <div><dt>Included</dt><dd dir="auto">@string.Join(" · ",new[]{o.Addons,o.Included}.Where(s=>!string.IsNullOrWhiteSpace(s)).DefaultIfEmpty("Rooms and complimentary water"))</dd></div>
+       <div><dt>Valid until (Amman)</dt><dd dir="ltr">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(o.ExpiresAt,DateTimeKind.Utc),BookingTime.Jordan).ToString("dd MMM, HH:mm")</dd></div></dl>
+       @if(!Model.Owner&&!expired&&!req.WithdrawnAt.HasValue&&!req.BookingId.HasValue&&req.VisitDate>=today){<details class="vq-confirm"><summary>Choose this offer</summary><p>This checks availability for every day and creates a booking and company invoice for each day. No payment is taken here.</p>
+        <form method="post" asp-area="Companies" asp-action="Accept"><input type="hidden" name="requestId" value="@req.Id"><input type="hidden" name="offerId" value="@o.Id"><button class="btn btn-primary" type="submit">Accept offer · @J(o.Total*req.DayCount)</button></form></details>}
+      </article>
+     }
+     </div>
+    </section>
+   }
+   else
+   {
+    <section class="vq-panel"><div class="vq-section-head"><span class="vq-kicker">VENUE OFFERS</span><h2>@(Model.Requests.Count==0?"You're all caught up":"Choose an event request")</h2><p>@(Model.Requests.Count==0?"Company requests will appear here when they match a city where you have an active space.":"Review the event brief, then propose rooms and a price from your own workspace.")</p></div></section>
+   }
+  </main>
+ </div>
+</div>

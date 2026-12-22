@@ -17,7 +17,18 @@ public sealed class OrganisationController(CompanyOrganisationService pages,ILog
     [HttpGet] public Task<IActionResult> Team(int page=1,CancellationToken ct=default)=>Show(true,page,ct);
     [HttpGet] public Task<IActionResult> Invoices(int page=1,CancellationToken ct=default)=>Show(false,page,ct);
     private async Task<IActionResult> Show(bool team,int page,CancellationToken ct){try{var model=await pages.LoadAsync(Actor,Stamp,team,page,ct);return model is null?Forbid():View(team?"Team":"Invoices",model);}catch(Exception ex)when(DatabaseError(ex)){return Unavailable(ex);}}
-    [HttpGet] public async Task<IActionResult> Invoice(int id,CancellationToken ct){try{var model=await pages.InvoiceAsync(Actor,Stamp,id,ct);return model is null?NotFound():View(model);}catch(Exception ex)when(DatabaseError(ex)){return Unavailable(ex);}}
+    [HttpGet] public async Task<IActionResult> Invoice(int id, string? method, CancellationToken ct)
+    {
+        try
+        {
+            var model = await pages.InvoiceAsync(Actor, Stamp, id, ct);
+            if (model is null) return NotFound();
+            if ((method == "paypal" && model.PayPalSandboxReady) || (model.DemoPaymentsEnabled && method is ("card" or "cliq")))
+                ViewData["ReviewMethod"] = method;
+            return View(model);
+        }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
     [HttpPost,ValidateAntiForgeryToken,EnableRateLimiting("company-settings"),RequestSizeLimit(8192)]
     public async Task<IActionResult> AddContact([Bind(Prefix="Contact")]CompanyContactDraft form,CancellationToken ct)
     {
@@ -30,7 +41,7 @@ public sealed class OrganisationController(CompanyOrganisationService pages,ILog
     [HttpPost,ValidateAntiForgeryToken,EnableRateLimiting("company-settings"),RequestSizeLimit(8192)]
     public async Task<IActionResult> Transfer(CompanyTransferDraft form,CancellationToken ct)
     {
-        try{if(!ModelState.IsValid)throw new ValidationException();await pages.SubmitReferenceAsync(Actor,Stamp,form,ct);TempData["OrganisationNotice"]="Reference recorded for administrator review. The invoice is not marked paid yet.";}
+        try{if(!ModelState.IsValid)throw new ValidationException();await pages.SubmitReferenceAsync(Actor,Stamp,form,ct);TempData["OrganisationNotice"]=form.DemoMethod is null?"Reference recorded for administrator review. The invoice is not marked paid yet.":"Test reference recorded for administrator review. No money was transferred.";}
         catch(UnauthorizedAccessException){return Forbid();}catch(DbUpdateConcurrencyException){TempData["OrganisationError"]="The invoice review changed or expired. Review the latest invoice before submitting again.";}catch(Exception ex)when(DatabaseError(ex)){return Unavailable(ex);}catch(Exception ex)when(ex is ValidationException or InvalidOperationException){TempData["OrganisationError"]="The reference could not be confirmed. Review the invoice, current payment attempts and reference before trying again.";}
         return RedirectToAction(nameof(Invoice),new{id=form.Id});
     }

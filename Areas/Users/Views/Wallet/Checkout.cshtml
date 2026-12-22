@@ -17,7 +17,15 @@
     };
 }
 
+@if (payment.BookingId.HasValue)
+{
+    <a class="mb-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@payment.BookingId" asp-route-kind="spaces">Back to reservation</a>
+    @await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", succeeded ? 5 : 4)
+
+}
+else {
 <a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>
+}
 @if (pending)
 {
     var v = Model.Verification;
@@ -109,7 +117,7 @@ else
             <span class="mw-test-badge">SIMULATION ONLY · No real money</span>
             <h2 id="paymentResultTitle">@resultTitle</h2>
             <p>@(succeeded
-                ? hasReservation ? "Your reservation was paid and confirmed. The test funding and wallet charge were saved together." : "Test funds have been added to your wallet."
+                ? payment.BookingId.HasValue ? "Your test payment confirmed this reservation. Open the reservation for its current status and check-in details." : hasReservation ? "Your reservation was paid and confirmed. The test funding and wallet charge were saved together." : "Test funds have been added to your wallet."
                 : "No funds were added and no reservation was charged. You can start a new checkout.")</p>
         </div>
 

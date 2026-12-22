@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
+using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
@@ -24,7 +25,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
             select new MemberBookingItem
             {
                 Id = c.Id, Kind = "sessions", Name = expert.Name, Location = place == null ? "Online session" : place.Name,
-                City = place == null ? "" : place.City, Address = place == null ? null : place.Address, SpaceId = c.SpaceId,
+                City = place == null ? "" : place.City, Address = place == null ? null : place.Address, SpaceId = c.SpaceId, ExpertId = e.Id, Commission = c.ExpertCommission,
                 CompanyBooking = c.CompanyId != null, Date = c.SessionDate, StartTime = c.SessionTime, Duration = "hourly",
                 Mode = c.Mode, Topic = c.Topic, Status = c.Status, PaymentStatus = c.PaymentStatus, PaymentMethod = c.PaymentMethod,
                 BaseFee = c.BaseFee, ServiceFee = c.ServiceFee, Total = c.TotalFee, Discount = c.DiscountAmount,
@@ -38,7 +39,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
                 Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area, City = s.City, Address = s.Address, SpaceId = s.Id,
                 CompanyBooking = b.CompanyId != null, Date = b.BookingDate, StartTime = b.StartTime, EndTime = b.EndTime, Duration = b.DurationType,
                 Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, PaymentMethod = b.PaymentMethod, BaseFee = b.BaseFee,
-                ServiceFee = b.ServiceFee, AddonsFee = b.AddonsFee, Total = b.TotalFee, Discount = b.DiscountAmount,
+                ServiceFee = b.ServiceFee, AddonsFee = b.AddonsFee, Commission = b.OwnerCommission, Total = b.TotalFee, Discount = b.DiscountAmount,
                 Penalty = b.CancelPenalty, CancelReason = b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, PaidAt = b.PaidAt, CreatedAt = b.CreatedAt, RowVersion = b.RowVersion
             };
     }
@@ -120,11 +121,63 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         }
         result.Intent = intent == "cancel" && item.CanCancel ? "cancel" : intent == "pay" && item.CanPay ? "pay" : "";
         if (result.Intent.Length > 0)
-            result.ReviewToken = reviews.Protect(JsonSerializer.Serialize(new Review(userId, stamp, id, kind, result.Intent, Convert.ToBase64String(item.RowVersion), item.Total,
-                result.Intent == "cancel" ? result.CancellationPenalty : 0m, DateTime.UtcNow.AddMinutes(5))));
+            result.ReviewToken = ProtectReview(result, userId, stamp, null);
         if (!string.IsNullOrEmpty(intent) && result.Intent.Length == 0) result.ActionError = "This action is no longer available. Check the latest booking details below.";
         return result;
     }
+
+    public async Task<(List<MemberBookingItem> Items, bool HasMore)> CouponCandidatesAsync(int userId,
+        NEXUS_Masterpiece_Orange.Core.Entities.Payments.Offer offer, int page, CancellationToken ct)
+    {
+        const int pageSize = 8;
+        var at = DateTime.UtcNow;
+        var now = BookingTime.JordanNow;
+        var today = DateOnly.FromDateTime(now);
+        var time = TimeOnly.FromDateTime(now);
+        IQueryable<MemberBookingItem> Eligible(string kind) => Query(userId, kind)
+            .Where(b => !b.CompanyBooking && b.Status == "approved" && b.PaymentStatus == "unpaid" &&
+                (b.PayBy == null || b.PayBy > at) && (b.Date > today || b.Date == today && (b.StartTime ?? new TimeOnly(9, 0)) > time) &&
+                b.Total >= offer.MinSpend && (!offer.SpaceId.HasValue || b.SpaceId == offer.SpaceId) &&
+                (!offer.ExpertId.HasValue || b.ExpertId == offer.ExpertId));
+        static IOrderedQueryable<MemberBookingItem> Order(IQueryable<MemberBookingItem> rows) =>
+            rows.OrderBy(b => b.PayBy == null).ThenBy(b => b.PayBy)
+                .ThenBy(b => b.Date).ThenBy(b => b.StartTime).ThenBy(b => b.Id);
+        var skip = (page - 1) * pageSize;
+        var limit = pageSize + 1;
+        List<MemberBookingItem> rows;
+        if (offer.AppliesTo == "space")
+            rows = await Order(Eligible("spaces")).Skip(skip).Take(limit).ToListAsync(ct);
+        else if (offer.AppliesTo == "consultation")
+            rows = await Order(Eligible("sessions")).Skip(skip).Take(limit).ToListAsync(ct);
+        else
+        {
+            // Give workspaces and sessions stable groups, without loading either entire history.
+            var workspaces = Eligible("spaces");
+            var numSpaces = await workspaces.CountAsync(ct);
+            rows = skip >= numSpaces ? [] : await Order(workspaces).Skip(skip).Take(limit).ToListAsync(ct);
+            if (rows.Count < limit)
+                rows.AddRange(await Order(Eligible("sessions")).Skip(Math.Max(0, skip - numSpaces))
+                    .Take(limit - rows.Count).ToListAsync(ct));
+        }
+        return (rows.Take(pageSize).ToList(), rows.Count > pageSize);
+    }
+
+
+    public void ApplyCouponReview(MemberBookingDetails page, int userId, string stamp, OfferValidationResponse offer)
+    {
+        if (page.Item?.CanPay != true || page.Intent != "pay") throw new InvalidOperationException("Wallet review is unavailable.");
+        page.CouponPreview = offer;
+        page.ReviewToken = ProtectReview(page, userId, stamp, offer);
+    }
+
+    private string ProtectReview(MemberBookingDetails page, int userId, string stamp, OfferValidationResponse? offer)
+    {
+        var item = page.Item!;
+        return reviews.Protect(JsonSerializer.Serialize(new Review(userId, stamp, item.Id, item.Kind, page.Intent,
+            Convert.ToBase64String(item.RowVersion), item.Total, page.Intent == "cancel" ? page.CancellationPenalty : 0m,
+            DateTime.UtcNow.AddMinutes(5), offer)));
+    }
+
 
     public BookingActionReview ReadReview(ConfirmMemberBookingAction form, int userId, string stamp, string action)
     {
@@ -133,11 +186,11 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
             var review = JsonSerializer.Deserialize<Review>(reviews.Unprotect(form.ReviewToken));
             if (review is null || review.UserId != userId || review.Stamp != stamp || review.Id != form.Id || review.Kind != form.Kind || review.Action != action || review.ExpiresAt <= DateTime.UtcNow)
                 throw new CryptographicException();
-            return new(Convert.FromBase64String(review.Version), review.Total, review.Penalty);
+            return new(Convert.FromBase64String(review.Version), review.Total, review.Penalty) { ExpectedOffer = action == "pay" ? review.Offer : null, ExpiresAt = review.ExpiresAt };
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or FormatException or ArgumentException)
         { throw new DbUpdateConcurrencyException("Your confirmation expired or changed. Review the latest details before trying again."); }
     }
 
-    private sealed record Review(int UserId, string Stamp, int Id, string Kind, string Action, string Version, decimal Total, decimal Penalty, DateTime ExpiresAt);
+    private sealed record Review(int UserId, string Stamp, int Id, string Kind, string Action, string Version, decimal Total, decimal Penalty, DateTime ExpiresAt, OfferValidationResponse? Offer = null);
 }

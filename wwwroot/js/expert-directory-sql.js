@@ -16,14 +16,15 @@ window.NX.expertsReady = (async () => {
       const a = document.createElement('a'); a.href = href; a.className = 'btn btn-ghost btn-sm'; a.textContent = NX.i18n.t(label); return a;
     }));
   }
-  if (catalog.user?.role === 'company') { location.replace('/Companies/Experts'); return; }
   const headers = { 'Content-Type': 'application/json', RequestVerificationToken: catalog.token };
   const experts = catalog.experts.map(e => {
     const periods = catalog.availability.filter(a => a.expertId === e.id &&
-      (a.mode === 'online' || a.spaceId === e.homeSpaceId && catalog.spaces.some(s => s.id === a.spaceId)));
-    return { ...e, skills: [...e.skills, ...NX.Ai.detect(e.title + ' ' + e.skills.join(' '))], rate: e.hourlyRate, rating: e.ratingAvg, n: e.sessionsCount, spaceId: e.homeSpaceId,
+      (a.mode === 'online' || a.mode === 'space' && catalog.spaces.some(s => s.id === a.spaceId)));
+    const locations = catalog.spaces.filter(s => periods.some(p => p.mode === 'space' && p.spaceId === s.id));
+    const primary = locations.find(s => s.id === e.homeSpaceId) || locations[0];
+    return { ...e, skills: [...e.skills, ...NX.Ai.detect(e.title + ' ' + e.skills.join(' '))], rate: e.hourlyRate, rating: e.ratingAvg, n: e.sessionsCount, spaceId: primary?.id ?? null,
       modes: [...new Set(periods.map(a => a.mode))], slots: [], slotCount: 0,
-      spaceName: catalog.spaces.find(s => s.id === e.homeSpaceId)?.name || '' };
+      spaceName: primary?.name || '' };
   });
   NX.Api.experts = async () => experts;
   NX.Api.matchExperts = async prompt => {
@@ -41,11 +42,23 @@ window.NX.expertsReady = (async () => {
   NX.Api.expert = async id => experts.find(e => e.id === Number(id));
   NX.Api.spaces = async () => catalog.spaces;
   NX.Api.bookings = async () => [];
-  NX.Api.expertSlots = async (id, all, mode = 'online') => {
+  NX.Api.expertSlots = async (id, all, mode = 'online', locationId = null) => {
     const expert = experts.find(e => e.id === Number(id));
+    const spaceId = locationId ?? expert?.spaceId;
+    if (mode === 'space' && !spaceId) return [];
     const date=NX.qs('date');
-    const slots = await request('/AI/ExpertBooking/Slots?' + new URLSearchParams({ id, mode, ...(mode === 'space' ? { spaceId: expert.spaceId } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(date||'')?{date}:{}) }));
+    const slots = await request('/AI/ExpertBooking/Slots?' + new URLSearchParams({ id, mode, ...(mode === 'space' ? { spaceId } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(date||'')?{date}:{}) }));
     return slots.filter(s => all || !s.taken).map(s => ({ ...s, time: s.time.slice(0, 5), label: NX.fmtDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + s.time.slice(0, 5) }));
+  };
+  NX.Api.consultAvailability = async id => {
+    const latest = await request('/AI/ExpertBooking/Catalog');
+    const periods = latest.availability.filter(p => p.expertId === Number(id));
+    const places = latest.spaces.filter(s => periods.some(p => p.mode === 'space' && p.spaceId === s.id));
+    const [online, ...locations] = await Promise.all([
+      periods.some(p => p.mode === 'online') ? NX.Api.expertSlots(id, false, 'online') : [],
+      ...places.map(async space => ({ ...space, slots: await NX.Api.expertSlots(id, false, 'space', space.id) }))
+    ]);
+    return { online, locations: locations.filter(place => place.slots.length > 0) };
   };
   NX.Api.consultQuote = async id => {
     const e = experts.find(e => e.id === Number(id));

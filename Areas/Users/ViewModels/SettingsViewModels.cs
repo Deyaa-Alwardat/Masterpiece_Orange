@@ -35,7 +35,7 @@ public sealed class UpdatePreferencesRequest : IValidatableObject
 
 public sealed class CreateMemberSupportRequest : IValidatableObject
 {
-    public static readonly string[] Categories = ["General", "Billing", "Bookings", "Account", "Bug report"];
+    public static readonly string[] Categories = ["General", "Billing", "Bookings", "Rewards & discounts", "Account", "Bug report"];
 
     [Required, StringLength(30)]
     public string Category { get; set; } = "General";
@@ -70,6 +70,7 @@ public sealed class SettingsPageViewModel
     public UpdatePreferencesRequest Edit { get; set; } = new();
     public CreateMemberSupportRequest Support { get; set; } = new();
     public IReadOnlyList<SupportTicketResponse> Tickets { get; set; } = [];
+    public MemberSupportHistory? SupportHistory { get; set; }
     public string SavedTimeZone { get; set; } = "Asia/Amman";
     public string? LoadError { get; set; }
 
@@ -78,3 +79,13 @@ public sealed class SettingsPageViewModel
 }
 
 public sealed record SettingsNotice(int Id, string Title, string Body, DateTime CreatedAt, bool IsRead);
+
+public sealed record MemberSupportHistory(string Status, int Page, int PageSize, int Open, int Answered, int Closed,
+    IReadOnlyList<SupportTicketResponse> Tickets, int? SelectedId)
+{
+    public int Total => Open + Answered + Closed;
+    public int Matching => Status switch { "open" => Open, "answered" => Answered, "closed" => Closed, _ => Total };
+    public int Pages => Math.Max(1, (Matching - 1) / PageSize + 1);
+    public int From => Tickets.Count == 0 ? 0 : (Page - 1) * PageSize + 1;
+    public int To => Tickets.Count == 0 ? 0 : From + Tickets.Count - 1;
+}

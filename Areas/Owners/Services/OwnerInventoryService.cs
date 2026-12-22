@@ -33,7 +33,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         var filtered = mine.Where(s => (q == "" || s.Name.Contains(q) || s.Area.Contains(q) || s.City.Contains(q)) && (status == "" || s.Status == status));
         model.Count = await filtered.CountAsync(ct);
         model.Page = Math.Clamp(page, 1, model.Pages);
-        model.Items = await filtered.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id).Skip((model.Page - 1) * 9).Take(9).Select(s => new OwnerInventoryCard(s.Id, s.Name, s.City, s.Area, s.Status, s.DailyPrice, s.HourlyPrice, db.Units.Count(u => u.SpaceId == s.Id), db.Units.Count(u => u.SpaceId == s.Id && u.IsBlocked), db.SpaceImages.Where(i => i.SpaceId == s.Id && i.Kind == "photo").OrderByDescending(i => i.IsCover).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault()) { Rating = s.RatingAvg }).ToListAsync(ct);
+        model.Items = await filtered.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id).Skip((model.Page - 1) * 9).Take(9).Select(s => new OwnerInventoryCard(s.Id, s.Name, s.City, s.Area, s.Status, s.DailyPrice, s.HourlyPrice, db.Units.Count(u => u.SpaceId == s.Id), db.Units.Count(u => u.SpaceId == s.Id && u.IsBlocked), db.SpaceImages.Where(i => i.SpaceId == s.Id && i.Kind == "photo").OrderByDescending(i => i.IsCover).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault()) { Rating = s.RatingAvg, Desks = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "desk"), PrivateRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "private"), MeetingRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "team") }).ToListAsync(ct);
         model.Edit.CreateToken = tokens.Protect(JsonSerializer.Serialize(new Creation(ownerId, stamp, Guid.NewGuid(), DateTime.UtcNow.AddHours(1))));
         var cardIds = model.Items.Select(s => s.Id).ToArray();
         var cardAmenities = await (from link in db.SpaceAmenities.AsNoTracking()
@@ -57,6 +57,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
                 Area = s.Area,
                 City = s.City,
                 Address = s.Address,
+                MapLocation = NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.SavedPin(s)?.Text,
                 Description = s.Description,
                 DailyPrice = s.DailyPrice,
                 HourlyPrice = s.HourlyPrice,
@@ -74,7 +75,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
                 SpaceId = s.Id,
                 Version = Convert.ToBase64String(s.RowVersion)
             };
-            model.Batch = new() { SpaceId = s.Id, Version = Convert.ToBase64String(s.RowVersion), UseTotals = true, Desks = units.Count(u => u.UnitType == "desk"), PrivateRooms = units.Count(u => u.UnitType == "private"), TeamRooms = units.Count(u => u.UnitType == "team") };
+            model.Batch = new() { SpaceId = s.Id, Version = Convert.ToBase64String(s.RowVersion), UseTotals = true, Desks = units.Count(u => u.UnitType == "desk"), PrivateRooms = units.Count(u => u.UnitType == "private"), TeamRooms = units.Count(u => u.UnitType == "team" && u.Capacity <= OwnerUnitEdit.MeetingRoomCapacity) };
             model.SetupIssues = await SetupIssuesAsync(s, ct);
             model.Visual = new {
                 desks = units.Where(u => u.UnitType == "desk").Select(u => new { id = u.Id.ToString(), label = u.Code, zone = u.Zone ?? "quiet", busy = false, blocked = u.IsBlocked }),
@@ -86,7 +87,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         var choices = await db.Amenities.AsNoTracking().OrderBy(a => a.Label).Take(60).ToListAsync(ct);
         model.Amenities = choices.Select(a => new OwnerAmenityOption(a.Id, a.Label, model.Edit.AmenityIds.Contains(a.Id))).ToList();
         var offered = await db.SpaceServices.AsNoTracking().Where(s => selected.HasValue && s.SpaceId == selected.Value).ToListAsync(ct);
-        model.Addons = await db.Services.AsNoTracking().Where(s => s.Kind == "addon").OrderBy(s => s.Name).Take(40).Select(s => new OwnerAddonEdit { Id = s.Id, Name = s.Name }).ToListAsync(ct);
+        model.Addons = await db.Services.AsNoTracking().Where(s => s.Kind == "addon" && s.Code != WorkspaceBookingRules.ComplimentaryWaterCode).OrderBy(s => s.Name).Take(40).Select(s => new OwnerAddonEdit { Id = s.Id, Name = s.Name }).ToListAsync(ct);
         foreach (var addon in model.Addons)
         {
             var entry = offered.FirstOrDefault(o => o.ServiceId == addon.Id);
@@ -146,7 +147,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         : await OwnedAsync(ownerId, form.Id, form.Version, ct);
         var validAmenities = await db.Amenities.CountAsync(a => form.AmenityIds.Contains(a.Id), ct);
         var addonIds = form.Addons.Select(a => a.Id).ToArray();
-        if (validAmenities != form.AmenityIds.Count || await db.Services.CountAsync(a => addonIds.Contains(a.Id) && a.Kind == "addon", ct) != addonIds.Length)
+        if (validAmenities != form.AmenityIds.Count || await db.Services.CountAsync(a => addonIds.Contains(a.Id) && a.Kind == "addon" && a.Code != WorkspaceBookingRules.ComplimentaryWaterCode, ct) != addonIds.Length)
             throw new ValidationException("Choose each valid amenity and add-on once.");
         var hours = form.Opens.ToString("HH:mm") + "-" + form.Closes.ToString("HH:mm");
         if (form.Id != 0 && ReadHours(space.OpeningHours) != (form.Opens, form.Closes))
@@ -163,6 +164,10 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         space.DailyPrice = form.DailyPrice;
         space.HourlyPrice = form.HourlyPrice;
         space.Address = Clean(form.Address);
+        if (!NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.TryParse(form.MapLocation,out var pin))
+            throw new ValidationException(NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.ValidationMessage);
+        space.MapLatitude = pin?.Latitude;
+        space.MapLongitude = pin?.Longitude;
         space.Description = Clean(form.Description);
         space.OpeningHours = hours;
         space.InstantApproval = form.InstantApproval;
@@ -172,7 +177,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
             db.Entry(space).Property(s => s.Name).IsModified = true;
         await db.SaveChangesAsync(ct);
         db.SpaceAmenities.RemoveRange(await db.SpaceAmenities.Where(a => a.SpaceId == space.Id).ToListAsync(ct));
-        db.SpaceServices.RemoveRange(await db.SpaceServices.Where(a => a.SpaceId == space.Id).ToListAsync(ct));
+        db.SpaceServices.RemoveRange(await db.SpaceServices.Where(a => a.SpaceId == space.Id && !db.Services.Any(s => s.Id == a.ServiceId && s.Code == WorkspaceBookingRules.ComplimentaryWaterCode)).ToListAsync(ct));
         await db.SaveChangesAsync(ct);
         db.SpaceAmenities.AddRange(form.AmenityIds.Select(id => new SpaceAmenity { SpaceId = space.Id, AmenityId = id }));
         db.SpaceServices.AddRange(form.Addons.Where(a => a.Enabled).Select(a => new SpaceService { SpaceId = space.Id, ServiceId = a.Id, Price = a.Price }));
@@ -348,14 +353,18 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         var desks = form.Desks; var privateRooms = form.PrivateRooms; var teamRooms = form.TeamRooms;
         if (form.UseTotals)
         {
+            // Halls are adjusted individually; editing standard room totals must not remove them.
+            var hallCount = await db.Units.CountAsync(u => u.SpaceId == space.Id && u.UnitType == "team" && u.Capacity > OwnerUnitEdit.MeetingRoomCapacity, ct);
+            if (hallCount + form.Desks + form.PrivateRooms + form.TeamRooms is < 1 or > 200)
+                throw new ValidationException("Keep between 1 and 200 units, including event halls.");
             async Task<int> Difference(string type, int target)
             {
-                var current = await db.Units.CountAsync(u => u.SpaceId == space.Id && u.UnitType == type, ct);
+                var unitsOfType = db.Units.Where(u => u.SpaceId == space.Id && u.UnitType == type && (type != "team" || u.Capacity <= OwnerUnitEdit.MeetingRoomCapacity));
+                var current = await unitsOfType.CountAsync(ct);
                 var remove = current - target;
                 if (remove > 0)
                 {
-                    var unused = await db.Units.Where(u => u.SpaceId == space.Id && u.UnitType == type &&
-                        !db.BookingUnits.Any(b => b.UnitId == u.Id) && !db.ServiceRequests.Any(r => r.UnitId == u.Id))
+                    var unused = await unitsOfType.Where(u => !db.BookingUnits.Any(b => b.UnitId == u.Id) && !db.ServiceRequests.Any(r => r.UnitId == u.Id))
                         .OrderByDescending(u => u.Id).Take(remove).ToListAsync(ct);
                     if (unused.Count != remove) throw new ValidationException("Units with booking or service history cannot be removed by changing counts. Manage their booking access individually.");
                     db.Units.RemoveRange(unused);
@@ -436,10 +445,12 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         space.Status = "pending";
         if (!await db.ApprovalRequests.AnyAsync(a => a.SpaceId == space.Id && a.Kind == "space" && a.Status == "pending", ct))
         {
-            db.ApprovalRequests.Add(new ApprovalRequest { SpaceId = space.Id, SubmittedBy = ownerId, Kind = "space", Status = "pending", SubmittedAt = DateTime.UtcNow });
+            var request = new ApprovalRequest { SpaceId = space.Id, SubmittedBy = ownerId, Kind = "space", Status = "pending", SubmittedAt = DateTime.UtcNow };
+            db.ApprovalRequests.Add(request);
+            await db.SaveChangesAsync(ct);
             var admins = await db.Users.Where(u => u.Role == "admin" && u.Status == "active").Select(u => u.Id).ToListAsync(ct);
             foreach (var admin in admins)
-                db.Notifications.Add(new Notification { UserId = admin, Type = "request", Title = "Workspace listing to review", Body = "A workspace listing is awaiting admin review." });
+                db.Notifications.Add(new Notification { UserId = admin, Type = "request", Title = "Workspace listing to review", Href = $"/Common/Notifications/Approval/{request.Id}", Body = "A workspace listing is awaiting admin review." });
         }
     }
 

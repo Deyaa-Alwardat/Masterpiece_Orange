@@ -20,6 +20,7 @@ public class Booking
     public string Status { get; set; } = "pending";
     public decimal BaseFee { get; set; }
     public decimal ServiceFee { get; set; }
+    public decimal? ServiceFeeRate { get; set; }
     public decimal AddonsFee { get; set; } = 0m;
     public decimal TotalFee { get; set; }
     public decimal OwnerCommission { get; set; } = 0m;

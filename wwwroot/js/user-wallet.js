@@ -103,7 +103,7 @@ if (document.body.dataset.serverPage === 'wallet') {
         if (submitting) { event.preventDefault(); return; }
         submitting = true; form.setAttribute('aria-busy','true');
         const button = form.querySelector('button[type=submit]'); button.disabled = true;
-        button.querySelector('span').textContent = NX.i18n.t('Processing…');
+        const label = button.querySelector('span') || button; label.textContent = NX.i18n.t('Processing…');
       });
     });
     window.addEventListener('pageshow', event => { if(event.persisted) location.reload(); });

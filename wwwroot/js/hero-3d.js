@@ -54,8 +54,25 @@
   function sphMesh(a, b) {
     var P = [], N = [], I = [];
     for (var y = 0; y <= b; y++) for (var x = 0; x <= a; x++) { var th = y / b * Math.PI, ph = x / a * Math.PI * 2, nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph); P.push(nx * .5, ny * .5, nz * .5); N.push(nx, ny, nz); }
-    for (var y2 = 0; y2 < b; y2++) for (var x2 = 0; x2 < a; x2++) { var i0 = y2 * (a + 1) + x2, i1 = i0 + a + 1; I.push(i0, i1, i0 + 1, i1, i1 + 1, i0 + 1); }
+    for (var y2 = 0; y2 < b; y2++) for (var x2 = 0; x2 < a; x2++) { var i0 = y2 * (a + 1) + x2, i1 = i0 + a + 1; I.push(i0, i0 + 1, i1, i1, i0 + 1, i1 + 1); }
     return { p: P, n: N, i: I };
+  }
+
+  // Rounded upholstery shares one superellipsoid mesh across the building.
+  function cushionMesh() {
+    var m = sphMesh(20, 12);
+    for (var i = 0; i < m.p.length; i += 3) {
+      var normal = [];
+      for (var j = 0; j < 3; j++) {
+        var a = m.n[i + j];
+        if (Math.abs(a) < 1e-6) a = 0;
+        m.p[i + j] = 0.5 * Math.sign(a) * Math.pow(Math.abs(a), 0.38);
+        normal.push(Math.sign(a) * Math.pow(Math.abs(a), 1.62));
+      }
+      var n = norm(normal);
+      for (var k = 0; k < 3; k++) m.n[i + k] = n[k];
+    }
+    return m;
   }
 
   /* ---------- people: a small skeleton that is posed every frame ----------
@@ -111,11 +128,11 @@
     /* distance walked after angle a of x = amp * sin(a): the integral of |cos| */
     function walked(a) { var m = Math.floor((a + PI / 2) / PI); return 2 * m + sin(a - m * PI); }
 
-    var EYE_W = [0.96, 0.95, 0.98], DARK = [0.08, 0.06, 0.12], LIP = [0.72, 0.34, 0.38], MOUTH = [0.18, 0.05, 0.08];
+    var DARK = hex("#281d27");
     var LOOK = { seated: [0.32, 0.1, 0.2], stand: [0.55, 0.14, 0.0], walk: [0.12, 0.05, 0.0] };
 
     /* ---------- continuous skinned meshes: one smooth surface per body part, no separate balls or blocks ---------- */
-    var K = 1.1;                                   /* head scale */
+    var K = 0.88;                                   /* head scale */
     var CT = {}, ST = {}, OUT = null;
     function tabs(n) { if (CT[n]) return; CT[n] = []; ST[n] = []; for (var i = 0; i < n; i++) { CT[n].push(cos(i / n * 2 * PI)); ST[n].push(sin(i / n * 2 * PI)); } }
     function sstp(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
@@ -175,15 +192,22 @@
     /* the head: one sculpted surface; the hair is the upper part of the same surface (thickened, strand-coloured), so there are no gaps */
     function buildHead(p) {
       var rows = 49, cols = 56, n = rows * cols, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), r, c;
-      var s = p.style, ph = p.ph, skin = p.skin, hair = p.hair, top = p.top, cheek = tint(skin, [0.95, 0.5, 0.5], 0.14), lipSkin = skin;
+      var s = p.style, ph = p.ph, skin = p.skin, hair = p.hair, top = p.top, cheek = tint(skin, [0.95, 0.5, 0.5], 0.14);
       var longH = s === 1, scarf = s === 3, cap = s === 4;
       for (r = 0; r < rows; r++) {
         var a = r / (rows - 1) * PI, cp = cos(a), sp = sin(a), low = cp < 0 ? -cp : 0;
         for (c = 0; c < cols; c++) {
           var th = c / cols * 2 * PI, dx = -sp * sin(th), dz = sp * cos(th), dy = cp;
-          var wx = 0.133 * (1 - 0.3 * Math.pow(low, 1.1)) * (1 + 0.05 * Math.exp(-Math.pow((cp + 0.15) / 0.25, 2))), wz = 0.145 * (1 - 0.18 * low);
+          var wx = 0.115 * (1 - 0.3 * Math.pow(low, 1.1)) * (1 + 0.05 * Math.exp(-Math.pow((cp + 0.15) / 0.25, 2))), wz = 0.134 * (1 - 0.1 * low);
           var x = dx * wx, y = 0.01 + 0.15 * cp, z = dz * wz;
-          if (dz > 0) z += 0.006 * Math.exp(-Math.pow((dy - 0.22) / 0.12, 2)) * dz;           /* brow ridge */
+          // Shape the face directly in the head mesh so it stays connected in profile.
+          if (dz > 0) {
+            var bridge = Math.exp(-Math.pow(x / 0.017, 2));
+            var tip = Math.exp(-Math.pow((y + 0.028) / 0.021, 2));
+            z += bridge * (0.021 * tip + 0.013 * Math.exp(-Math.pow(y / 0.051, 2)));
+            z += 0.018 * low * dz + 0.007 * dz * Math.exp(-Math.pow((y - 0.036) / 0.018, 2));
+            z += 0.017 * dz * Math.exp(-Math.pow((y + 0.103) / 0.041, 2));
+          }
           var col = skin, thk = 0, fz = (1 - dz) / 2, h = 0, hl;
           if (cap) {                                                                      /* cap on top, hair below it at the back */
             var cl = 0.5 - 0.45 * Math.pow(fz, 0.8); h = sstp(cl - 0.03, cl + 0.05, dy);
@@ -194,16 +218,19 @@
             var e = (dx / 0.62) * (dx / 0.62) + ((dy + 0.05) / 0.78) * ((dy + 0.05) / 0.78), inFace = dz > 0.05 ? sstp(1.18, 0.98, e) : 0;
             h = 1 - inFace; thk = 0.03 * h * (1 - 0.3 * (dz > 0 ? dz : 0)); col = h > 0.5 ? shade(top, 0.9 + 0.12 * hash(c * 5.1 + r * 0.7 + ph)) : skin;
           } else {
-            hl = longH ? 0.62 - 1.6 * Math.pow(fz, 0.8) : 0.62 - 0.85 * Math.pow(fz, 0.8);
-            if (!longH && (s === 0 || s === 5)) hl += 0.17 * sstp(0.4, 0.9, Math.abs(dx)) * (1 - 0.6 * fz) + 0.12 * sstp(0.55, 1.0, fz);   /* short cut: tapered sides and nape */
+            // Swept fringe and tapered temples. Keep the crown asymmetric.
+            var front = sstp(-0.3, 0.88, dz);
+            var part = 0.09 * sin(4 * dx + ph) - 0.14 * Math.abs(dx);
+            hl = mix(longH ? -0.95 : -0.46, 0.52 + part, front);
+            if (!longH) hl += 0.28 * sstp(0.6, 0.95, Math.abs(dx));
             h = sstp(hl - 0.07, hl + 0.09, dy);
             if (h > 0.02) {
-              var wave = sin(th * 18 + cp * 5 + ph * 1.7) * 0.5 + 0.5;
-              thk = h * ((longH ? 0.02 : 0.013) + 0.012 * (dy > 0 ? dy : 0) + 0.0012 * wave);
-              if (s === 0 || s === 5) thk += h * 0.01 * sstp(0.7, 1.0, dy);                                    /* a little lift on top */
+              var wave = 0.5 + 0.5 * sin(11 * dx + 4 * dy + ph);
+              thk = h * ((longH ? 0.02 : 0.013) + 0.012 * (dy > 0 ? dy : 0) + 0.006 * wave);
+              if (s === 0 || s === 5) thk += h * 0.016 * sstp(0.48, 0.96, dy) * (1 + dx);                                    /* a little lift on top */
               if (h > 0.0) {
                 var sr = 0.5 + 0.1 * sin(th * 5 + cp * 4 + ph * 2.3) + 0.22 * (hash(c * 3.7 + r * 0.9 + ph * 11.3) - 0.5), sheen = Math.max(0, dy) * Math.max(0, dz + 0.3) * 0.5;
-                col = tint(shade(hair, 0.72 + 0.14 * sr), [1, 0.92, 0.85], 0.1 * sheen + 0.015 * wave); col = shade(col, 0.82 + 0.18 * sstp(hl, hl + 0.3, dy)); col = tint(skin, col, sstp(0.25, 0.75, h));
+                col = tint(shade(hair, 0.72 + 0.14 * sr), [1, 0.92, 0.85], 0.045 * sheen + 0.006 * wave); col = shade(col, 0.82 + 0.18 * sstp(hl, hl + 0.3, dy)); col = tint(skin, col, sstp(0.25, 0.75, h));
               }
             }
             if (s === 5 && h < 0.3) {                                                      /* short beard */
@@ -275,12 +302,36 @@
       var fem = o.style === 1 || o.style === 2 || o.style === 3;
       o.fem = fem; o.ht = (fem ? 0.91 : 0.96) + (o.n % 5) * 0.015; o.bw = fem ? 0.93 : 1.06;
       o.relaxed = !!o.relaxed; o.counterWork = !!o.counterWork; o.boardPresenter = !!o.boardPresenter;
-      o.nose = tint(o.skin, [0.9, 0.45, 0.45], 0.18); o.brow = shade(o.hair, 0.7);
-      o.sleeve = o.n % 2 === 0; o.glasses = false; o.talk = !o.seated && !o.walk && o.ph % 2 === 0;
+      o.brow = shade(o.hair, 0.7);
+      o.sleeve = true; o.glasses = false; o.talk = !o.seated && !o.walk && (o.ph === 1 || o.ph % 2 === 0);
       return o;
     }
 
-    function pose(p, t, HS, SM) {
+    // Retarget the desk, walking and greeting IK to the Rocketbox bind pose.
+    // Matrices are uploaded column-major. Joint order is shared with the asset packer.
+    function bone(p, i, rotation, target, scale) {
+      var pivot = p.actor.pivots[i], m = p.palette, j = 16 * i;
+      var offset = sub(target, mul(mv(rotation, pivot), scale));
+      for (var k = 0; k < 3; k++) {
+        m[j+k] = rotation[k*3]*scale;
+        m[j+4+k] = rotation[k*3+1]*scale;
+        m[j+8+k] = rotation[k*3+2]*scale;
+        m[j+12+k] = offset[k];
+      }
+      m[j+15] = 1;
+    }
+    function segment(p, i, root, a, b) {
+      var rest = sub(p.actor.pivots[i+1], p.actor.pivots[i]);
+      var from = mv(root.R, unit(rest)), to = unit(sub(b,a));
+      var axis = cross(from,to), x = axis[0], y = axis[1], z = axis[2];
+      var skew = [0,-z,y,z,0,-x,-y,x,0], square = mm(skew,skew);
+      var d = Math.max(0.0001, 1 + dot(from,to));
+      for (var k = 0; k < 9; k++) skew[k] += (k%4 === 0 ? 1 : 0) + square[k]/d;
+      var rotation = mm(skew, root.R);
+      bone(p,i,rotation,a,len(sub(b,a))/len(rest));
+      return rotation;
+    }
+    function pose(p, t, HS, SM, greeting) {
       var ht = p.ht, bw = p.bw, tt = t + p.ph * 1.7, seated = p.seated, walk = p.walk, ph = p.ph;
       var yaw = p.ry, x = p.x, wk = 0, phi = 0, cs = 0;
       if (walk) { var a = p.w * t + ph; cs = cos(a); x = p.x + p.amp * sin(a); yaw = PI / 2 * Math.max(-1, Math.min(1, cs * 6)); wk = Math.min(1, abs(cs) * 3); phi = 2 * PI * (p.amp * walked(a)) / 1.4; }
@@ -288,11 +339,11 @@
       var breathe = sin(tt * 1.5), roll = walk ? 0.045 * sin(phi) * wk : 0.02 * sin(tt * 0.45 + ph);
       var bob = walk ? 0.03 * (1 - cos(2 * phi)) * 0.5 * wk : 0.004 * breathe;
       var sway = walk ? 0.025 * sin(phi) * wk : 0.012 * sin(tt * 0.45 + ph);
-      var pelvY = seated ? 0.6 : 0.13 + 0.77 * ht - bob, L = 0.4 * ht, K = 1.1;
+      var pelvY = seated ? 0.61 : 0.13 + 0.77 * ht - bob, L = 0.4 * ht;
       function hell(b, f, o, w, h, d, c, e) { ell(b, f, [o[0] * K, o[1] * K, o[2] * K], w * K, h * K, d * K, c, e); }
       var P0 = kid(root, [sway, pelvY, 0], R(0, walk ? 0.1 * sin(phi) * wk : 0, roll));
       /* torso: leans when seated, twists against the hips when walking, breathes */
-      var lean = seated ? 0.2 + 0.035 * sin(tt * 0.4) : 0.03 + 0.05 * wk;
+      var lean = seated ? 0.13 + 0.024 * sin(tt * 0.4) : 0.03 + 0.05 * wk;
       var talkT = p.talk ? 0.05 * sin(tt * 0.9) : 0;
       var T = kid(P0, [0, 0.07 * ht, 0], R(lean + breathe * 0.006, (walk ? -0.14 * sin(phi) * wk : 0) + talkT, -roll * 0.8));
       /* gaze: eyes jump first (saccade), the head follows a moment later */
@@ -300,7 +351,17 @@
       function g(k, kk) { return [(hash(k + ph) - 0.5) * 2 * rg[0], rg[2] + (hash(k * 3.1 + ph + kk) - 0.5) * 2 * rg[1]]; }
       var ga = g(k0, 0), gb = g(k0 - 1, 0), ek = sstep(fu * hold / 0.16), hk = sstep(fu * hold / 0.9);
       var eyeY = mix(gb[0], ga[0], ek), eyeP = mix(gb[1], ga[1], ek), headY = mix(gb[0], ga[0], hk) * 0.55, headP = mix(gb[1], ga[1], hk) * 0.55;
-      if (walk) headY = headY * 0.5;
+      if (walk) headY *= 0.5;
+      if (seated) {
+        headP = 0.08 + 0.045 * sin(tt * 0.72);
+        headY *= 0.6;
+      }
+      if (p.boardPresenter) {
+        // Turn from the client toward the chart while pointing at the next bar.
+        headY = 0.66 * sin(tt * 0.82) - 0.06;
+        eyeY = headY;
+        headP = 0.08 + 0.045 * sin(tt);
+      }
       /* blink: every 3–5 s, sometimes twice */
       var bp = 3.2 + hash(ph) * 2.2, bt = (t + ph * 0.83) % bp, blink = bt < 0.16 ? sin(bt / 0.16 * PI) : (hash(Math.floor((t + ph * 0.83) / bp) + ph) > 0.7 && bt > 0.3 && bt < 0.46 ? sin((bt - 0.3) / 0.16 * PI) : 0);
       var open = 1 - blink * 0.97 - Math.max(0, eyeP) * 0.25;
@@ -309,80 +370,110 @@
 
       /* ----- body: continuous meshes on the skeleton ----- */
       var top = p.top, bot = p.bot, skin = p.skin, skinD = shade(skin, 0.92), fm = p.fem, hs = fm ? 1.1 : 1, bz = fm ? 0.012 : 0;
-      var neckF = kid(T, [0, 0.52, 0], R(headP * 0.4, headY * 0.4, 0)), hd = kid(neckF, [0, 0.165, 0.014], R(headP * 0.6 + (seated ? 0.07 : 0.0), headY * 0.6, 0.03 * sin(tt * 0.5)));
+      var neckF = kid(T, [0, 0.495, 0], R(headP * 0.4, headY * 0.4, 0)), hd = kid(neckF, [0, 0.146, 0.014], R(headP * 0.6 + (seated ? 0.07 : 0.0), headY * 0.6, 0.03 * sin(tt * 0.5)));
       var brz = 1 + 0.012 * breathe;
-      loft(p.torsoG, [
+      if (p.actor) {
+        var bind = p.actor.pivots;
+        var hip = at(P0,[0,seated ? -0.055 : 0,0]);
+        var scale = (p.fem ? 0.645 : 0.68)/(bind[1][1]-bind[0][1]);
+        var chestPoint = function(i) { return add(hip,mv(T.R,mul(sub(bind[i],bind[0]),scale))); };
+        bone(p,0,T.R,hip,scale);
+        bone(p,1,hd.R,chestPoint(1),scale);
+      } else loft(p.torsoG, [
         [P0, -0.2, 0, 0.004, 0.004, bot], [P0, -0.17, 0, 0.115, 0.095, bot], [P0, -0.1, 0, 0.165 * bw * hs, 0.125, bot], [P0, -0.05, 0, 0.18 * bw * hs, 0.133, bot],
         [P0, -0.044, 0, 0.18 * bw * hs, 0.134, top], [P0, 0.05, 0, 0.168 * bw * hs, 0.126, top],
         [T, 0.04, 0, 0.15 * bw, 0.11, top], [T, 0.14, 0, 0.158 * bw, 0.115, top], [T, 0.26, 0.005, 0.2 * bw * brz, 0.13 + bz, top], [T, 0.36, 0.005, 0.212 * bw * brz, 0.125 + bz, top],
-        [T, 0.42, 0, 0.21 * bw, 0.105, top], [T, 0.465, 0, 0.105, 0.08, top],
-        [T, 0.5, 0, 0.07, 0.066, skinD], [neckF, 0.03, 0, 0.062, 0.062, skinD], [neckF, 0.09, 0.004, 0.058, 0.058, skinD], [neckF, 0.12, 0.004, 0.02, 0.02, skinD],
+        [T, 0.42, 0, 0.21 * bw, 0.105, top], [T, 0.47, 0, 0.112, 0.087, top],
+        [T, 0.489, 0, 0.081, 0.072, shade(top, 0.68)], [neckF, 0.03, 0, 0.062, 0.062, skinD], [neckF, 0.09, 0.004, 0.058, 0.058, skinD], [neckF, 0.12, 0.004, 0.02, 0.02, skinD],
         [neckF, 0.125, 0.004, 0.005, 0.005, skinD], [neckF, 0.13, 0.004, 0.001, 0.001, skinD]]);
+      // A shirt collar follows the chest, independent of the head turn.
+      if (!p.actor && p.style !== 3 && !p.phones && p.sleeve) {
+        [-1, 1].forEach(function (side) {
+          var collar = kid(T, [side * 0.055, 0.448, 0.077], R(0.4, side * 0.35, -side * 0.54));
+          ell(SM, collar, [0, 0, 0], 0.064, 0.09, 0.019, tint(top, C.white, 0.2));
+        });
+      }
       var kk;
       for (kk = -1; kk <= 1; kk += 2) {
         var side = kk, gi = side > 0 ? 1 : 0;
         /* arm */
-        var sh = at(T, [side * 0.205 * bw, 0.415, 0]), wr, pole;
+        var sh = at(T, [side * 0.196 * bw, 0.39, 0]), wr, pole;
         if (seated && p.counterWork) {
-          wr = at(root, [side * 0.12, 0.95 + 0.006 * sin(tt * 2 + side), 0.47]); pole = mv(root.R, [side * 0.7, -1, -0.3]);
+          wr = at(root, [side * 0.12, 0.974 + 0.006 * sin(tt * 2 + side), 0.5]); pole = mv(root.R, [side * 0.7, -1, -0.3]);
         } else if (seated && p.relaxed) {
           wr = at(root, [side * 0.12, 0.48 + 0.006 * sin(tt * 2 + side), 0.16]); pole = mv(root.R, [side * 0.65, -0.8, 0.2]);
         } else if (seated) {
-          wr = at(root, [side * 0.12 + 0.01 * sin(tt * 11 + side), 0.8 + 0.008 * abs(sin(tt * 13 + side * 2 + ph)), 0.47]); pole = mv(root.R, [side * 0.7, -1, -0.3]);
+          wr = at(root, [side * 0.12 + 0.018 * sin(tt * 2 + side), 0.842 + 0.012 * abs(sin(tt * 7 + side * 2 + ph)) * sstp(-0.5, 0.2, sin(tt * 1.2)), 0.51 + 0.012 * sin(tt * 3 + side)]); pole = mv(root.R, [side * 0.7, -1, -0.3]);
         } else if (walk) {
           var sw = -side * 0.24 * cos(phi) * wk; wr = at(root, [side * 0.27, pelvY - 0.08 + 0.05 * Math.max(0, sw) / 0.24, 0.02 + sw]); pole = mv(root.R, [side * 0.4, -0.2, -1]);
         } else if (p.boardPresenter && side > 0) {
-          wr = at(T, [0.22 + 0.03 * sin(tt * 1.2), 0.24 + 0.04 * sin(tt * 1.4), 0.72]); pole = mv(root.R, [0.8, -0.5, -0.4]);
+          var point = 0.5 + 0.5 * sin(tt * 0.82);
+          wr = at(T, [0.31 + 0.055 * point, 0.27 + 0.31 * point, 0.22 + 0.23 * point]);
+          pole = mv(root.R, [0.8, -0.5, -0.4]);
         } else if (p.talk && side > 0) {
           wr = at(T, [0.2 + 0.09 * sin(tt * 1.7), 0.18 + 0.08 * sin(tt * 2.3 + 1), 0.3 + 0.09 * sin(tt * 1.3)]); pole = mv(root.R, [0.7, -0.8, -0.2]);
         } else {
           wr = at(P0, [side * 0.27 + 0.01 * sin(tt * 0.7 + side), -0.1 + 0.006 * breathe, 0.03 + 0.012 * sin(tt * 0.6 + side)]); pole = mv(root.R, [side * 0.5, -0.3, -0.8]);
         }
+        if (ph === 1 && side > 0 && greeting > 0) {
+          var wave = greeting * sstp(0.03, 0.24, cos(tt * 0.85));
+          wr = lerp3(wr, at(T, [0.41 + 0.055 * sin(tt * 6), 0.56, 0.26]), wave);
+        }
+        var joint = 2 + gi * 6;
+        if (p.actor) sh = chestPoint(joint);
         var ar = ik(sh, wr, 0.3, 0.28, pole), el = ar[0], wp = ar[1], fd = unit(sub(wp, el)), d1 = unit(sub(el, sh));
-        var sl = p.sleeve ? top : skin, sk = skin, tp = top;
-        var ac = [sub(sh, mul(d1, 0.08)), sub(sh, mul(d1, 0.045)), sh, lerp3(sh, el, 0.27), lerp3(sh, el, 0.55), lerp3(sh, el, 0.76), lerp3(sh, el, 0.765),
-          sub(el, mul(d1, 0.07)), bez3(sub(el, mul(d1, 0.07)), el, add(el, mul(fd, 0.07)), 0.5), add(el, mul(fd, 0.07)),
-          lerp3(el, wp, 0.32), lerp3(el, wp, 0.58), lerp3(el, wp, 0.83), wp, add(wp, mul(fd, 0.006)), add(wp, mul(fd, 0.05)), add(wp, mul(fd, 0.09)), add(wp, mul(fd, 0.125)), add(wp, mul(fd, 0.14))];
-        var ar_ = [0.003, 0.04, 0.062, 0.06, 0.056, 0.052, 0.052, 0.048, 0.046, 0.045, 0.044, 0.042, 0.04, 0.036, 0.036, 0.04, 0.038, 0.03, 0.002];
-        var acl = [tp, tp, tp, tp, tp, tp, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk];
-        if (p.sleeve) acl = [tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, sk, sk, sk, sk, sk];
-        tube(p.armG[gi], ac, ar_, acl, pole);
+        if (p.actor) {
+          segment(p,joint,root,sh,el);
+          var palm = segment(p,joint+1,root,el,wp);
+          bone(p,joint+2,palm,wp,scale);
+        } else {
+          var sl = p.sleeve ? top : skin, sk = skin, tp = top;
+          var ac = [sub(sh, mul(d1, 0.08)), sub(sh, mul(d1, 0.045)), sh, lerp3(sh, el, 0.27), lerp3(sh, el, 0.55), lerp3(sh, el, 0.76), lerp3(sh, el, 0.765),
+            sub(el, mul(d1, 0.07)), bez3(sub(el, mul(d1, 0.07)), el, add(el, mul(fd, 0.07)), 0.5), add(el, mul(fd, 0.07)),
+            lerp3(el, wp, 0.32), lerp3(el, wp, 0.58), lerp3(el, wp, 0.83), wp, add(wp, mul(fd, 0.006)), add(wp, mul(fd, 0.05)), add(wp, mul(fd, 0.09)), add(wp, mul(fd, 0.125)), add(wp, mul(fd, 0.14))];
+          var ar_ = [0.003, 0.04, 0.062, 0.06, 0.056, 0.052, 0.052, 0.048, 0.046, 0.045, 0.044, 0.042, 0.04, 0.036, 0.036, 0.04, 0.038, 0.03, 0.002];
+          var acl = [tp, tp, tp, tp, tp, tp, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk, sk];
+          if (p.sleeve) acl = [tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, tp, sk, sk, sk, sk, sk];
+          if (p.sleeve) acl.fill(sl, 6, 14);
+          tube(p.armG[gi], ac, ar_, acl, pole);
+        }
         /* leg */
         var hp = at(P0, [side * 0.1 * bw, -0.06, 0]), an, kp, toe = 0;
-        if (seated) { an = at(root, [side * 0.1, 0.1, 0.5]); kp = mv(root.R, [side * 0.15, 1, 0.4]); }
+        if (seated) { an = at(root, [side * 0.13, 0.08, 0.34 + side * 0.045]); kp = mv(root.R, [side * 0.15, 1, 0.4]); }
         else if (walk) {
           var ph2 = phi + (side > 0 ? 0 : PI), uu = (((ph2 / (2 * PI)) % 1) + 1) % 1, fz, fy = 0, AA = 0.385 * wk;
           if (uu < 0.55) { fz = AA * (1 - 2 * uu / 0.55); toe = -0.1 * (1 - uu / 0.55) * wk; } else { var su = (uu - 0.55) / 0.45; fz = -AA + 2 * AA * sstep(su); fy = 0.13 * sin(PI * su) * wk; toe = 0.35 * sin(PI * su) * wk; }
           an = at(root, [side * 0.1, 0.08 + fy, fz + 0.02]); kp = mv(root.R, [0, 0.2, 1]);
         } else { an = at(root, [side * 0.1, 0.08, 0.03 + (side > 0 ? 0.05 : 0)]); kp = mv(root.R, [side * 0.05, 0.1, 1]); }
+        if (p.actor) hp = chestPoint(joint+3);
         var lg = ik(hp, an, L, L, kp), kn = lg[0], ak = lg[1], t1 = unit(sub(kn, hp)), t2 = unit(sub(ak, kn));
+        if (p.actor) {
+          segment(p,joint+3,root,hp,kn);
+          segment(p,joint+4,root,kn,ak);
+          bone(p,joint+5,R(toe,yaw,0),ak,scale);
+          continue;
+        }
         var lc = [sub(hp, mul(t1, 0.07)), sub(hp, mul(t1, 0.035)), hp, lerp3(hp, kn, 0.2), lerp3(hp, kn, 0.45), lerp3(hp, kn, 0.7), sub(kn, mul(t1, 0.07)), bez3(sub(kn, mul(t1, 0.07)), kn, add(kn, mul(t2, 0.07)), 0.5), add(kn, mul(t2, 0.07)),
           lerp3(kn, ak, 0.3), lerp3(kn, ak, 0.6), lerp3(kn, ak, 0.85), ak, add(ak, mul(t2, 0.025)), add(ak, mul(t2, 0.035))];
         var lr = [0.003, 0.06, 0.1, 0.092, 0.083, 0.07, 0.06, 0.057, 0.06, 0.062, 0.052, 0.045, 0.042, 0.04, 0.003], lcl = [bot, bot, bot, bot, bot, bot, bot, bot, bot, bot, bot, bot, bot, bot, bot];
         tube(p.legG[gi], lc, lr, lcl, mv(root.R, [0, 0, 1]));
         var foot = kid(fr(ak, R(0, yaw, 0)), [0, 0, 0], R(toe, 0, 0));
         rigid(p.shoeM, foot, p.shoeG[gi].o);
-        /* eye */
-        var ex = side * 0.058, ey = 0.012, ez = 0.116, gx = Math.max(-1, Math.min(1, (eyeY - headY * 0.6) * 2)) * 0.012, gy = Math.max(-1, Math.min(1, -(eyeP - headP * 0.6) * 2)) * 0.009;
-        hell(SM, hd, [ex, ey, ez], 0.064, 0.056, 0.04, EYE_W);
-        hell(SM, hd, [ex + gx, ey + gy, 0.1295], 0.038, 0.038, 0.018, p.iris);
-        hell(SM, hd, [ex + gx, ey + gy, 0.1345], 0.019, 0.019, 0.012, DARK);
-        hell(SM, hd, [ex + gx + 0.007, ey + gy + 0.007, 0.1405], 0.009, 0.009, 0.006, [1, 1, 1], 2.2);
-        var lidH = mix(0.034, 0.058, 1 - open), lidY = ey + mix(0.052, 0.002, 1 - open), lidZ = mix(0.117, 0.124, 1 - open), lidD = mix(0.034, 0.05, 1 - open);
-        hell(SM, hd, [ex, lidY, lidZ], 0.072, lidH, lidD, skin);
-        hell(SM, hd, [ex, lidY - lidH / 2 + 0.003, lidZ + lidD / 2 - 0.004], p.fem ? 0.062 : 0.056, p.fem ? 0.006 : 0.004, 0.012, DARK);   /* lashes / lid line */
-        var browF = kid(hd, [ex * K, (0.07 + 0.008 * speak - 0.004 * blink) * K, 0.128 * K], R(0, 0, -side * (0.14 + 0.05 * speak)));
-        hell(SM, browF, [0, 0, 0], 0.066, p.fem ? 0.009 : 0.013, 0.026, p.brow);
-        hell(SM, hd, [side * 0.133, -0.005, -0.005], 0.03, 0.058, 0.034, skin);                     /* ear */
+        // Dark lash and iris follow the curvature of the cheek and close as one.
+        var gaze = Math.max(-1, Math.min(1, eyeY - headY)) * 0.006;
+        var eye = kid(hd, [(side * 0.044 + gaze) * K, 0.004 * K, 0.123 * K],
+          R(0, side * 0.43, -side * 0.05));
+        hell(SM, eye, [0, 0, 0], 0.039, 0.004 + 0.009 * open, 0.012, DARK);
+        hell(SM, eye, [0, -0.002, 0], 0.015, 0.017 * open, 0.013, p.iris);
+        var brow = kid(hd, [side * 0.045 * K, (0.03 + 0.004 * speak) * K, 0.126 * K],
+          R(0, side * 0.46, -side * 0.105));
+        hell(SM, brow, [0, 0, 0], 0.049, fm ? 0.006 : 0.009, 0.011, p.brow);
+        if (p.style !== 3) hell(SM, hd, [side * 0.112, -0.007, -0.003], 0.025, 0.051, 0.032, skin);
       }
-      /* head: sculpted surface (hair included) + nose, chin and lips */
+      if (p.actor) return;
       rigid(p.head, hd, p.hg.o);
-      hell(SM, hd, [0, -0.025, 0.146], 0.04, 0.055, 0.04, p.nose);
-      hell(SM, hd, [0, -0.046, 0.166], 0.032, 0.026, 0.03, p.nose);
-      hell(SM, hd, [0, -0.118, 0.07], 0.075, 0.05, 0.07, skin);
-      hell(SM, hd, [0, -0.077, 0.132], 0.05 + 0.014 * smile, 0.013, 0.022, LIP);
-      hell(SM, hd, [0, -0.092 - speak * 0.016, 0.13], 0.044 + 0.01 * smile, 0.016 + 0.004 * speak, 0.024, tint(LIP, skin, 0.25));
-      if (speak > 0.06) hell(SM, hd, [0, -0.085 - speak * 0.008, 0.126], 0.036, 0.006 + speak * 0.022, 0.02, MOUTH);
+      var lip = tint(skin, hex("#6e3436"), 0.74);
+      hell(SM, hd, [0, -0.061, 0.119], 0.047 + 0.009 * smile, 0.006 + 0.009 * speak, 0.012, lip);
       var s = p.style;
       if (s === 4) { var br = kid(hd, [0, 0.07 * K, 0.125 * K], R(-0.12, 0, 0)); hell(SM, br, [0, 0, 0], 0.22, 0.022, 0.15, shade(top, 0.9)); }
       if (s === 2) rigid(p.bun, hd, p.bunG.o);
@@ -404,14 +495,20 @@
   var C = {
     wall: hex("#e7e4f6"), wall2: hex("#cfcce8"), dark: hex("#141935"), dark2: hex("#222850"), wood: hex("#c99b69"), wood2: hex("#9b6f48"), floor: hex("#a98260"),
     floorL: hex("#d9d4ec"), violet: hex("#7c5cff"), violetD: hex("#4b36b8"), cyan: hex("#36dff2"), mint: hex("#34d6a0"), amber: hex("#ffc24b"), pink: hex("#ff7fb0"),
-    green: hex("#2fa36b"), green2: hex("#1f7d52"), pot: hex("#262b55"), sofa: hex("#5a45c9"), sofa2: hex("#39407a"), white: hex("#f6f5ff"), steel: hex("#8f95b8"), skin: hex("#e3b08c"), skin2: hex("#a9704f"),
+    green: hex("#518555"), green2: hex("#255741"), pot: hex("#262b55"), sofa: hex("#5a45c9"), sofa2: hex("#39407a"), white: hex("#f6f5ff"), steel: hex("#8f95b8"), skin: hex("#e3b08c"), skin2: hex("#a9704f"),
     ground: hex("#0d1030"), path: hex("#1c2147"), screen: hex("#5ee8ff")
   };
   function build() {
-    var S = { cube: { o: [], g: [] }, cyl: { o: [], g: [] }, sph: { o: [], g: [] } }, zones = [], lights = [], people = [];
+    var S = { cushion: { o: [], g: [] }, cube: { o: [], g: [] }, cyl: { o: [], g: [] }, sph: { o: [], g: [] } }, zones = [], lights = [], people = [];
     function add(mesh, pass, cx, cy, cz, w, h, d, col, o) {
       o = o || {};
-      S[mesh][pass].push(cx, cy, cz, w, h, d, o.rx || 0, o.ry || 0, o.rz || 0, col[0], col[1], col[2], o.e || 0, o.g || 0, o.ph || 0, o.a || 0);
+      S[mesh][pass].push(cx, cy, cz, w, h, d, o.rx || 0, o.ry || 0, o.rz || 0, col[0], col[1], col[2], o.e || 0, o.g || 0, o.ph || 0, o.a || (col === C.wood || col === C.floor || col === C.wood2 || col === bronze ? 8 : 0));
+    }
+    function pad(x, y, z, w, h, d, col, ry, rx) {
+      add("cushion", "o", x, y, z, w, h, d, col, { ry: ry, rx: rx });
+    }
+    function contact(x, y, z, w, d, ry, phase) {
+      add("cube", "g", x, y + 0.008, z, w, 0.002, d, C.dark, { g: 3, ry: ry, a: phase == null ? 0 : 11, ph: phase });
     }
     function B(cx, cy, cz, w, h, d, col, o) { add("cube", "o", cx, cy, cz, w, h, d, col, o); }
     function Bc(x0, y0, z0, x1, y1, z1, col, o) { B((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, col, o); }
@@ -424,39 +521,119 @@
 
     /* ground & surroundings */
     add("cube", "g", 0, -0.45, 2, 120, 0.3, 90, C.ground, { g: 2 });
-    Bc(-14, -0.3, 6.6, 14, -0.28, 8.4, C.path);
-    Bc(-3, -0.3, 5.5, 3, -0.27, 6.6, C.path);
-    for (var i = -2; i <= 2; i += 1) { Bc(i * 5 - 0.08, -0.26, 7.3, i * 5 + 0.08, -0.25, 7.5, C.violet, { e: 1.2 }); }
+    var stone = hex("#fff3e8"), bronze = hex("#af7348"), lamp = hex("#ffcf86");
+    // A continuous podium with recessed stair lighting and individual pavers.
+    B(0, -0.36, 1.6, 23.4, 0.26, 15.6, stone);
+    for (var tile = -9; tile <= 9; tile++) {
+      for (var row = 0; row < 3; row++)
+        B(tile * 1.22, -0.19, 6.35 + row * 1.18, 1.2, 0.1, 1.16, row % 2 ? C.steel : hex("#acaebf"));
+    }
+    B(0, -0.09, 6.22, 5.8, 0.12, 1.24, stone);
+    B(0, -0.11, 6.85, 5.66, 0.035, 0.025, lamp, { e: 2 });
+    B(0, -0.13, 7.16, 6.1, 0.085, 0.61, stone);
+    B(0, -0.155, 7.77, 6.38, 0.065, 0.61, stone);
     /* plinth & structure */
     Bc(X0 - 0.4, -0.3, Z0 - 0.3, X1 + 0.4, -0.03, Z1 + 0.5, C.dark2); /* top kept just below the floor slab: two faces at the same height flickered as stripes */
+    // Continuous bullnose corners: the fascia, shadow gap and inlay follow the same radius.
+    function fascia(y, height, color, emission) {
+      var opts = { e: emission || 0 };
+      B(0, y, 5.92, 19.6, height, 1.54, color, opts);
+      [-1, 1].forEach(function (side) {
+        Cy(side * 9.8, y, 5.59, 1.1, height, color, opts);
+        B(side * 10.36, y, -0.14, 1.08, height, 11.46, color, opts);
+      });
+    }
+    function halo(x, y, z, radius) {
+      [-1, 1].forEach(function (side) {
+        Cy(x + side * radius * 0.72, y + 0.35, z, 0.012, 0.7, C.dark);
+      });
+      for (var i = 0; i < 36; i++) {
+        var a = i * Math.PI / 18, u = x + radius * Math.cos(a), v = z + radius * Math.sin(a);
+        B(u, y, v, 0.06, 0.055, radius * 0.18, lamp, { ry: -a, e: 3.5 });
+        B(u, y + 0.052, v, 0.064, 0.05, radius * 0.18, bronze, { ry: -a });
+      }
+    }
     F.forEach(function (fy, fi) {
       /* slab (floor) — wood on floors, lighter in lobby */
       Bc(X0, fy - 0.3, Z0, X1, fy, Z1, fi === 0 ? C.floorL : C.floor);
-      Bc(X0 - 0.2, fy - 0.34, Z1, X1 + 0.2, fy - 0.0, Z1 + 0.25, C.dark2);
-      Bc(X0 - 0.2, fy - 0.12, Z1 + 0.25, X1 + 0.2, fy - 0.04, Z1 + 0.3, fi % 2 ? C.cyan : C.violet, { e: 1.6 }); /* brand light line on every slab edge */
+      // Recessed glazing, pearl slab edges and oak screens on the return wall.
+      var top = fy + H;
+      fascia(top + 0.15, 0.4, stone);
+      fascia(top - 0.085, 0.07, C.violetD, 0.65);
+      fascia(top - 0.145, 0.05, C.dark);
+      halo([0, 3.4, -6.4][fi], top - 0.71, fi === 1 ? 0.4 : 2.3, 1.26);
+      [-1, 1].forEach(function (side) {
+        B(side * 10.32, fy + H / 2, -0.15, 0.04, H, 11.3, C.dark);
+        for (var n = 0; n < 27; n++) {
+          B(side * 10.52, fy + H / 2, -5.55 + n * 0.42, 0.36, H, 0.14, n % 3 ? bronze : C.wood);
+        }
+      });
+      for (var pane = -5; pane <= 5; pane++) {
+        if (Math.abs(pane) === 5 || (fi === 0 && Math.abs(pane) === 1)) B(pane * 1.665, fy + H / 2, 5.61, 0.065, H, 0.1, C.dark);
+        B(pane * 1.85, top - 0.18, 6.27, 0.23, 0.06, 0.21, lamp, { e: 3 });
+      }
+      B(0, fy + 3.17, 5.62, 20, 0.09, 0.1, C.dark);
+      B(0, fy + 0.04, 5.62, 20, 0.08, 0.1, C.dark);
+      // Indirect cove and vertical timber panels along the interior wall.
+      B(0, top - 0.16, -5.35, 19.9, 0.08, 0.15, lamp, { e: 2.4 });
+      for (var slat = 0; slat < 14; slat++)
+        B(5.4 + slat * 0.3, fy + 1.58, -5.44, 0.21, 3.16, 0.14, C.wood2);
       /* side + back walls (opaque cut-away shell) */
       Bc(X0 - 0.3, fy, Z0 - 0.3, X0, fy + H, Z1, C.wall2);
       Bc(X1, fy, Z0 - 0.3, X1 + 0.3, fy + H, Z1, C.wall2);
       Bc(X0, fy, Z0 - 0.3, X1, fy + H, Z0, C.wall);
+      // Warm wall washers and inset timber lining.
+      [-8.9, -4.6, 0, 4.6, 8.9].forEach(function (x) {
+        Cy(x, top - 0.055, 4.65, 0.125, 0.065, lamp, { e: 3 });
+      });
+      if (fi > 0) B(0, fy + 1.6, -5.48, 19.9, 3.2, 0.03, C.wood);
       /* ceiling strip lights */
-      for (var cx = -7.5; cx <= 7.6; cx += 5) Bc(cx - 1.2, fy + H - 0.05, -0.3, cx + 1.2, fy + H, 0.3, C.white, { e: 1.4 });
+      for (var cx = -7.5; cx <= 7.6; cx += 5) Bc(cx - 1.2, fy + H - 0.05, -0.3, cx + 1.2, fy + H, 0.3, lamp, { e: 2.2 });
     });
     /* roof slab */
     var RY = F[2] + H;
-    Bc(X0 - 0.4, RY, Z0 - 0.4, X1 + 0.4, RY + 0.35, Z1 + 0.4, C.dark2);
-    Bc(X0 - 0.4, RY + 0.12, Z1 + 0.4, X1 + 0.4, RY + 0.2, Z1 + 0.45, C.violet, { e: 1.8 });
+    Bc(X0 - 0.4, RY, Z0 - 0.4, X1 + 0.4, RY + 0.35, Z1, C.dark2);
+    // Glazed lobby entrance with a slim canopy and brass pulls.
+    B(0, 2.95, 6.4, 5.5, 0.16, 1.62, bronze);
+    B(0, 2.91, 7.22, 5.35, 0.04, 0.03, lamp, { e: 2.6 });
+    [-1, 1].forEach(function (side) {
+      var door = { a: 9, ph: side };
+      add("cube", "g", side * 0.83, 1.43, 5.66, 1.66, 2.86, 0.035, C.cyan, { a: 9, ph: side, g: 1 });
+      B(side * 0.04, 1.43, 5.68, 0.055, 2.86, 0.1, C.dark, door);
+      B(side * 0.21, 1.28, 5.78, 0.05, 0.85, 0.06, C.wood, door);
+    });
     /* columns + front glass facade */
     [-10, -3.3, 3.3, 10].forEach(function (x) { Bc(x - 0.14, 0, Z1 - 0.14, x + 0.14, RY, Z1 + 0.14, C.dark); });
-    F.forEach(function (fy) { G(X0, fy, Z1 + 0.05, X1, fy + H, Z1 + 0.08, C.cyan, 1); });
+    G(X0, 0, 5.55, -1.66, H, 5.58, C.cyan);
+    G(1.66, 0, 5.55, X1, H, 5.58, C.cyan);
+    F.slice(1).forEach(function (fy) { G(X0, fy, 5.55, X1, fy + H, 5.58, C.cyan); });
 
     /* ---------- helpers: furniture ---------- */
-    function desk(x, y, z, w, d, ry, top) { var c = Math.cos(ry || 0), s = Math.sin(ry || 0); B(x, y + 0.74, z, w, 0.06, d, top || C.wood, { ry: ry }); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var lx = q[0] * (w / 2 - 0.08), lz = q[1] * (d / 2 - 0.08); B(x + lx * c + lz * s, y + 0.37, z - lx * s + lz * c, 0.05, 0.74, 0.05, C.dark, { ry: ry }); }); }
-    var CHS = [], LAPS = [];
-    function chair(x, y, z, ry, col) { CHS.push([x, y, z, ry]); var c = Math.cos(ry), s = Math.sin(ry); B(x, y + 0.46, z, 0.48, 0.08, 0.48, col || C.dark2, { ry: ry }); B(x - s * 0.22, y + 0.78, z - c * 0.22, 0.48, 0.55, 0.07, col || C.dark2, { ry: ry }); Cy(x, y + 0.22, z, 0.04, 0.44, C.steel); B(x, y + 0.03, z, 0.5, 0.04, 0.05, C.steel, { ry: ry }); B(x, y + 0.03, z, 0.05, 0.04, 0.5, C.steel, { ry: ry }); }
+    function desk(x, y, z, w, d, ry, top) { contact(x, y, z, w * 1.54, d * 1.98, ry); var c = Math.cos(ry || 0), s = Math.sin(ry || 0); B(x, y + 0.74, z, w, 0.06, d, top || C.wood, { ry: ry }); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var lx = q[0] * (w / 2 - 0.08), lz = q[1] * (d / 2 - 0.08); B(x + lx * c + lz * s, y + 0.37, z - lx * s + lz * c, 0.05, 0.74, 0.05, C.dark, { ry: ry }); }); }
+
+    function chair(x, y, z, ry, col) {
+
+      var textile = col === C.violetD ? hex("#715d91") : hex("#35405b");
+      var back = workstationPoint(x, z, 0, -0.24, ry);
+      contact(x, y, z, 1.15, 1.02, ry);
+      pad(x, y + 0.45, z, 0.56, 0.13, 0.52, textile, ry);
+      pad(back[0], y + 0.78, back[1], 0.54, 0.64, 0.115, textile, ry, -0.12);
+      Cy(x, y + 0.26, z, 0.041, 0.34, C.steel);
+      for (var i = 0; i < 5; i++) {
+        var a = ry + i * Math.PI * 0.4;
+        B(x + Math.sin(a) * 0.14, y + 0.095, z + Math.cos(a) * 0.14, 0.04, 0.035, 0.29, C.dark, { ry: a });
+        Sp(x + Math.sin(a) * 0.26, y + 0.047, z + Math.cos(a) * 0.26, 0.047, C.dark);
+      }
+      [-1, 1].forEach(function (side) {
+        var p = workstationPoint(x, z, side * 0.275, -0.04, ry);
+        B(p[0], y + 0.55, p[1], 0.027, 0.24, 0.035, C.dark, { ry: ry });
+        B(p[0], y + 0.67, p[1], 0.056, 0.037, 0.3, C.dark, { ry: ry });
+      });
+    }
     function workstationPoint(x, z, lx, lz, ry) { return [x + Math.cos(ry) * lx + Math.sin(ry) * lz, z - Math.sin(ry) * lx + Math.cos(ry) * lz]; }
     function stationery(x, y, z, ry, cover, lift) {
       lift = lift || 0;
-      var p = workstationPoint(x, z, -0.5, 0.02, ry), pen = workstationPoint(x, z, -0.12, 0.18, ry);
+      var p = workstationPoint(x, z, -0.5, 0.02, ry), pen = workstationPoint(x, z, -0.5, 0.08, ry);
       B(p[0], y + 0.79 + lift, p[1], 0.34, 0.025, 0.25, cover || C.violetD, { ry: ry });
       B(p[0], y + 0.807 + lift, p[1], 0.31, 0.012, 0.22, C.white, { ry: ry });
       B(p[0], y + 0.817 + lift, p[1] - Math.cos(ry) * 0.012, 0.34, 0.008, 0.25, cover || C.cyan, { ry: ry });
@@ -468,50 +645,42 @@
       B(p[0], y + 0.79, p[1], 0.58, 0.022, 0.18, C.dark2, { ry: ry });
       B(pad[0], y + 0.805, pad[1], 0.11, 0.006, 0.07, C.steel, { ry: ry });
     }
-    function monitor(x, y, z, ry, on) { var s = Math.sin(ry || 0), c = Math.cos(ry || 0); B(x, y + 0.77, z, 0.12, 0.04, 0.1, C.dark); B(x, y + 1.02, z, 0.62, 0.36, 0.03, C.dark, { ry: ry }); B(x + s * 0.02, y + 1.02, z + c * 0.02, 0.56, 0.31, 0.02, on || C.screen, { ry: ry, e: 0.9, ph: x * 3 + z }); }
+    function monitor(x, y, z, ry, on) { var s = Math.sin(ry || 0), c = Math.cos(ry || 0); B(x, y + 0.77, z, 0.12, 0.04, 0.1, C.dark); B(x, y + 1.02, z, 0.62, 0.36, 0.03, C.dark, { ry: ry }); B(x + s * 0.02, y + 1.02, z + c * 0.02, 0.56, 0.31, 0.02, on || C.screen, { ry: ry, e: 0.9, a: 10, ph: x * 3 + z }); }
     function drawLaptop(x, y, z, ry, lift) {
       lift = lift || 0;
       var s = Math.sin(ry), c = Math.cos(ry), frontX = x + s * 0.055, frontZ = z + c * 0.055;
       var screenX = x - s * 0.17, screenZ = z - c * 0.17, faceX = screenX + s * 0.022, faceZ = screenZ + c * 0.022;
-      B(x, y + 0.79 + lift, z, 0.66, 0.035, 0.44, C.steel, { ry: ry });
-      B(frontX, y + 0.811 + lift, frontZ, 0.59, 0.008, 0.35, C.dark2, { ry: ry });
+      B(x, y + 0.79 + lift, z, 0.48, 0.03, 0.36, C.steel, { ry: ry });
+      B(frontX, y + 0.811 + lift, frontZ, 0.43, 0.008, 0.245, C.dark2, { ry: ry });
       [-0.045, -0.005, 0.035].forEach(function (row) {
         var keyLine = workstationPoint(x, z, 0, row, ry);
-        B(keyLine[0], y + 0.817 + lift, keyLine[1], 0.43, 0.006, 0.012, C.steel, { ry: ry });
+        B(keyLine[0], y + 0.817 + lift, keyLine[1], 0.36, 0.006, 0.012, C.steel, { ry: ry });
       });
-      B(x + s * 0.055, y + 0.817 + lift, z + c * 0.055, 0.12, 0.006, 0.075, C.steel, { ry: ry });
-      B(screenX, y + 0.995 + lift, screenZ, 0.64, 0.42, 0.035, C.dark, { ry: ry, rx: -0.14 });
-      B(faceX, y + 0.995 + lift, faceZ, 0.57, 0.345, 0.012, C.screen, { ry: ry, rx: -0.14, e: 0.7, ph: x + z * 2 });
-      B(faceX, y + 1.13 + lift, faceZ + c * 0.007, 0.48, 0.018, 0.006, C.white, { ry: ry, rx: -0.14, e: 0.3 });
-      B(faceX - s * 0.12, y + 0.96 + lift, faceZ + c * 0.007, 0.13, 0.012, 0.006, C.violet, { ry: ry, rx: -0.14, e: 0.7 });
+      B(x + s * 0.115, y + 0.817 + lift, z + c * 0.115, 0.1, 0.006, 0.065, C.steel, { ry: ry });
+      B(screenX, y + 0.946 + lift, screenZ, 0.48, 0.30, 0.028, C.dark, { ry: ry, rx: -0.14 });
+      B(faceX, y + 0.946 + lift, faceZ, 0.435, 0.257, 0.012, C.screen, { ry: ry, rx: -0.14, e: 0.7, a: 10, ph: x + z * 2 });
+      var badge = workstationPoint(screenX, screenZ, 0, -0.021, ry);
+      B(badge[0], y + 0.946 + lift, badge[1], 0.055, 0.055, 0.005, C.steel, { ry: ry, rx: -0.14 });
     }
-    /* Laptops get a visible base, keyboard, display and notebook. Keep each device
-       attached to one real seated person so opposite chairs cannot duplicate it. */
-    function laptop(x, y, z, ry, lift, supplies) { LAPS.push([x, y, z, ry, lift || 0, supplies !== false]); }
-    function placeLaptops() {
-      var assigned = [];
-      LAPS.forEach(function (L) {
-        var near = people.filter(function (p) {
-          return p.seated && !p.relaxed && assigned.indexOf(p) < 0 && Math.abs(p.y - L[1]) < 0.5 && Math.hypot(p.x - L[0], p.z - L[2]) < 2.2;
-        }).sort(function (a, b) {
-          return Math.hypot(a.x - L[0], a.z - L[2]) - Math.hypot(b.x - L[0], b.z - L[2]);
-        });
-        var u = near[0], ry = L[3];
-        if (u) { assigned.push(u); ry = u.ry + Math.PI; }
-        drawLaptop(L[0], L[1], L[2], ry, L[4]);
-        if (L[5]) stationery(L[0], L[1], L[2], ry, null, L[4]);
-      });
+    // The display faces local +Z. Keep the seat explicit even when its occupant is hidden.
+    function laptop(x, y, z, seatYaw, lift, supplies) {
+      var screenYaw = seatYaw + Math.PI;
+      drawLaptop(x, y, z, screenYaw, lift);
+      if (supplies !== false) stationery(x, y, z, screenYaw, C.sofa2, lift);
     }
     function lampDesk(x, y, z, col) { Cy(x, y + 0.78, z, 0.07, 0.03, C.dark); B(x, y + 0.98, z, 0.02, 0.4, 0.02, C.dark); B(x + 0.08, y + 1.18, z, 0.18, 0.04, 0.08, col || C.amber, { e: 1.6 }); }
     function plant(x, y, z, s, o) {
-      s = s || 1; Cy(x, y + 0.22 * s, z, 0.24 * s, 0.44 * s, C.pot); Cy(x, y + 0.46 * s, z, 0.27 * s, 0.05 * s, C.dark2);
-      [[0, 0.85, 0, 0.34, 0], [0.12, 1.12, -0.05, 0.26, 1], [-0.14, 1.0, 0.1, 0.24, 0], [0.1, 0.72, 0.14, 0.22, 1], [-0.1, 0.7, -0.12, 0.2, 1]].forEach(function (q, i) {
-        if (o === "s" && i > 2) return;
-        add("sph", "o", x + q[0] * s, y + q[1] * s, z + q[2] * s, q[3] * s * 1.2, q[3] * s * 1.05, q[3] * s * 1.2, q[4] ? C.green2 : C.green, { a: 2, ph: x + z + i });
-      });
+      s = s || 1; contact(x, y, z, s, s, 0); Cy(x, y + 0.22 * s, z, 0.24 * s, 0.44 * s, C.pot); Cy(x, y + 0.46 * s, z, 0.27 * s, 0.05 * s, C.dark2);
+      Cy(x, y + 0.72 * s, z, 0.022 * s, 0.54 * s, C.green2);
+      for (var leaf = 0; leaf < (o === "s" ? 5 : 10); leaf++) {
+        var angle = leaf * 2.4, radius = (0.2 - 0.012 * leaf) * s;
+        add("sph", "o", x + Math.sin(angle) * radius, y + (0.67 + leaf * 0.05) * s,
+          z + Math.cos(angle) * radius, 0.16 * s, 0.58 * s, 0.075 * s,
+          leaf % 3 ? C.green : C.green2, { rx: 0.98 - leaf * 0.085, ry: angle, a: 2, ph: x + z + leaf });
+      }
     }
     /* trees: tapered trunk with roots, clustered canopies of several greens; round, olive, pine and cypress kinds */
-    var TG = [C.green, C.green2, hex("#3fb877"), hex("#287f52")], OLV = [hex("#8da67b"), hex("#6f8c63"), hex("#a3b78e")], BARK = hex("#6d4b33");
+    var TG = [C.green, C.green2, hex("#8cad56"), hex("#436f42")], OLV = [hex("#708b35"), hex("#537328"), hex("#a0b84e")], BARK = hex("#6d4b33");
     function tree(x, y, z, s, kind) {
       kind = kind || "round"; var r = function (i) { return ((Math.sin(x * 12.9 + z * 78.2 + i * 37.7) * 43758.5) % 1 + 1) % 1; };
       var mk = function (cx, cy, cz, w, h, d, col) { add("sph", "o", x + cx * s, y + cy * s, z + cz * s, w * s, h * s, d * s, col, { a: 2, ph: x + cx + z }); };
@@ -527,7 +696,7 @@
         return;
       }
       /* round / olive: leaning trunk, thicker below, then a cluster of canopy blobs */
-      Cy(x, y + 0.6 * s, z, 0.3 * s, 1.2 * s, BARK); Cy(x + 0.04 * s, y + 1.6 * s, z, 0.2 * s, 1.1 * s, BARK);
+      Cy(x, y + 0.6 * s, z, 0.12 * s, 1.2 * s, BARK); Cy(x + 0.04 * s, y + 1.6 * s, z, 0.09 * s, 1.1 * s, BARK);
       [-1, 1].forEach(function (k) { add("cyl", "o", x + 0.28 * k * s, y + 2.15 * s, z + 0.05 * s, 0.09 * s, 0.9 * s, 0.09 * s, BARK, { rz: -0.7 * k }); });
       var pal = kind === "olive" ? OLV : TG, n = 8;
       for (var i = 0; i < n; i++) {
@@ -535,75 +704,152 @@
         mk(Math.cos(ang) * rad, hh, Math.sin(ang) * rad, w * 1.15, w * 0.95, w * 1.1, pal[(i + (r(i) > 0.5 ? 1 : 0)) % pal.length]);
       }
       mk(0, 3.35, 0, 1.1, 0.9, 1.1, pal[2 % pal.length]);
+      for (var leaf = 0; leaf < 48; leaf++) {
+        var az = leaf * 2.4, height = r(leaf + 15) * 2 - 1;
+        var reach = Math.sqrt(1 - height * height) * (1.05 + r(leaf + 70) * 0.26);
+        mk(Math.sin(az) * reach, 3 + height * 0.97, Math.cos(az) * reach,
+          0.53, 0.54, 0.46, pal[leaf % pal.length]);
+      }
     }
     function shrub(x, y, z, s, col) { col = col || C.green2; var q = [[0, 0.28, 0, 0.62], [0.36, 0.22, 0.05, 0.46], [-0.34, 0.2, 0.1, 0.44], [0.05, 0.42, -0.1, 0.4]]; q.forEach(function (c, i) { add("sph", "o", x + c[0] * s, y + c[1] * s, z + c[2] * s, c[3] * s * 1.15, c[3] * s * 0.9, c[3] * s * 1.1, i % 2 ? TG[0] : col, { a: 2, ph: x + i }); }); }
     function flowers(x, y, z, n, cols) { for (var i = 0; i < n; i++) Sp(x + (i % 4) * 0.22 - 0.33, y + 0.5 + (i % 2) * 0.05, z + Math.floor(i / 4) * 0.2 - 0.1, 0.07, cols[i % cols.length], { a: 2, ph: i + x }); }
-    function sofa(x, y, z, ry, w, col) { var s = Math.sin(ry), c = Math.cos(ry); B(x, y + 0.25, z, w, 0.5, 0.9, col, { ry: ry }); B(x - s * 0.4, y + 0.65, z - c * 0.4, w, 0.5, 0.2, col, { ry: ry }); B(x + c * (w / 2 - 0.1), y + 0.45, z - s * (w / 2 - 0.1), 0.2, 0.55, 0.9, col, { ry: ry }); B(x - c * (w / 2 - 0.1), y + 0.45, z + s * (w / 2 - 0.1), 0.2, 0.55, 0.9, col, { ry: ry }); }
-    /* people: natural proportions built from ellipsoids and tapered limbs (head, ears, nose, eyes, brows, lips, hair styles, headscarf, sleeves, hands, shoes) */
-    /* people drawn exactly like the booking map: blocky body, round head, hair dome, optional headphones.
-       They lean, breathe, type, gesture and glance around (animation modes 5 idle · 6 typing · 7 head). */
-    var SKINS = [hex("#f2c9a0"), hex("#d9a577"), hex("#b98055"), hex("#8d5a3b")], HAIRS = [hex("#2a2438"), hex("#4a3426"), hex("#8a5a2b"), hex("#c9a14a"), hex("#1b1b24")];
-    var SHIRTS = [hex("#4F8DF7"), hex("#F2A93B"), hex("#E8618C"), hex("#3FB6A8"), hex("#8A7CF0"), hex("#E5604D"), hex("#5BA55B")], PANTS = [hex("#5c629a"), hex("#343a60"), hex("#4a5078")], SHOE = hex("#1f2142"), PHONE = hex("#7c5cff");
+    function sofa(x, y, z, ry, w, col) {
+      var fabric = col === C.sofa ? hex("#977fae") : hex("#556382");
+      contact(x, y, z, w * 1.45, 1.85, ry);
+      pad(x, y + 0.23, z, w, 0.29, 0.99, fabric, ry);
+      [-1, 1].forEach(function (side) {
+        var arm = workstationPoint(x, z, side * (w / 2 - 0.1), 0, ry);
+        pad(arm[0], y + 0.46, arm[1], 0.215, 0.56, 0.97, fabric, ry);
+        var seat = workstationPoint(x, z, side * (w - 0.4) / 4, 0.09, ry);
+        var back = workstationPoint(x, z, side * (w - 0.4) / 4, -0.37, ry);
+        pad(seat[0], y + 0.405, seat[1], (w - 0.4) / 2, 0.18, 0.79, fabric, ry);
+        pad(back[0], y + 0.65, back[1], (w - 0.4) / 2, 0.66, 0.24, fabric, ry, -0.13);
+        var pillow = workstationPoint(x, z, side * (w / 2 - 0.5), -0.125, ry);
+        pad(pillow[0], y + 0.69, pillow[1], 0.42, 0.42, 0.17, side > 0 ? stone : C.wall2, ry - side * 0.24, -0.2);
+      });
+    }
+    // Muted fabrics keep the moving figures distinct from navigation markers.
+    var SKINS = [hex("#eec3a5"), hex("#d49d79"), hex("#b47b5b"), hex("#8d5a3b")];
+    var HAIRS = [hex("#211c27"), hex("#422f25"), hex("#58382a"), hex("#775138"), hex("#1b1b24")];
+    var SHIRTS = [hex("#445e84"), hex("#c29a6b"), hex("#985e77"), hex("#427973"), hex("#74669d"), hex("#e1d9cd"), hex("#617c70")];
+    var PANTS = [hex("#343649"), hex("#252638"), hex("#414c60")], SHOE = hex("#221f27");
     /* only a handful of people (by their id) so the building feels calm and every figure can be read clearly */
-    var KEEP = [1, 2, 4, 5, 8, 9, 11, 13, 20, 21, 22, 24, 26, 31, 34, 41, 43, 50, 51, 60, 62];
+    var KEEP = [1, 2, 4, 5, 8, 9, 11, 13, 20, 21, 22, 24, 26, 31, 34, 41, 43, 50, 51, 60, 61, 62];
     function figure(x, y, z, ry, shirt, seated, ph, walk, relaxed, counterWork, boardPresenter) {
       if (!walk && KEEP.indexOf(ph) < 0) return;
       var seed = Math.abs(x * 13 + z * 7 + (ph || 0) * 3), n = Math.floor(seed), P = ph || 0;
       var IRIS = [hex("#4a3322"), hex("#2f4a6b"), hex("#3f5f3f"), hex("#5a3b24")];
+      if (!seated) contact(x, y, z, 0.96, 0.76, ry, walk ? P : null);
       people.push(Rig.make({
         x: x, y: y, z: z, ry: ry, seated: seated, relaxed: !!relaxed, counterWork: !!counterWork, boardPresenter: !!boardPresenter, walk: !!walk, ph: P, n: n, amp: 3.3, w: 0.3,
-        style: [0, 1, 2, 5, 0, 3, 1, 4, 2, 0, 5, 1][(n * 5 + P) % 12],                                  /* 0 short · 1 long · 2 bun · 3 headscarf · 4 cap · 5 short + beard */
-        top: SHIRTS[(n + 1) % SHIRTS.length], bot: PANTS[n % PANTS.length], skin: SKINS[(n * 3 + 2) % SKINS.length], hair: HAIRS[(n * 7 + 3) % HAIRS.length],
-        shoe: SHOE, iris: IRIS[n % IRIS.length], phones: seated && n % 3 === 0
+        style: P === 26 ? 0 : P === 1 ? 3 : [0, 1, 2, 5, 0, 3, 1, 4, 2, 0, 5, 1][(n * 5 + P) % 12],                                  /* 0 short · 1 long · 2 bun · 3 headscarf · 4 cap · 5 short + beard */
+        top: P === 26 ? C.sofa2 : P === 1 ? hex("#4f3d6d") : SHIRTS[(n + 1) % SHIRTS.length], bot: PANTS[n % PANTS.length], skin: SKINS[(n * 3 + 2) % SKINS.length], hair: HAIRS[(n * 7 + 3) % HAIRS.length],
+        shoe: SHOE, iris: IRIS[n % IRIS.length], phones: seated && !counterWork && P !== 24 && n % 3 === 0
       }));
     }
     function person(x, y, z, ry, shirt, seated, ph, relaxed, counterWork, boardPresenter) { figure(x, y, z, ry, shirt, seated, ph, false, relaxed, counterWork, boardPresenter); }
     function walker(x, z, shirt, ph) { figure(x, 0, z, 1.57, shirt, false, ph, true); }
-    function pendant(x, y, z, col) { B(x, y + 0.6, z, 0.015, 1.2, 0.015, C.dark); Sp(x, y, z, 0.18, col || C.amber, { e: 1.8 }); }
+    function pendant(x, y, z) {
+      B(x, y + 0.35, z, 0.014, 0.7, 0.014, C.dark);
+      Cy(x, y + 0.07, z, 0.07, 0.16, bronze);
+      Cy(x, y, z, 0.18, 0.12, C.dark);
+      Cy(x, y - 0.065, z, 0.163, 0.022, lamp, { e: 3 });
+    }
+    function shelf(x, y, z) {
+      B(x, y, z, 1.65, 0.065, 0.4, bronze);
+      B(x, y - 0.045, z + 0.14, 1.55, 0.035, 0.04, lamp, { e: 2 });
+      for (var book = 0; book < 5; book++) {
+        var h = 0.28 + 0.055 * (book % 3);
+        B(x - 0.68 + book * 0.096, y + 0.035 + h / 2, z, 0.086, h, 0.22,
+          [C.sofa2, stone, C.wood2, C.wall2, C.green2][book]);
+      }
+      plant(x + 0.44, y + 0.04, z, 0.4);
+    }
     function glassBox(x0, y0, z0, x1, y1, z1, tint, doorSide) { /* thin glass walls with dark frames */
       var t = 0.05;
       G(x0, y0, z0, x1, y1, z0 + t, tint); G(x0, y0, z1 - t, x1, y1, z1, tint); G(x0, y0, z0, x0 + t, y1, z1, tint); G(x1 - t, y0, z0, x1, y1, z1, tint);
       [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].forEach(function (p) { Bc(p[0] - 0.04, y0, p[1] - 0.04, p[0] + 0.04, y1, p[1] + 0.04, C.dark); });
       Bc(x0, y1 - 0.06, z0, x1, y1, z0 + 0.06, C.dark); Bc(x0, y1 - 0.06, z1 - 0.06, x1, y1, z1, C.dark);
     }
-    var FONT = { A: "01110 10001 10001 11111 10001 10001 10001", B: "11110 10001 10001 11110 10001 10001 11110", C: "01111 10000 10000 10000 10000 10000 01111", D: "11110 10001 10001 10001 10001 10001 11110", E: "11111 10000 10000 11110 10000 10000 11111", F: "11111 10000 10000 11110 10000 10000 10000", G: "01111 10000 10000 10011 10001 10001 01111", H: "10001 10001 10001 11111 10001 10001 10001", I: "11111 00100 00100 00100 00100 00100 11111", K: "10001 10010 10100 11000 10100 10010 10001", L: "10000 10000 10000 10000 10000 10000 11111", M: "10001 11011 10101 10101 10001 10001 10001", N: "10001 11001 10101 10011 10001 10001 10001", O: "01110 10001 10001 10001 10001 10001 01110", P: "11110 10001 10001 11110 10000 10000 10000", R: "11110 10001 10001 11110 10100 10010 10001", S: "01111 10000 10000 01110 00001 00001 11110", T: "11111 00100 00100 00100 00100 00100 00100", U: "10001 10001 10001 10001 10001 10001 01110", V: "10001 10001 10001 10001 10001 01010 00100", W: "10001 10001 10001 10101 10101 11011 10001", X: "10001 10001 01010 00100 01010 10001 10001", Y: "10001 10001 01010 00100 00100 00100 00100" };
-    /* glowing pixel-letter sign facing +z; cx = centre x, by = bottom y, p = pixel size, d = depth, cols = colour per letter (array or single) */
-    function text(str, cx, by, z, p, d, cols, e, back) {
-      var n = str.length, w = n * 6 * p - p, x0 = cx - w / 2;
-      if (back) Bc(x0 - p * 1.5, by - p * 1.2, z - d * 0.5 - 0.03, x0 + w + p * 1.5, by + 7 * p + p * 1.2, z - d * 0.5 - 0.005, C.dark);
-      for (var i = 0; i < n; i++) {
-        var g = FONT[str[i]]; if (!g) continue;
-        var rows = g.split(" "), col = Array.isArray(cols) ? cols[i % cols.length] : cols;
-        for (var r = 0; r < 7; r++) {
-          var row = rows[r], c = 0;
-          while (c < 5) {
-            if (row[c] === "1") { var c0 = c; while (c < 5 && row[c] === "1") c++; B(x0 + i * 6 * p + (c0 + c) / 2 * p, by + (6 - r) * p + p / 2, z, (c - c0) * p, p, d, col, { e: e || 1.6 }); } else c++;
+    // Extrude the wordmark in horizontal runs once, using the existing instanced mesh.
+    function wordmark(cx, base, z, scale, depth) {
+      var mask = document.createElement("canvas");
+      mask.width = 480; mask.height = 100;
+      var ctx = mask.getContext("2d", { willReadFrequently: true });
+      ctx.font = "bold 112px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("NEXUS", 240, 88);
+      var pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
+      var face = depth > 0.1 ? hex("#793e99") : hex("#e4dafa");
+      for (var y = 0; y < mask.height; y++) {
+        var start = -1;
+        for (var x = 0; x <= mask.width; x++) {
+          if (x < mask.width && pixels[(y * mask.width + x) * 4 + 3] >= 128) {
+            if (start < 0) start = x;
+          } else if (start >= 0) {
+            B(cx + ((x + start) / 2 - 240) * scale, base + (88 - y) * scale,
+              z, (x - start) * scale, scale, depth, face, { e: depth > 0.1 ? 1.15 : 0.95 });
+            start = -1;
           }
         }
       }
     }
-    function sign(x, y, z, w, h, col) { B(x, y, z, w, h, 0.06, col, { e: 1.6 }); }
-
     /* ================= GROUND FLOOR ================= */
     var y0 = F[0];
     /* lobby (left): reception, sofas, plants, NEXUS wall logo */
-    B(-8.3, y0 + 0.55, -3.4, 3.4, 1.1, 0.9, C.dark2); B(-8.3, y0 + 1.12, -3.4, 3.5, 0.06, 1.0, C.wood); B(-8.3, y0 + 0.55, -2.93, 3.3, 0.9, 0.04, C.violet, { e: 1.4 });
+    contact(-8.3, y0, -3.4, 5.6, 2.5, 0);
+    B(-8.3, y0 + 0.55, -3.4, 3.4, 1.1, 0.9, C.dark2); B(-8.3, y0 + 1.12, -3.4, 3.5, 0.06, 1.0, C.wood);
+    for (var rib = 0; rib < 28; rib++)
+      B(-9.92 + rib * 0.12, 0.57, -2.92, 0.09, 0.96, 0.08, C.wood);
+    B(-8.3, 0.09, -2.9, 3.32, 0.04, 0.04, lamp, { e: 2.5 });
     monitor(-8.8, y0 + 0.36, -3.5, Math.PI, C.screen); keyboard(-8.8, y0 + 0.36, -3.5, Math.PI); stationery(-8.8, y0 + 0.36, -3.5, Math.PI, C.violet); person(-8.4, y0, -4.4, 0, C.violet, false, 1);
     sofa(-6.6, y0, 1.8, 0, 3, C.sofa); sofa(-8.9, y0, 2.6, Math.PI / 2, 2.4, C.sofa2); B(-7.2, y0 + 0.2, 2.8, 1.5, 0.05, 0.9, C.wood2); B(-7.2, y0 + 0.18, 2.8, 1.2, 0.36, 0.7, C.dark);
     plant(-9.4, y0, 4.6, 1.5); plant(-4.1, y0, -4.8, 1.3); plant(-4.1, y0, 3.8, 1);
     person(-7.4, y0, 0.6, 2.6, C.cyan, false, 2); person(-6.2, y0, 0.9, -2.5, C.amber, false, 3);
-    text("NEXUS", -6.8, y0 + 2.2, Z0 + 0.1, 0.09, 0.06, [C.violet, C.white, C.cyan, C.white, C.violet], 1.5, true);
+    B(-6.75, 1.55, -5.43, 6.45, 3.1, 0.12, C.dark2);
+    wordmark(-6.9, 2.05, -5.31, 0.007, 0.08);
+    for (var trim = 0; trim < 9; trim++) {
+      B(-4.85 + trim * 0.15, 1.55, -5.3, 0.09, 3.1, 0.18, bronze);
+      B(-9.94, 1.55, -5.2 + trim * 0.15, 0.1, 3.1, 0.09, bronze);
+    }
+    plant(-5.4, 0, -4.25, 1.42);
+    B(-9.91, 1.95, -1.38, 0.08, 1.56, 2.35, C.dark);
+    B(-9.86, 1.95, -1.38, 0.04, 1.45, 2.23, stone);
+    [C.violetD, C.violet, C.amber, C.dark2].forEach(function (color, index) {
+      B(-9.82, 1.95, -2.11 + 0.48 * index, 0.035, 1.04, 0.4, color, { rx: -0.22 });
+    });
     light(-7.5, y0 + 3.0, 0, [1, 0.7, 0.42], 1.7);
     /* partition lobby | café */
     G(-3.5, y0, Z0, -3.45, y0 + H, 1.5, C.cyan);
     /* café: counter + stools + pendants */
-    B(-0.2, y0 + 0.55, -3.6, 4.6, 1.1, 0.9, C.dark2); B(-0.2, y0 + 1.12, -3.6, 4.7, 0.06, 1.0, C.wood); B(-0.2, y0 + 0.55, -3.13, 4.4, 0.9, 0.04, C.cyan, { e: 1.0 });
-    for (var s = -2; s <= 2; s++) { Cy(-0.2 + s * 1.0, y0 + 0.7, -2.6, 0.19, 0.05, C.violet); Cy(-0.2 + s * 1.0, y0 + 0.35, -2.6, 0.03, 0.7, C.steel); Cy(-0.2 + s * 1.0, y0 + 0.3, -2.6, 0.2, 0.03, C.steel); }
-    walker(2.5, 4.3, C.mint, 70); person(-1.2, y0, -4.4, 0, C.amber, false, 4); person(-1.2, y0 + 0.2, -2.6, 3.14, C.pink, true, 5, false, true);
+    B(-0.2, y0 + 0.55, -3.6, 4.6, 1.1, 0.9, C.dark2); B(-0.2, y0 + 1.12, -3.6, 4.7, 0.06, 1.0, C.wood);
+    for (var panel = 0; panel < 23; panel++)
+      B(-2.4 + panel * 0.2, 0.56, -3.11, 0.18, 0.96, 0.08, bronze);
+    B(-0.2, 1.04, -3.06, 4.56, 0.035, 0.04, lamp, { e: 2 });
+    for (var s = -2; s <= 2; s++) { Cy(-0.2 + s * 1.0, y0 + 0.7, -2.6, 0.205, 0.09, C.sofa2); Cy(-0.2 + s * 1.0, y0 + 0.35, -2.6, 0.03, 0.7, C.steel); Cy(-0.2 + s * 1.0, y0 + 0.3, -2.6, 0.2, 0.03, C.steel); Cy(-0.2 + s, 0.025, -2.6, 0.21, 0.04, C.dark); contact(-0.2 + s, 0, -2.6, 0.92, 0.9, 0); }
+    walker(3.1, 4.38, C.mint, 70); person(-1.2, y0, -4.4, 0, C.amber, false, 4); person(-1.2, y0 + 0.2, -2.6, 3.14, C.pink, true, 5, false, true);
     /* Cafe guest is visibly working at the counter: place a laptop in front of them. */
-    laptop(-1.2, y0 + 0.2, -3.62, 0, 0.15);
-    B(-2.4, y0 + 2.2, Z0 + 0.04, 1.6, 0.9, 0.06, C.amber, { e: 0.5 }); B(1.9, y0 + 2.2, Z0 + 0.04, 1.2, 0.9, 0.06, C.violet, { e: 0.5 });
-    desk(0, y0, 1.8, 2.4, 1.1, 0, C.wood); chair(0, y0, 2.65, Math.PI, C.violetD); chair(0, y0, 0.95, 0, C.violetD); laptop(0, y0, 1.8, 0, 0, false); person(0, y0, 2.65, Math.PI, C.mint, true, 6);
+    laptop(-1.2, y0 + 0.2, -3.44, Math.PI, 0.15);
+    [-2.23, 1.87].forEach(function (x) {
+      shelf(x, 1.74, -5.24);
+      shelf(x, 2.47, -5.24);
+    });
+    // A clock between the shelves, using the device's local time.
+    var now = new Date(), minutes = now.getMinutes();
+    var clockX = -0.18, clockY = 2.18;
+    Cy(clockX, clockY, -5.39, 0.435, 0.09, bronze, { rx: Math.PI / 2 });
+    Cy(clockX, clockY, -5.335, 0.398, 0.035, stone, { rx: Math.PI / 2 });
+    for (var tick = 0; tick < 12; tick++) {
+      var angle = tick * Math.PI / 6;
+      B(clockX + 0.338 * Math.sin(angle), clockY + 0.338 * Math.cos(angle), -5.31,
+        0.018, 0.052, 0.01, C.dark, { rz: -angle });
+    }
+    [now.getHours() / 12 + minutes / 720, minutes / 60].forEach(function (turn, i) {
+      var a = turn * Math.PI * 2, len = i ? 0.31 : 0.2;
+      B(clockX + len * Math.sin(a) / 2, clockY + len * Math.cos(a) / 2, -5.28,
+        0.027, len, 0.02, C.dark, { rz: -a });
+    });
+    desk(0, y0, 1.8, 2.4, 1.1, 0, C.wood); chair(0, y0, 2.65, Math.PI, C.violetD); chair(0, y0, 0.95, 0, C.violetD); laptop(0, y0, 1.8, Math.PI, 0, false); person(0, y0, 2.65, Math.PI, C.mint, true, 6);
     pendant(-1.5, y0 + 2.7, -1.5, C.amber); pendant(0.5, y0 + 2.7, -1.5, C.amber); pendant(2.2, y0 + 2.7, -1.5, C.amber); plant(2.6, y0, -4.6, 1.2);
     light(-0.5, y0 + 2.6, -0.5, [1, 0.72, 0.4], 1.7);
     /* services: coffee machine + printer on the counter, IT technician, cleaning trolley */
@@ -613,10 +859,17 @@
 
     G(3, y0, Z0, 3.05, y0 + H, 1.5, C.cyan);
     zones.push({ id: "services", pos: [0, 1.9, 0], zoom: 0.55 });
+    // Ceramic cup, saucer and slow convection over the service counter.
+    Cy(0.56, 1.168, -3.33, 0.16, 0.025, stone);
+    Cy(0.56, 1.26, -3.33, 0.093, 0.165, stone);
+    Cy(0.56, 1.345, -3.33, 0.081, 0.007, hex("#59301b"));
+    [-1, 1].forEach(function (side) {
+      add("cube", "g", 0.56 + side * 0.032, 1.563, -3.33, 0.33, 0.43, 0.002, stone, { g: 4, ph: side });
+    });
     /* workshop (right): two long tables, laptops, people, wall screen */
     desk(6.6, y0, -1.8, 4.4, 1.2, 0, C.wood); desk(6.6, y0, 2.2, 4.4, 1.2, 0, C.wood);
     [-1.6, 0, 1.6].forEach(function (dx, k) {
-      chair(6.6 + dx, y0, -0.7, Math.PI, C.dark2); chair(6.6 + dx, y0, -2.9, 0, C.dark2); laptop(6.6 + dx, y0, -1.8, 0); laptop(6.6 + dx, y0, 2.2, Math.PI);
+      chair(6.6 + dx, y0, -0.7, Math.PI, C.dark2); chair(6.6 + dx, y0, -2.9, 0, C.dark2); laptop(6.6 + dx, y0, -1.54, Math.PI); laptop(6.6 + dx, y0, 1.94, 0);
       chair(6.6 + dx, y0, 3.3, Math.PI, C.violetD); chair(6.6 + dx, y0, 1.1, 0, C.violetD);
     });
     person(5.0, y0, -2.9, 0, C.violet, true, 7); person(8.2, y0, -0.7, Math.PI, C.cyan, true, 8); person(6.6, y0, 1.1, 0, C.pink, true, 9); person(8.2, y0, 3.3, Math.PI, C.amber, true, 10);
@@ -631,40 +884,56 @@
     /* individual private offices: 2 x 2 glass pods */
     var pods = [[-10, -5.5, -5.5, 0], [-5.5, -1, -5.5, 0], [-10, -5.5, 0, 5.5], [-5.5, -1, 0, 5.5]];
     pods.forEach(function (p, k) {
-      var x0 = p[0], x1 = p[1], z0 = p[2], z1 = p[3], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, front = z0 > 0;
+      var x0 = p[0], x1 = p[1], z0 = p[2], z1 = p[3], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, front = z0 >= 0;
       var tint = k % 2 ? C.violet : C.cyan;
       if (k === 1) glassBox(x0 + (k === 1 ? 0 : 0), y1, z0, x1, y1 + 2.6, z1 - 0.01, tint); else glassBox(x0, y1, z0, x1, y1 + 2.6, z1, tint);
       B(cx, y1 + 0.02, cz, x1 - x0 - 0.4, 0.03, z1 - z0 - 0.4, k % 2 ? C.violetD : C.wall2); /* rug */
       var deskZ = front ? z1 - 1.0 : z0 + 1.0, face = front ? 0 : Math.PI;
-      desk(cx, y1, deskZ, 1.7, 0.8, 0, C.wood); monitor(cx - 0.2, y1, deskZ, 0, C.screen); laptop(cx + 0.55, y1, deskZ, 0); lampDesk(cx - 0.75, y1, deskZ - 0.1);
+      desk(cx, y1, deskZ, 1.7, 0.8, 0, C.wood); monitor(cx - 0.2, y1, deskZ, face + Math.PI, C.screen); laptop(cx + 0.49, y1, deskZ, face, 0, false); lampDesk(cx - 0.75, y1, deskZ - 0.1);
       chair(cx, y1, deskZ + (front ? -0.9 : 0.9), front ? 0 : Math.PI, C.dark2);
       plant(x0 + 0.5, y1, front ? z0 + 0.6 : z1 - 0.6, 0.9); B(x1 - 0.35, y1 + 1.0, cz, 0.3, 2.0, 1.6, C.wall2); B(x1 - 0.2, y1 + 1.4, cz, 0.04, 0.04, 1.2, C.amber, { e: 1.3 }); B(x1 - 0.2, y1 + 0.9, cz, 0.04, 0.04, 1.2, C.amber, { e: 1.3 });
-      if (k !== 2) person(cx, y1, deskZ + (front ? -0.9 : 0.9), front ? 0 : Math.PI, [C.violet, C.mint, C.cyan, C.pink][k], true, 11 + k);
+      person(cx, y1, deskZ + (front ? -0.9 : 0.9), front ? 0 : Math.PI, [C.violet, C.mint, C.cyan, C.pink][k], true, 11 + k);
       light(cx, y1 + 2.4, cz, [1, 0.74, 0.46], 0.75);
     });
     /* team table zone */
     var tx = 3.4, tz = 0.4;
+    contact(tx, y1, tz, 8.8, 3.5, 0);
     B(tx, y1 + 0.74, tz, 6.0, 0.08, 1.7, C.wood); B(tx - 2.2, y1 + 0.36, tz, 0.12, 0.72, 1.2, C.dark); B(tx + 2.2, y1 + 0.36, tz, 0.12, 0.72, 1.2, C.dark);
-    B(tx, y1 + 0.776, tz, 6.0, 0.012, 0.18, C.violet, { e: 1.2 });
+    B(tx, y1 + 0.776, tz, 5.6, 0.012, 0.08, C.wood2);
     [-2.2, -0.75, 0.75, 2.2].forEach(function (dx, k) {
-      chair(tx + dx, y1, tz - 1.35, 0, [C.violetD, C.dark2][k % 2]); chair(tx + dx, y1, tz + 1.35, Math.PI, [C.dark2, C.violetD][k % 2]);
-      laptop(tx + dx, y1, tz - 0.4, 0); if (k % 2 === 0) laptop(tx + dx, y1, tz + 0.4, Math.PI);
+      chair(tx + dx, y1, tz - 1.22, 0, [C.violetD, C.dark2][k % 2]); chair(tx + dx, y1, tz + 1.22, Math.PI, [C.dark2, C.violetD][k % 2]);
+      var nearSide = k % 2 === 1;
+      laptop(tx + dx, y1, tz + (nearSide ? 0.54 : -0.54), nearSide ? Math.PI : 0);
     });
-    person(tx - 2.2, y1, tz - 1.35, 0, C.cyan, true, 20); person(tx - 0.75, y1, tz + 1.35, Math.PI, C.amber, true, 21); person(tx + 0.75, y1, tz - 1.35, 0, C.violet, true, 22); person(tx + 2.2, y1, tz + 1.35, Math.PI, C.pink, true, 23);
-    B(tx, y1 + 2.1, Z0 + 0.05, 3.6, 1.6, 0.05, C.dark); B(tx, y1 + 2.1, Z0 + 0.09, 3.4, 1.4, 0.03, C.white, { e: 0.55 }); [-1.1, 0, 1.1].forEach(function (dx, k) { B(tx + dx, y1 + 2.15, Z0 + 0.12, 0.7, 0.5, 0.02, [C.amber, C.cyan, C.pink][k], { e: 1.0 }); });
-    pendant(tx - 1.8, y1 + 2.8, tz, C.amber); pendant(tx, y1 + 2.8, tz, C.amber); pendant(tx + 1.8, y1 + 2.8, tz, C.amber);
+    person(tx - 2.2, y1, tz - 1.22, 0, C.cyan, true, 20); person(tx - 0.75, y1, tz + 1.22, Math.PI, C.amber, true, 21); person(tx + 0.75, y1, tz - 1.22, 0, C.violet, true, 22); person(tx + 2.2, y1, tz + 1.22, Math.PI, C.pink, true, 23);
+    B(tx, y1 + 2.1, Z0 + 0.05, 3.6, 1.6, 0.05, C.dark); B(tx, y1 + 2.1, Z0 + 0.09, 3.4, 1.4, 0.03, C.wall2);
+    [-1.1, 0, 1.1].forEach(function (dx, k) {
+      B(tx + dx, y1 + 2.56, Z0 + 0.12, 0.88, 0.115, 0.02, [C.violetD, C.sofa2, C.green2][k]);
+      for (var card = 0; card < 3 - k; card++) {
+        var cy = y1 + 2.31 - card * 0.29;
+        B(tx + dx, cy, Z0 + 0.13, 0.86, 0.22, 0.02, C.white);
+        B(tx + dx - 0.1, cy, Z0 + 0.15, 0.43, 0.038, 0.01, C.steel);
+        Sp(tx + dx + 0.33, cy, Z0 + 0.15, 0.05, [C.violet, C.amber, C.green][k]);
+      }
+    });
+    plant(5.95, y1, -4.65, 1.6);
     plant(-0.2, y1, 4.8, 1.3); plant(-0.4, y1, -4.8, 1.2);
     light(tx, y1 + 2.7, tz, [1, 0.72, 0.42], 1.2);
     /* meeting room box (back right) */
     glassBox(6.6, y1, Z0 + 0.02, 10, y1 + 2.8, -1.2, C.cyan);
-    B(8.4, y1 + 0.74, -3.5, 2.4, 0.07, 1.1, C.white); B(8.4, y1 + 0.36, -3.5, 0.2, 0.7, 0.5, C.dark);
+    contact(8.4, y1, -3.5, 3.25, 2.3, 0);
+    pad(8.4, y1 + 0.74, -3.5, 2.4, 0.085, 1.1, C.wood); B(8.4, y1 + 0.36, -3.5, 0.2, 0.7, 0.5, C.dark);
     chair(8.0, y1, -4.5, 0, C.violetD);
-    B(9.9, y1 + 1.7, -3.5, 0.04, 1.2, 2.0, C.dark); B(9.86, y1 + 1.7, -3.5, 0.03, 1.1, 1.9, C.screen, { e: 0.9 });
-    person(8.0, y1, -4.5, 0, C.mint, true, 24); person(9.2, y1, -2.5, Math.PI, C.amber, true, 25);
-    laptop(8.0, y1, -3.9, 0);
+    plant(6.96, y1, -4.93, 1.18);
+    B(8.2, y1 + 2.39, -5.29, 1.74, 0.06, 0.25, bronze);
+    B(8.2, y1 + 2.34, -5.19, 1.66, 0.04, 0.03, lamp, { e: 2 });
+    plant(7.47, y1 + 0.785, -3.31, 0.31);
+    B(9.9, y1 + 1.7, -3.5, 0.04, 1.2, 2.0, C.dark); B(9.86, y1 + 1.7, -3.5, 0.03, 1.1, 1.9, C.dark2, { e: 0.35 });
+    person(8.0, y1, -4.5, 0, C.mint, true, 24);
+    laptop(8.0, y1, -3.81, 0);
     /* expert room: standing expert presenting a chart, client seated */
-    B(9.84, y1 + 1.35, -3.5, 0.02, 0.05, 1.7, C.white, { e: 1.2 }); [0.35, 0.6, 0.45, 0.8, 0.95].forEach(function (h, k) { B(9.84, y1 + 1.2 + h * 0.3, -4.1 + k * 0.32, 0.02, h * 0.6, 0.18, [C.mint, C.cyan, C.amber, C.pink, C.violet][k], { e: 1.5 }); });
-    person(9.15, y1, -2.9, Math.PI / 2, C.pink, false, 26, false, false, true);
+    B(9.84, y1 + 1.22, -3.5, 0.02, 0.05, 1.7, C.white, { e: 1.2 }); [0.35, 0.6, 0.45, 0.8, 0.95].forEach(function (h, k) { B(9.84, y1 + 1.2 + h * 0.3, -4.1 + k * 0.32, 0.02, h * 0.6, 0.18, [C.mint, C.cyan, C.amber, C.pink, C.violet][k], { e: 1.5 }); });
+    person(9.34, y1, -4.49, 0.22, C.pink, false, 26, false, false, true);
     light(8.4, y1 + 2.5, -3.5, [0.7, 0.9, 1], 0.9);
     zones.push({ id: "offices", pos: [-5.5, 5.2, 0], zoom: 0.5 });
 
@@ -678,7 +947,7 @@
       if (d < 4) B(dx2 + 0.85, y2 + 0.9, -4.7, 0.04, 1.5, 0.75, C.wall2);
     }
     B(-6.2, y2 + 2.1, Z0 + 0.05, 2.6, 0.9, 0.05, C.violet, { e: 0.55 });
-    desk(-6.2, y2, 1.2, 4.4, 0.9, 0, C.wood2); [-1.6, -0.55, 0.55, 1.6].forEach(function (dx, k) { chair(-6.2 + dx, y2, 2.0, Math.PI, C.dark2); chair(-6.2 + dx, y2, 0.4, 0, C.dark2); if (k !== 1) laptop(-6.2 + dx, y2, 1.2, 0); });
+    desk(-6.2, y2, 1.2, 4.4, 0.9, 0, C.wood2); [-1.6, -0.55, 0.55, 1.6].forEach(function (dx, k) { chair(-6.2 + dx, y2, 2.0, Math.PI, C.dark2); chair(-6.2 + dx, y2, 0.4, 0, C.dark2); if (k !== 1) laptop(-6.2 + dx, y2, 1.2, k === 2 ? 0 : Math.PI); });
     person(-7.8, y2, 2.0, Math.PI, C.mint, true, 40); person(-5.65, y2, 0.4, 0, C.cyan, true, 41);
     plant(-9.4, y2, 4.6, 1.5); plant(-2.4, y2, 4.6, 1.1);
     pendant(-7.4, y2 + 2.8, 1.2, C.cyan); pendant(-5.0, y2 + 2.8, 1.2, C.cyan);
@@ -686,9 +955,9 @@
     /* two glass meeting rooms (middle) */
     glassBox(-2, y2, Z0 + 0.02, 2.8, y2 + 2.8, -1.4, C.violet); glassBox(-2, y2, 0.2, 2.8, y2 + 2.8, 4.6, C.cyan);
     desk(0.4, y2, -3.4, 2.6, 1.1, 0, C.white); desk(0.4, y2, 2.4, 2.6, 1.1, 0, C.white);
-    [-0.9, 0.9].forEach(function (dx) { chair(0.4 + dx, y2, -2.4, Math.PI, C.violetD); chair(0.4 + dx, y2, -4.4, 0, C.violetD); chair(0.4 + dx, y2, 1.4, Math.PI, C.sofa2); chair(0.4 + dx, y2, 3.4, 0, C.sofa2); });
-    person(-0.5, y2, -4.4, 0, C.pink, true, 42); person(1.3, y2, -2.4, Math.PI, C.amber, true, 43); person(-0.5, y2, 3.4, 0, C.violet, true, 44);
-    laptop(0.4, y2, -3.4, 0); laptop(0.4, y2, 2.4, 0);
+    [-0.9, 0.9].forEach(function (dx) { chair(0.4 + dx, y2, -2.4, Math.PI, C.violetD); chair(0.4 + dx, y2, -4.4, 0, C.violetD); chair(0.4 + dx, y2, 1.4, 0, C.sofa2); chair(0.4 + dx, y2, 3.4, Math.PI, C.sofa2); });
+    person(-0.5, y2, -4.4, 0, C.pink, true, 42); person(1.3, y2, -2.4, Math.PI, C.amber, true, 43); person(-0.5, y2, 3.4, Math.PI, C.violet, true, 44);
+    laptop(1.3, y2, -3.29, Math.PI, 0, false); laptop(-0.5, y2, 2.51, Math.PI, 0, false);
     B(2.7, y2 + 1.7, -3.4, 0.04, 1.1, 1.8, C.dark); B(2.66, y2 + 1.7, -3.4, 0.03, 1.0, 1.7, C.screen, { e: 0.9 });
     light(0.4, y2 + 2.5, -3.4, [0.75, 0.9, 1], 0.9); light(0.4, y2 + 2.5, 2.4, [1, 0.75, 0.5], 0.9);
     /* lounge (right) */
@@ -704,41 +973,212 @@
 
     /* ================= ROOF TERRACE ================= */
     var yr = RY + 0.35;
-    Bc(-9.4, yr, -5.0, 9.4, yr + 0.08, 5.0, C.green2);
-    Bc(-9.4, yr, 5.0, 9.4, yr + 0.5, 5.15, C.dark2); Bc(-9.4, yr + 0.5, 5.0, 9.4, yr + 0.55, 5.15, C.cyan, { e: 1.2 });
-    G(-9.4, yr + 0.55, 5.05, 9.4, yr + 1.35, 5.1, C.cyan);
+    for (var plank = 0; plank < 25; plank++)
+      B(0, yr + 0.04, -4.8 + plank * 0.4, 19.6, 0.08, 0.39, plank % 3 ? C.wood : hex("#b78c64"));
+    B(0, yr + 0.14, 5.12, 19.8, 0.28, 0.18, C.dark);
+    G(-9.9, yr + 0.28, 5.05, 9.9, yr + 1.15, 5.1, C.cyan);
+    B(0, yr + 1.15, 5.09, 19.8, 0.055, 0.08, C.dark);
+    for (var post = -5; post <= 5; post++) B(post * 1.97, yr + 0.68, 5.08, 0.05, 0.92, 0.08, C.dark);
     [-7, -2, 3, 7.5].forEach(function (x, k) { Bc(x - 0.9, yr + 0.08, 3.4, x + 0.9, yr + 0.5, 4.4, C.wood2); Sp(x, yr + 0.85, 3.9, 0.6, C.green, { a: 2, ph: k }); Sp(x + 0.45, yr + 0.7, 3.8, 0.38, C.green2, { a: 2, ph: k * 2 }); });
     /* pergola + bench */
-    [[-8, 0], [-4, 0]].forEach(function (p) { Bc(p[0] - 0.08, yr, 0.6, p[0] + 0.08, yr + 2.5, 0.76, C.dark); Bc(p[0] - 0.08, yr, 3.0, p[0] + 0.08, yr + 2.5, 3.16, C.dark); });
-    for (var q = 0; q < 6; q++) Bc(-8.2 + q * 0.8, yr + 2.5, 0.5, -8.0 + q * 0.8, yr + 2.58, 3.3, C.wood);
-    desk(-6, yr - 0.02, 1.8, 2.4, 0.9, 0, C.wood); chair(-6.6, yr, 1.2, 0, C.mint); chair(-5.4, yr, 2.4, Math.PI, C.mint); laptop(-6.2, yr - 0.02, 1.8, 0); person(-6.6, yr, 1.2, 0, C.violet, true, 60);
-    pendant(-6.8, yr + 2.2, 1.8, C.amber); pendant(-5.2, yr + 2.2, 1.8, C.amber); light(-6, yr + 1.6, 1.8, [1, 0.72, 0.42], 0.9);
+    [[-9.15, 0], [-5.15, 0]].forEach(function (p) { Bc(p[0] - 0.08, yr, 0.6, p[0] + 0.08, yr + 2.5, 0.76, C.dark); Bc(p[0] - 0.08, yr, 3.0, p[0] + 0.08, yr + 2.5, 3.16, C.dark); });
+    [0.68, 3.08].forEach(function (z) {
+      B(-7.15, yr + 2.45, z, 4.42, 0.11, 0.16, bronze);
+      B(-7.15, yr + 2.38, z, 4, 0.035, 0.08, lamp, { e: 2 });
+    });
+    for (var q = 0; q < 6; q++) Bc(-9.35 + q * 0.8, yr + 2.5, 0.5, -9.15 + q * 0.8, yr + 2.58, 3.3, C.wood);
+    desk(-7.15, yr - 0.02, 1.8, 2.4, 0.9, 0, C.wood); chair(-7.75, yr, 1.2, 0, C.mint); chair(-6.55, yr, 2.4, Math.PI, C.mint); laptop(-7.75, yr - 0.02, 1.8, 0); person(-7.75, yr, 1.2, 0, C.violet, true, 60);
+    B(-7.15, yr + 2.46, 1.8, 4.3, 0.08, 0.1, bronze);
+    [-7.95, -6.35].forEach(function (x) {
+      B(x, yr + 2.27, 1.8, 0.02, 0.46, 0.02, C.dark);
+      Sp(x, yr + 2.04, 1.8, 0.14, lamp, { e: 2.3 });
+    }); light(-7.15, yr + 1.6, 1.8, [1, 0.72, 0.42], 0.9);
     tree(9.0, yr, -3.8, 0.8, "olive"); tree(-9.0, yr, -3.6, 0.7, "round"); plant(8.4, yr, 3.2, 1.5);
-    person(3.5, yr, 3.8, 3.1, C.cyan, false, 61); person(4.3, yr, 3.9, 3.0, C.pink, false, 62);
-    /* NEXUS sign: giant glowing pixel word on the roof (back) + base plinth */
-    var nxp = 0.42, nxw = 29 * nxp;
-    text("NEXUS", 0, yr + 0.5, -3.6, nxp, 0.5, [C.violet, C.white, C.cyan, C.white, C.violet], 1.7, false);
-    Bc(-nxw / 2 - 0.5, yr + 0.08, -4.4, nxw / 2 + 0.5, yr + 0.5, -2.8, C.dark);
-    Bc(-nxw / 2 - 0.5, yr + 0.5, -2.85, nxw / 2 + 0.5, yr + 0.56, -2.8, C.cyan, { e: 1.4 });
+    person(4.9, yr + 0.08, 2.41, -1.28, C.cyan, false, 61); person(3.62, yr + 0.08, 2.26, 1.1, C.pink, false, 62);
+    // A warm festoon draped across the pergola.
+    for (var bulb = 0; bulb < 12; bulb++) {
+      var t = (bulb + 0.5) / 12, drop = 0.28 * Math.sin(Math.PI * t);
+      var bx = -9.15 + 4 * t, by = yr + 2.4 - drop;
+      B(bx, by, 3.17, 0.35, 0.018, 0.018, C.dark, { rz: -0.22 * Math.cos(Math.PI * t) });
+      Sp(bx, by - 0.065, 3.17, 0.065, lamp, { e: 3.2 });
+    }
+    add("cube", "g", 0, yr + 2.43, -3.94, 16, 6.25, 0.01, C.violet, { g: 5 });
+    wordmark(0, yr + 1.51, -3.6, 0.025, 0.42);
+    [-4.12, -2.08, 0, 2.11, 4.15].forEach(function (x) {
+      B(x, yr + 0.97, -3.6, 0.11, 1.18, 0.12, C.dark);
+    });
+    B(0, yr + 1.48, -3.6, 9.68, 0.08, 0.16, C.dark);
+    B(0, yr + 0.27, -3.6, 12, 0.39, 1.2, bronze);
+    B(0, yr + 0.42, -2.99, 11.8, 0.045, 0.025, lamp, { e: 2 });
     light(0, yr + 2.2, -2.2, [0.55, 0.45, 1], 1.3);
 
-    /* ================= ZONE LABELS (glowing pixel signs hung behind the glass front) ================= */
-    var LZ = Z1 - 0.09, LP = 0.058;
+
 
     /* ================= SURROUNDINGS ================= */
-    tree(-17, 0, -3, 1.6, "olive"); tree(18, 0, -4, 1.7, "round"); tree(-19, 0, 6, 1.3, "pine"); tree(19.5, 0, 6, 1.25, "pine"); tree(-13, 0, -9, 1.5, "cypress"); tree(13, 0, -9, 1.5, "cypress"); tree(-9, 0, -11, 1.3, "round"); tree(9.5, 0, -11, 1.4, "olive");
-    [[-14, 7.5], [-11, 8.2], [11, 8.2], [14, 7.5], [-16, 2], [16.5, 1.5]].forEach(function (q, i) { shrub(q[0], 0, q[1], 1.3 + (i % 2) * 0.3, i % 3 === 0 ? TG[2] : C.green2); });
-    flowers(-9.2, 0, 8.4, 8, [C.pink, C.amber, C.white]); flowers(9.2, 0, 8.4, 8, [C.amber, C.pink, C.white]);
-    [-13, -6, 6, 13].forEach(function (x, k) { Cy(x, 1.8, 8.9, 0.05, 3.6, C.dark2); B(x, 3.65, 8.9, 0.5, 0.08, 0.2, C.amber, { e: 1.7 }); light(x, 3.2, 8.9, [1, 0.74, 0.46], 0.6); });
-    placeLaptops();
+    [-1, 1].forEach(function (side) {
+      B(side * 10.87, 0.25, 6.55, 1.33, 0.87, 1.35, stone);
+      tree(side * 10.87, 0.47, 6.55, 1.14, "olive");
+      tree(side * 12.5, -0.18, -6.8, 1.04, "round");
+      B(side * 7.1, 0.12, 7.44, 7.4, 0.52, 1.25, stone);
+      B(side * 7.1, 0.38, 7.44, 7.18, 0.04, 1.08, C.green2);
+      for (var k = 0; k < 9; k++) shrub(side * (3.98 + k * 0.78), 0.4, 7.44, 0.86 + 0.18 * Math.cos(k * 3), TG[k % 4]);
+      for (var bloom = 0; bloom < 14; bloom++) {
+        var bx = side * (4.08 + bloom * 0.46), bh = 0.84 + 0.13 * Math.cos(bloom * 4);
+        Cy(bx, bh - 0.15, 7.88, 0.018, 0.47, C.green2);
+        add("sph", "o", bx, bh + 0.09, 7.88, 0.14, 0.32, 0.15, hex("#b497dd"), { a: 2, ph: bloom });
+      }
+      [3.25, 10.75].forEach(function (x) {
+        B(side * x, 0.32, 8.58, 0.18, 0.94, 0.18, C.dark);
+        B(side * x, 0.73, 8.58, 0.19, 0.19, 0.19, lamp, { e: 3 });
+      });
+    });
     return { S: S, zones: zones, lights: lights.slice(0, 16), people: people };
   }
 
   /* ---------- shaders ---------- */
-  var VS = "#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP; layout(location=1) in vec3 aN;\nlayout(location=2) in vec3 iPos; layout(location=3) in vec3 iSize; layout(location=4) in vec3 iRot; layout(location=5) in vec3 iCol; layout(location=6) in vec4 iMat;\nuniform mat4 uVP; uniform mat4 uLVP; uniform float uT;\nout vec3 vN; out vec3 vW; out vec3 vC; out vec4 vM; out vec4 vSh;\nmat3 rotM(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);\n mat3 Rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 Ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 Rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);return Ry*Rx*Rz;}\nvoid main(){ mat3 R=rotM(iRot); vec3 w=iPos+R*(aP*iSize);\n if(iMat.w>0.5&&iMat.w<1.5){w.y+=sin(uT*1.7+iMat.z)*0.012;} if(iMat.w>1.5&&iMat.w<2.5){w.x+=sin(uT*0.8+iMat.z+w.y*1.3)*0.025*clamp(aP.y+0.6,0.,1.);} if(iMat.w>2.5&&iMat.w<3.5){w.x+=sin(uT*0.3+iMat.z)*5.0; w.y+=abs(sin(uT*5.0+iMat.z))*0.035;}\n float hh=clamp((mod(iPos.y,3.7)-0.4)/1.4,0.,1.2);\n if(iMat.w>4.5&&iMat.w<5.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh; w.z+=cos(uT*0.5+iMat.z)*0.01*hh; w.y+=sin(uT*1.6+iMat.z)*0.006*hh;}\n if(iMat.w>5.5&&iMat.w<6.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh; w.y+=sin(uT*3.2+iMat.z+iPos.x*6.)*0.004; w.z+=sin(uT*1.6+iMat.z+iPos.x*3.)*0.006;}\n if(iMat.w>6.5&&iMat.w<7.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh+sin(uT*0.42+iMat.z*1.7)*0.03; w.z+=sin(uT*0.35+iMat.z)*0.018; w.y+=sin(uT*1.1+iMat.z)*0.012;}\n vN=normalize(R*(aN/iSize)); vW=w; vC=iCol; vM=iMat; vSh=uLVP*vec4(w,1.); gl_Position=uVP*vec4(w,1.); }";
-  var VSS = "#version 300 es\nprecision highp float;\nlayout(location=0) in vec3 aP; layout(location=2) in vec3 iPos; layout(location=3) in vec3 iSize; layout(location=4) in vec3 iRot; layout(location=6) in vec4 iMat;\nuniform mat4 uLVP;\nmat3 rotM(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);\n mat3 Rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 Ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 Rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);return Ry*Rx*Rz;}\nvoid main(){ gl_Position=uLVP*vec4(iPos+rotM(iRot)*(aP*iSize),1.); }";
+  var skinShader = `
+layout(location=7) in vec2 actorUV;
+layout(location=8) in vec4 joints;
+uniform mat4 bones[14];
+uniform bool actor;
+mat4 skinMatrix(){return bones[int(joints.x)]*(1.-joints.z)+bones[int(joints.y)]*joints.z;}
+`;
+  var VS = `#version 300 es
+precision highp float;
+${skinShader}
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
+layout(location=2) in vec3 iPos; layout(location=3) in vec3 iSize; layout(location=4) in vec3 iRot; layout(location=5) in vec3 iCol; layout(location=6) in vec4 iMat;
+uniform mat4 uVP; uniform mat4 uLVP; uniform float uT;
+uniform float uDoor; out vec3 vLocal; out vec3 vN; out vec3 vW; out vec3 vC; out vec4 vM; out vec4 vSh;
+mat3 rotM(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);
+ mat3 Rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 Ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 Rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);return Ry*Rx*Rz;}
+void main(){
+ if(actor){
+   mat4 skin=skinMatrix();
+   vec4 w=skin*vec4(aP,1.);
+   vLocal=vec3(actorUV,aP.y); vW=w.xyz; vN=normalize(mat3(skin)*aN);
+   vC=iCol; vM=vec4(0.,0.,aP.x,12.); vSh=uLVP*w; gl_Position=uVP*w; return;
+ }
+ mat3 R=rotM(iRot); vec3 w=iPos+R*(aP*iSize);
+ if(iMat.w>0.5&&iMat.w<1.5){w.y+=sin(uT*1.7+iMat.z)*0.012;} if(iMat.w>1.5&&iMat.w<2.5){w.x+=sin(uT*0.8+iMat.z+w.y*1.3)*0.025*clamp(aP.y+0.6,0.,1.);} if(iMat.w>2.5&&iMat.w<3.5){w.x+=sin(uT*0.3+iMat.z)*5.0; w.y+=abs(sin(uT*5.0+iMat.z))*0.035;}
+ float hh=clamp((mod(iPos.y,3.7)-0.4)/1.4,0.,1.2);
+ if(iMat.w>4.5&&iMat.w<5.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh; w.z+=cos(uT*0.5+iMat.z)*0.01*hh; w.y+=sin(uT*1.6+iMat.z)*0.006*hh;}
+ if(iMat.w>5.5&&iMat.w<6.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh; w.y+=sin(uT*3.2+iMat.z+iPos.x*6.)*0.004; w.z+=sin(uT*1.6+iMat.z+iPos.x*3.)*0.006;}
+ if(iMat.w>6.5&&iMat.w<7.5){w.x+=sin(uT*0.7+iMat.z)*0.014*hh+sin(uT*0.42+iMat.z*1.7)*0.03; w.z+=sin(uT*0.35+iMat.z)*0.018; w.y+=sin(uT*1.1+iMat.z)*0.012;}
+ vLocal=aP;
+ if(iMat.w==11.) w.x+=3.3*sin(0.3*uT+iMat.z);
+ if(iMat.w==9.) w.x+=iMat.z*1.57*uDoor;
+ vN=normalize(R*(aN/iSize)); vW=w; vC=iCol; vM=iMat; vSh=uLVP*vec4(w,1.); gl_Position=uVP*vec4(w,1.); }`;
+  var VSS = "#version 300 es\nprecision highp float;\n" + skinShader + "layout(location=0) in vec3 aP; layout(location=2) in vec3 iPos; layout(location=3) in vec3 iSize; layout(location=4) in vec3 iRot; layout(location=6) in vec4 iMat;\nuniform mat4 uLVP;\nmat3 rotM(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);\n mat3 Rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 Ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 Rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);return Ry*Rx*Rz;}\nvoid main(){ if(actor){gl_Position=uLVP*skinMatrix()*vec4(aP,1.);return;} gl_Position=uLVP*vec4(iPos+rotM(iRot)*(aP*iSize),1.); }";
   var FSS = "#version 300 es\nprecision mediump float; out vec4 o; void main(){ o=vec4(1.); }";
-  var FS = "#version 300 es\nprecision highp float; precision highp sampler2DShadow;\nin vec3 vN; in vec3 vW; in vec3 vC; in vec4 vM; in vec4 vSh; out vec4 o;\nuniform sampler2DShadow uSh; uniform sampler2DShadow uSh2; uniform vec3 uSun; uniform vec3 uSunC; uniform vec3 uCam; uniform vec3 uSky; uniform vec3 uGrd; uniform vec3 uFog; uniform float uT; uniform float uGlow;\nuniform vec3 uLP[16]; uniform vec3 uLC[16]; uniform int uNL; uniform vec3 uHi; uniform vec4 uHiB; uniform float uAmbG; uniform float uPlG;\nfloat shadow(){ vec3 p=vSh.xyz/vSh.w*0.5+0.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.) return 1.; float s=0.; float tx=1./2048.;\n for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) s+=texture(uSh,vec3(p.xy+vec2(float(x),float(y))*tx*1.2,p.z-0.0035)); return s/9.; }\nfloat shadow2(){ vec3 p=vSh.xyz/vSh.w*0.5+0.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.) return 1.; float s=0.; float tx=1./1024.;\n for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) s+=texture(uSh2,vec3(p.xy+vec2(float(x),float(y))*tx*1.3,p.z-0.0035)); return s/9.; }\nvoid main(){ vec3 N=normalize(vN); vec3 V=normalize(uCam-vW); float glass=vM.y;\n if(glass>1.5){ float r=length((vW.xz-vec2(0.,2.))/vec2(46.,34.)); float a=1.-smoothstep(0.55,1.0,r); vec3 g=vC; float ring=0.5+0.5*sin(length(vW.xz)*0.9); g+= vec3(0.05,0.04,0.12)*smoothstep(26.,4.,length(vW.xz-vec2(0.,1.)))*0.9; o=vec4(pow(g,vec3(1./2.2)),a); return; }\n if(glass>0.5){ float fr=pow(1.-abs(dot(N,V)),3.); float streak=smoothstep(0.0,0.25,sin((vW.x*0.7+vW.y*1.1)*1.3)*0.5+0.5)*0.12; vec3 col=mix(vC*0.55,vec3(0.85,0.95,1.),fr*0.6); float al=0.07+0.34*fr+streak*0.5; o=vec4(pow(col,vec3(1./2.2)),al); return; }\n float ndl=max(dot(N,uSun),0.); float sh=min(shadow(),shadow2());\n vec3 amb=mix(uGrd,uSky,N.y*0.5+0.5);\n vec3 pl=vec3(0.); for(int i=0;i<16;i++){ if(i>=uNL) break; vec3 d=uLP[i]-vW; float dd=dot(d,d); float att=1./(1.+dd*0.03); att*=smoothstep(110.,14.,dd); float df=max(dot(N,normalize(d)),0.)*0.75+0.25; pl+=uLC[i]*df*att; }\n float ao=0.82+0.18*smoothstep(0.,1.2,mod(vW.y+0.3,3.7)); \n vec3 lit=vC*(amb*uAmbG*ao*(0.55+0.45*step(0.5,1.-vM.x*0.0))+uSunC*ndl*sh+pl*uPlG);\n vec3 em=vC*vM.x*uGlow; vec3 col=lit+em;\n float hi=0.; if(uHiB.w>0.){ vec3 q=abs(vW-uHi); hi=step(q.x,uHiB.x)*step(q.y,uHiB.y)*step(q.z,uHiB.z)*uHiB.w; col+=vec3(0.05,0.03,0.12)*hi; }\n float dist=length(uCam-vW); float f=1.-exp(-pow(max(dist-40.,0.)*0.012,2.)); col=mix(col,uFog,clamp(f,0.,1.)*0.7);\n col=col/(1.+col*0.35); o=vec4(pow(col,vec3(1./2.2)),1.); }";
+  var FS = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+in vec3 vLocal; in vec3 vN; in vec3 vW; in vec3 vC; in vec4 vM; in vec4 vSh; out vec4 o;
+uniform sampler2D portrait; uniform sampler2DShadow uSh; uniform sampler2DShadow uSh2; uniform vec3 uSun; uniform vec3 uSunC; uniform vec3 uCam; uniform vec3 uSky; uniform vec3 uGrd; uniform vec3 uFog; uniform float uT; uniform float uGlow;
+uniform vec3 uLP[16]; uniform vec3 uLC[16]; uniform int uNL; uniform vec3 uHi; uniform vec4 uHiB; uniform float uAmbG; uniform float uPlG;
+float shadow(){ vec3 p=vSh.xyz/vSh.w*0.5+0.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.) return 1.; float s=0.; float tx=1./2048.;
+ for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) s+=texture(uSh,vec3(p.xy+vec2(float(x),float(y))*tx*1.2,p.z-0.0035)); return s/9.; }
+float shadow2(){ vec3 p=vSh.xyz/vSh.w*0.5+0.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.) return 1.; float s=0.; float tx=1./1024.;
+ for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++) s+=texture(uSh2,vec3(p.xy+vec2(float(x),float(y))*tx*1.3,p.z-0.0035)); return s/9.; }
+void main(){ vec3 N=normalize(vN); vec3 V=normalize(uCam-vW); float glass=vM.y;
+ // Transparent effects use the existing blended pass, without extra framebuffers.
+ if(glass==5.){
+   if(N.z<0.95) discard;
+   float halo=max(0.,1.-dot(vLocal.xy,vLocal.xy)*4.);
+   o=vec4(0.53,0.34,1.,halo*halo*0.29*uGlow); return;
+ }
+ if(glass==3.){
+   if(N.y<0.95) discard;
+   float r=length(vLocal.xz)*2.;
+   o=vec4(0.055,0.028,0.09,0.29*(1.-smoothstep(0.05,1.,r))); return;
+ }
+ if(glass==4.){
+   if(N.z<0.95) discard;
+   float h=vLocal.y+0.5, phase=uT*1.55+vM.z;
+   float x=vLocal.x-0.105*sin(h*7.-phase)-0.052*sin(phase*0.6);
+   float mist=exp(-x*x*160.)*sin(h*3.14159)*(0.34+0.16*sin(phase-h*5.));
+   o=vec4(1.,0.96,0.94,mist); return;
+ }
+ if(vM.w==10. && vLocal.z>0.49){
+   vec2 uv=vLocal.xy+0.5;
+   vec3 screen=mix(vec3(0.09,0.12,0.24),vec3(0.21,0.17,0.43),uv.y);
+   if(uv.x<0.22) screen*=0.58;
+   float line=floor(uv.y*8.);
+   float end=0.47+0.4*fract(sin(line+vM.z)*352.);
+   if(uv.x>0.28 && uv.x<end && fract(uv.y*8.)<0.32)
+     screen=mix(vec3(0.49,0.42,0.91),vec3(0.5,0.93,0.96),step(0.5,fract(line*0.39)));
+   if(abs(uv.y-0.095)<0.018 && uv.x<0.25+0.65*fract(0.09*uT+vM.z)) screen=vec3(0.5,0.94,1.);
+   o=vec4(screen,1.); return;
+ }
+ if(glass>1.5){
+   vec2 edge=max(abs(vW.xz-vec2(0.,1.6))-vec2(11.4,7.6),vec2(0.));
+   float a=0.42*exp(-length(edge)*0.73);
+   o=vec4(0.07,0.045,0.16,a); return;
+ }
+ if(glass>0.5){ float fr=pow(1.-abs(dot(N,V)),3.); float streak=pow(max(0.,sin(vW.x*1.1-vW.y*0.52)),14.)*0.09; vec3 col=mix(uSky,vec3(0.82,0.91,1.),fr*0.55+streak); float bands=pow(max(0.,cos(vW.x*0.83-vW.y*0.39+V.x*3.)),24.);
+ float farPane=smoothstep(5.,20.,length(uCam-vW));
+ float al=0.022+0.26*fr+streak*0.42+bands*0.125*farPane; o=vec4(pow(col,vec3(1./2.2)),al); return; }
+ float ndl=max(dot(N,uSun),0.); float sh=min(shadow(),shadow2());
+ vec3 amb=mix(uGrd,uSky,N.y*0.5+0.5);
+ vec3 pl=vec3(0.); for(int i=0;i<16;i++){ if(i>=uNL) break; vec3 d=uLP[i]-vW; float dd=dot(d,d); float att=1./(1.+dd*0.079); att*=1.-smoothstep(14.,53.,dd); float df=max(dot(N,normalize(d)),0.)*0.75+0.25; pl+=uLC[i]*df*att; }
+ float ao=0.82+0.18*smoothstep(0.,1.2,mod(vW.y+0.3,3.7));
+ float local=1.-smoothstep(4.,12.,length(uCam-vW));
+ vec3 pigment=vC;
+ if(vM.w==12.){
+   vec4 texel=texture(portrait,vLocal.xy);
+   if(texel.a<0.46) discard;
+   // The lower-left atlas tile contains tailoring. Preserve skin, shoes,
+   // white shirts and ties while dyeing the dark jacket above the waist.
+   vec3 cloth=texel.rgb;
+   if(vLocal.x<0.5 && vLocal.y>0.5){
+     float value=dot(cloth,vec3(0.2126,0.7152,0.0722));
+     float chroma=max(max(cloth.r,cloth.g),cloth.b)-min(min(cloth.r,cloth.g),cloth.b);
+     float jacket=smoothstep(0.78,0.91,vLocal.z)*(1.-smoothstep(0.33,0.57,value))*(1.-smoothstep(0.07,0.17,chroma));
+     cloth=mix(cloth,vC*(0.38+value*2.75),jacket);
+   }
+   if(vLocal.x<0.5){
+     // Fill the open blazer with an opaque, high-neck ivory knit. Use the
+     // bind-pose centreline so the neckline follows bends and head turns.
+     float mid=abs(vM.z);
+     float collar=1.451+0.012*smoothstep(0.,0.06,mid);
+     if(mid<0.092 && vLocal.z>1.17 && vLocal.z<collar &&
+        texel.r>texel.g*1.08 && texel.g>texel.b && texel.r>0.32){
+       float weave=0.96+0.022*cos(vLocal.z*410.);
+       cloth=vec3(0.96,0.94,0.99)*weave*(0.63+0.35*texel.g);
+     }
+   }
+   pigment=pow(cloth,vec3(2.2));
+ }
+ vec3 lit=pigment*(amb*uAmbG*ao+uSunC*ndl*sh+pl*uPlG*(0.84+0.27*local));
+ if(abs(vW.x)<10. && abs(vW.z)<5.51 && vW.y<10.8){ float h=mod(vW.y,3.7); float edge=min(10.-abs(vW.x),5.51-abs(vW.z)); lit*=0.68+0.32*smoothstep(0.,0.64,edge+h); lit+=pigment*vec3(1.,0.57,0.24)*exp(-2.2*abs(h-3.22))*uPlG*0.68; } if(N.y>0.99 && abs(vW.y)<0.005){vec2 uv=vW.xz*0.72; vec2 grid=abs(fract(uv+0.5)-0.5)/max(fwidth(uv),vec2(0.001)); lit*=0.87+0.13*smoothstep(0.,0.85,min(grid.x,grid.y));}
+ // Pools of warm recessed light, balanced against the skylight on the glazing.
+ if (abs(vW.x)<10. && abs(vW.z)<5.51 && vW.y>=0. && vW.y<10.8) {
+   float h=mod(vW.y,3.7);
+   float lampX=abs(vW.x-4.5*round(vW.x/4.5));
+   float down=exp(-0.52*lampX*lampX-0.54*(vW.z-4.65)*(vW.z-4.65));
+   lit+=pigment*vec3(1.,0.57,0.25)*uPlG*(0.14+down*(0.7+0.65*smoothstep(2.,3.4,h)));
+   float wall=min(10.-abs(vW.x),5.5+vW.z);
+   lit*=0.6+0.4*smoothstep(0.,0.7,wall+h*0.65);
+ }
+ if(vM.w==8.){
+   float t=abs(N.y)>0.6?vW.z:vW.x;
+   float along=abs(N.y)>0.6?vW.x:vW.y;
+   float grain=t*64.+1.6*sin(along*2.3+sin(t*10.))+0.55*sin(t*27.+along);
+   lit*=1.+(0.048*sin(grain)+0.029*sin(grain*2.4)+0.036*sin(t*8.1+0.64*sin(along*1.7)))*(1.-smoothstep(8.,23.,length(uCam-vW)));
+ }
+ if(vM.w>1.5 && vM.w<2.5) {
+   float dapple=sin(37.*vW.x+vW.z*27.)*cos(51.*vW.y+16.*vW.x);
+   lit*=1.24+0.17*dapple+0.19*N.y;
+ }
+ if (vM.w==12.) {
+   // A soft window fill preserves detail in faces and dark jackets.
+   float key=max(0.,dot(N,normalize(vec3(-0.5,0.65,0.65))));
+   lit=mix(lit,pigment*(0.63+0.64*key),0.52);
+ }
+ vec3 em=vC*vM.x*uGlow; vec3 col=lit+em;
+ float hi=0.; if(uHiB.w>0.){ vec3 q=abs(vW-uHi); hi=step(q.x,uHiB.x)*step(q.y,uHiB.y)*step(q.z,uHiB.z)*uHiB.w; col+=vec3(0.05,0.03,0.12)*hi; }
+ float dist=length(uCam-vW); float f=1.-exp(-pow(max(dist-40.,0.)*0.012,2.)); col=mix(col,uFog,clamp(f,0.,1.)*0.7);
+ col=col/(1.+col*0.35); o=vec4(pow(col,vec3(1./2.2)),1.); }`;
 
   function mount(root) {
     var cv = root.querySelector("canvas");
@@ -748,7 +1188,7 @@
     function prog(v, f) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
     var P, PS;
     try { P = prog(VS, FS); PS = prog(VSS, FSS); } catch (e) { root.classList.add("no-gl"); if (window.console) console.warn("hero-3d:", e.message); return null; }
-    var world = build(), meshes = { cube: cubeMesh(), cyl: cylMesh(14), sph: sphMesh(12, 8) }, G = {};
+    var world = build(), meshes = { cushion: cushionMesh(), cube: cubeMesh(), cyl: cylMesh(14), sph: sphMesh(12, 8) }, G = {};
     Object.keys(meshes).forEach(function (k) {
       var m = meshes[k], vao = gl.createVertexArray(); gl.bindVertexArray(vao);
       var pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.p), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
@@ -791,12 +1231,84 @@
     gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 36, 24);
     var skIb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, skIb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, SKIN.I, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    function updatePeople(t) {
+    // Each file holds two counts, 14 bind pivots, interleaved vertices,
+    // triangle indices and a WebP atlas. See assets/tour-people/LICENSE.txt.
+    async function loadActor(name) {
+      var response = await fetch("/assets/tour-people/" + name + ".bin");
+      if (!response.ok) throw Error(name);
+      var data = await response.arrayBuffer(), counts = new Uint32Array(data,0,2);
+      var start = 8 + 14*12, index = start + counts[0]*4;
+      var bitmap = await createImageBitmap(new Blob([data.slice(index+counts[1]*2)], { type:"image/webp" }));
+      var model = { pivots:[], vao:gl.createVertexArray(), texture:gl.createTexture(), count:counts[1] };
+      for (var i=0;i<14;i++) model.pivots.push(new Float32Array(data,8+i*12,3).slice());
+      gl.bindVertexArray(model.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data,start,counts[0]),gl.STATIC_DRAW);
+      [[0,3,0],[1,3,12],[7,2,24],[8,4,32]].forEach(function (a) {
+        gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0],a[1],gl.FLOAT,false,48,a[2]);
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(data,index,counts[1]),gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D,model.texture);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.activeTexture(gl.TEXTURE0);
+      bitmap.close();
+      return model;
+    }
+    var castReady = false;
+    function skinLocations(program) {
+      return { actor: U(program,"actor"), bones: U(program,"bones[0]") };
+    }
+    var mainSkin = skinLocations(P), shadowSkin = skinLocations(PS);
+    var portrait = U(P,"portrait");
+    Promise.all(["daniel","james_formal","aisha_formal","sophia_formal"].map(loadActor)).then(function(models){
+      // Full-length suits and long sleeves for all roles, including seated people.
+      var fabrics = [
+        [0.19,0.26,0.43], [0.22,0.40,0.40], [0.41,0.30,0.49],
+        [0.28,0.31,0.36], [0.45,0.29,0.31], [0.32,0.35,0.54]
+      ];
+      var men=0, women=0;
+      PEOPLE.forEach(function(p){
+        p.actor=models[p.fem ? 2 + women++%2 : men++%2];
+        p.fabric=fabrics[p.ph % fabrics.length];
+        p.palette=new Float32Array(14*16);
+      });
+      castReady=true;
+      if (reduced) frame(performance.now());
+    }).catch(function(error){ console.warn("Tour using procedural characters",error); });
+    function updatePeople(t, greeting, eye) {
+      // Floor slabs occlude other levels on interior shots.
+      var indoors = castReady && Math.abs(eye[0]) < 9.8 && Math.abs(eye[2]) < 5.4 && eye[1] < 10.9;
       DYN.hs.buf.n = 0; DYN.ss.buf.n = 0;
-      PEOPLE.forEach(function (p) { Rig.pose(p, t, DYN.hs.buf, DYN.ss.buf); });
+      PEOPLE.forEach(function (p) {
+        p.occluded = indoors && Math.floor(eye[1]/3.7) !== Math.floor((p.y+0.3)/3.7);
+        if (!p.occluded) Rig.pose(p, t, DYN.hs.buf, DYN.ss.buf, greeting);
+      });
+      if (castReady) return;
       ["hs", "ss"].forEach(function (k) { var d = DYN[k]; gl.bindBuffer(gl.ARRAY_BUFFER, d.gb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d.buf.a, 0, d.buf.n * 16); });      gl.bindBuffer(gl.ARRAY_BUFFER, skVb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, SKIN.V);
     }
-    function drawPeople() {
+    function drawPeople(shadow) {
+      if (castReady) {
+        var locations = shadow ? shadowSkin : mainSkin;
+        gl.uniform1i(locations.actor,1);
+        gl.activeTexture(gl.TEXTURE2);
+        PEOPLE.forEach(function(p) {
+          if (p.occluded) return;
+          gl.bindVertexArray(p.actor.vao);
+          if (!shadow) {
+            gl.vertexAttrib3fv(5,p.fabric);
+            gl.bindTexture(gl.TEXTURE_2D,p.actor.texture);
+          }
+          gl.uniformMatrix4fv(locations.bones,false,p.palette);
+          gl.drawElements(gl.TRIANGLES,p.actor.count,gl.UNSIGNED_SHORT,0);
+        });
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(locations.actor,0);
+        return;
+      }
       gl.bindVertexArray(skVao); gl.vertexAttrib3f(2, 0, 0, 0); gl.vertexAttrib3f(3, 1, 1, 1); gl.vertexAttrib3f(4, 0, 0, 0); gl.vertexAttrib4f(6, 0, 0, 0, 0);
       gl.drawElements(gl.TRIANGLES, SKIN.I.length, gl.UNSIGNED_INT, 0);
       ["hs", "ss"].forEach(function (k) { var d = DYN[k]; if (!d.buf.n) return; gl.bindVertexArray(d.vao); gl.drawElementsInstanced(gl.TRIANGLES, d.idx, gl.UNSIGNED_SHORT, 0, d.buf.n); });
@@ -821,13 +1333,13 @@
     var LVP = mul(ortho(-17, 17, -17, 17, 1, 90), look([SC[0] + sunDir[0] * 40, SC[1] + sunDir[1] * 40, SC[2] + sunDir[2] * 40], SC, [0, 1, 0]));
 
     var reduced = !!(NXr.reduced);
-    var cam = { yaw: 0.42, pitch: 0.3, dist: 1, tx: 0, ty: 6.3, tz: 0, zoom: 1 }, tgt = { yaw: 0.42, pitch: 0.3, tx: 0, ty: 6.3, tz: 0, zoom: 1 };
+    var cam = { yaw: 0.085, pitch: 0.125, dist: 1, tx: 0, ty: 6.3, tz: 0, zoom: 1 }, tgt = { yaw: 0.085, pitch: 0.125, tx: 0, ty: 6.3, tz: 0, zoom: 1 };
     var drag = false, lx = 0, ly = 0, moved = 0, px = 0, py = 0, W = 1, Hh = 1, running = true, vis = true, t0 = performance.now(), raf = 0, last = t0, clock = 0, glow = 0;
-    var base = { yaw: 0.42, pitch: 0.3 };
+    var base = { yaw: 0.085, pitch: 0.125 };
     /* Journey mode (js/journey.js): the page scroll drives the camera. The hook runs inside this same render loop and
        returns a pose { eye, at, fov, sx, sy, amb, pl } so there is only one animation loop and one source of truth. */
     var J = { on: false, hook: null, chips: null, anchors: "out", canDrag: function () { return true; } };
-    var ZI = { lobby: [-6.5, 3.15, -1], services: [0, 3.15, -1], offices: [-5.5, 6.7, -1], team: [3.4, 6.7, 0.4], experts: [8.4, 6.7, -3.5], hot: [-6, 9.4, -3.5], lounge: [7, 9.0, 0.8], roof: [0, 13.2, -3.6] };
+    var ZI = { lobby: [-6.5, 3.15, -1], services: [0, 3.15, -1], offices: [-5.5, 6.7, -1], team: [3.4, 6.7, 0.4], experts: [8.4, 6.7, -3.5], hot: [-6, 9.4, -3.5], lounge: [7, 9.0, 0.8], roof: [0.5, 11.65, 1.5] };
 
     function resize() {
       var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, J.on ? (r.width < 700 ? 1.25 : 1.5) : 1.75);
@@ -846,8 +1358,10 @@
       return { eye: e, at: [cam.tx, cam.ty, cam.tz], fov: 0.52 };
     }
     var lbls = [].slice.call(root.querySelectorAll("button[data-zone]")), zoneBy = {};
+    // Projected screen coordinates are physical pixels, including in RTL layouts.
+    lbls.forEach(function (b) { b.style.left = "0"; b.style.right = "auto"; });
     world.zones.forEach(function (z) { zoneBy[z.id] = z; });
-    var ZP = { lobby: [-6.5, 0.9, 5.4], services: [0, 0.9, 5.4], offices: [-7.7, 4.6, 5.4], team: [4.4, 4.6, 5.4], experts: [8.4, 4.6, 5.4], hot: [-6, 8.3, 5.4], lounge: [7.2, 8.3, 5.4], roof: [-4, 12.6, 4.4] };
+    var ZP = { lobby: [-6.5, 0.9, 5.4], services: [0, 0.9, 5.4], offices: [-7.7, 4.6, 5.4], team: [4.4, 4.6, 5.4], experts: [8.4, 4.6, 5.4], hot: [-6, 8.3, 5.4], lounge: [7.2, 8.3, 5.4], roof: [-7.15, 12.6, 4.4] };
     var FOCUS = { lobby: [-3.5, 1.8, 0, 0.55], offices: [-5.5, 5.5, 0, 0.5], team: [4.5, 5.5, 0, 0.5], hot: [-6, 9.2, 0, 0.5], lounge: [6.5, 9.2, 0, 0.5], roof: [0, 12, -1, 0.55], experts: [8.4, 5.5, -3, 0.42], services: [-0.2, 1.8, 0, 0.55] };
     var active = null, flyK = 0;
     function focus(id, force) {
@@ -863,15 +1377,16 @@
     lbls.forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); if (J.on && J.onChip) { J.onChip(b.dataset.zone); return; } focus(b.dataset.zone); }); });
     var u = {};
     function U(p, n) { return gl.getUniformLocation(p, n); }
-    ["uVP", "uLVP", "uT", "uSh", "uSh2", "uSun", "uSunC", "uCam", "uSky", "uGrd", "uFog", "uGlow", "uLP", "uLC", "uNL", "uHi", "uHiB", "uAmbG", "uPlG"].forEach(function (n) { u[n] = U(P, n); });
+    ["uVP", "uLVP", "uDoor", "uT", "uSh", "uSh2", "uSun", "uSunC", "uCam", "uSky", "uGrd", "uFog", "uGlow", "uLP", "uLC", "uNL", "uHi", "uHiB", "uAmbG", "uPlG"].forEach(function (n) { u[n] = U(P, n); });
     var uLVPs = U(PS, "uLVP");
     var LP = new Float32Array(48), LCc = new Float32Array(48);
     function lights(t) { world.lights.forEach(function (l, i) { var fl = 1; LP[i * 3] = l[0]; LP[i * 3 + 1] = l[1]; LP[i * 3 + 2] = l[2]; LCc[i * 3] = l[3] * fl; LCc[i * 3 + 1] = l[4] * fl; LCc[i * 3 + 2] = l[5] * fl; }); }
 
+    var meshKeys = Object.keys(meshes);
     function drawAll(shadowPass) {
-      ["cube", "cyl", "sph"].forEach(function (k) { var p = G[k].passes.o; if (p) { gl.bindVertexArray(p.vao); gl.drawElementsInstanced(gl.TRIANGLES, G[k].idx, gl.UNSIGNED_SHORT, 0, p.n); } });
+      meshKeys.forEach(function (k) { var p = G[k].passes.o; if (p) { gl.bindVertexArray(p.vao); gl.drawElementsInstanced(gl.TRIANGLES, G[k].idx, gl.UNSIGNED_SHORT, 0, p.n); } });
       if (!shadowPass) { drawPeople(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-        ["cube", "cyl", "sph"].forEach(function (k) { var p = G[k].passes.g; if (p) { gl.bindVertexArray(p.vao); gl.drawElementsInstanced(gl.TRIANGLES, G[k].idx, gl.UNSIGNED_SHORT, 0, p.n); } });
+        meshKeys.forEach(function (k) { var p = G[k].passes.g; if (p) { gl.bindVertexArray(p.vao); gl.drawElementsInstanced(gl.TRIANGLES, G[k].idx, gl.UNSIGNED_SHORT, 0, p.n); } });
         gl.depthMask(true); gl.disable(gl.BLEND); }
     }
     var shadowDone = false;
@@ -887,7 +1402,7 @@
       if (J.on && J.hook) pose = J.hook(dt, clock);
       if (pose) {
         e = pose.eye; at = pose.at; fov = pose.fov || 0.52; sx = pose.sx || 0; sy = pose.sy || 0; ambG = pose.amb || 1; plG = pose.pl || 1;
-        var dx = e[0], dy = e[1] - 5, dz = e[2]; near = Math.min(3.5, Math.max(0.2, Math.sqrt(dx * dx + dy * dy + dz * dz) * 0.04));
+        near = Math.min(3.5, Math.max(0.09, (Math.abs(e[2]) - 6) * 0.055));
       } else e = eye();
       var V = look(e, at, [0, 1, 0]), VP = mul(perspS(fov, asp, near, 220, sx, sy), V);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -895,15 +1410,31 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, sfb); gl.viewport(0, 0, SM, SM); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
         gl.useProgram(PS); gl.uniformMatrix4fv(uLVPs, false, LVP); drawAll(true); gl.cullFace(gl.BACK); gl.bindFramebuffer(gl.FRAMEBUFFER, null); shadowDone = true;
       }
-      updatePeople(clock);                                   /* people move: pose them, then redraw their (small) shadow map */
+      var proximity = Math.hypot(e[0], e[1] - 1.75, e[2] - 5.66);
+      var doorOpen = reduced ? 0 : Math.max(0, Math.min(1, (7.5 - proximity) / 5));
+      doorOpen = doorOpen * doorOpen * (3 - 2 * doorOpen);
+      updatePeople(clock, reduced ? 0 : Math.max(0, 1 - Math.hypot(e[0] + 4.4, e[2] - 5, e[1] - 2.4) / 4), e);                                   /* people move: pose them, then redraw their (small) shadow map */
       gl.bindFramebuffer(gl.FRAMEBUFFER, sfb2); gl.viewport(0, 0, SM2, SM2); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
-      gl.useProgram(PS); gl.uniformMatrix4fv(uLVPs, false, LVP); drawPeople(); gl.cullFace(gl.BACK); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(PS); gl.uniformMatrix4fv(uLVPs, false, LVP); drawPeople(true); gl.cullFace(gl.BACK); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
-      gl.useProgram(P); lights(clock);
-      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uLVP, false, LVP); gl.uniform1f(u.uT, clock); gl.uniform3fv(u.uSun, sunDir); gl.uniform3f(u.uSunC, 0.62, 0.58, 0.92); gl.uniform3fv(u.uCam, e);
-      gl.uniform3f(u.uSky, 0.36, 0.38, 0.66); gl.uniform3f(u.uGrd, 0.24, 0.2, 0.38); gl.uniform3f(u.uFog, 0.03, 0.04, 0.11); gl.uniform1f(u.uGlow, glow);
-      gl.uniform1f(u.uAmbG, ambG); gl.uniform1f(u.uPlG, plG); gl.uniform3fv(u.uLP, LP); gl.uniform3fv(u.uLC, LCc); gl.uniform1i(u.uNL, world.lights.length); gl.uniform3f(u.uHi, 0, 0, 0); gl.uniform4f(u.uHiB, 0, 0, 0, 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, stex); gl.uniform1i(u.uSh, 0);
+      gl.useProgram(P); gl.uniform1f(u.uDoor, doorOpen); lights(clock);
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uLVP, false, LVP); gl.uniform1f(u.uT, clock); gl.uniform3fv(u.uSun, sunDir); gl.uniform3fv(u.uCam, e);
+      var day = document.documentElement.dataset.theme === "light";
+      if (day) {
+        gl.uniform3f(u.uSunC, 1.08, 0.94, 0.82);
+        gl.uniform3f(u.uSky, 0.64, 0.72, 0.94);
+        gl.uniform3f(u.uGrd, 0.34, 0.31, 0.4);
+        gl.uniform3f(u.uFog, 0.78, 0.82, 0.97);
+      } else {
+        gl.uniform3f(u.uSunC, 0.58, 0.5, 0.64);
+        gl.uniform3f(u.uSky, 0.32, 0.32, 0.46);
+        gl.uniform3f(u.uGrd, 0.18, 0.14, 0.19);
+        gl.uniform3f(u.uFog, 0.03, 0.04, 0.11);
+      }
+      gl.uniform1f(u.uGlow, glow * (day ? 0.28 : 1.15));
+      gl.uniform1f(u.uAmbG, ambG); gl.uniform1f(u.uPlG, plG * (day ? 0.75 : 1.2));
+      gl.uniform3fv(u.uLP, LP); gl.uniform3fv(u.uLC, LCc); gl.uniform1i(u.uNL, world.lights.length); gl.uniform3f(u.uHi, 0, 0, 0); gl.uniform4f(u.uHiB, 0, 0, 0, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, stex); gl.uniform1i(u.uSh, 0); gl.uniform1i(portrait,2);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, stex2); gl.uniform1i(u.uSh2, 1); gl.activeTexture(gl.TEXTURE0);
       drawAll(false);
       /* chips follow their room */

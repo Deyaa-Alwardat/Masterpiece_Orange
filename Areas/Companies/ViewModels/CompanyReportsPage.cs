@@ -11,7 +11,7 @@ public sealed class CompanyReportsQuery
 
     public void Normalize()
     {
-        Days = Days is 30 or 365 ? Days : 90;
+        Days = Days is 7 or 30 or 365 ? Days : 90;
         Kind = Kind is "spaces" or "sessions" ? Kind : "all";
         Payment = Payment is "paid" or "unpaid" ? Payment : "all";
         Page = Math.Max(1, Page);
@@ -26,6 +26,7 @@ public sealed class CompanyReportsPage
     public DateOnly To { get; set; }
     public DateTime GeneratedAt { get; set; } = BookingTime.JordanNow;
     public CompanyReportTotals Totals { get; set; } = new();
+    public IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Common.Services.BuyerReportKind> Breakdown { get; set; } = [];
     public List<CompanyReportMonth> Months { get; set; } = [];
     public List<CompanyReportGroup> Spaces { get; set; } = [];
     public List<CompanyReportGroup> People { get; set; } = [];

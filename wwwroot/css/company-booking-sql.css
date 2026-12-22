@@ -9,3 +9,12 @@
 @media(max-width:500px){.cb-panel{padding:18px}.cb-units,.cb-addons{grid-template-columns:1fr}.cb-unit-map{height:310px}.cb-unit-map .r3d-hint{display:none}.cb-selection-footer{padding:18px}.cb-dialog>header{top:-20px}.cb-dialog [data-cb-confirm]{bottom:-20px}}
 .cb-picked-units{max-height:110px;overflow:auto}@media(min-width:851px){.cb-selection-footer{max-height:calc(100dvh - 135px);overflow:auto;scrollbar-width:thin}}.cb-workspace-picker>summary:focus-visible,.cb-unit-list>summary:focus-visible,.cb-extras>summary:focus-visible{outline:2px solid var(--cyan-t);outline-offset:4px}
 .cb-dialog{position:fixed;inset:0;margin:auto;max-height:90dvh;overscroll-behavior:contain}.cb-dialog .cb-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.cb-dialog .cb-facts>div{grid-column:auto;display:grid;gap:6px;align-content:start;padding:12px 0}.cb-dialog .cb-facts dd{max-width:none;text-align:start}.cb-dialog .cb-facts dt{font-size:var(--text-sm)}@media(max-width:500px){.cb-dialog .cb-facts{grid-template-columns:1fr}}
+
+/* Company-only planning snapshot, using the review's current theme. */
+.cb-budget{margin-block:14px;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:12px}
+.cb-budget-head,.cb-budget dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cb-budget-head h4,.cb-budget dl,.cb-budget dd{margin:0}.cb-budget-head time{font-variant-numeric:tabular-nums;font-size:.82rem}
+.cb-budget dl{margin-block-start:9px;display:grid;gap:5px;font-size:.86rem}.cb-budget dl>div{flex-wrap:wrap}.cb-budget dd{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cb-budget-result{font-weight:750;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding-block-start:7px;margin-block-start:2px}
+.cb-budget-over{border-inline-start:4px solid #d99136}.cb-budget-warning{font-weight:650}.cb-budget>p{margin-block:7px 0}
+.cb-budget .cb-budget-ar{display:none}:root[lang^="ar"] .cb-budget .cb-budget-ar{display:inline}:root[lang^="ar"] .cb-budget .cb-budget-en{display:none}

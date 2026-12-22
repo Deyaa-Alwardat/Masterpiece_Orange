@@ -17,6 +17,7 @@ public sealed class DayPlanCriteria : IValidatableObject
     [RegularExpression("^(daily|hourly)$")] public string DurationType { get; set; } = "daily";
     public TimeOnly? StartTime { get; set; }
     public TimeOnly? EndTime { get; set; }
+    public bool RoomOnly { get; set; }
     public bool Adjacent { get; set; }
     public bool NeedExpert { get; set; }
     [StringLength(120)] public string? ExpertTopic { get; set; }
@@ -34,6 +35,7 @@ public sealed class DayPlanCriteria : IValidatableObject
         if (DurationType == "hourly" && new[] { StartTime, EndTime }.Any(t => t.HasValue && (t.Value.Minute % 30 != 0 || t.Value.Second != 0)))
             yield return new("Choose times in 30-minute steps.", [nameof(StartTime), nameof(EndTime)]);
     }
+    internal DayPlanCriteria Copy() => (DayPlanCriteria)MemberwiseClone();
     public WorkspaceSchedule Schedule() => new() { Date = Date, DurationType = DurationType, StartTime = StartTime, EndTime = EndTime };
 }
 

@@ -4,6 +4,9 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 
 public class RegisterViewModel
 {
+    [StringLength(64)]
+    public string? EmailVerificationTicket { get; set; }
+
     [Required, StringLength(100, MinimumLength = 2)]
     [Display(Name = "Full name")]
     public string Name { get; set; } = string.Empty;
@@ -28,6 +31,12 @@ public class RegisterViewModel
 
     [StringLength(60)]
     public string? VerificationDocumentType { get; set; }
+
+    [StringLength(270)]
+    public string? PortfolioUrl { get; set; }
+
+    [MaxLength(3)]
+    public List<string> VerificationDocumentTypes { get; set; } = [];
 
     public List<Microsoft.AspNetCore.Http.IFormFile> VerificationFiles { get; set; } = [];
 

@@ -29,6 +29,10 @@ public sealed class WorkspaceFilters
     public string Sort { get; set; } = "rating";
     public DateOnly? Date { get; set; }
     public bool AvailableOnly { get; set; }
+    public bool InstantOnly { get; set; }
+    public decimal? MaxPrice { get; set; }
+    public decimal? MinRating { get; set; }
+    public int[] ServiceIds { get; set; } = [];
     public int Page { get; set; } = 1;
     public void Normalize(int window)
     {
@@ -36,9 +40,12 @@ public sealed class WorkspaceFilters
         City = JordanGovernorates.Find(City)?.Key ?? "";
         Type = Type is "desk" or "private" or "team" ? Type : "";
         Zone = Zone is "quiet" or "social" ? Zone : "";
-        Sort = Sort is "rating" or "price" or "free" or "name" ? Sort : "rating";
+        Sort = Sort is "rating" or "price" or "price_desc" or "free" or "name" ? Sort : "rating";
         var today = DateOnly.FromDateTime(BookingTime.JordanNow);
         if (!Date.HasValue || Date < today || Date > today.AddDays(window)) Date = DefaultDate;
+        if (MaxPrice.HasValue) MaxPrice = Math.Clamp(decimal.Round(MaxPrice.Value, 2), 0, 100000);
+        if (MinRating.HasValue) MinRating = MinRating.Value > 0 ? Math.Clamp(decimal.Round(MinRating.Value, 1), 0, 5) : null;
+        ServiceIds = (ServiceIds ?? []).Where(id => id > 0).Distinct().Order().Take(20).ToArray();
         Page = Math.Max(1, Page);
     }
     public static DateOnly DefaultDate => DateOnly.FromDateTime(BookingTime.JordanNow).AddDays(BookingTime.JordanNow.TimeOfDay >= TimeSpan.FromHours(9) ? 1 : 0);
@@ -58,6 +65,7 @@ public sealed class WorkspaceCard
     public string City { get; set; } = "";
     public string? Description { get; set; }
     public bool Instant { get; set; }
+    public int? CoverImageId { get; set; }
     public decimal? Rating { get; set; }
     public decimal Price { get; set; }
     public int Units { get; set; }
@@ -69,11 +77,15 @@ public sealed class WorkspaceDirectoryPage : WorkspacePage
 {
     public WorkspaceFilters Filters { get; set; } = new();
     public IReadOnlyList<WorkspaceCard> Items { get; set; } = [];
+    public IReadOnlyList<WorkspaceCard> MapItems { get; set; } = [];
+    public IReadOnlyList<WorkspaceServiceOption> Services { get; set; } = [];
     public IReadOnlyDictionary<string,int> GovernorateCounts { get; set; } = new Dictionary<string,int>();
     public int Count { get; set; }
+    public decimal PriceCeiling { get; set; } = 100;
     public int Pages => Math.Max(1, (Count + 8) / 9);
     public int Window { get; set; } = 30;
 }
+public sealed record WorkspaceServiceOption(int Id, string Name);
 
 public sealed class WorkspaceSchedule
 {

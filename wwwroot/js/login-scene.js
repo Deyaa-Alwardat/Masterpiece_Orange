@@ -13,10 +13,12 @@
   function create(root, options) {
     const canvas = root.querySelector("canvas");
     const ctx = canvas.getContext("2d");
-    const nav = root.querySelector(".portals");
+    const nav = root.querySelector(".portals") || document.getElementById("orbitNav");
     const reduced = !!(window.NX && NX.reduced);
     const loginMode = document.body.dataset.authPage === "login";
     const roles = options.roles;
+    const network = window.NX.LoginNetwork?.create(root, { reduced });
+    const registration = window.NX.RegisterScene?.create(root, { reduced });
     let width = 1, height = 1, pixelRatio = 1, role = roles[0], visible = true, frameId = 0, lastDraw = 0, surgeAt = -1;
 
     function rgba(value, alpha) {
@@ -38,11 +40,14 @@
     function draw(now) {
       const t = reduced ? 0 : now / 1000;
       const center = focalPoint();
-      const accent = COLORS[role] || COLORS.user;
       const lightTheme = document.documentElement.dataset.theme === "light";
+      const lightColors = { user:[8,123,151], expert:[105,64,197], owner:[9,134,102], company:[36,96,187], admin:[157,105,14] };
+      const accent = lightTheme && (loginMode || document.body.classList.contains("register-arranged")) ? lightColors[role] || lightColors.user : COLORS[role] || COLORS.user;
       const sceneHeight = Math.max(1, height - 72);
       const baseRadius = Math.min(width * 0.38, sceneHeight * 0.42, 240);
       ctx.clearRect(0, 0, width, height);
+      if (network) { network.draw(ctx, width, height, now, role, lightTheme, accent);return; }
+      if (registration) return;
 
       // A soft spotlight gives the glass portal depth without a busy grid.
       const glow = ctx.createRadialGradient(center.x, center.y, 4, center.x, center.y, baseRadius * 1.65);
@@ -76,8 +81,8 @@
           ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y);
           ctx.setLineDash([3, 8]);
           ctx.lineDashOffset = reduced ? 0 : -t * 5;
-          ctx.strokeStyle = rgba(accent, (lightTheme ? 0.34 : 0.2) + surgeProgress * 0.22);
-          ctx.lineWidth = lightTheme ? 1.45 : 1.25;
+          ctx.strokeStyle = rgba(accent, (lightTheme ? 0.58 : 0.2) + surgeProgress * 0.22);
+          ctx.lineWidth = lightTheme ? 1.6 : 1.25;
           ctx.stroke();
           ctx.setLineDash([]);
 
@@ -89,7 +94,7 @@
           };
           ctx.beginPath();
           ctx.arc(point.x, point.y, 2.1 + surgeProgress * 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = rgba(accent, lightTheme ? 0.65 : 0.82);
+          ctx.fillStyle = rgba(accent, lightTheme ? 0.92 : 0.82);
           ctx.shadowColor = rgba(accent, 0.5);
           ctx.shadowBlur = 10;
           ctx.fill();
@@ -106,7 +111,7 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, baseRadius * ratio, baseRadius * ratio * 0.43, 0, 0, Math.PI * 2);
         ctx.strokeStyle = lightTheme
-          ? (index === 0 ? "rgba(35,51,93,.13)" : rgba(accent, index === 1 ? 0.1 : 0.075))
+          ? (index === 0 ? "rgba(73,73,145,.25)" : rgba(accent, index === 1 ? 0.24 : 0.17))
           : (index === 0 ? "rgba(190,205,255,.11)" : rgba(accent, index === 1 ? 0.12 : 0.09));
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -114,7 +119,7 @@
         // A short highlight travels around each orbit like a quiet signal.
         ctx.beginPath();
         ctx.ellipse(0, 0, baseRadius * ratio, baseRadius * ratio * 0.43, 0, t * (index % 2 ? -0.16 : 0.16), t * (index % 2 ? -0.16 : 0.16) + 0.55);
-        ctx.strokeStyle = rgba(accent, lightTheme ? (index === 0 ? 0.48 : 0.3) : (index === 0 ? 0.72 : 0.46));
+        ctx.strokeStyle = rgba(accent, lightTheme ? (index === 0 ? 0.8 : 0.62) : (index === 0 ? 0.72 : 0.46));
         ctx.lineWidth = index === 0 ? 2 : 1.4;
         ctx.lineCap = "round";
         ctx.shadowColor = rgba(accent, 0.5);
@@ -133,7 +138,7 @@
         const size = index % 6 === 0 ? 2 : 1.25;
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
-        ctx.fillStyle = rgba(index % 3 === 0 ? accent : [96, 220, 235], lightTheme ? (index % 6 === 0 ? 0.54 : 0.25) : (index % 6 === 0 ? 0.8 : 0.48));
+        ctx.fillStyle = rgba(index % 3 === 0 ? accent : lightTheme ? [8, 139, 166] : [96, 220, 235], lightTheme ? (index % 6 === 0 ? 0.78 : 0.5) : (index % 6 === 0 ? 0.8 : 0.48));
         ctx.shadowColor = rgba(accent, 0.5);
         ctx.shadowBlur = index % 6 === 0 ? 10 : 5;
         ctx.fill();
@@ -162,6 +167,7 @@
       if (!reduced) frameId = requestAnimationFrame(animate);
     }
     function requestFrame() {
+      if (registration) return;
       if (reduced) draw(performance.now());
       else if (visible && !document.hidden && !frameId) frameId = requestAnimationFrame(animate);
     }
@@ -188,7 +194,7 @@
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H4"/><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M18 8v6m-3-3h6"/></svg>';
       button.setAttribute("aria-label", action + " " + options.labels[name]);
-      button.title = action + " " + options.labels[name];
+      if (!document.body.matches(".login-arranged,.register-arranged")) button.title = action + " " + options.labels[name];
       button.innerHTML = '<span class="pt-dot">' + options.icons[name] + '</span><span class="pt-lbl">' + options.labels[name] + '</span><span class="pt-action ' + (isSignInAction ? 'pt-action-signin' : 'pt-action-register') + '" aria-hidden="true">' + actionIcon + '</span>';
       button.addEventListener("click", function () { options.onPick(name); });
       nav.appendChild(button);
@@ -206,6 +212,8 @@
     function setRole(nextRole) {
       if (!roles.includes(nextRole)) return;
       role = nextRole;
+      network?.setRole(role);
+      registration?.setRole(role);
       root.style.setProperty("--role-color", rgba(COLORS[role], 1));
       root.style.setProperty("--role-rgb", COLORS[role].join(","));
       nav.querySelectorAll(".pt").forEach(function (button) {
@@ -225,11 +233,13 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[0].isIntersecting;
+        if (registration) root.dataset.sceneVisible = String(visible);
         if (visible) requestFrame();
         else if (frameId) { cancelAnimationFrame(frameId); frameId = 0; }
       }).observe(root);
     }
     document.addEventListener("visibilitychange", requestFrame);
+    new MutationObserver(requestFrame).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
     resize();
     setRole(role);
     root.classList.add("ready");

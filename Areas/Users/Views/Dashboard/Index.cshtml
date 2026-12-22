@@ -15,13 +15,14 @@ else{
  @foreach(var item in Model.Next){<article class="md-reservation"><span class="md-res-icon"><svg class="i" aria-hidden="true"><use href="@(item.Kind=="spaces"?"#i-building":"#i-briefcase")" /></svg></span><div><h3 data-no-i18n>@item.Name</h3><p><span>@(item.Kind=="spaces"?"Workspace":"Expert session")</span> · <span data-no-i18n>@item.Reference</span></p><time class="md-time" datetime="@item.StartsAt.ToString("yyyy-MM-ddTHH:mm:ss")Z">@item.Date.ToString("yyyy-MM-dd")</time></div><span class="mb-badge @item.Tone">@item.StatusLabel</span><a class="btn btn-ghost" href="/Users/Bookings/Details?id=@item.Id&kind=@item.Kind">View details</a></article>}
  </section><section class="md-panel"><header><div><span class="mb-eyebrow">YOUR ACCOUNT</span><h2>Quick access</h2></div><a href="/Users/Hub">All pages</a></header>
  <nav class="md-shortcuts" aria-label="Account shortcuts">
+ <a href="/Users/Reports"><svg class="i" aria-hidden="true"><use href="#i-chart" /></svg><span>My reports</span><span aria-hidden="true">↗</span></a>
  <a href="/Users/Matching"><svg class="i"><use href="#i-spark" /></svg><span>Expert matching</span><span aria-hidden="true">→</span></a>
  <a href="/Users/Pass"><svg class="i"><use href="#i-star" /></svg><span>NEXUS Pass</span><span aria-hidden="true">→</span></a>
  <a href="/Users/Saved"><svg class="i"><use href="#i-heart" /></svg><span>Saved spaces &amp; experts</span><b data-no-i18n>@Model.Saved</b></a>
  <a href="/Users/Reviews"><svg class="i"><use href="#i-star" /></svg><span>My reviews</span><b data-no-i18n>@Model.Reviews</b></a>
  <a href="/Users/Profile"><svg class="i"><use href="#i-user" /></svg><span>My profile</span><span aria-hidden="true">→</span></a>
  <a href="/Users/Settings"><svg class="i"><use href="#i-settings" /></svg><span>Settings</span><span aria-hidden="true">→</span></a>
- </nav><a class="md-support" href="/Users/Settings#contact-support"><svg class="i"><use href="#i-help" /></svg><span>Need help? Contact support</span></a>
+ </nav><a class="md-support" href="/Users/Settings?section=support"><svg class="i"><use href="#i-help" /></svg><span>Need help? Contact support</span></a>
  </section></div>
  <section class="md-panel md-activity"><header><div><span class="mb-eyebrow">RECENT ACTIVITY</span><h2>Wallet activity</h2></div><a href="/Users/Wallet">View wallet</a></header>
  @if(Model.Activity.Count==0){<p class="md-muted">Your wallet transactions will appear here. No activity yet.</p>}

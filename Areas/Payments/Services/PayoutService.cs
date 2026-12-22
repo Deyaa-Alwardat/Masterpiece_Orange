@@ -136,15 +136,21 @@ public class PayoutService(NexusDbContext db)
         return true;
     }
 
-    private async Task<List<EarningsItemResponse>> GetEarningsItemsAsync(int userId, string role, CancellationToken ct)
+    internal Task<List<EarningsItemResponse>> ReadOwnerReportEarningsAsync(int ownerId, int[] bookingIds, DateTime utcNow, CancellationToken ct) =>
+        GetEarningsItemsAsync(ownerId, "owner", ct, utcNow, bookingIds);
+
+    internal Task<List<EarningsItemResponse>> ReadExpertReportEarningsAsync(int expertId, int[] sessionIds, DateTime utcNow, CancellationToken ct) =>
+        GetEarningsItemsAsync(expertId, "expert", ct, utcNow, sessionIds);
+
+    private async Task<List<EarningsItemResponse>> GetEarningsItemsAsync(int userId, string role, CancellationToken ct, DateTime? utcNow = null, int[]? reportIds = null)
     {
-        var jordanNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+        var jordanNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow ?? DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
         var today = DateOnly.FromDateTime(jordanNow);
         if (role == "owner")
         {
             var rows = await (from booking in db.Bookings.AsNoTracking()
                               join space in db.Spaces.AsNoTracking() on booking.SpaceId equals space.Id
-                              where space.OwnerId == userId && booking.PaymentStatus == "paid" &&
+                              where space.OwnerId == userId && booking.PaymentStatus == "paid" && (reportIds == null || reportIds.Contains(booking.Id)) &&
                                     (booking.Status == "confirmed" || booking.Status == "completed" || booking.Status == "cancelled" && booking.CancelPenalty > 0)
                               orderby booking.BookingDate descending
                               select new { Booking = booking, SpaceName = space.Name }).ToListAsync(ct);
@@ -181,7 +187,7 @@ public class PayoutService(NexusDbContext db)
         {
             var rows = await (from consultation in db.Consultations.AsNoTracking()
                               join expert in db.Experts.AsNoTracking() on consultation.ExpertId equals expert.Id
-                              where expert.UserId == userId && consultation.PaymentStatus == "paid" &&
+                              where expert.UserId == userId && consultation.PaymentStatus == "paid" && (reportIds == null || reportIds.Contains(consultation.Id)) &&
                                     (consultation.Status == "confirmed" || consultation.Status == "completed" || consultation.Status == "cancelled" && consultation.CancelPenalty > 0)
                               orderby consultation.SessionDate descending
                               select consultation).ToListAsync(ct);

@@ -67,8 +67,17 @@ public sealed class ExpertCalendarService(NexusDbContext db, IUserProfileService
         var selected = form.Periods.Where(p => p.Enabled).ToList();
         var locationIds = selected.Where(p => p.SpaceId != null).Select(p => p.SpaceId!.Value).Distinct().ToList();
         var availableLocations = await (from s in db.Spaces join u in db.Users on s.OwnerId equals u.Id
-            where locationIds.Contains(s.Id) && s.Status == "active" && u.Status == "active" select s.Id).CountAsync(ct);
-        if (availableLocations != locationIds.Count) throw new ValidationException("One of the selected workspaces is unavailable.");
+            where locationIds.Contains(s.Id) && s.Status == "active" && u.Status == "active"
+            select new { s.Id, s.Name, s.OpeningHours }).ToDictionaryAsync(s => s.Id, ct);
+        if (availableLocations.Count != locationIds.Count) throw new ValidationException("One of the selected workspaces is unavailable.");
+        foreach (var period in selected.Where(p => p.Mode == "space" && p.SpaceId.HasValue))
+        {
+            var location = availableLocations[period.SpaceId!.Value];
+            if (!WorkspaceHours.TryRead(location.OpeningHours, out var hours))
+                throw new ValidationException($"{location.Name} has no valid published opening hours. Choose another workspace or an online period.");
+            if (!hours.Contains(period.StartTime, period.EndTime))
+                throw new ValidationException($"{ExpertCalendarPage.Days[period.Weekday]}: {location.Name} is open {hours.Canonical} (Amman time). Keep the entire in-person period within those hours.");
+        }
         db.ExpertAvailability.RemoveRange(existing);
         // Delete first so replacing an identical weekly period respects unique database indexes.
         await db.SaveChangesAsync(ct);

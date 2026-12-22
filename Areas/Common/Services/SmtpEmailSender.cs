@@ -12,9 +12,11 @@ public sealed class SmtpEmailSender(IConfiguration configuration, IHostEnvironme
     private static bool IsLoopback(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || host is "127.0.0.1" or "::1";
 
-    public static bool IsConfigured(IConfiguration configuration)
+    public static bool IsConfigured(IConfiguration configuration) =>
+        IsConfigured(configuration.GetSection("Smtp"), IsLocalInbox(configuration));
+
+    private static bool IsConfigured(IConfigurationSection section, bool local)
     {
-        var section = configuration.GetSection("Smtp");
         var host = section["Host"];
         var username = section["Username"];
         var password = section["Password"];
@@ -24,7 +26,7 @@ public sealed class SmtpEmailSender(IConfiguration configuration, IHostEnvironme
             (string.IsNullOrWhiteSpace(username) != string.IsNullOrWhiteSpace(password)))
             return false;
 
-        if (IsLocalInbox(configuration))
+        if (local)
             return IsLoopback(host) && string.IsNullOrWhiteSpace(username) &&
                 section.GetValue<bool>("AllowInsecureLoopback");
 
@@ -33,12 +35,26 @@ public sealed class SmtpEmailSender(IConfiguration configuration, IHostEnvironme
             !IsLoopback(host) && !string.IsNullOrWhiteSpace(username);
     }
 
-    public async Task SendPasswordResetAsync(string email, string resetUrl, CancellationToken cancellationToken)
+    public Task SendPasswordResetAsync(string email, string resetUrl, CancellationToken cancellationToken) =>
+        SendAsync(configuration.GetSection("Smtp"), email, PasswordResetEmailTemplate.Subject,
+            PasswordResetEmailTemplate.PlainText(resetUrl), PasswordResetEmailTemplate.Html(resetUrl), cancellationToken);
+
+    public Task SendRegistrationCodeAsync(string email, string code, CancellationToken cancellationToken)
     {
-        if (!IsConfigured(configuration) || (IsLocalInbox(configuration) && !environment.IsDevelopment()))
+        var section = configuration.GetSection("RegistrationSmtp");
+        if (IsLocalInbox(configuration) || !section.Exists()) section = configuration.GetSection("Smtp");
+        return SendAsync(section, email, RegistrationCodeEmailTemplate.Subject,
+            RegistrationCodeEmailTemplate.PlainText(code), RegistrationCodeEmailTemplate.Html(code), cancellationToken);
+    }
+
+    private async Task SendAsync(IConfigurationSection section, string email, string subject, string plainText,
+        string? html, CancellationToken cancellationToken)
+    {
+        var local = IsLocalInbox(configuration);
+        if (string.Equals(configuration["Smtp:Mode"], "Disabled", StringComparison.OrdinalIgnoreCase) ||
+            !IsConfigured(section, local) || (local && !environment.IsDevelopment()))
             throw new InvalidOperationException("SMTP email delivery is not configured. Check Smtp:Host, Port, Username, Password and From.");
 
-        var section = configuration.GetSection("Smtp");
         var host = section["Host"]!;
         var userName = section["UserName"];
         var password = section["Password"];
@@ -50,15 +66,15 @@ public sealed class SmtpEmailSender(IConfiguration configuration, IHostEnvironme
         if (string.IsNullOrWhiteSpace(from.Name)) from.Name = fromName;
         message.From.Add(from);
         message.To.Add(MailboxAddress.Parse(email));
-        message.Subject = PasswordResetEmailTemplate.Subject;
+        message.Subject = subject;
         var body = new BodyBuilder
         {
-            TextBody = PasswordResetEmailTemplate.PlainText(resetUrl),
-            HtmlBody = PasswordResetEmailTemplate.Html(resetUrl)
+            TextBody = plainText,
+            HtmlBody = html
         };
         message.Body = body.ToMessageBody();
 
-        var security = IsLocalInbox(configuration) ? SecureSocketOptions.None
+        var security = local ? SecureSocketOptions.None
             : port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));

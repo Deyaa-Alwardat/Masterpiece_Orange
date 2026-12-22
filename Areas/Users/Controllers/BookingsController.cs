@@ -8,6 +8,8 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.Consultations.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
+using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
+using NEXUS_Masterpiece_Orange.Core.Entities.Payments;
 using NEXUS_Masterpiece_Orange.Areas.Users.Services;
 using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Interfaces;
@@ -18,7 +20,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 [Area("Users"), Authorize(Roles = "user")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class BookingsController(MemberBookingsService pages, IBookingWorkflowService bookings, ConsultationWorkflowService sessions,
-    IUserProfileService profiles, NexusDbContext db, SimulatedPaymentService payments, ILogger<BookingsController> logger) : Controller
+    IUserProfileService profiles, NexusDbContext db, SimulatedPaymentService payments, PayPalOptions paypalOptions, LoyaltyService loyalty, ILogger<BookingsController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(MemberBookingsQuery query, CancellationToken ct)
@@ -39,7 +41,7 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
         {
             var page = await pages.DetailsAsync(UserId, Stamp, id, kind, intent, ct);
             if (page is null) return Missing();
-            if (intent == "pay" && !wallet && page.Item?.CanPay == true && payments.Enabled)
+            if (intent == "pay" && !wallet && page.Item?.CanPay == true && (payments.Enabled || paypalOptions.Enabled))
                 return RedirectToAction("AddFunds", "Wallet", new { area = "Users", reservationId = id, kind });
             page.Profile = await profiles.GetProfileAsync(UserId, ct);
             return View(page);
@@ -49,6 +51,105 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
     public Task<IActionResult> Cancel(ConfirmMemberBookingAction request, CancellationToken ct) => ConfirmAsync(request, "cancel", ct);
+
+    [HttpGet, EnableRateLimiting("member-saved")]
+    public async Task<IActionResult> UseCoupon(int id, int page = 1, CancellationToken ct = default)
+    {
+        try
+        {
+            var entry = await ReadCouponAsync(id, ct);
+            if (entry is null) return NotFound();
+            var result = new MemberCouponUsePage
+            {
+                Profile = await profiles.GetProfileAsync(UserId, ct), Title = "Use a coupon",
+                Subtitle = "Choose a reservation and preview your wallet total.",
+                CouponId = id, CouponTitle = entry.Offer.Title, MinSpend = entry.Offer.MinSpend,
+                BookingType = entry.Offer.AppliesTo == "space" ? "Workspace bookings" :
+                    entry.Offer.AppliesTo == "consultation" ? "Expert sessions" : "Workspaces and expert sessions",
+                Page = Math.Clamp(page, 1, 10000)
+            };
+            if (!CouponAvailable(entry))
+            {
+                result.CouponNotice = "This coupon is no longer available. Check My coupons for other codes.";
+                return View(result);
+            }
+            var candidatePage = await pages.CouponCandidatesAsync(UserId, entry.Offer, result.Page, ct);
+            result.CanGoNext = candidatePage.HasMore;
+            var choices = new List<MemberCouponBookingChoice>();
+            foreach (var item in candidatePage.Items.Where(b => b.CanPay))
+            {
+                try
+                {
+                    var discount = await QuoteCouponAsync(item, entry.Coupon.Code, ct);
+                    choices.Add(new(item, discount));
+                }
+                catch (LoyaltyRuleException) { /* Ineligible reservations don't get a pay link. */ }
+            }
+            result.Choices = choices;
+            return View(result);
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    private Task<CouponAndOffer?> ReadCouponAsync(int id, CancellationToken ct) =>
+        (from coupon in db.Coupons.AsNoTracking()
+         join offer in db.Offers.AsNoTracking() on coupon.OfferId equals offer.Id
+         where coupon.Id == id && coupon.UserId == UserId
+         select new CouponAndOffer(coupon, offer)).SingleOrDefaultAsync(ct);
+
+    private static bool CouponAvailable(CouponAndOffer entry)
+    {
+        var today = DateOnly.FromDateTime(BookingTime.JordanNow);
+        return entry.Coupon.Status == "unused" && entry.Offer.IsActive &&
+            !(entry.Coupon.ExpiresAt < today) && !(entry.Offer.ExpiresAt < today);
+    }
+
+    private async Task<OfferValidationResponse> QuoteCouponAsync(MemberBookingItem item, string value, CancellationToken ct)
+    {
+        if (value.Length is < 1 or > 30 || !Regex.IsMatch(value, "^[A-Za-z0-9-]+$"))
+            throw new LoyaltyRuleException("Enter a valid discount code.");
+        var offer = await loyalty.ValidateCodeAsync(UserId, new() { Code = value, Amount = item.Total,
+            Kind = item.Kind == "spaces" ? "space" : "consultation", SpaceId = item.SpaceId, ExpertId = item.ExpertId }, ct);
+        if (offer.ProviderType == "owner" && offer.Discount > Math.Max(0, item.BaseFee + item.AddonsFee - item.Commission))
+            throw new LoyaltyRuleException("This provider discount is not available for this reservation.");
+        return offer;
+    }
+
+    private sealed record CouponAndOffer(Coupon Coupon, Offer Offer);
+
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
+    public async Task<IActionResult> PreviewCoupon(int id, string kind, string? code, int? couponId, CancellationToken ct)
+    {
+        try
+        {
+            var page = await pages.DetailsAsync(UserId, Stamp, id, kind, "pay", ct);
+            if (page?.Item is null) return Missing();
+            page.Profile = await profiles.GetProfileAsync(UserId, ct);
+            if (page.Intent != "pay") return View("Details", page);
+            try
+            {
+                var value = code?.Trim() ?? "";
+                if (couponId is int selectedId)
+                {
+                    var entry = await ReadCouponAsync(selectedId, ct);
+                    if (entry is null || !CouponAvailable(entry))
+                        throw new LoyaltyRuleException("This coupon is no longer available. Check My coupons for other codes.");
+                    value = entry.Coupon.Code;
+                }
+                var offer = await QuoteCouponAsync(page.Item, value, ct);
+                pages.ApplyCouponReview(page, UserId, Stamp, offer);
+            }
+            catch (LoyaltyRuleException ex)
+            {
+                page.CouponError = ex.Message;
+                page.ReviewToken = null;
+            }
+            return View("Details", page);
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
     public Task<IActionResult> Pay(ConfirmMemberBookingAction request, CancellationToken ct) => ConfirmAsync(request, "pay", ct);
@@ -69,13 +170,14 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
                 ? await bookings.CancelAsync(request.Id, UserId, false, false, ct, review)
                 : await sessions.CancelAsync(request.Id, UserId, "user", ct, review);
             else changed = request.Kind == "spaces"
-                ? await bookings.PayFromWalletAsync(request.Id, UserId, ct, review: review) is not null
-                : await sessions.PayAsync(request.Id, UserId, ct, review: review) is not null;
+                ? await bookings.PayFromWalletAsync(request.Id, UserId, ct, couponCode: review.ExpectedOffer?.Code, review: review) is not null
+                : await sessions.PayAsync(request.Id, UserId, ct, couponCode: review.ExpectedOffer?.Code, review: review) is not null;
             if (!changed) throw new DbUpdateConcurrencyException();
             TempData["BookingMessage"] = action == "cancel" ? "Your reservation was cancelled. Any eligible refund has been returned to your wallet." : "Payment received. Your reservation is confirmed.";
         }
         catch (DbUpdateConcurrencyException)
         { TempData["BookingError"] = "This booking changed or the confirmation expired. Review the latest details before confirming again."; }
+        catch (LoyaltyRuleException ex) { TempData["BookingError"] = ex.Message; }
         catch (BookingRuleException ex) { TempData["BookingError"] = ex.Message; }
         catch (InvalidOperationException ex) when (request.Kind == "sessions" && !IsDatabaseError(ex))
         {

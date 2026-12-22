@@ -58,6 +58,40 @@ public sealed class UserSettingsService(NexusDbContext db)
             .Select(item => new SupportTicketResponse(item.Id, item.Category, item.Subject, item.Message, item.Status, item.Reply, item.CreatedAt))
             .ToListAsync(ct);
 
+    // Keep the shared provider settings preview unchanged; the member help center gets full history.
+    public async Task<MemberSupportHistory> GetSupportHistoryAsync(int userId, string? status, int page, int? selectedId, CancellationToken ct)
+    {
+        const int pageSize = 10;
+        var filter = status is "open" or "answered" or "closed" ? status : "all";
+        var own = db.SupportTickets.AsNoTracking().Where(item => item.UserId == userId);
+        var counts = await own.GroupBy(item => item.Status)
+            .Select(group => new { Status = group.Key, Total = group.Count() })
+            .ToDictionaryAsync(item => item.Status, item => item.Total, ct);
+        var open = counts.GetValueOrDefault("open");
+        var answered = counts.GetValueOrDefault("answered");
+        var closed = counts.GetValueOrDefault("closed");
+        var filtered = filter == "all" ? own : own.Where(item => item.Status == filter);
+        var matching = filter == "all" ? open + answered + closed : counts.GetValueOrDefault(filter);
+        var maxPage = Math.Max(1, (matching - 1) / pageSize + 1);
+
+        // A submission or duplicate retry should reopen that exact owned ticket, even off page one.
+        var selected = selectedId is > 0 ? await filtered.Where(item => item.Id == selectedId)
+            .Select(item => new { item.Id, item.CreatedAt }).SingleOrDefaultAsync(ct) : null;
+        if (selected is not null)
+        {
+            var ahead = await filtered.CountAsync(item => item.CreatedAt > selected.CreatedAt ||
+                item.CreatedAt == selected.CreatedAt && item.Id > selected.Id, ct);
+            page = ahead / pageSize + 1;
+        }
+
+        page = Math.Clamp(page, 1, maxPage);
+        var tickets = await filtered.OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(item => new SupportTicketResponse(item.Id, item.Category, item.Subject, item.Message, item.Status, item.Reply, item.CreatedAt))
+            .ToListAsync(ct);
+        return new(filter, page, pageSize, open, answered, closed, tickets, selected?.Id);
+    }
+
     public async Task<int?> CreateSupportAsync(int userId, CreateMemberSupportRequest request, CancellationToken ct, string role = "user", string? expectedStamp = null)
     {
         Validator.ValidateObject(request, new ValidationContext(request), validateAllProperties: true);

@@ -9,6 +9,8 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 public class NexusDbContext(DbContextOptions<NexusDbContext> options) : DbContext(options)
 {
+    public DbSet<CompanyVenueRequest> CompanyVenueRequests => Set<CompanyVenueRequest>();
+    public DbSet<CompanyVenueOffer> CompanyVenueOffers => Set<CompanyVenueOffer>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Service> Services => Set<Service>();
@@ -71,5 +73,6 @@ public class NexusDbContext(DbContextOptions<NexusDbContext> options) : DbContex
 
         // Load feature mappings from their configuration classes.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NexusDbContext).Assembly);
+        CompanyVenueQuoteSchemaV1.Apply(modelBuilder);
     }
 }

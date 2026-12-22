@@ -9,6 +9,12 @@ public sealed class CompanyOrganisationPage
 {
     public CompanyBookingPage Account { get; set; } = new();
     public bool IsAdmin { get; set; }
+    public bool DemoPaymentsEnabled { get; set; }
+    public bool PayPalSandboxReady { get; set; }
+    public Guid? OpenPayPalCheckoutId { get; set; }
+    public bool PayPalInProgress { get; set; }
+    public PayPalPayment? PayPalPayment { get; set; }
+    public string PayPalClientId { get; set; } = "";
     public List<CompanyMember> Members { get; set; } = [];
     public List<CompanyInvoice> Invoices { get; set; } = [];
     public CompanyInvoice? Invoice { get; set; }
@@ -39,5 +45,6 @@ public sealed class CompanyTransferDraft
 {
     [Range(1,int.MaxValue)] public int Id { get; set; }
     [Required,StringLength(4096)] public string Token { get; set; } = "";
-    [Required,RegularExpression("^[A-Za-z0-9][A-Za-z0-9 ._/-]{2,99}$")] public string Reference { get; set; } = "";
+    [RegularExpression("^[A-Za-z0-9][A-Za-z0-9 ._/-]{2,99}$")] public string? Reference { get; set; }
+    [RegularExpression("^(cliq|card)$")] public string? DemoMethod { get; set; }
 }

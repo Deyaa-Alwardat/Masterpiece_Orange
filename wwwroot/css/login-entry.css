@@ -1,0 +1,85 @@
+/* Focused sign-in. Registration and recovery keep their existing layouts. */
+body.login-simple,
+:root[data-theme="light"] body.login-simple {
+  background-color:var(--bg)!important;
+  background-image:radial-gradient(ellipse at 10% 25%,#29d6f009,transparent 55%),radial-gradient(ellipse at 90% 10%,#7c5cff0d,transparent 60%)!important;
+  background-attachment:scroll!important;
+}
+body.login-simple .auth,
+:root[data-theme="light"] body.login-simple .auth {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;
+  align-items:center;gap:50px;width:min(1120px,calc(100% - 48px));max-width:1120px;
+  min-height:620px;margin:30px auto 45px;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;overflow:visible;
+}
+body.login-simple .auth::before,body.login-simple .auth::after { display:none!important; }
+body.login-simple .stage {
+  display:flex;flex-direction:column;min-width:0;min-height:495px;height:auto;padding:20px 18px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;
+}
+body.login-simple .stage::before,body.login-simple .stage::after { display:none; }
+body.login-simple .stage-copy { padding:0;margin:0; }
+body.login-simple .stage-copy .eyebrow { font-size:.63rem;letter-spacing:.08em;line-height:1.8;color:var(--muted); }
+body.login-simple .stage-copy h1 { margin:18px 0 0;font-size:clamp(2rem,3.1vw,2.85rem);line-height:1.3;letter-spacing:-.035em;color:var(--text); }
+body.login-simple .login-heading-accent { background:linear-gradient(110deg,#7c5cff,#4772f0,#1cbdd5);background-clip:text;-webkit-background-clip:text;color:transparent; }
+body.login-simple .scene { flex:1;min-height:290px;height:290px;margin:0; }
+body.login-simple .scene canvas { opacity:.6; }
+body.login-simple .signin-art { inset:0;pointer-events:none; }
+body.login-simple .signin-core { left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);animation:none; }
+body.login-simple .signin-core .portal-mark { width:58px;height:58px; }
+body.login-simple .scene-cap { margin:0;min-height:0;color:var(--dim);font-size:.66rem;line-height:1.8;text-align:center; }
+body.login-simple .portals,body.login-simple .demo-note { display:none!important; }
+body.login-simple .panel-wrap { padding:0;display:block;min-width:0;perspective:none; }
+body.login-simple .auth-card,
+:root[data-theme="light"] body.login-simple .auth-card {
+  width:100%;max-width:470px;min-height:0;margin-inline:auto;padding:32px;
+  justify-content:flex-start;border:1px solid var(--line-2)!important;border-radius:22px;
+  background:radial-gradient(ellipse at 100% 0,#7c5cff08,transparent 65%),var(--panel)!important;
+  box-shadow:0 12px 38px #080d2812!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transform:none;animation:none;overflow:visible;
+}
+body.login-simple .auth-card::before,body.login-simple .auth-card::after,body.login-simple .card-glow { display:none; }
+body.login-simple .form-stack { gap:17px; }
+body.login-simple .form-title { font-size:1.65rem;line-height:1.4;letter-spacing:-.025em;color:var(--text); }
+body.login-simple .form-sub { margin:8px 0 5px;color:var(--muted);font-size:.73rem;line-height:1.9; }
+body.login-simple .fl input { min-height:54px;border-radius:11px;background:var(--bg);color:var(--text);border-color:var(--line-2);font-size:.8rem; }
+body.login-simple .fl input:focus { border-color:var(--violet-t);box-shadow:0 0 0 3px #7c5cff12; }
+body.login-simple .fl label { color:var(--muted); }
+body.login-simple .eye { color:var(--muted); }
+body.login-simple .eye:focus-visible { outline:2px solid var(--violet-t);outline-offset:2px;border-radius:6px; }
+body.login-simple .forgot-row { margin-top:-2px;font-size:.7rem; }
+body.login-simple .forgot-row .link,body.login-simple .auth-switch .link { color:var(--violet-t);font-weight:500; }
+body.login-simple .go { min-height:49px;border-radius:11px;font-size:.8rem;margin:0;box-shadow:0 7px 19px #7c5cff24; }
+body.login-simple .auth-switch { margin:22px 0 0;font-size:.7rem;line-height:1.8;text-align:center; }
+body.login-simple .guest { margin:18px 0 0;padding-top:17px;font-size:.65rem;line-height:1.9;border-top:1px solid var(--line);color:var(--dim); }
+body.login-simple .guest .link { color:var(--muted);font-weight:400; }
+body.login-simple .err { font-size:.66rem;line-height:1.8; }
+body.login-simple #nx-navbar a[href*="/Account/Login"] { display:none; }
+html[dir="rtl"] body.login-simple .stage-copy h1 { letter-spacing:0;line-height:1.55; }
+html[dir="rtl"] body.login-simple .stage-copy .eyebrow { letter-spacing:0;font-size:.83rem; }
+html[dir="rtl"] body.login-simple :is(.form-sub,.forgot-row,.auth-switch,.guest,.err,.scene-cap) { font-size:.95rem; }
+html[dir="rtl"] body.login-simple .form-title { font-size:1.8rem;letter-spacing:0; }
+@media(max-width:900px) {
+  body.login-simple .auth,:root[data-theme="light"] body.login-simple .auth { width:min(620px,calc(100% - 36px));grid-template-columns:minmax(0,1fr);gap:25px;min-height:0;margin:25px auto 36px; }
+  body.login-simple .panel-wrap { grid-row:1; }
+  body.login-simple .auth-card { max-width:500px; }
+  body.login-simple .stage { grid-row:2;min-height:0;padding:14px 20px;max-width:500px;width:100%;margin-inline:auto; }
+  body.login-simple .stage-copy .eyebrow { display:none; }
+  body.login-simple .stage-copy h1 { margin:0;text-align:center;font-size:1.6rem;line-height:1.5; }
+  body.login-simple .scene { flex:none;min-height:160px;height:160px; }
+  body.login-simple .scene canvas { opacity:.4; }
+  body.login-simple .signin-core .portal-mark { width:43px;height:43px; }
+  body.login-simple .signin-core small { display:none; }
+  body.login-simple .scene-cap { font-size:.6rem; }
+}
+@media(max-width:540px) {
+  body.login-simple .auth,:root[data-theme="light"] body.login-simple .auth { width:calc(100% - 32px);margin-top:22px;gap:19px; }
+  body.login-simple .auth-card { padding:25px 21px;border-radius:19px; }
+  body.login-simple .form-title { font-size:1.5rem; }
+  body.login-simple .stage { padding:12px 16px; }
+  body.login-simple .stage-copy h1 { font-size:1.35rem; }
+  body.login-simple .scene { height:140px;min-height:140px; }
+}
+@media(prefers-reduced-motion:reduce) { body.login-simple .auth-card,body.login-simple .stage-copy { animation:none; } }
+
+:root[data-theme="light"] body.login-simple .stage{border:0;border-radius:0;box-shadow:none;background:transparent}

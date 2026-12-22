@@ -1,0 +1,40 @@
+@model CompanyBudgetImpact
+@{
+ var month=Model.Month.ToString("yyyy-MM",System.Globalization.CultureInfo.InvariantCulture);
+ var state=Model.OverBy>0?" cb-budget-over":"";
+}
+<section class="@("cb-budget"+state)" data-cb-budget aria-labelledby="cbBudgetHeading" data-no-i18n>
+ <div class="cb-budget-head">
+  <h4 id="cbBudgetHeading"><span class="cb-budget-en" lang="en">Company budget impact</span><span class="cb-budget-ar" lang="ar">أثر الحجز على ميزانية الشركة</span></h4>
+  <time dir="ltr" datetime="@month">@month</time>
+ </div>
+ @if(Model.HasLimit)
+ {
+  <dl>
+   <div><dt><span class="cb-budget-en" lang="en">Monthly budget</span><span class="cb-budget-ar" lang="ar">ميزانية الشهر</span></dt><dd dir="ltr">@CompanyDashboardPage.Money(Model.Limit)</dd></div>
+   <div><dt><span class="cb-budget-en" lang="en">Already committed</span><span class="cb-budget-ar" lang="ar">الالتزامات الحالية</span></dt><dd dir="ltr">@CompanyDashboardPage.Money(Model.Committed)</dd></div>
+   <div><dt><span class="cb-budget-en" lang="en">With this booking</span><span class="cb-budget-ar" lang="ar">الإجمالي مع هالحجز</span></dt><dd dir="ltr">@CompanyDashboardPage.Money(Model.Projected)</dd></div>
+   <div class="cb-budget-result">
+    @if(Model.OverBy>0)
+    {
+     <dt><span class="cb-budget-en" lang="en">Over budget by</span><span class="cb-budget-ar" lang="ar">تجاوز الميزانية بـ</span></dt><dd dir="ltr">@CompanyDashboardPage.Money(Model.OverBy)</dd>
+    }
+    else
+    {
+     <dt><span class="cb-budget-en" lang="en">Budget left after booking</span><span class="cb-budget-ar" lang="ar">المتبقي بعد الحجز</span></dt><dd dir="ltr">@CompanyDashboardPage.Money(Model.Remaining)</dd>
+    }
+   </div>
+  </dl>
+  @if(Model.OverBy>0)
+  {
+   <p class="cb-note cb-budget-warning"><span class="cb-budget-en" lang="en">This request would exceed the planning budget. You can change your selection or proceed.</span><span class="cb-budget-ar" lang="ar">هالحجز بتجاوز الميزانية التخطيطية. بتقدري تغيّري الاختيار أو تكمّلي.</span></p>
+  }
+ }
+ else
+ {
+  <p class="cb-note"><span class="cb-budget-en" lang="en">No monthly budget is set. With this booking, commitments would be</span><span class="cb-budget-ar" lang="ar">ما في ميزانية شهرية محددة. الالتزامات مع هالحجز بتصير</span>
+   <strong dir="ltr">@CompanyDashboardPage.Money(Model.Projected)</strong>.</p>
+  <a class="cb-back" href="/Companies/Profile#CompanyEdit_MonthlyBudget"><span class="cb-budget-en" lang="en">Set a planning budget</span><span class="cb-budget-ar" lang="ar">حددي ميزانية للشركة</span></a>
+ }
+ <p class="cb-note"><span class="cb-budget-en" lang="en">Based on the visit month. This is a planning estimate, not a payment.</span><span class="cb-budget-ar" lang="ar">الحسبة حسب شهر الزيارة. هاي معاينة للميزانية، مش دفعة.</span></p>
+</section>

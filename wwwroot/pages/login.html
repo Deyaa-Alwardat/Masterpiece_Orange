@@ -12,43 +12,61 @@
     </script>
     <title>Sign in | NEXUS</title>
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
-    <link rel="stylesheet" href="../shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/footer.css?v=20261203-type1" />
+    <link rel="stylesheet" href="../shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
     <link rel="stylesheet" href="../css/login.css?v=20261203-type1" />
     <link rel="stylesheet" href="../shared/css/charts.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/css/system.css?v=20261209-nav3" />
+    <link rel="stylesheet" href="../shared/css/system.css?v=email-code-message3" />
+    <link rel="stylesheet" href="../css/login-arranged.css?v=20261215-login-network2" />
+    <link rel="stylesheet" href="../css/login-studio.css?v=14" />
   </head>
   <body data-root="../" data-page="login" data-auth-page="login" data-role="user">
     <div id="nx-navbar" data-active=""></div>
 
     <main id="main">
       <section class="auth">
-        <div class="stage" id="stage">
-          <div class="stage-copy">
-            <span class="eyebrow"><span class="live-dot"></span><span id="stEye">Member sign in</span></span>
-            <h1 id="stH">One network.<br /><span class="rotor" aria-live="off"><b>every workday.</b><b>every workspace.</b><b>every connection.</b></span></h1>
+        <div id="stage" aria-hidden="true">
+          <svg width="0" height="0" aria-hidden="true">
+            <defs>
+              <clipPath id="studioCurve" clipPathUnits="objectBoundingBox">
+                <path d="M0 0H.91 C1.12 .36 .78 .48 .97 1H0Z"/>
+              </clipPath>
+            </defs>
+          </svg>
+          <div class="studio-art">
+            <svg viewBox="0 0 1122 1402" aria-hidden="true">
+              <defs>
+                <radialGradient id="studioBeam">
+                  <stop stop-color="currentColor" stop-opacity=".17"/>
+                  <stop offset=".45" stop-color="currentColor" stop-opacity=".08"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="studioPool">
+                  <stop stop-color="currentColor" stop-opacity=".14"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="studioSoft"><feGaussianBlur stdDeviation="22"/></filter>
+              </defs>
+              <g class="studio-lamp-light">
+                <ellipse cx="330" cy="632" rx="172" ry="182" fill="url(#studioBeam)" filter="url(#studioSoft)"/>
+                <ellipse cx="322" cy="807" rx="239" ry="85" fill="url(#studioPool)" filter="url(#studioSoft)"/>
+                <ellipse cx="322" cy="508" rx="84" ry="9" transform="rotate(-10 322 508)" fill="currentColor" opacity=".20"/>
+              </g>
+              <g class="steam" fill="none" stroke="white" stroke-width="5" stroke-linecap="round">
+                <path d="M730 768 C694 730 765 713 725 666"/>
+                <path d="M749 765 C714 728 786 711 746 672"/>
+              </g>
+            </svg>
           </div>
-          <div class="scene" id="scene">
-            <canvas aria-hidden="true"></canvas>
-            <div class="signin-art" aria-hidden="true">
-              <svg class="signin-lines" viewBox="0 0 600 320" preserveAspectRatio="none">
-                <path class="signin-wire wire-member" d="M300 156 C230 128 190 92 78 83" />
-                <path class="signin-wire wire-expert" d="M300 156 C370 114 423 79 524 70" />
-                <path class="signin-wire wire-owner" d="M300 156 C224 196 178 228 126 263" />
-                <path class="signin-wire wire-company" d="M300 156 C379 196 429 232 488 255" />
-              </svg>
-              <div class="signin-core"><span class="portal-mark" id="portalMark"></span><strong>NEXUS</strong><small>WORK · CONNECT · GROW</small></div>
-              <div class="signin-node signin-member" data-login-node="user"><span class="signin-node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg></span><span>Member</span></div>
-              <div class="signin-node signin-expert" data-login-node="expert"><span class="signin-node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6M18 5l.8 1.7 1.7.8-1.7.8L18 10l-.8-1.7-1.7-.8 1.7-.8L18 5Z"/></svg></span><span>Expert</span></div>
-              <div class="signin-node signin-owner" data-login-node="owner"><span class="signin-node-icon"><svg viewBox="0 0 24 24"><path d="M4 20V7l8-4 8 4v13M8 20v-6h8v6M8 9h.01M12 9h.01M16 9h.01"/></svg></span><span>Space owner</span></div>
-              <div class="signin-node signin-company" data-login-node="company"><span class="signin-node-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2.8 19c.5-3.4 2.6-5 6.2-5s5.7 1.6 6.2 5M17 6a3 3 0 0 1 0 5.8M17 14c2.5.2 3.9 1.8 4.3 4.2"/></svg></span><span>Company</span></div>
-            </div>
-            <div class="portals" id="orbitNav" role="radiogroup" aria-label="Choose your portal"></div>
+          <!-- The shared role selector moves into the form on initialization. -->
+          <div hidden>
+            <div class="stage-copy"><span id="stEye"></span><span id="stH"></span></div>
+            <div id="scene"><canvas></canvas></div>
+            <div class="portals" id="orbitNav"></div>
+            <p class="scene-cap" id="sceneCap"></p>
           </div>
-          <p class="scene-cap" id="sceneCap" aria-live="polite"></p>
         </div>
-
         <div class="panel-wrap">
           <div class="auth-card" id="authCard">
             <div class="card-glow" aria-hidden="true"></div>
@@ -56,9 +74,8 @@
             <p class="auth-switch" id="authSwitch"><span id="authSwitchCopy">New to NEXUS?</span> <a class="link" id="authSwitchLink" href="/Users/Account/Register?role=user">Create account</a></p>
             <p class="guest">
               Just looking around?
-              <a class="link" href="spaces.html"
-                >Explore spaces as a guest <svg class="i"><use href="#i-arrow-r" /></svg
-              ></a>
+              <a class="link" href="/Spaces/Spaces"
+                >Explore spaces as a guest <span class="studio-arrow-right" aria-hidden="true"></span></a>
             </p>
           </div>
         </div>
@@ -69,21 +86,36 @@
       </section>
     </main>
 
-    <div id="nx-footer" data-compact="true"></div>
+
 
     <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
     <div id="toasts" aria-live="polite"></div>
-    <script src="../shared/js/paths.js?v=20261209-home2"></script>
-    <script src="../shared/components/navbar.js?v=20261109"></script>
-    <script src="../shared/components/footer.js?v=20261109"></script>
+    <script src="../shared/js/paths.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/components/navbar.js?v=20261212-classic-theme1"></script>
     <script src="../shared/js/store.js?v=20261109"></script>
     <script src="../shared/js/data.js?v=20261109"></script>
     <script src="../shared/js/auth.js?v=20261201a"></script>
     <script src="../shared/js/api.js?v=20261109"></script>
-    <script src="../shared/js/ui.js?v=20261209-roles1"></script>
+    <script src="../shared/js/ui.js?v=email-code-message3"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/login-scene.js?v=20261128b"></script>
-    <script src="../js/login.js?v=20261202-recovery"></script>
+    <script src="../js/login-scene.js?v=20261215-login-network2"></script>
+    <script src="../js/login.js?v=20261215-auth-stable1"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const actions = document.querySelector(".nav-actions");
+        if (!actions) return;
+        const home = document.createElement("a");
+        home.className = "studio-home";
+        home.href = "/";
+        const ar = document.documentElement.lang === "ar";
+        home.textContent = ar ? "العودة للرئيسية" : "Back to home";
+        const icon = document.createElement("span");
+        icon.className = "studio-arrow-left";
+        icon.setAttribute("aria-hidden", "true");
+        home.prepend(icon);
+        actions.prepend(home);
+      });
+    </script>
   </body>
 </html>

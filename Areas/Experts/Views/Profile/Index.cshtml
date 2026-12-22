@@ -12,7 +12,7 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
 <title>Expert profile | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/expert-profile.css?v=20261204-expert-profile1" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/expert-profile.css?v=20261204-expert-profile1" />
 </head><body data-root="/" data-page="expert-profile" data-portal="expert" data-server-page="expert-profile">
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
 <div id="nx-portal"></div><div id="expertProfileContent">
@@ -27,7 +27,7 @@ else {
   <span class="ep-status">@(Model.Status == "approved" ? "Approved" : Model.Status == "pending" ? "Pending" : "Suspended")</span><h2 id="epPreviewTitle" data-no-i18n>@Model.Edit.Name</h2><p id="epPreviewHeadline" data-no-i18n>@Model.Edit.Title</p>
   <strong class="ep-rate" id="epPreviewRate" data-no-i18n>@Model.Edit.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture) JOD</strong><span class="ep-muted">per one-hour session</span>
   <p class="ep-help">Preview of your profile details. Changes go live after you save, subject to your approval status.</p>
-  <a class="ep-jump" href="#expert-personal">Personal details</a><a class="ep-jump" href="#expert-public">Public expert profile</a><a class="ep-jump" href="#expert-formats">Session types</a>
+  <a class="ep-jump" href="#expert-personal">Personal details</a><a class="ep-jump" href="#expert-public">Public expert profile</a>
   </div></aside>
  <div class="ep-editor">
   <div class="ep-notice" role="status">
@@ -60,15 +60,10 @@ else {
      <div class="field ep-full"><label asp-for="Edit.Experience">About your experience</label><textarea asp-for="Edit.Experience" maxlength="1000" rows="5"></textarea><small>Describe your experience and how you can help. Up to 1000 characters.</small><span asp-validation-for="Edit.Experience" class="ep-error"></span></div>
     </div>
    </section>
-   <section class="panel card ep-section" id="expert-formats"><header><span class="ep-icon"><svg class="i"><use href="#i-calendar" /></svg></span><div><h2>Session types</h2><p>Session types come from your saved availability.</p></div></header>
-   @if(Model.Modes.Count==0){<p class="ep-muted">No session types yet. Set your availability to offer online or in-person sessions.</p>}
-   else {<div class="ep-skills">@foreach(var mode in Model.Modes){<span class="ep-status">@(mode=="online"?"Online":"In person")</span>}</div>}
-   <a class="btn btn-secondary" href="/pages/expert-calendar.html">Manage availability</a>
-   </section>
    <footer class="ep-footer"><span class="ep-muted" id="epSaveStatus" role="status">Review your details before saving.</span><div><a class="btn btn-secondary" href="/Experts/Profile">Reload profile</a><button class="btn btn-primary" type="submit" id="epSave">Save expert profile</button></div></footer>
   </form>
  </div></div>
 }
 </div>
-<script src="/shared/js/paths.js?v=20261209-home2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261209-roles1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/expert-profile-sql.js?v=20261204-expert-profile1"></script>
+<script src="/shared/js/paths.js?v=20261222-expert-reports"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261212-classic-theme1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261222-expert-reports"></script><script src="/js/expert-profile-sql.js?v=20261204-expert-profile1"></script>
 </body></html>

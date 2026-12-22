@@ -1,28 +1,163 @@
 @using System.Globalization
 @model MemberPassPage
-@{Layout="_Layout";var snapshot=Model.Snapshot;string Money(decimal n)=>n.ToString("0.00",CultureInfo.InvariantCulture);}
-@if(TempData["PassNotice"]is string notice){<p class="mb-notice success" role="status">@notice</p>}
-@if(TempData["PassError"]is string error){<p class="mb-notice error" role="alert">@error</p>}
-@if(Model.LoadError is not null||snapshot is null){<section class="mb-empty" role="alert"><h2>Pass unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>}
-else{
-<section class="mp-hero"><div><span class="mb-eyebrow">YOUR NEXUS PASS</span><h2>Make every workday count.</h2><p>Earn points from completed paid reservations. Exchange them for personal reward coupons.</p><a href="/Users/Bookings" class="btn btn-ghost">View my bookings</a></div><div class="mp-balance"><span>Available points</span><strong id="passBalance" data-no-i18n>@snapshot.Balance</strong><small>Points are rewards, not wallet money.</small></div></section>
-<div class="mp-stats"><div><span>Points earned</span><b data-no-i18n>@snapshot.Earned</b></div><div><span>Points redeemed</span><b data-no-i18n>@snapshot.Redeemed</b></div><div><span>Points reversed</span><b data-no-i18n>@snapshot.Reversed</b></div><div><span>Completed reservations</span><b data-no-i18n>@snapshot.Completed</b></div></div>
-<details class="mp-help"><summary>How do points and coupons work?</summary><p><span>Points earned per eligible JOD of the base reservation fee:</span> <b data-no-i18n>@snapshot.PointsPerJod</b></p><p>Points are credited after paid reservations are completed. Refunds and cancellations can reverse earned points, even if your balance becomes negative.</p><p>Redeeming creates a personal, single-use coupon. It does not pay a booking or add wallet funds. Review the minimum spend, expiry and eligible booking type before redeeming.</p></details>
-<nav class="mp-tabs" aria-label="Pass sections">@foreach(var tab in new[]{("rewards","Rewards"),("offers","Offers"),("coupons","My coupons"),("history","Points history")}){<a asp-route-tab="@tab.Item1" aria-current="@(Model.Tab==tab.Item1?"page":null)">@tab.Item2</a>}</nav>
-@if(Model.Tab is "rewards" or "offers"){
- @if(Model.Offers.Count==0){<section class="mb-empty"><h2>No offers to show right now.</h2><p>New offers will appear here when they are available.</p></section>}
- <div class="mp-grid">@foreach(var offer in Model.Offers){<article class="mp-card"><span class="mb-badge">@(offer.Audience=="reward"?"Reward":"Offer")</span><h2 data-no-i18n>@offer.Title</h2><p data-no-i18n>@offer.Description</p><div class="mp-discount" data-no-i18n>@(offer.DiscountType=="percent"?offer.DiscountValue.ToString("0.##",CultureInfo.InvariantCulture)+"%":Money(offer.DiscountValue)+" JOD") <small>OFF</small></div>
- <dl><div><dt>Applies to</dt><dd>@(offer.AppliesTo=="space"?"Workspace bookings":offer.AppliesTo=="consultation"?"Expert sessions":"Bookings & expert sessions")</dd></div><div><dt>Minimum spend</dt><dd data-no-i18n>@Money(offer.MinSpend) JOD</dd></div>@if(offer.MaxDiscount>0){<div><dt>Maximum discount</dt><dd data-no-i18n>@Money(offer.MaxDiscount) JOD</dd></div>}<div><dt>Expires</dt><dd>@if(offer.ExpiresAt.HasValue){<span data-no-i18n>@offer.ExpiresAt.Value.ToString("yyyy-MM-dd")</span>}else{<span>No set expiry</span>}</dd></div><div><dt>Completed reservations required</dt><dd data-no-i18n>@offer.MinCompletedBookings</dd></div><div><dt>Personal limit</dt><dd>@if(offer.PerUserLimit>0){<span data-no-i18n>@offer.PerUserLimit</span>}else{<span>No set limit</span>}</dd></div>@if(offer.SpaceId.HasValue||offer.ExpertId.HasValue){<div><dt>Selected provider only</dt><dd><a href="@(offer.SpaceId.HasValue?"/Spaces/Spaces/Details?id=":"/AI/Experts/Details?id=")@(offer.SpaceId??offer.ExpertId)">View details</a></dd></div>}</dl>
- @if(offer.Audience=="reward"){<div class="mp-cost"><strong data-no-i18n>@offer.PointsCost</strong> <span>points</span></div>@if(Model.Tokens.TryGetValue(offer.Id,out var token)){<form asp-action="Redeem" method="post" data-pass-redeem><input name="token" type="hidden" value="@token"/><span class="mp-form-title" hidden data-no-i18n>@offer.Title</span><span class="mp-form-cost" hidden data-no-i18n>@offer.PointsCost</span><button class="btn btn-primary" type="submit">Redeem reward</button></form>}else{<p class="mp-state">@(offer.StateReason??"This reward cannot be redeemed right now. Review its requirements or refresh your Pass.")</p>}}
- else{<span class="mb-badge">@offer.State</span>@if(offer.State=="available"&&offer.Code is not null){<code class="mp-code" data-no-i18n>@offer.Code</code>}else if(offer.StateReason is not null){<p>@offer.StateReason</p>}}
- </article>}</div>
-}else if(Model.Tab=="coupons"){
- @if(Model.Coupons.Count==0){<section class="mb-empty"><h2>No personal coupons yet.</h2><p>Redeem an available reward to create your first coupon.</p><a class="btn btn-primary" asp-route-tab="rewards">Browse rewards</a></section>}
- <div class="mp-grid">@foreach(var coupon in Model.Coupons){<article class="mp-card"><span class="mb-badge @(coupon.Status=="unused"?"mint":"muted")">@coupon.Status</span><h2 data-no-i18n>@coupon.Title</h2><p data-no-i18n>@coupon.Description</p><code class="mp-code" data-no-i18n>@coupon.Code</code><p><span>Expires</span>: @if(coupon.ExpiresAt.HasValue){<span data-no-i18n>@coupon.ExpiresAt.Value.ToString("yyyy-MM-dd")</span>}else{<span>No set expiry</span>}</p><p class="mp-note">This code belongs to your account. Availability and discount are checked again when you use it.</p></article>}</div>
-}else{
- @if(Model.Ledger.Count==0){<section class="mb-empty"><h2>No points activity yet.</h2><p>Your earned, redeemed and reversed points will appear here.</p></section>}
- <div class="mp-ledger">@foreach(var row in Model.Ledger){<article><div><strong>@(row.Reason switch{"earn"=>"Points earned","redeem"=>"Reward redeemed","adjust"=>"Points reversed",_=>"Points expired"})</strong><time class="mp-time" datetime="@row.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@row.CreatedAt.ToString("yyyy-MM-dd")</time></div><b data-no-i18n>@(row.Points>0?"+":"")@row.Points</b></article>}</div>
+@{
+    Layout = "_Layout";
+    var snapshot = Model.Snapshot;
+    string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture);
+    string Discount(string type, decimal amount) => type == "percent"
+        ? amount.ToString("0.##", CultureInfo.InvariantCulture) + "%" : Money(amount) + " JOD";
+    string Applies(string value) => value == "space" ? "Workspace bookings" : value == "consultation" ? "Expert sessions" : "Workspaces and expert sessions";
+    string Status(string value) => value switch { "available" => "Available", "locked" => "Locked", "used" => "Used", "expired" => "Expired", "unused" => "Ready to use", "void" => "Unavailable", _ => "Unavailable" };
 }
-@if(Model.Pages>1){<nav class="mb-pagination">@if(Model.Page>1){<a asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page-1)">Previous</a>}<span data-no-i18n>@Model.Page / @Model.Pages</span>@if(Model.Page<Model.Pages){<a asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page+1)">Next</a>}</nav>}
-<dialog id="passConfirm" class="mp-dialog" aria-labelledby="passConfirmTitle"><h2 id="passConfirmTitle">Redeem this reward?</h2><p id="passRewardName" data-no-i18n></p><p><strong id="passRewardCost" data-no-i18n></strong> <span>points will be deducted. A personal coupon will be added to your account.</span></p><p class="mp-note">This confirmation is valid for five minutes. Latest availability and terms are checked before points are deducted.</p><div><button class="btn btn-ghost" type="button" data-pass-close>Cancel</button><button class="btn btn-primary" type="button" id="passConfirmButton">Confirm redemption</button></div></dialog>
+@if (TempData["PassNotice"] is string notice) { <p class="mb-notice success" role="status">@notice</p> }
+@if (TempData["PassError"] is string error) { <p class="mb-notice error" role="alert">@error</p> }
+@if (Model.LoadError is not null || snapshot is null)
+{
+    <section class="mb-empty" role="alert"><h2>Pass unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section>
+}
+else
+{
+    var usable = snapshot.Coupons.Count(c => c.Status == "unused");
+    var next = snapshot.Offers.Where(o => o.Audience == "reward" && o.IsActive && o.StateReason == "There are not enough points for this reward." &&
+        o.MinCompletedBookings <= snapshot.Completed && o.PointsCost > 0 && o.PointsCost > snapshot.Balance)
+        .OrderBy(o => o.PointsCost).FirstOrDefault();
+    <section class="mp-hero mp-overview" aria-labelledby="passBalanceTitle">
+        <div>
+            <span class="mb-eyebrow">NEXUS REWARDS</span>
+            <h2 id="passBalanceTitle">Your points balance</h2>
+            <div class="mp-balance-number"><strong id="passBalance" data-no-i18n>@snapshot.Balance</strong><span>points</span></div>
+            <p>Earn points on completed paid reservations. Exchange them for personal coupons.</p>
+            @if (next is not null)
+            {
+                var goal = next.PointsCost!.Value;
+                <div class="mp-progress">
+                    <progress value="@Math.Clamp(snapshot.Balance, 0, goal)" max="@goal" aria-label="Progress toward the next reward"></progress>
+                    <small><strong data-no-i18n>@(goal - (long)snapshot.Balance)</strong> <span>points to</span> <bdi data-no-i18n>@next.Title</bdi></small>
+                </div>
+            }
+        </div>
+        <div class="mp-overview-links">
+            <a asp-route-tab="coupons"><span><strong>My coupons</strong><small>Copy a code to use at checkout</small></span><b data-no-i18n>@usable</b></a>
+            <a asp-route-tab="history"><span><strong>Points activity</strong><small>Earned, redeemed or reversed</small></span><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg></a>
+        </div>
+    </section>
+
+    <nav class="mp-tabs mp-section-nav" aria-label="Pass sections">
+        @foreach (var tab in new[] { ("rewards", "Rewards"), ("offers", "Promo codes"), ("coupons", "My coupons"), ("history", "Points activity") })
+        { <a asp-route-tab="@tab.Item1" aria-current="@(Model.Tab == tab.Item1 ? "page" : null)">@tab.Item2</a> }
+    </nav>
+    <header class="mp-section-head">
+        <div>
+            <h2>@(Model.Tab switch { "offers" => "Promo codes", "coupons" => "My coupons", "history" => "Points activity", _ => "Redeem rewards" })</h2>
+            <p>@(Model.Tab switch { "offers" => "Copy an available promo code and apply it before payment.", "coupons" => "Personal codes can only be used from your account.", "history" => "Points are not money in your wallet.", _ => "See what your points can unlock today." })</p>
+        </div>
+        <a href="/Users/Settings?section=support">Get help</a>
+    </header>
+
+    @if (Model.Tab is "rewards" or "offers")
+    {
+        @if (Model.Offers.Count == 0) { <section class="mb-empty"><h3>No offers to show right now.</h3><p>New offers will appear here when available.</p></section> }
+        <div class="mp-grid mp-cards">
+        @foreach (var offer in Model.Offers)
+        {
+            var isReward = offer.Audience == "reward";
+            <article class="mp-card">
+                <div class="mp-card-top">
+                    <strong class="mp-discount"><bdi data-no-i18n>@Discount(offer.DiscountType, offer.DiscountValue)</bdi> <small>off</small></strong>
+                    <span class="mb-badge @(offer.State == "available" ? "mint" : "muted")">@Status(offer.State)</span>
+                </div>
+                <h3 dir="auto" data-no-i18n>@offer.Title</h3>
+                @if (!string.IsNullOrWhiteSpace(offer.Description)) { <p dir="auto" data-no-i18n>@offer.Description</p> }
+                <p class="mp-eligible">@Applies(offer.AppliesTo)</p>
+                <details class="mp-terms">
+                    <summary>How to use and terms</summary>
+                    <dl>
+                        <div><dt>Minimum spend</dt><dd data-no-i18n>@Money(offer.MinSpend) JOD</dd></div>
+                        @if (offer.MaxDiscount > 0) { <div><dt>Maximum discount</dt><dd data-no-i18n>@Money(offer.MaxDiscount) JOD</dd></div> }
+                        <div><dt>Expires</dt><dd>@if (offer.ExpiresAt.HasValue) { <time data-no-i18n datetime="@offer.ExpiresAt.Value.ToString("yyyy-MM-dd")">@offer.ExpiresAt.Value.ToString("yyyy-MM-dd")</time> } else { <span>No set expiry</span> }</dd></div>
+                        @if (offer.MinCompletedBookings > 0) { <div><dt>Completed reservations required</dt><dd data-no-i18n>@offer.MinCompletedBookings</dd></div> }
+                        @if (offer.PerUserLimit > 0) { <div><dt>Personal limit</dt><dd data-no-i18n>@offer.PerUserLimit</dd></div> }
+                        @if (offer.SpaceId.HasValue || offer.ExpertId.HasValue) { <div><dt>Selected provider only</dt><dd><a href="@(offer.SpaceId.HasValue ? "/Spaces/Spaces/Details?id=" : "/AI/Experts/Details?id=")@(offer.SpaceId ?? offer.ExpertId)">View provider</a></dd></div> }
+                    </dl>
+                    <p>Apply the code on an eligible reservation before confirming payment.</p>
+                </details>
+                @if (isReward)
+                {
+                    <div class="mp-cost"><strong data-no-i18n>@offer.PointsCost</strong> <span>points</span></div>
+                    @if (Model.Tokens.TryGetValue(offer.Id, out var token))
+                    {
+                        <form asp-action="Redeem" method="post" data-pass-redeem>
+                            <input name="token" type="hidden" value="@token" />
+                            <span class="mp-form-title" hidden data-no-i18n>@offer.Title</span><span class="mp-form-cost" hidden data-no-i18n>@offer.PointsCost</span>
+                            <button class="btn btn-primary" type="submit">Redeem reward</button>
+                        </form>
+                    }
+                    else { <p class="mp-state">@(offer.StateReason ?? "This reward cannot be redeemed right now.")</p> }
+                }
+                else if (offer.State == "available" && offer.Code is not null)
+                {
+                    <div class="mp-copy-row"><code class="mp-code" data-no-i18n>@offer.Code</code><button class="btn btn-secondary" type="button" data-copy-pass-code>Copy code</button></div>
+                }
+                else if (offer.StateReason is not null) { <p class="mp-state">@offer.StateReason</p> }
+            </article>
+        }
+        </div>
+    }
+    else if (Model.Tab == "coupons")
+    {
+        @if (Model.Coupons.Count == 0)
+        {
+            <section class="mb-empty"><h3>No personal coupons yet.</h3><p>Redeem a reward to create your first coupon.</p><a class="btn btn-primary" asp-route-tab="rewards">Browse rewards</a><a class="btn btn-ghost" asp-route-tab="offers">See promo codes</a></section>
+        }
+        <div class="mp-grid mp-cards">
+        @foreach (var coupon in Model.Coupons)
+        {
+            <article class="mp-card">
+                <span class="mb-badge @(coupon.Status == "unused" ? "mint" : "muted")">@Status(coupon.Status)</span>
+                <h3 dir="auto" data-no-i18n>@coupon.Title</h3>
+                @if (!string.IsNullOrWhiteSpace(coupon.Description)) { <p dir="auto" data-no-i18n>@coupon.Description</p> }
+                @if (coupon.ExpiresAt.HasValue)
+                { <p><span>Expires</span>: <time data-no-i18n datetime="@coupon.ExpiresAt.Value.ToString("yyyy-MM-dd")">@coupon.ExpiresAt.Value.ToString("yyyy-MM-dd")</time></p> }
+                @if (coupon.Status == "unused")
+                                {
+                    <div class="mp-coupon-actions">
+                        <a class="btn btn-primary" asp-area="Users" asp-controller="Bookings" asp-action="UseCoupon" asp-route-id="@coupon.Id">Use coupon</a>
+                        <div class="mp-copy-row"><code class="mp-code" data-no-i18n>@coupon.Code</code><button class="btn btn-ghost" type="button" data-copy-pass-code>Copy code</button></div>
+                    </div>
+                }
+            </article>
+        }
+        </div>
+    }
+    else
+    {
+        <div class="mp-stats mp-history-stats">
+            <div><span>Points earned</span><b data-no-i18n>@snapshot.Earned</b></div>
+            <div><span>Points redeemed</span><b data-no-i18n>@snapshot.Redeemed</b></div>
+            <div><span>Points reversed</span><b data-no-i18n>@snapshot.Reversed</b></div>
+        </div>
+        @if (Model.Ledger.Count == 0) { <section class="mb-empty"><h3>No points activity yet.</h3><p>Your earned, redeemed and reversed points will appear here.</p></section> }
+        <div class="mp-ledger">
+        @foreach (var row in Model.Ledger)
+        {
+            <article><div><strong>@(row.Reason switch { "earn" => "Points earned", "redeem" => "Reward redeemed", "adjust" => "Points reversed", _ => "Points expired" })</strong><time class="mp-time" datetime="@DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc).ToString("O")">@row.CreatedAt.ToString("yyyy-MM-dd")</time></div><b data-no-i18n>@(row.Points > 0 ? "+" : "")@row.Points</b></article>
+        }
+        </div>
+    }
+    @if (Model.Pages > 1)
+    {
+        <nav class="mb-pagination" aria-label="Pass pages">@if (Model.Page > 1) { <a asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page-1)">Previous</a> } <span data-no-i18n>@Model.Page / @Model.Pages</span> @if (Model.Page < Model.Pages) { <a asp-route-tab="@Model.Tab" asp-route-page="@(Model.Page+1)">Next</a> }</nav>
+    }
+    <details class="mp-help mp-bottom-help">
+        <summary>How points and coupons work</summary>
+        <p><span>Points per eligible JOD of the base reservation fee:</span> <b data-no-i18n>@snapshot.PointsPerJod</b></p>
+        <p>Completed paid reservations earn points. Refunds can reverse them. A reward coupon is single-use and does not add money to your wallet.</p>
+    </details>
+    <p class="mp-sr-only" id="passCopyStatus" role="status" aria-live="polite"></p>
+    <dialog id="passConfirm" class="mp-dialog" aria-labelledby="passConfirmTitle">
+        <h2 id="passConfirmTitle">Redeem this reward?</h2>
+        <p id="passRewardName" data-no-i18n></p>
+        <p><strong id="passRewardCost" data-no-i18n></strong> <span>points will be deducted. A personal coupon will be added to your account.</span></p>
+        <div><button class="btn btn-ghost" type="button" data-pass-close>Cancel</button><button class="btn btn-primary" type="button" id="passConfirmButton">Confirm redemption</button></div>
+    </dialog>
 }

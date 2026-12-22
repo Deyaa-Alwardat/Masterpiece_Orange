@@ -8,7 +8,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Common.Services;
 
 public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment environment)
 {
-    private const long MaximumFileSize = 10 * 1024 * 1024;
+    private const long MaximumFileSize = 5 * 1024 * 1024;
     private string PrivateFolder => Path.Combine(environment.ContentRootPath, "App_Data", "VerificationDocuments");
 
     // Return the latest verification request and its private document metadata.
@@ -25,7 +25,11 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
         var user = await db.Users.SingleOrDefaultAsync(item => item.Id == userId && item.Status == "active" &&
             (item.Role == "expert" || item.Role == "owner" || item.Role == "company"), ct)
             ?? throw new InvalidOperationException("Only active experts, workspace owners and companies can submit verification documents.");
-        await ValidateFilesAsync(form.Files, ct);
+        var portfolioUrl = VerificationDocumentRules.ValidatePortfolioUrl(user.Role, form.PortfolioUrl);
+        var types = VerificationDocumentRules.Resolve(user.Role, form.DocumentTypes, form.DocumentType, form.Files.Count, portfolioUrl is not null);
+        var evidence = (portfolioUrl is null ? types : types.Append("Portfolio link")).Distinct().ToArray();
+        var summary = string.Join(", ", evidence);
+        if (form.Files.Count > 0) await ValidateFilesAsync(form.Files, ct);
         var existing = await db.ApprovalRequests.AnyAsync(item => item.SubmittedBy == userId && item.Kind == "verification" && item.Status == "pending", ct);
         if (existing) throw new InvalidOperationException("A verification request is already waiting for review.");
 
@@ -35,13 +39,14 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
         var commitStarted = false;
         try
         {
-            var note = string.IsNullOrWhiteSpace(form.Note) ? user.Role : $"{user.Role}: {form.Note.Trim()}";
+            var note = portfolioUrl is not null ? VerificationDocumentRules.PortfolioNote(portfolioUrl)
+                : string.IsNullOrWhiteSpace(form.Note) ? user.Role : $"{user.Role}: {form.Note.Trim()}";
             if (note.Length > 300) note = note[..300];
             var request = new ApprovalRequest
             {
                 SubmittedBy = userId,
                 Kind = "verification",
-                DocType = form.DocumentType.Trim(),
+                DocType = evidence.Length == 1 ? evidence[0] : "Multiple document types",
                 Status = "pending",
                 Note = note,
                 SubmittedAt = DateTime.UtcNow
@@ -49,8 +54,9 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
             db.ApprovalRequests.Add(request);
             await db.SaveChangesAsync(ct);
 
-            foreach (var file in form.Files)
+            for (var index = 0; index < form.Files.Count; index++)
             {
+                var file = form.Files[index];
                 var extension = Path.GetExtension(Path.GetFileName(file.FileName)).ToLowerInvariant();
                 var expectedType = ExpectedMimeType(extension)!;
                 var safeName = Path.GetFileName(file.FileName).Trim();
@@ -60,6 +66,7 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
                 var document = new ApprovalDocument
                 {
                     ApprovalId = request.Id,
+                    DocumentType = types[index],
                     FileName = safeName,
                     MimeType = expectedType,
                     SizeBytes = checked((int)file.Length),
@@ -74,7 +81,7 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
             db.AuditLog.Add(new AuditLog { ActorId = userId, Action = "verification_submitted", Detail = $"{user.Role} submitted {form.Files.Count} verification file(s)." });
             var admins = await db.Users.Where(item => item.Role == "admin" && item.Status == "active").Select(item => item.Id).ToListAsync(ct);
             foreach (var adminId in admins)
-                db.Notifications.Add(new Notification { UserId = adminId, Type = "verification", Title = "Verification documents to review", Body = $"{user.Name} submitted {form.DocumentType.Trim()} documents." });
+                db.Notifications.Add(new Notification { UserId = adminId, Type = "request", Title = "Verification documents to review", Href = $"/Common/Notifications/Approval/{request.Id}", Body = $"{user.Name} submitted verification evidence: {summary}." });
             await db.SaveChangesAsync(ct);
             var response = await MapAsync(request, ct) ?? throw new InvalidOperationException("The verification request could not be loaded.");
             commitStarted = true;
@@ -106,7 +113,7 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
             var expectedType = ExpectedMimeType(extension);
             if (expectedType is null || file.Length is <= 0 or > MaximumFileSize ||
                 !string.Equals(file.ContentType, expectedType, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Documents must be PDF, PNG or JPEG files up to 10 MB each.");
+                throw new InvalidOperationException("Documents must be PDF, PNG or JPEG files up to 5 MB each.");
             if (!await HasValidSignatureAsync(file, extension, ct))
                 throw new InvalidOperationException("One of the files does not match its document type.");
         }
@@ -123,7 +130,7 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
     private async Task<VerificationResponse?> MapAsync(ApprovalRequest request, CancellationToken ct)
     {
         var docs = await db.ApprovalDocuments.AsNoTracking().Where(item => item.ApprovalId == request.Id)
-            .OrderBy(item => item.Id).Select(item => new VerificationDocumentResponse(item.Id, item.FileName, item.MimeType, item.SizeBytes))
+            .OrderBy(item => item.Id).Select(item => new VerificationDocumentResponse(item.Id, item.FileName, item.MimeType, item.SizeBytes, item.DocumentType ?? request.DocType))
             .ToListAsync(ct);
         var role = request.Note?.Split(':', 2)[0] ?? "member";
         var note = request.Note?.Contains(": ", StringComparison.Ordinal) == true ? request.Note[(request.Note.IndexOf(": ", StringComparison.Ordinal) + 2)..] : null;

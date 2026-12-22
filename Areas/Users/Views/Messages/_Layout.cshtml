@@ -17,8 +17,8 @@
     <meta name="referrer" content="same-origin" />
     <title>Messages | NEXUS</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
     <link rel="stylesheet" href="/shared/components/portal.css?v=20261204-messages1" />
     <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
     <link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
@@ -37,11 +37,7 @@
             <div class="mm-dialog-body"><partial name="_StartForm" model="Model" /></div>
         </dialog>
     }
-    <script src="/shared/js/paths.js?v=20261209-home2"></script>
-    <script src="/shared/js/auth.js?v=bookings-sql-1"></script>
-    <script src="/shared/js/ui.js?v=20261209-roles1"></script>
-    <script src="/shared/js/format.js?v=20261109"></script>
-    <script src="/shared/components/portal-shell.js?v=20261204-ui1"></script>
+    <partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" />
     <script src="/js/user-messages.js?v=20261204-owner-inbox1"></script>
 </body>
 </html>

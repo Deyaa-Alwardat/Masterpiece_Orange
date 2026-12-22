@@ -10,11 +10,11 @@
     <script>document.documentElement.classList.add("js");</script>
     <title>Contact | NEXUS</title>
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
-    <link rel="stylesheet" href="../shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/components/footer.css?v=20261203-type1" />
+    <link rel="stylesheet" href="../shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="../css/contact.css?v=20261203-type1" />
+    <link rel="stylesheet" href="../css/contact.css?v=20261214-contact-direct1" />
     <link rel="stylesheet" href="../shared/css/system.css?v=20261209-nav3" />
   </head>
   <body data-root="../" data-page="contact">
@@ -49,23 +49,10 @@
         <div class="wrap contact-layout">
           <section class="contact-copy">
             <h1 id="contactTitle">Contact Us</h1>
-            <p class="contact-intro">Have a question, suggestion, or need support?<br />We’re here to help.</p>
+            <p class="contact-intro">Questions? We’re here to help.</p>
 
-            <div class="contact-channels" aria-label="Contact and social links">
-              <div class="contact-social-links foot-social" aria-label="Follow and contact NEXUS">
-                <a class="foot-social-link whatsapp" href="https://www.whatsapp.com/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9a8.4 8.4 0 1 1 16.2-3.8Z"/><path d="M8.4 8.1c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4 0 .7.6 1 1.4 1.8 2.4 2.3.2.1.5.1.6-.1l.8-.9c.2-.2.4-.3.7-.2l1.6.8c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.7-.5.5-1.3.7-2 .5-1-.2-2.2-.7-3.6-1.9-1.7-1.5-2.8-3.4-3-4.2-.2-.8 0-1.5.4-2.1.3-.4.7-.7 1.1-.8Z"/></svg>
-                </a>
-                <a class="foot-social-link facebook" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8H14Z"/></svg>
-                </a>
-                <a class="foot-social-link linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4ZM5 10h3v9H5zM10 10h2.9v1.2h.1a3.2 3.2 0 0 1 2.8-1.5c3 0 3.6 2 3.6 4.5V19h-3v-4.3c0-1 0-2.3-1.4-2.3s-1.7 1.1-1.7 2.2V19h-3v-9Z"/></svg>
-                </a>
-                <a class="foot-social-link email" href="mailto:nexus@nexus.jo" aria-label="Email NEXUS">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>
-                </a>
-              </div>
+            <div class="contact-channels" aria-label="Contact information">
+              <div class="contact-direct-email"><span class="contact-email-label">Email NEXUS</span><a id="contactDirectEmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nexus%40nexus.jo" target="_blank" rel="noopener noreferrer" data-no-i18n>nexus@nexus.jo</a><div class="contact-direct-actions"><a id="contactOpenGmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nexus%40nexus.jo" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-mail" /></svg><span>Write in Gmail</span></a><button type="button" id="contactCopyAddress"><svg class="i" aria-hidden="true"><use href="#i-clipboard" /></svg><span>Copy email</span></button></div><p id="contactCopyResult" role="status"></p></div>
               <div class="contact-channel contact-location">
                 <span class="contact-channel-icon contact-location-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
                 <span><strong>Amman, Jordan</strong></span>
@@ -113,18 +100,18 @@
     </main>
 
     <div id="nx-footer"></div>
-    <script src="../shared/js/paths.js?v=20261209-home2"></script>
-    <script src="../shared/components/navbar.js?v=20261109"></script>
-    <script src="../shared/components/footer.js?v=20261109"></script>
+    <script src="../shared/js/paths.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/components/navbar.js?v=20261212-classic-theme1"></script>
+    <script src="../shared/components/footer.js?v=20261212-logo-mail1"></script>
     <script src="../shared/js/store.js?v=20261109"></script>
     <script src="../shared/js/data.js?v=20261109"></script>
     <script src="../shared/js/seed.js?v=20261109"></script>
     <script src="../shared/js/auth.js?v=20261109"></script>
     <script src="../shared/js/api.js?v=20261109"></script>
-    <script src="../shared/js/ui.js?v=20261209-roles1"></script>
+    <script src="../shared/js/ui.js?v=20261212-classic-theme1"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/scenes.js?v=20261130"></script>
     <script src="../shared/js/bots.js?v=20261127"></script>
-    <script src="../js/contact.js?v=20261127f"></script>
+    <script src="../js/contact.js?v=20261214-contact-direct1"></script>
   </body>
 </html>

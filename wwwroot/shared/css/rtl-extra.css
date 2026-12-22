@@ -1,5 +1,5 @@
 /* Hand-written RTL touches that the generator can't infer. Loaded only in Arabic. */
-html[dir="rtl"] { --f-body: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", sans-serif; --f-head: var(--f-body); }
+html[dir="rtl"] { --f-body: "IBM Plex Sans Arabic", "Unbounded", sans-serif; --f-head: var(--f-body); }
 body { letter-spacing: 0; }
 h1,h2,h3,h4,.eyebrow,.btn,.wordmark { letter-spacing: 0 !important; }
 .wordmark { direction: ltr; unicode-bidi: isolate; }

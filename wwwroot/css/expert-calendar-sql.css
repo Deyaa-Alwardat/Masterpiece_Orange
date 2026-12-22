@@ -4,3 +4,72 @@ body[data-server-page="expert-calendar"] .pg-main{min-width:0;padding-block-end:
 .ec-weekly{margin-top:24px}.ec-weekly>.panel-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:20px}.ec-weekly h2{font-size:1.4rem}.ec-weekly .hint{margin-top:8px;color:var(--muted);line-height:1.8}.ec-note{font-size:.9375rem;color:var(--muted);line-height:1.8;margin:18px 0}.ec-notice{padding:20px;border:1px solid var(--line-2);border-radius:16px;background:var(--cyan-bg);margin-bottom:24px;line-height:1.8}.ec-notice.success{background:var(--mint-bg);color:var(--mint-t)}.ec-periods{display:grid;gap:18px}.ec-period{min-width:0;border:1px solid var(--line-2);border-radius:16px;padding:20px}.ec-period legend{padding-inline:8px;font-size:.9375rem;color:var(--muted)}.ec-period-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}.ec-period label{display:grid;gap:8px;font-size:.9375rem;min-width:0}.ec-period .ec-enable{grid-column:1/-1;display:flex;align-items:center;gap:10px}.ec-period :is(select,input[type=time]){min-width:0;width:100%;height:48px;border:1px solid var(--line-2);border-radius:11px;padding:10px;background:var(--bg);color:var(--text);font:inherit;font-size:1rem}.ec-period input[type=time]{direction:ltr}.ec-period input[type=checkbox],.ec-pause input{width:18px;height:18px;accent-color:var(--violet);flex:none}.ec-place{grid-column:span 2}.ec-pause{display:flex;align-items:center;gap:12px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--fill);font-size:.9375rem;line-height:1.8}.ec-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:24px}.ec-errors.validation-summary-valid{display:none}.ec-errors.validation-summary-errors{border:1px solid var(--err);background:var(--pink-bg);color:var(--err);padding:22px;border-radius:16px;margin-bottom:22px;line-height:1.8}.ec-errors ul{padding-inline-start:20px}body[data-server-page="expert-calendar"] :is(a,button,input,select):focus-visible{outline:2px solid var(--cyan-t);outline-offset:3px}body[data-server-page="expert-calendar"] .btn-secondary{background:var(--fill);border:1px solid var(--line-2);color:var(--text)}body[data-server-page="expert-calendar"] .orb-tip{display:none}
 @media(max-width:650px){.ec-period-fields{grid-template-columns:minmax(0,1fr)}.ec-place{grid-column:auto}.ec-period{padding:16px}.ec-main .cal-cell{min-height:48px;padding:6px;border-radius:9px}.ec-main .acts{width:100%;justify-content:space-between}.ec-main .cal-head{font-size:.75rem;letter-spacing:0}.ec-actions .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){body[data-server-page="expert-calendar"] *,body[data-server-page="expert-calendar"] *::before,body[data-server-page="expert-calendar"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Compact weekly schedule and accessible add/help dialogs. */
+.ec-weekly [hidden], .ec-dialog [hidden] { display: none !important; }
+.ec-weekly-buttons,.ec-row-top,.ec-dialog header,.ec-dialog-actions { display:flex; align-items:center; justify-content:space-between; gap:.65rem; flex-wrap:wrap; }
+.ec-weekly-buttons { justify-content:flex-end; }
+.ec-row-top { margin-bottom:.35rem; }
+.ec-row-top strong { min-width:0; color:var(--text); font-size:.94rem; overflow-wrap:anywhere; }
+.ec-row-top .btn { flex:none; }
+.ec-fallback-note { font-size:.85rem; color:var(--muted); margin-block:.9rem; }
+.expert-calendar-mounted:has(#ecHelp:not([hidden])) .ec-fallback-note { display:none; }
+.ec-draft { color:var(--violet-t); margin-block:.75rem 0; font-size:.87rem; }
+.ec-draft:empty { display:none; }
+.ec-empty-schedule { padding:.85rem; border:1px dashed var(--line-2); border-radius:12px; color:var(--muted); margin-block:.65rem; }
+.ec-dialog { box-sizing:border-box; width:min(94vw,34rem); max-height:85vh; padding:0; color:var(--text); border:1px solid var(--line-2); border-radius:20px; background:var(--panel); box-shadow:0 28px 90px #0006; }
+.ec-dialog::backdrop { background:var(--backdrop); }
+.ec-dialog-content { padding:clamp(1rem,4vw,1.5rem); }
+.ec-dialog h2 { font-size:1.35rem; margin:0; }
+.ec-dialog-x { min-width:2.5rem; min-height:2.5rem; border-radius:10px; border:1px solid var(--line-2); background:var(--fill); color:var(--text); font-size:1.4rem; cursor:pointer; }
+.ec-dialog :is(button,input,select):focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+.ec-dialog-intro,.ec-help,.ec-dialog-message { margin:1rem 0; color:var(--muted); line-height:1.58; }
+.ec-help,.ec-dialog-message ul { padding-inline-start:1.3rem; }
+.ec-help li,.ec-dialog-message li { margin-block:.48rem; }
+.ec-day-picker { border:0; padding:0; margin:0 0 1rem; }
+.ec-day-picker legend { font-weight:650; margin-bottom:.45rem; }
+.ec-day-picker>div { display:flex; flex-wrap:wrap; gap:.45rem; }
+.ec-day-picker label { display:inline-flex; gap:.35rem; align-items:center; border:1px solid var(--line-2); border-radius:9px; padding:.45rem .58rem; font-size:.85rem; cursor:pointer; }
+.ec-day-picker label:has(input:checked) { border-color:var(--violet-t); color:var(--violet-t); background:var(--sel-bg); }
+.ec-day-picker input { accent-color:var(--violet); }
+.ec-dialog .ec-period-fields label { display:grid; gap:.45rem; font-size:.88rem; min-width:0; }
+.ec-dialog .ec-period-fields :is(select,input) { border:1px solid var(--line-2); border-radius:8px; padding:.55rem; background:var(--bg); color:var(--text); min-width:0; width:100%; }
+.ec-dialog .ec-period-fields input { direction:ltr; }
+.ec-dialog .ec-place { grid-column:1/-1; }
+.ec-dialog-actions { justify-content:flex-end; margin-top:1.1rem; }
+.ec-add-error { color:var(--err); margin:.65rem 0 0; font-size:.9rem; }
+.ec-add-error:empty { display:none; }
+@media(max-width:650px){.ec-dialog .ec-period-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }.ec-dialog .ec-period-fields label:nth-child(n+3) { grid-column:1/-1; }}
+
+
+/* Override the shared reset so the browser’s top-layer dialog stays centered. */
+body.expert-calendar-mounted dialog.ec-dialog[open] {
+  position: fixed; inset: auto; top: 50%; left: 50%; translate: -50% -50%; width: min(calc(100vw - 2rem), 36rem);
+  height: fit-content; max-height: calc(100dvh - 2rem); margin: 0; overflow: auto;
+}
+.ec-day-names { display:grid; gap:.05rem; line-height:1.3; }
+.ec-day-names time { color:var(--muted); font-size:.72rem; white-space:nowrap; }
+
+html:has(body.expert-calendar-mounted dialog.ec-dialog[open]) { overflow: hidden; }
+
+/* In narrow phone layouts, let labels span a full card instead of three tiny columns. */
+@media (max-width: 430px) {
+  .ec-main > .calendar-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+    margin-bottom: .35rem;
+  }
+  .ec-main .calendar-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label value" "note value";
+    align-items: center;
+    column-gap: .75rem;
+    row-gap: .15rem;
+    padding: .6rem .75rem;
+  }
+  .ec-main .calendar-stat .stat-label { grid-area: label; margin: 0; }
+  .ec-main .calendar-stat .stat-value { grid-area: value; }
+  .ec-main .calendar-stat .stat-note { grid-area: note; margin: 0; }
+}

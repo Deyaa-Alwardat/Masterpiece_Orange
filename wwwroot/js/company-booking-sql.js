@@ -7,16 +7,41 @@ document.addEventListener('DOMContentLoaded',()=>{
  let loading=false,confirming=false,lastFocus,map,visual;
  const scheduleState=()=>JSON.stringify(Array.from(new FormData(schedule||document.createElement('form'))));
  const applied=scheduleState();
+ const peopleField=selection?.querySelector('#cbPeople');
+ const capacityNote=peopleField?.parentElement.querySelector('.cb-note');
+ if(capacityNote){
+  capacityNote.id='cbCapacityNote';
+  capacityNote.setAttribute('role','status');
+  capacityNote.setAttribute('data-no-i18n','');
+  peopleField.setAttribute('aria-describedby','cbCapacityNote');
+ }
+ function selectedCapacity(units,people){
+  if(!units.length)return '';
+  const rtl=NX.i18n?.rtl;
+  const total=units.reduce((sum,unit)=>sum+Number(unit.dataset.capacity),0);
+  const list=units.map(unit=>unit.dataset.label+': '+unit.dataset.capacity).join(rtl?'، ':', ');
+  const full=Number.isInteger(people)&&people>total;
+  const split=units.length>1&&people>Math.max(...units.map(unit=>Number(unit.dataset.capacity)))&&!full;
+  const detail=rtl?'السعة الإجمالية: '+total+' ('+list+').':'Total capacity: '+total+' ('+list+').';
+  if(full)return detail+(rtl?' العدد أكبر من سعة الوحدات المختارة.':' Your group is larger than the selected capacity.');
+  return detail+(split?(rtl?' الفريق رح يتوزّع بين الوحدات، مش كلّه بنفس الغرفة.':' Your group will be split across the selected units, not seated together in one room.'):'');
+ }
  function update(){
   if(!selection)return;
   const units=Array.from(selection.querySelectorAll('[data-capacity]:checked')),people=Number(selection.querySelector('#cbPeople').value),capacity=units.reduce((sum,item)=>sum+Number(item.dataset.capacity),0),dirty=scheduleState()!==applied;
   selection.querySelector('#cbSelectedCount').textContent=units.length;
+  if(capacityNote){
+   capacityNote.textContent=selectedCapacity(units,people)||t('Choose up to 20 units with enough capacity for your group.');
+   if(units.length&&Number.isInteger(people)&&people>capacity)peopleField.setAttribute('aria-invalid','true');
+   else peopleField.removeAttribute('aria-invalid');
+  }
   selection.querySelector('#cbReviewButton').disabled=loading||dirty||selection.dataset.valid!=='true'||!units.length||units.length>20||!Number.isInteger(people)||people<1||people>100||people>capacity;
   selection.querySelector('#cbSelectionHint').textContent=t(dirty?'Apply your schedule changes before reviewing the reservation.':selection.dataset.valid!=='true'?'Choose a valid date and check availability.':!units.length?'Select units to review the exact price.':units.length>20?'Choose up to 20 units.':!Number.isInteger(people)||people<1||people>100?'Enter a group size from 1 to 100.':people>capacity?'Select more capacity for your group.':'Your selection is ready to review.');
   const rules=selection.querySelector('.cb-booking-body'),money=value=>value.toFixed(2)+' JOD';
-  const base=units.reduce((sum,input)=>sum+Number(input.dataset.price),0)*Number(rules.dataset.hours||1);
-  const addons=[...selection.querySelectorAll('[name="Selection.ServiceIds"]:checked')].reduce((sum,input)=>sum+Number(input.dataset.price),0);
-  const fee=Math.round(base*Number(rules.dataset.fee))/100;
+  const round=value=>Math.round((value+Number.EPSILON)*100)/100;
+  const base=round(units.reduce((sum,input)=>sum+Number(input.dataset.price),0)*Number(rules.dataset.hours||1));
+  const addons=round([...selection.querySelectorAll('[name="Selection.ServiceIds"]:checked')].reduce((sum,input)=>sum+Number(input.dataset.price),0));
+  const fee=round((base+addons)*Number(rules.dataset.fee)/100);
   [['cbBaseEstimate',base],['cbAddonEstimate',addons],['cbFeeEstimate',fee],['cbTotalEstimate',base+addons+fee]].forEach(([id,amount])=>selection.querySelector('#'+id).textContent=money(amount));
   selection.querySelector('#cbPickedUnits').replaceChildren(...units.map(input=>{const chip=document.createElement('span');chip.textContent=input.dataset.label;return chip}));
   if(map)map.set(visual.space.desks,visual.space.rooms,units.map(input=>[...visual.space.desks,...visual.space.rooms].find(u=>String(u.sqlId)===input.value)?.id).filter(Boolean));
@@ -56,7 +81,17 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(response.redirected||![200,422,503].includes(response.status))throw new Error(response.status===429?'Please wait before trying again.':'Unable to review the reservation. Please try again.');
    const html=await response.text(),parsed=new DOMParser().parseFromString(html,'text/html'),review=parsed.querySelector('[data-cb-review-content]');
    if(!review)throw new Error('Unable to review the reservation. Please try again.');
-   body.replaceChildren(document.importNode(review,true));NX.i18n.walk?.(body);
+   body.replaceChildren(document.importNode(review,true));
+   const facts=body.querySelector('.cb-facts');
+   const detail=selectedCapacity([...selection.querySelectorAll('[data-capacity]:checked')],Number(peopleField.value));
+   if(facts&&detail){
+    const note=document.createElement('p');
+    note.className='cb-note';
+    note.setAttribute('data-no-i18n','');
+    note.textContent=detail;
+    facts.after(note);
+   }
+   NX.i18n.walk?.(body);
   }catch(error){body.textContent=t(error.name==='AbortError'?'The request timed out. Please try again.':error.message)}
   finally{clearTimeout(timer);loading=false;selection.removeAttribute('aria-busy');controls.forEach(([input,disabled])=>input.disabled=disabled);update()}
  });

@@ -533,3 +533,35 @@ body[data-page="contact"] .contact-trail-violet { color: #a88aff; stroke: #a88af
   body[data-page="contact"] .contact-copy,
   body[data-page="contact"] .contact-form-card { animation: none !important; transition: none; }
 }
+
+/* Only the introductory column: compact copy, calmer scale, consistent spacing. */
+body[data-page="contact"] .contact-copy{align-self:start;padding-block:36px 0;max-width:480px}
+body[data-page="contact"] .contact-copy h1{margin:0;font-size:clamp(2.25rem,3.2vw,2.85rem);line-height:1.2;letter-spacing:-.04em;font-weight:500}
+body[data-page="contact"] .contact-copy .contact-intro{max-width:30ch;margin:17px 0 0;font-size:.92rem;line-height:1.8;color:var(--muted)}
+body[data-page="contact"] .contact-copy .contact-channels{margin-top:30px;gap:18px}
+body[data-page="contact"] .contact-copy .contact-social-links.foot-social{gap:10px}
+body[data-page="contact"] .contact-copy .foot-social-link{width:44px;height:44px;border-radius:12px;background:var(--fill);border-color:var(--line-2);box-shadow:none}
+body[data-page="contact"] .contact-copy .contact-location{gap:8px;min-height:24px}
+body[data-page="contact"] .contact-copy .contact-location .contact-channel-icon{width:20px;height:24px;font-size:16px;background:transparent;border:0;color:var(--violet-t)}
+body[data-page="contact"] .contact-copy .contact-location strong{font-size:.72rem;line-height:1.8;font-weight:400;color:var(--muted)}
+html[dir="rtl"] body[data-page="contact"] .contact-copy h1{letter-spacing:0}
+html[dir="rtl"] body[data-page="contact"] .contact-copy .contact-intro{font-size:1.05rem}
+html[dir="rtl"] body[data-page="contact"] .contact-copy .contact-location strong{font-size:.95rem}
+@media(max-width:1050px){body[data-page="contact"] .contact-copy{padding-block:18px 0}}
+@media(max-width:900px){body[data-page="contact"] .contact-copy{max-width:none;padding-block:0}body[data-page="contact"] .contact-copy .contact-channels{margin-top:22px}}
+@media(max-width:540px){body[data-page="contact"] .contact-copy h1{font-size:2.3rem}body[data-page="contact"] .contact-copy .contact-intro{font-size:.85rem;margin-top:12px}body[data-page="contact"] .contact-copy .contact-channels{gap:14px}}
+
+/* Explicit contact actions replace social links without platform accounts. */
+body[data-page="contact"] .contact-copy .contact-direct-email{display:grid;justify-items:start;gap:10px;max-width:100%}
+body[data-page="contact"] .contact-email-label{color:var(--dim);font-size:.68rem;line-height:1.7}
+body[data-page="contact"] #contactDirectEmail{display:inline-block;direction:ltr;max-width:100%;overflow-wrap:anywhere;color:var(--text);font-size:1.08rem;font-weight:500;line-height:1.7}
+body[data-page="contact"] #contactDirectEmail:hover{color:var(--violet-t)}
+body[data-page="contact"] .contact-direct-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+body[data-page="contact"] .contact-direct-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 13px;border:1px solid var(--line-2);border-radius:11px;background:var(--fill);color:var(--text);font:inherit;font-size:.68rem;line-height:1.6;cursor:pointer}
+body[data-page="contact"] .contact-direct-actions #contactOpenGmail{color:var(--violet-t);border-color:#7c5cff50;background:#7c5cff0e}
+body[data-page="contact"] .contact-direct-actions :is(a,button):hover{border-color:var(--violet-t);background:#7c5cff16}
+body[data-page="contact"] .contact-direct-actions .i{width:16px;height:16px;flex:none;display:block}
+body[data-page="contact"] .contact-direct-actions :is(a,button):focus-visible{outline:2px solid var(--violet-t);outline-offset:3px}
+body[data-page="contact"] #contactCopyResult{margin:0;color:var(--mint-t);font-size:.65rem;line-height:1.8}
+body[data-page="contact"] #contactCopyResult:empty{display:none}
+html[dir="rtl"] body[data-page="contact"] :is(.contact-email-label,.contact-direct-actions a,.contact-direct-actions button,#contactCopyResult){font-size:.9rem}

@@ -35,15 +35,17 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
         var all=Owned(userId);
         var now=BookingTime.JordanNow;var today=DateOnly.FromDateTime(now);var time=TimeOnly.FromDateTime(now);
         var cutoff=now.AddHours(-1);var cutoffDate=DateOnly.FromDateTime(cutoff);var cutoffTime=TimeOnly.FromDateTime(cutoff);var utc=DateTime.UtcNow;
-        var upcoming=all.Where(c=>c.Status=="confirmed"&&c.PaymentStatus=="paid"&&(c.Date>cutoffDate||c.Date==cutoffDate&&c.Time>cutoffTime)||
-            c.Status=="approved"&&c.PaymentStatus=="unpaid"&&(c.Date>today||c.Date==today&&c.Time>time)&&(c.PayBy==null||c.PayBy>utc));
+        var upcoming=all.Where(c=>c.Status=="confirmed"&&c.PaymentStatus=="paid"&&(c.Date>cutoffDate||c.Date==cutoffDate&&c.Time>cutoffTime));
+        var awaitingPayment=all.Where(c=>c.Status=="approved"&&(c.PaymentStatus=="unpaid"||c.PaymentStatus=="invoiced")&&
+            (c.Date>today||c.Date==today&&c.Time>time)&&(c.PayBy==null||c.PayBy>utc));
         page.Requests=await all.CountAsync(c=>c.Status=="requested",ct);page.Upcoming=await upcoming.CountAsync(ct);
+        page.AwaitingPayment=await awaitingPayment.CountAsync(ct);
         page.Completed=await all.CountAsync(c=>c.Status=="completed"&&c.PaymentStatus=="paid",ct);page.All=await all.CountAsync(ct);
-        page.Tab=query.Tab is null?(page.Requests>0?"requests":"upcoming"):ExpertMeetingsPage.NormalTab(query.Tab);
-        var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),_=>all};
+        page.Tab=query.Tab is null?(page.Requests>0?"requests":page.Upcoming>0?"upcoming":page.AwaitingPayment>0?"payment":"upcoming"):ExpertMeetingsPage.NormalTab(query.Tab);
+        var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"payment"=>awaitingPayment,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),_=>all};
         if(page.Q.Length>0){var reference=page.Q.StartsWith("S-",StringComparison.OrdinalIgnoreCase)?page.Q[2..]:page.Q;int.TryParse(reference,out var id);filtered=filtered.Where(c=>c.Id==id||c.Name.Contains(page.Q)||c.Topic.Contains(page.Q));}
         page.Total=await filtered.CountAsync(ct);page.Pages=Math.Max(1,(int)Math.Ceiling(page.Total/12d));page.Page=Math.Clamp(query.Page,1,page.Pages);
-        filtered=page.Tab is "requests" or "upcoming"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.Date).ThenByDescending(c=>c.Time).ThenByDescending(c=>c.Id);
+        filtered=page.Tab is "requests" or "upcoming" or "payment"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.Date).ThenByDescending(c=>c.Time).ThenByDescending(c=>c.Id);
         page.Items=await filtered.Skip((page.Page-1)*12).Take(12).ToListAsync(ct);
         var earnings=await payouts.GetMineAsync(userId,"expert",ct);page.EarnedNet=earnings.Items.Where(i=>i.Status=="completed").Sum(i=>i.Net);
         foreach(var item in page.Items)item.Net=earnings.Items.FirstOrDefault(e=>e.Id=="consultation-"+item.Id)?.Net;

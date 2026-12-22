@@ -19,7 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     back.hidden = current === 1;
     next.hidden = current === 4;
-    if (current < 4) next.textContent = t(nextLabels[current - 1]);
+    if (current < 4) next.textContent = t(current === 3 && root.dataset.management === "true" ? "Next: overview" : nextLabels[current - 1]);
+    [ [back, current - 1], [next, current + 1] ].forEach(([link, target]) => { const url = new URL(link.href); url.searchParams.set("step", Math.max(1, Math.min(4, target))); link.href = url.href; });
     document.getElementById('setupProgress').textContent = t('Step') + ' \u2066' + current + ' / 4\u2069';
     if (updateUrl) {
       const url = new URL(location.href);
@@ -76,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (batch) {
     const fields = ['Desks', 'PrivateRooms', 'TeamRooms'].map(name => batch.elements.namedItem(name));
     const update = () => {
-      const total = fields.reduce((n, input) => n + Math.max(0, Number(input.value) || 0), 0);
+      const total = fields.reduce((n, input) => n + Math.max(0, Number(input.value) || 0), Number(batch.dataset.eventHalls) || 0);
       document.getElementById('batchPreview').textContent = total + ' ' + t('total units. Existing custom prices are kept; only the count difference is applied.');
       delete batch.dataset.countsApproved;
       fields[0].setCustomValidity(total < 1 || total > 200 ? t('Add between 1 and 200 desks and rooms in total.') : '');

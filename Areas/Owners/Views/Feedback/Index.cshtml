@@ -42,7 +42,7 @@ else
             </form>
             @if (Model.Items.Count == 0)
             {
-                <section class="mb-empty ef-empty"><svg class="i"><use href="#i-star" /></svg><h3>@(Model.Filtered ? "No reviews match these filters" : "Your first review is still ahead.")</h3><p>@(Model.Filtered ? "Try another rating or search term." : "Your workspace reviews will appear here after your first completed session is reviewed.")</p><a class="btn btn-ghost" href="/Owners/Bookings?status=completed">View completed bookings</a></section>
+                <section class="mb-empty ef-empty"><svg class="i"><use href="#i-star" /></svg><h3>@(Model.Filtered ? "No reviews match these filters" : "Your first review is still ahead.")</h3><p>@(Model.Filtered ? "Try another rating or search term." : "Your workspace reviews will appear here after a guest reviews their completed booking.")</p><a class="btn btn-ghost" href="/Owners/Bookings?status=completed">View completed bookings</a></section>
             }
             <div class="ef-review-list">
                 @foreach (var review in Model.Items)

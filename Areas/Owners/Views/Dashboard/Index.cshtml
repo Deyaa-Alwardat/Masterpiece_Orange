@@ -13,9 +13,12 @@
 <meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
 <title>Owner dashboard | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/owner-dashboard-sql.css?v=20261204-owner1" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/owner-dashboard-sql.css?v=20261204-owner1" />
+
+<link rel="stylesheet" href="/css/owner-portal.css?v=20261221-owner3" />
+<script defer src="/js/owner-portal.js?v=20261222-owner-reports"></script>
 </head><body data-root="/" data-page="owner-dashboard" data-portal="owner" data-server-page="owner-dashboard">
-<a class="od-skip" href="#ownerOverview">Skip to dashboard</a>
+<a class="od-skip" href="#main">Skip to dashboard</a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
 <div id="nx-portal"></div><main id="ownerDashboardContent">
 @if (TempData["OwnerMessage"] is string message) { <div class="od-notice success" role="status">@message</div> }
@@ -31,6 +34,8 @@
 <section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Today's bookings</span></span><strong>@Model.TodayCount</strong><small>Confirmed and paid</small></section>
 <section class="stat"><span class="od-stat-label"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg><span>Available balance</span></span><strong data-no-i18n>@Money(Model.Available)</strong><small>Completed earnings after reserved payouts</small></section>
 </div>
+
+
 <div class="g-main mt"><div class="stack">
 <section class="panel card" id="bookingRequests"><div class="panel-h"><h2>Booking requests</h2><a class="link" href="/Owners/Bookings?status=pending">View bookings</a><span class="od-badge">@Model.PendingRequests</span></div>
 @if(Model.Requests.Count == 0) { <div class="od-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><h3>You're all caught up</h3><p>New workspace requests will appear here.</p></div> }
@@ -49,7 +54,7 @@
 <p class="hint od-note">Bookings complete automatically after their scheduled end. All times are shown in Amman time.</p></section>
 <section class="panel card"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div><div id="odEarnings"><ul class="od-chart-fallback">@foreach(var point in Model.Earnings){<li><span data-no-i18n>@point.label</span><strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div><p class="hint od-note">Completed paid bookings only, after commissions and owner-funded discounts. Upcoming income is an estimate.</p></section>
 </div><aside class="stack">
-<section class="panel card"><div class="panel-h"><h2>Occupancy right now</h2></div><strong class="od-occupancy" data-no-i18n>@Model.OccupiedUnits <small>/ @Model.BookableUnits</small></strong><p class="hint">Booked desks and rooms in active spaces</p><progress max="@Math.Max(1,Model.BookableUnits)" value="@Model.OccupiedUnits" aria-label="Occupied bookable units">@Model.OccupiedUnits</progress><p class="hint od-note">Blocked units and unpaid bookings are excluded. Refresh for the latest occupancy.</p></section>
+<section class="panel card"><div class="panel-h"><h2>Occupancy right now</h2></div><strong class="od-occupancy" data-no-i18n>@Model.OccupiedUnits <small>/ @Model.BookableUnits</small></strong><p class="hint">Booked desks and rooms in active spaces</p><progress data-total="@Model.BookableUnits" max="@Math.Max(1,Model.BookableUnits)" value="@Model.OccupiedUnits" aria-label="Occupied bookable units">@Model.OccupiedUnits</progress><p class="hint od-note">Blocked units and unpaid bookings are excluded. Refresh for the latest occupancy.</p></section>
 <section class="panel card"><div class="panel-h"><h2>Earnings snapshot</h2></div><div class="row"><span class="muted">Completed this month</span><b data-no-i18n>@Money(Model.EarnedThisMonth)</b></div><div class="row"><span class="muted">Upcoming net income</span><b data-no-i18n>@Money(Model.Upcoming)</b></div><p class="hint od-note">Payment and payout records are for the graduation project simulation. No real money is transferred.</p></section>
 <section class="panel card"><div class="panel-h"><h2>Your spaces</h2><span class="od-badge">@Model.TotalSpaces</span></div>
 @if(Model.Spaces.Count == 0) { <div class="od-empty"><h3>No spaces yet</h3><p>Add your first workspace and submit it for admin review.</p><a class="btn btn-primary" href="/Owners/Inventory?new=true">Add a space</a></div> }
@@ -64,5 +69,5 @@
 }
 </main>
 <dialog id="ownerDecision" class="od-dialog" aria-labelledby="odDecisionTitle"><h2 id="odDecisionTitle">Review booking request</h2><dl><dt>Guest</dt><dd id="odGuest" data-no-i18n></dd><dt>Workspace</dt><dd id="odSpace" data-no-i18n></dd><dt>Date</dt><dd id="odDate" data-no-i18n></dd><dt>Total</dt><dd id="odTotal" data-no-i18n></dd></dl><p id="odDecisionCopy"></p><div class="od-actions"><button type="button" class="btn btn-secondary" data-od-close>Go back</button><button type="button" class="btn btn-primary" id="odConfirm">Confirm</button></div></dialog>
-<script src="/shared/js/paths.js?v=20261209-home2"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261209-roles1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/js/charts.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/owner-dashboard-sql.js?v=20261204-owner1"></script>
+<script src="/shared/js/paths.js?v=20261222-venue-quotes"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261212-classic-theme1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/js/charts.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261222-venue-quotes"></script><script src="/js/owner-dashboard-sql.js?v=20261204-owner1"></script>
 </body></html>

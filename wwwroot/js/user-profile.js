@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("cancelProfile").addEventListener("click", (event) => {
     event.preventDefault();
-    if (passwordForm && Array.from(passwordForm.querySelectorAll('input:not([type="hidden"])')).some(input => input.value) && !window.confirm(t("Your unsaved profile changes will be lost. Continue?"))) return;
+    if (passwordForm && Array.from(passwordForm?.querySelectorAll('input:not([type="hidden"])') || []).some(input => input.value) && !window.confirm(t("Your unsaved profile changes will be lost. Continue?"))) return;
     submitting = true; location.assign(profilePath);
   });
   form.addEventListener("submit", (event) => {
@@ -111,8 +111,8 @@ document.addEventListener("DOMContentLoaded", () => {
     button.setAttribute("aria-pressed", String(show)); button.setAttribute("aria-label", t(show ? "Hide password" : "Show password"));
     button.querySelector("use").setAttribute("href", show ? "#i-lock" : "#i-eye");
   }));
-  passwordForm.addEventListener("input", (event) => { if (event.target.matches("input:not([type=hidden])")) error(event.target, ""); });
-  passwordForm.addEventListener("submit", (event) => {
+  passwordForm?.addEventListener("input", (event) => { if (event.target.matches("input:not([type=hidden])")) error(event.target, ""); });
+  passwordForm?.addEventListener("submit", (event) => {
     if (submitting) { event.preventDefault(); return; }
     const current = document.getElementById("currentPassword"), next = document.getElementById("newPassword"), confirm = document.getElementById("confirmPassword");
     let valid = true;
@@ -125,9 +125,9 @@ document.addEventListener("DOMContentLoaded", () => {
     passwordForm.querySelector('button[type="submit"] span').textContent = t("Updating…");
   });
   window.addEventListener("beforeunload", (event) => {
-    const passwordTyped = Array.from(passwordForm.querySelectorAll('input:not([type="hidden"])')).some(input => input.value);
+    const passwordTyped = Array.from(passwordForm?.querySelectorAll("input:not([type=hidden])") || []).some(input => input.value);
     if (!submitting && (dirty || passwordTyped)) { event.preventDefault(); event.returnValue = ""; }
   });
-  window.addEventListener("pageshow", () => { submitting = false; updateState(); const button = passwordForm.querySelector('button[type="submit"]'); button.disabled = false; button.querySelector("span").textContent = t("Update password"); saveButton.querySelector("span").textContent = t("Save changes"); });
+  window.addEventListener("pageshow", () => { submitting = false; updateState(); const button = passwordForm?.querySelector('button[type="submit"]'); if(button){button.disabled = false; button.querySelector("span").textContent = t("Update password");} saveButton.querySelector("span").textContent = t("Save changes"); });
   updateState();
 });

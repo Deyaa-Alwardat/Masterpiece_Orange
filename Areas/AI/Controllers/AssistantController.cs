@@ -10,7 +10,7 @@ using NEXUS_Masterpiece_Orange.Areas.AI.ViewModels;
 namespace NEXUS_Masterpiece_Orange.Areas.AI.Controllers;
 
 [Area("AI"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AssistantController(PlatformAssistantService assistant, AssistantHandoff handoffs, IAntiforgery antiforgery) : Controller
+public sealed class AssistantController(PlatformAssistantService assistant, AssistantHandoff handoffs, IAntiforgery antiforgery, GuestAssistantService guest) : Controller
 {
     private int Actor => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
@@ -39,6 +39,16 @@ public sealed class AssistantController(PlatformAssistantService assistant, Assi
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (Exception e) when (e is SqlException or DbUpdateException) { return StatusCode(503); }
     }
+    [HttpPost, AllowAnonymous, ValidateAntiForgeryToken, EnableRateLimiting("guest-assistant-public"), RequestSizeLimit(32768)]
+    public async Task<IActionResult> AskGuest([FromBody] AssistantRequest request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || request.Prompt.Trim().Length is < 1 or > 400)
+            return UnprocessableEntity(new { error = "Write a question using 1-400 characters." });
+        try { return Json(await guest.AskAsync(request, ct)); }
+        catch (Exception e) when (e is SqlException or DbUpdateException)
+        { return StatusCode(503, new { error = "Public NEXUS information is temporarily unavailable." }); }
+    }
+
     [HttpPost, Authorize(Roles = "user,expert,owner,company,admin"), ValidateAntiForgeryToken, EnableRateLimiting("platform-assistant-ai"), RequestSizeLimit(49152)]
     public async Task<IActionResult> Ask([FromBody] AssistantRequest request, CancellationToken ct)
     {

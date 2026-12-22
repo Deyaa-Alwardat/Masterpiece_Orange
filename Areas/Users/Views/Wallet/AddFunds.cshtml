@@ -3,43 +3,58 @@
     Layout = "_Layout";
     var methods = new[]
     {
+        (Provider: "paypal", Name: "PayPal", Description: Model.PayPalSandbox ? "Sandbox account · Test payment" : "Secure payment with PayPal"),
         (Provider: "card", Name: "Visa / Mastercard", Description: "Pay by card"),
-        (Provider: "orange_money", Name: "Orange Money", Description: "Pay with your mobile wallet"),
         (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Instant bank transfer")
     };
 }
 
 @if(Model.Form.ReservationId.HasValue){<a class="mb-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId" asp-route-kind="@Model.Form.Kind">← <span>Back to reservation</span></a>}
 else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
+@if (ViewData["WorkspaceBooking"] is MemberBookingDetails) {
+@await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", 4)
+} else {
 <ol class="mw-steps" aria-label="Checkout steps">
     <li aria-current="step"><span data-no-i18n>01</span><b>Choose a method</b></li>
     <li><span data-no-i18n>02</span><b>Payment details</b></li>
     <li><span data-no-i18n>03</span><b>Verification</b></li><li><span data-no-i18n>04</span><b>Payment result</b></li>
 </ol>
+}
 
 <div class="mw-checkout-grid">
     <section class="mw-intro">
-        <span class="mw-test-badge">SIMULATION ONLY</span>
+        <span class="mw-test-badge">@(Model.PayPalEnabled && !Model.PayPalSandbox ? "SECURE CHECKOUT" : "TEST CHECKOUT · No real money")</span>
         <h2>Your payment.<br /><span>Your way.</span></h2>
-        <p>Choose a familiar payment method and try the complete checkout experience.</p>
+        <p>Choose a payment method and review the total before continuing.</p>
 
         <div class="mw-order-card">
             <span class="mw-order-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg></span>
             <span class="mb-eyebrow">PAYMENT SUMMARY</span>
             <h3>@Model.Purpose</h3>
+            @if (ViewData["WorkspaceBooking"] is MemberBookingDetails booking && booking.Item is { } visit)
+            {
+                <div class="nx-visit">
+                    <strong data-no-i18n>@visit.Name</strong>
+                    <span data-no-i18n>@string.Join(" · ", new[] { visit.Location, visit.City }.Where(x => !string.IsNullOrWhiteSpace(x)))</span>
+                    @if (booking.Units.Count > 0) { <span data-no-i18n>@string.Join(", ", booking.Units)</span> }
+                    <time data-no-i18n>@visit.Date.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</time>
+                    @if (visit.Duration == "daily") { <span>Full day</span> }
+                    @if (visit.StartTime.HasValue && visit.EndTime.HasValue) { <span data-no-i18n>@visit.StartTime?.ToString("HH:mm") – @visit.EndTime?.ToString("HH:mm") (Amman)</span> }
+                </div>
+            }
             @if (Model.Form.ReservationId.HasValue)
             {
                 <div class="mw-order-total"><span>Reservation total</span><strong data-no-i18n>@MemberBookingItem.Money(Model.Form.Amount) <small>JOD</small></strong></div>
             }
             else
             {
-                <p>Test funds are added to your NEXUS wallet after a successful checkout.</p>
+                <p>Funds are added to your NEXUS wallet after a successful checkout.</p>
             }
         </div>
 
         <ul class="mw-assurances">
             <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>Payment history saved in your account</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>No real payment details required</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>Card and PayPal details stay with the payment provider</span></li>
         </ul>
     </section>
 
@@ -50,12 +65,27 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
             <p>Select one option to continue.</p>
         </div>
 
-        @if(Model.Form.ReservationId.HasValue){
-            <div class="mw-wallet-option">
-                <div><strong>NEXUS wallet</strong><p><span>Available balance</span>: <b data-no-i18n>@MemberBookingItem.Money(Model.Balance) JOD</b></p></div>
-                @if(Model.Balance>=Model.Form.Amount){<a class="btn btn-secondary" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId" asp-route-kind="@Model.Form.Kind" asp-route-intent="pay" asp-route-wallet="true" asp-fragment="confirm-action">Pay from NEXUS wallet</a>}
-                else{<p class="mb-footnote">Insufficient wallet balance. Choose another payment method below.</p>}
-            </div>
+        @if (Model.Form.ReservationId.HasValue)
+        {
+            <section class="mw-wallet-option mw-discount-entry" aria-labelledby="walletDiscountTitle">
+                <div class="mw-discount-heading">
+                    <div><span class="mb-eyebrow">NEXUS WALLET</span><h3 id="walletDiscountTitle">Wallet and discount code</h3></div>
+                    <span class="mw-discount-balance"><span>Wallet balance</span> <bdi data-no-i18n>@MemberBookingItem.Money(Model.Balance) JOD</bdi></span>
+                </div>
+                <p>Check a code before paying. A discount may make your wallet balance enough.</p>
+                <form asp-area="Users" asp-controller="Bookings" asp-action="PreviewCoupon" method="post" class="mw-discount-form" asp-fragment="confirm-action">
+                    <input type="hidden" name="id" value="@Model.Form.ReservationId" />
+                    <input type="hidden" name="kind" value="@Model.Form.Kind" />
+                    <label for="checkoutDiscount">Discount code</label>
+                    <div><input id="checkoutDiscount" name="code" maxlength="30" required autocomplete="off" autocapitalize="characters" placeholder="Enter code" /><button type="submit" class="btn btn-primary">Check discount</button></div>
+                </form>
+                <div class="mw-discount-links">
+                    <a asp-area="Users" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId"
+                       asp-route-kind="@Model.Form.Kind" asp-route-intent="pay" asp-route-wallet="true" asp-fragment="confirm-action">Continue with wallet</a>
+                    <a asp-area="Users" asp-controller="Pass" asp-action="Index" asp-route-tab="coupons">My coupons</a>
+                </div>
+            </section>
+            <p class="mw-method-separator"><span>Or choose another payment method</span></p>
         }
         <form asp-action="Start" method="post" class="mw-form">
             <input type="hidden" name="RequestId" value="@Model.Form.RequestId" />
@@ -64,11 +94,11 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
 
             <fieldset class="mw-methods">
                 <legend class="sr">Payment method</legend>
-                @foreach (var method in methods)
+                @foreach (var method in methods.Where(m => m.Provider == "paypal" ? Model.PayPalEnabled : Model.SimulationEnabled))
                 {
                     <label class="mw-method mw-method-@method.Provider">
-                        <input type="radio" name="Provider" value="@method.Provider" checked="@(method.Provider == Model.Form.Provider)" />
-                        <partial name="_PaymentBrand" model="method.Provider" />
+                        <input type="radio" name="Provider" value="@method.Provider" checked="@(method.Provider == Model.Form.Provider)" disabled="@(method.Provider == "paypal" && !Model.PayPalReady)" />
+                        @if (method.Provider == "paypal") { <span class="nx-paypal-wordmark" data-no-i18n>PayPal</span> } else { <partial name="_PaymentBrand" model="method.Provider" /> }
                         <span class="mw-method-copy">
                             <strong>@method.Name</strong>
                             <small>@method.Description</small>
@@ -83,7 +113,7 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
                 <dl class="mb-price-lines">
                     <div class="total"><dt>Reservation total</dt><dd data-no-i18n>@MemberBookingItem.Money(Model.Form.Amount) JOD</dd></div>
                 </dl>
-                <p class="mb-footnote">The reservation price is checked again before checkout. Funding and confirmation are processed together.</p>
+                <p class="mb-footnote">The reservation price is checked again before checkout. PayPal funds your wallet; review and confirm the reservation after payment.</p>
             }
             else
             {
@@ -92,14 +122,15 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
                     <input id="amount" name="Amount" type="number" min="1" max="2000" step="0.01" value="@MemberBookingItem.Money(Model.Form.Amount)" required />
                     <span aria-hidden="true" data-no-i18n>JOD</span>
                 </div>
-                <p class="mb-footnote">From 1 to 2,000 JOD per test payment.</p>
+                <p class="mb-footnote">From 1 to 2,000 JOD per payment.</p>
             }
 
-            <button type="submit" class="btn btn-primary">
-                <span>Continue to test checkout</span>
+            <button type="submit" class="btn btn-primary" disabled="@(!Model.SimulationEnabled && !Model.PayPalReady)">
+                <span>Continue to checkout</span>
                 <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg>
             </button>
-            <p class="mb-footnote mw-simulation-note">This is an educational simulation, not an official integration with Visa, Mastercard, Orange Money or JoPACC.</p>
+            @if (Model.PayPalEnabled && !Model.PayPalReady) { <p class="mb-notice" role="status">PayPal is not configured yet. Contact platform support.</p> }
+            @if (Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">Card and CliQ options are local educational simulations. PayPal uses its separate verified checkout.</p> }
         </form>
     </section>
 </div>

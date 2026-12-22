@@ -9,11 +9,18 @@ public sealed class AssistantRequest
     [System.Text.Json.Serialization.JsonIgnore] public string[] PreviousQuestions { get; set; } = [];
     [System.Text.Json.Serialization.JsonIgnore] public string? PreviousIntent { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public string? PreviousAnswer {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore] public bool UsedDeterministicFallback { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool CountDates { get; set; }
     [StringLength(40)] public string Page { get; set; } = "general";
 }
+public sealed record ExpertSearchDraft(DateOnly? Date, TimeOnly? Time, string? Specialty, string Missing);
 public sealed record AssistantIntent(string Intent, string Scope, DateOnly? Date, string? Query = null);
 public sealed record AssistantLink(string Label, string Url);
-public sealed record AssistantCard(string Title, string Detail, string? Value, AssistantLink? Action);
+public sealed record AssistantFact(string Label, string Value);
+public sealed record AssistantCard(string Title, string Detail, string? Value, AssistantLink? Action)
+{
+    public IReadOnlyList<AssistantFact>? Facts { get; init; }
+}
 public sealed class AssistantReply
 {
     public string Title { get; set; } = "";
@@ -21,9 +28,12 @@ public sealed class AssistantReply
     public string Source { get; set; } = "NEXUS database";
     public string? Model { get; set; }
     public string? Conversation { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public ExpertSearchDraft? ExpertSearch { get; set; }
     public string Kind { get; set; } = "account";
     public string Language { get; set; } = "en";
     [System.Text.Json.Serialization.JsonIgnore] public int[] ExpertIds { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore] public string[]? RecordReferences { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public string? PendingRecordField { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public DateTime? CursorDate { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public string? CursorKind { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public int? CursorId { get; set; }

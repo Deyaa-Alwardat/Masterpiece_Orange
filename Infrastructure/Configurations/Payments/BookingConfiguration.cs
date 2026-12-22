@@ -45,6 +45,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         entity.Property(x => x.Status).HasColumnName("status").HasColumnType("nvarchar(15)").HasMaxLength(15).IsRequired().HasDefaultValue("pending");
         entity.Property(x => x.BaseFee).HasColumnName("base_fee").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired();
         entity.Property(x => x.ServiceFee).HasColumnName("service_fee").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired();
+        entity.Property(x => x.ServiceFeeRate).HasColumnName("service_fee_rate").HasPrecision(9, 4);
         entity.Property(x => x.AddonsFee).HasColumnName("addons_fee").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired().HasDefaultValue(0);
         entity.Property(x => x.TotalFee).HasColumnName("total_fee").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired();
         entity.Property(x => x.OwnerCommission).HasColumnName("owner_commission").HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired().HasDefaultValue(0);

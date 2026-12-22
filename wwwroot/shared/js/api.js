@@ -1712,7 +1712,7 @@
         title: sp.name,
         subtitle: "New workspace · " + sp.desks + " desks · JOD " + sp.price + "/day",
         docType: d.docType || "Proof of ownership",
-        docs: d.docs.slice(0, 3).map((f) => ({ name: String(f.name).slice(0, 80), size: Number(f.size) || 0, mime: f.mime || "", data: f.data || null })),
+        docs: d.docs.slice(0, 3).map((f) => ({ name: String(f.name).slice(0, 80), docType: f.docType || d.docType, size: Number(f.size) || 0, mime: f.mime || "", data: f.data || null })),
         submittedBy: u.name,
         email: u.email,
         at: nowMs(),

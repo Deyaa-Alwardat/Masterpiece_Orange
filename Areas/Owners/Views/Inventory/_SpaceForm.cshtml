@@ -1,13 +1,21 @@
 @using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels
 @model OwnerInventoryPage
 <dialog id="spaceDialog" class="oi-dialog" aria-labelledby="spaceDialogTitle"><header><div><span class="oi-eyebrow">WORKSPACE DETAILS</span><h2 id="spaceDialogTitle">@(Model.Edit.Id==0?"Add a space":"Edit listing")</h2></div><button type="button" class="btn btn-ghost" data-close-dialog aria-label="Close">×</button></header>
-<p>Step 1 of 4. Save your details first, then add units and photos. Nothing is sent to the admin yet.</p>
+<p>@(Model.Edit.Id==0 ? "Start with the details, then add desks, rooms and photos. Submit the complete workspace for review when you are ready." : Model.Selected?.Status is "active" or "paused" ? "Saving changes returns this listing to draft for admin review. Existing reservations are kept." : "Save your changes, then review the complete workspace before submitting it.")</p>
 @if(!ViewData.ModelState.IsValid){<div class="oi-notice error" role="alert" tabindex="-1"><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div>@if(ViewData["InventoryConflict"] is true){<a asp-action="Index" asp-route-space="@Model.Selected?.Id">Reload the latest inventory</a>}</div>}
 <form asp-action="Save" method="post" class="oi-form" data-inventory-submit><input asp-for="Edit.Id" type="hidden" /><input asp-for="Edit.Version" type="hidden" /><input asp-for="Edit.CreateToken" type="hidden" />
 <div class="oi-field"><label asp-for="Edit.Name">Space name</label><input asp-for="Edit.Name" maxlength="120" minlength="2" required /><span asp-validation-for="Edit.Name"></span></div>
 <div class="oi-field"><label asp-for="Edit.Area">Neighbourhood</label><input asp-for="Edit.Area" maxlength="80" minlength="2" required /><span asp-validation-for="Edit.Area"></span></div>
 <div class="oi-field"><label asp-for="Edit.City">Governorate</label><select asp-for="Edit.City">@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City"></span></div>
 <div class="oi-field"><label asp-for="Edit.Address">Address</label><input asp-for="Edit.Address" maxlength="200" /><span asp-validation-for="Edit.Address"></span></div>
+<div class="oi-field oi-wide">
+    <label asp-for="Edit.MapLocation">Map pin (optional)</label>
+    <input asp-for="Edit.MapLocation" maxlength="1000" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false"
+           placeholder="Latitude, longitude or a full map pin link" aria-describedby="ownerMapHelp" />
+    <p id="ownerMapHelp" class="oi-help">On Google Maps, right-click the workspace entrance and copy the coordinates. You can also paste a full Google Maps link containing the pin. The pin is public when the workspace is approved.</p>
+    <span asp-validation-for="Edit.MapLocation" class="validation"></span>
+</div>
+<p class="oi-help oi-wide">Default prices apply to each desk or room unless you set a custom unit price.</p>
 <div class="oi-field"><label asp-for="Edit.DailyPrice">Default daily price (JOD)</label><input asp-for="Edit.DailyPrice" type="number" min="1" max="100000" step="0.01" required /><span asp-validation-for="Edit.DailyPrice"></span></div>
 <div class="oi-field"><label asp-for="Edit.HourlyPrice">Default hourly price (JOD)</label><input asp-for="Edit.HourlyPrice" type="number" min="0.5" max="100000" step="0.01" required /><span asp-validation-for="Edit.HourlyPrice"></span></div>
 <div class="oi-field"><label asp-for="Edit.Opens">Opens at</label><input asp-for="Edit.Opens" type="time" value="@Model.Edit.Opens.ToString("HH:mm")" required /></div><div class="oi-field"><label asp-for="Edit.Closes">Closes at</label><input asp-for="Edit.Closes" type="time" value="@Model.Edit.Closes.ToString("HH:mm")" required /></div>

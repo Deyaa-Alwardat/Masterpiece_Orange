@@ -10,6 +10,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Areas/Common/EmailTemplates/NexusLogo.html" LogicalName="Nexus.EmailLogo" />
     <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="MailKit" Version="4.17.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
@@ -19,4 +20,21 @@
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
+  <Target Name="ValidateMemberPortalBootstrap" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <MemberPortalAsset Include="shared/js/paths.js;shared/js/auth.js;shared/js/ui.js;shared/js/format.js;shared/components/portal-shell.js;css/member-portal-shell.css;js/platform-assistant.js" />
+      <MemberPortalPage Include="Areas/Users/Views/**/*.cshtml" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/wwwroot/%(MemberPortalAsset.Identity)')"
+           Text="Member portal requires the missing asset: %(MemberPortalAsset.Identity)." />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml')"
+           Text="Member portal requires _MemberPortalScripts.cshtml." />
+    <PropertyGroup>
+      <MemberBootstrapSource>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml'))</MemberBootstrapSource>
+    </PropertyGroup>
+    <Error Condition="'%(MemberPortalAsset.Identity)' != 'js/platform-assistant.js' and !$([System.String]::Copy('$(MemberBootstrapSource)').Contains('%(MemberPortalAsset.Identity)'))"
+           Text="Member portal shared bootstrap no longer references %(MemberPortalAsset.Identity)." />
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(MemberPortalPage.FullPath)')), 'id=.nx-portal.')) and !$([System.String]::Copy($([System.IO.File]::ReadAllText('%(MemberPortalPage.FullPath)'))).Contains('_MemberPortalScripts.cshtml'))"
+           Text="Member portal view %(MemberPortalPage.Identity) has a shell host but does not load the shared bootstrap." />
+  </Target>
 </Project>

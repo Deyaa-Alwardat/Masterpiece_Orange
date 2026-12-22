@@ -1,0 +1,50 @@
+@model MemberCouponUsePage
+@{ Layout = "_Layout"; }
+<a class="mb-back" asp-area="Users" asp-controller="Pass" asp-action="Index" asp-route-tab="coupons">&larr; <span>Back to My coupons</span></a>
+<section class="mb-panel mb-coupon-picker" aria-labelledby="couponPickerTitle">
+    <header class="mb-coupon-picker-head">
+        <div><span class="mb-eyebrow">PERSONAL COUPON</span><h2 id="couponPickerTitle" dir="auto" data-no-i18n>@Model.CouponTitle</h2>
+        <p>Choose an eligible reservation to see the new wallet total. Nothing is charged here.</p></div>
+        <div class="mb-coupon-profile"><span class="mb-badge violet">@Model.BookingType</span>
+            @if (Model.MinSpend > 0) { <span><span>Minimum spend</span>: <bdi data-no-i18n>@MemberBookingItem.Money(Model.MinSpend) JOD</bdi></span> }
+        </div>
+    </header>
+    @if (Model.CouponNotice is not null)
+    { <p class="mb-notice" role="status">@Model.CouponNotice</p> }
+    else if (Model.Choices.Count == 0)
+    {
+        <div class="mb-empty"><h3>No eligible reservations on this page</h3><p>Coupons apply to eligible approved reservations that are still waiting for payment.</p><a class="btn btn-secondary" asp-action="Index">View my bookings</a></div>
+    }
+    else
+    {
+        <ul class="mb-coupon-choices">
+        @foreach (var choice in Model.Choices)
+        {
+            var item = choice.Item;
+            <li>
+                <div class="mb-coupon-choice-name"><small data-no-i18n>@item.Reference</small><h3 dir="auto" data-no-i18n>@item.Name</h3>
+                    <time data-no-i18n datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) @item.StartTime?.ToString("HH:mm")</time>
+                </div>
+                <div class="mb-coupon-choice-money">
+                    <span><span>Before discount</span> <del data-no-i18n>@MemberBookingItem.Money(item.Total) JOD</del></span>
+                    <span><span>You save</span> <bdi data-no-i18n>@MemberBookingItem.Money(choice.Discount.Discount) JOD</bdi></span>
+                    <strong data-no-i18n>@MemberBookingItem.Money(choice.Discount.PayableAmount) JOD</strong>
+                </div>
+                <form asp-action="PreviewCoupon" method="post" asp-fragment="confirm-action">
+                    <input type="hidden" name="id" value="@item.Id" /><input type="hidden" name="kind" value="@item.Kind" />
+                    <input type="hidden" name="couponId" value="@Model.CouponId" />
+                    <button class="btn btn-primary" type="submit">Review with coupon</button>
+                </form>
+            </li>
+        }
+        </ul>
+    }
+    @if (Model.CanGoBack || Model.CanGoNext)
+    {
+        <nav class="mb-pagination" aria-label="Eligible reservation pages">
+            @if (Model.CanGoBack) { <a asp-route-id="@Model.CouponId" asp-route-page="@(Model.Page - 1)">Previous</a> }
+            <span data-no-i18n>@Model.Page</span>
+            @if (Model.CanGoNext) { <a asp-route-id="@Model.CouponId" asp-route-page="@(Model.Page + 1)">Next</a> }
+        </nav>
+    }
+</section>

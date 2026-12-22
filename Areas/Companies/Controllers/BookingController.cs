@@ -20,12 +20,14 @@ public sealed class BookingController(CompanyBookingService pages, WorkspaceRese
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
     [HttpGet]
-    public async Task<IActionResult> Index(int? space, WorkspaceFilters filter, WorkspaceSchedule schedule, CancellationToken ct, int? unitId = null)
+    public async Task<IActionResult> Index(int? space, WorkspaceFilters filter, WorkspaceSchedule schedule, CancellationToken ct, int? unitId = null, int? people = null)
     {
         try
         {
             var page = await pages.LoadAsync(UserId, Stamp, space, filter, schedule, ct);
             if (page is null) return NotFound();
+            if (page.Workspace is not null && people is >= 1 and <= 100)
+                page.Workspace.Selection.People = people.Value;
             if (unitId.HasValue && page.Workspace is not null)
             {
                 var unit = page.Workspace.Units.SingleOrDefault(u => u.Id == unitId.Value);
@@ -45,6 +47,8 @@ public sealed class BookingController(CompanyBookingService pages, WorkspaceRese
             var page = await pages.AccessAsync(UserId, Stamp, ct); if (page is null || !page.CanBook) return Forbid();
             if (!ModelState.IsValid) return await SelectionErrorAsync(selection, "Check your date, selected units and group size, then review again.", ct);
             page.Review = await reservations.ReviewAsync(UserId, Stamp, selection, ct, "company", page.CompanyId);
+            page.BudgetImpact = await pages.BudgetImpactAsync(UserId, Stamp, page.Review.Request.BookingDate, page.Review.Price.Total, ct);
+            if (page.BudgetImpact is null) return Forbid();
             return Request.Headers["X-Nexus-Partial"] == "company-booking" ? PartialView("_Review", page) : View(page);
         }
         catch (Exception ex) when (ex is BookingRuleException or ValidationException) { return await SelectionErrorAsync(selection, ex is BookingRuleException ? ex.Message : "Check your date, selected units and group size, then review again.", ct); }

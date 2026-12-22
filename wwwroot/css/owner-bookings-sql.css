@@ -21,3 +21,17 @@ body[data-server-page="owner-bookings"] :is(a,button,input,select):focus-visible
 @media(max-width:1200px) { .ob-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }.ob-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .ob-cards { grid-template-columns:minmax(0,1fr); }.ob-intro { flex-direction:column; align-items:start; padding:22px; }.ob-panel,.ob-card,.ob-detail { padding:20px; }.ob-stats { gap:12px; }.ob-stats>a { padding:16px; font-size:.9rem; }.ob-detail-grid { grid-template-columns:minmax(0,1fr); }.ob-actions>.btn { flex:1 1 140px; }.ob-dialog { padding:20px; }.ob-review { padding:18px; }.ob-filters>div { flex:1 1 100%; } }
 @media(prefers-reduced-motion:no-preference) { .ob-card { animation:ob-reveal .3s ease both; } @keyframes ob-reveal { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
+
+/* Booking dialog: keep the close button above the scrolling details. */
+#ownerBookingDialog { padding: 0; }
+#ownerBookingDialog > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 12px clamp(16px, 3vw, 24px);
+    background: var(--panel);
+    border-block-end: 1px solid var(--line-2);
+}
+#ownerBookingDialogBody { padding: 16px clamp(16px, 3vw, 24px) 24px; }
+#ownerBookingDialog [data-ob-close] { min-inline-size: 44px; min-block-size: 44px; flex: none; }

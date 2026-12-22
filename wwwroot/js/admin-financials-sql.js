@@ -1,7 +1,8 @@
 // The browser arranges MVC markup. SQL and protected native forms make every decision.
 document.addEventListener('DOMContentLoaded', () => {
     const NX = window.NX;
-    const page = NX.Portal.init({role:'admin', page:'admin-financials', title:'Financials & payouts', sub:'Review the money trail. Every decision stays accountable.'});
+    const isReport = document.body.dataset.page === 'admin-reports';
+    const page = NX.Portal.init({role:'admin', page:isReport ? 'admin-reports' : 'admin-financials', title:isReport ? 'Reports' : 'Financials & payouts', sub:isReport ? '' : 'Review the money trail. Every decision stays accountable.'});
     const content = document.getElementById('adminFinancialsContent');
     if (!page || !content) return;
     page.replaceChildren(...Array.from(content.childNodes)); content.remove();

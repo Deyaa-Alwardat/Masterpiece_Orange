@@ -358,3 +358,74 @@ body.notifications-open #nxChatWidget{visibility:hidden;pointer-events:none}
 .nx-explore-panel a:hover .i { color:var(--violet,#7c5cff); }
 .nx-explore-panel { width:min(600px,calc(100vw - 32px)); gap:1.5rem; }
 @media(max-width:980px) { .nx-explore-panel { width:100%; } }
+
+/* Types belong to individual verification uploads. */
+.vf-requirements { line-height:1.6; margin:0 0 12px; }
+.vf-required-status { margin:0 0 16px; padding-inline-start:20px; line-height:1.8; }
+.vf-list .vf-nm { min-width:0; flex:1; }
+.vf-file-label { display:block; margin-block:10px 5px; font-size:12px; font-weight:600; }
+.vf-doc-type { display:block; width:100%; min-width:0; max-width:100%; padding:10px 12px; border:1px solid var(--line,#a39cca); border-radius:12px; background:var(--panel,#f5f3ff); color:var(--text,#24214b); font:inherit; font-size:14px; }
+.vf-doc-type:focus-visible { outline:2px solid #7656ff; outline-offset:2px; }
+.vf-nm > b { overflow-wrap:anywhere; white-space:normal; }
+.vf-item { align-items:start; }
+@media(max-width:480px) { .vf-list .vf-th { display:none; } }
+
+.owner-uploads{display:grid;gap:12px;margin-block-start:15px}
+.owner-upload{padding:16px;border:1px solid var(--line-2,#c8ccda);border-radius:14px;background:var(--panel,#fff);min-width:0}
+.owner-upload h4,.owner-upload summary{margin:0;font-size:1rem;line-height:1.5}
+.owner-upload summary{cursor:pointer}
+.owner-upload small{font:500 .75rem/1.5 system-ui;color:var(--muted);margin-inline-start:6px}
+.owner-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.owner-controls label{display:grid;gap:3px;font:500 .8rem/1.5 system-ui}
+.owner-controls select,.owner-attach{min-height:42px;border:1px solid var(--line-2);border-radius:9px;padding:8px 12px;font:600 .875rem/1.4 system-ui}
+.owner-controls select{background:var(--panel);color:var(--text)}
+.owner-attach{cursor:pointer;color:#fff;background:#5040af}
+.owner-remove{color:var(--text);text-decoration:underline;cursor:pointer}
+.owner-name,.owner-error{overflow-wrap:anywhere;font:500 .875rem/1.5 system-ui}
+.owner-error:not(:empty){flex-basis:100%;color:var(--text);border-inline-start:3px solid #df5470;padding-inline-start:8px}
+.owner-upload.attached{border-inline-start:3px solid #219780}
+@media(max-width:540px){.owner-controls label,.owner-attach{width:100%}}
+
+#codeStatus.registration-email-note{font:400 14px/1.65 system-ui,sans-serif;margin:0;padding:12px 14px;border-inline-start:3px solid #8062ee;border-radius:8px;background:rgba(128,98,238,.07);color:var(--text);overflow-wrap:anywhere;grid-column:1/-1}
+
+.bell-i{position:relative}.bell-target{color:inherit;text-decoration:none}.bell-target::after{content:"";position:absolute;inset:0;border-radius:inherit}.bell-target:focus-visible::after{outline:2px solid #8062ee;outline-offset:-2px}.bell-i:has(.bell-target):hover{background:rgba(128,98,238,.08)}.bell-item-actions button{position:relative;z-index:1}
+
+
+/* Registration verification documents */
+.reg-doc-link .reg-doc-detail { grid-column: 2 / -1; }
+.reg-doc-link label { color: var(--text); font-size: .86rem; font-weight: 650; }
+.reg-doc-link input {
+  display: block; width: 100%; min-width: 0; padding: .45rem .55rem; margin: .17rem 0;
+  border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: .8rem;
+}
+.reg-doc-link input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reg-doc-link input[aria-invalid="true"] { border-color: var(--err); }
+
+.vf-reg .vf-reg-h svg { color: var(--violet-t); }
+.reg-doc-list { display: grid; gap: .5rem; margin-block-start: .5rem; }
+.reg-doc-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  padding: .6rem .65rem; border: 1px solid var(--line-2); border-radius: 13px; background: var(--panel); min-width: 0;
+}
+.reg-doc-row.is-attached { border-color: var(--violet-t); background: color-mix(in srgb, var(--panel) 94%, var(--violet)); }
+.reg-doc-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 9px; background: var(--sel-bg); color: var(--violet-t); }
+.reg-doc-icon svg, .reg-doc-remove svg { width: 1rem; height: 1rem; }
+.reg-doc-detail { display: grid; gap: .15rem; min-width: 0; }
+.reg-doc-detail strong { margin: 0; font-size: .86rem; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.reg-doc-detail small { color: var(--muted); font-size: .72rem; line-height: 1.4; overflow-wrap: anywhere; }
+.reg-doc-detail .reg-doc-filename { color: var(--mint-t); font-weight: 650; }
+.reg-doc-caption[hidden], .reg-doc-filename:empty, .reg-doc-remove[hidden] { display: none; }
+.reg-doc-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem; }
+.reg-doc-actions button { min-height: 2rem; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--violet-t); cursor: pointer; }
+.reg-doc-attach { padding: .3rem .58rem; font-size: .74rem; font-weight: 650; white-space: nowrap; }
+.reg-doc-remove { display: grid; place-items: center; width: 2rem; padding: 0; }
+.reg-doc-actions button:hover { border-color: var(--violet-t); background: var(--sel-bg); }
+.reg-doc-actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reg-doc-note, .reg-doc-error { margin: .45rem 0 0; font-size: .72rem; color: var(--muted); }
+.reg-doc-error { color: var(--err); font-weight: 600; }
+.reg-doc-error:empty { display: none; }
+@media (max-width: 460px) {
+  .reg-doc-row { grid-template-columns: auto minmax(0, 1fr); gap: .42rem .55rem; }
+  .reg-doc-actions { grid-column: 2; justify-content: flex-start; }
+  .reg-doc-actions button { min-height: 2.35rem; }
+}

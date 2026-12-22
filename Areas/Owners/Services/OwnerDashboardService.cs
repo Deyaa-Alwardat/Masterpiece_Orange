@@ -18,7 +18,7 @@ public sealed class OwnerDashboardService(NexusDbContext db, IUserProfileService
         // All queries start with the authenticated owner's spaces, never a posted owner ID.
         var spaces = db.Spaces.AsNoTracking().Where(s => s.OwnerId == ownerId);
         var bookings = db.Bookings.AsNoTracking().Where(b => spaces.Any(s => s.Id == b.SpaceId));
-        var pending = bookings.Where(b => b.Status == "pending");
+        var pending = OwnerTodayOverviewService.DecisionRequests(bookings.Where(b => spaces.Any(s => s.Id == b.SpaceId && s.Status == "active")), DateTime.UtcNow);
         page.TotalSpaces = await spaces.CountAsync(ct);
         page.ActiveSpaces = await spaces.CountAsync(s => s.Status == "active", ct);
         page.PendingSpaces = await spaces.CountAsync(s => s.Status == "pending", ct);
@@ -46,7 +46,9 @@ public sealed class OwnerDashboardService(NexusDbContext db, IUserProfileService
                        join s in spaces on b.SpaceId equals s.Id
                        join service in db.Services.AsNoTracking() on r.ServiceId equals service.Id
                        join unit in db.Units.AsNoTracking() on r.UnitId equals unit.Id
-                       where r.Status != "done" && unit.SpaceId == b.SpaceId
+                       where (r.Status == "open" || r.Status == "progress") && b.PaymentStatus == "paid" &&
+                             (b.Status == "confirmed" || b.Status == "completed") && unit.SpaceId == b.SpaceId &&
+                             service.Kind == "desk_service" && db.BookingUnits.Any(link => link.BookingId == b.Id && link.UnitId == unit.Id)
                        orderby r.CreatedAt, r.Id
                        select new OwnerServiceCard(r.Id, s.Name, service.Name, unit.Name ?? unit.Code, r.Status);
         page.OpenServices = await services.CountAsync(ct);

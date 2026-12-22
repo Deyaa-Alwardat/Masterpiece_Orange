@@ -17,7 +17,7 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
     private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
 
     [HttpGet]
-    public Task<IActionResult> Index(int? space, string? q, string? status, int page = 1, bool edit = false, [FromQuery(Name = "new")] bool create = false, CancellationToken ct = default) => ShowAsync(space, q, status, page, create ? "space" : edit && space.HasValue ? "space" : null, null, null, ct);
+    public Task<IActionResult> Index(int? space, string? q, string? status, int page = 1, bool edit = false, [FromQuery(Name = "new")] bool create = false, bool addHall = false, CancellationToken ct = default) => ShowAsync(space, q, status, page, create || edit && space.HasValue ? "space" : addHall && space.HasValue ? "unit" : null, null, null, ct, addHall: !create && !edit && addHall);
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("owner-inventory"), RequestSizeLimit(64 * 1024), RequestFormLimits(ValueCountLimit = 512)]
     public async Task<IActionResult> Save([Bind(Prefix = "Edit")] OwnerSpaceEdit form, CancellationToken ct)
     {
@@ -46,7 +46,7 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
             try
             {
                 await inventory.SaveUnitAsync(UserId, Stamp, form, ct);
-                TempData["InventoryMessage"] = "Desk or room saved. Existing booking prices are unchanged.";
+                TempData["InventoryMessage"] = form.CreateEventHall ? "Event hall saved. Check your listing status before sharing it." : "Desk or room saved. Existing booking prices are unchanged.";
                 return RedirectToAction(nameof(Index), new { space = form.SpaceId, step = 2 });
             }
             catch (Exception ex) when (Handle(ex))
@@ -165,7 +165,7 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
         return await ShowAsync(form.SpaceId, null, null, 1, "media", null, null, ct);
     }
 
-    private async Task<IActionResult> ShowAsync(int? selected, string? q, string? status, int page, string? dialog, OwnerSpaceEdit? draft, OwnerUnitEdit? unitDraft, CancellationToken ct, OwnerUnitBatch? batch = null)
+    private async Task<IActionResult> ShowAsync(int? selected, string? q, string? status, int page, string? dialog, OwnerSpaceEdit? draft, OwnerUnitEdit? unitDraft, CancellationToken ct, OwnerUnitBatch? batch = null, bool addHall = false)
     {
         try
         {
@@ -174,9 +174,16 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
                 model.Edit = draft;
             if (unitDraft is not null)
                 model.UnitEdit = unitDraft;
+            else if (addHall && model.Selected is not null)
+            {
+                model.UnitEdit.CreateEventHall = true;
+                model.UnitEdit.Type = "team";
+                model.UnitEdit.Zone = "social";
+                model.UnitEdit.Capacity = OwnerUnitEdit.MaximumHallCapacity;
+            }
             model.Dialog = dialog;
             if (batch is not null) model.Batch = batch;
-            model.Step = dialog == "media" ? 3 : int.TryParse(Request.Query["step"], out var step) ? Math.Clamp(step, 1, 4) : model.Units.Count == 0 ? 2 : 4;
+            model.Step = dialog == "media" ? 3 : dialog is "unit" or "batch" ? 2 : int.TryParse(Request.Query["step"], out var step) ? Math.Clamp(step, 1, 4) : model.Units.Count == 0 ? 2 : 4;
             if (!ModelState.IsValid && Response.StatusCode == 200)
                 Response.StatusCode = 422;
             return View("Index", model);

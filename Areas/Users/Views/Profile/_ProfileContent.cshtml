@@ -74,6 +74,7 @@
                         <footer class="profile-form-footer field-wide"><span class="save-state" id="saveState" role="status">No unsaved changes</span><div class="profile-save-actions"><button class="btn btn-ghost" type="reset" id="cancelProfile">Cancel</button><button class="btn btn-primary" id="saveProfile" type="submit" disabled="@(ViewData["ProfileConflict"] is true)"><svg class="i"><use href="#i-check" /></svg><span>Save changes</span></button></div></footer>
                     </form>
                 </section>
+                @if(Model.PortalRole == "owner"){<section class="profile-section" id="account-security"><header class="profile-section-head"><span class="profile-section-icon security-icon"><svg class="i"><use href="#i-shield" /></svg></span><div><h2>Password &amp; security</h2><p>Manage your password in your account settings.</p></div></header><a class="btn btn-secondary" href="/Owners/Settings#account-security">Open security settings</a></section>}else{
                 <section class="profile-section" id="account-security" aria-labelledby="securityHeading">
                     <header class="profile-section-head"><span class="profile-section-icon security-icon"><svg class="i"><use href="#i-shield" /></svg></span><div><h2 id="securityHeading">Password &amp; security</h2><p>A strong password keeps your account protected.</p></div></header>
                     <form id="passwordForm" class="profile-form" asp-area="@area" asp-controller="Profile" asp-action="ChangePassword" method="post" novalidate>
@@ -84,6 +85,7 @@
                         <footer class="profile-form-footer field-wide"><a class="link" href="/Users/Account/ForgotPassword?role=@Model.PortalRole">Forgot your password?</a><button class="btn btn-ghost" type="submit"><span>Update password</span></button></footer>
                     </form>
                 </section>
+                }
             </div>
         </div>
     }

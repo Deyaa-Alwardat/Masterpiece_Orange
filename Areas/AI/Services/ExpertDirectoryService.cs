@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.AI.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Core.Entities.AI;
 using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
 using NEXUS_Masterpiece_Orange.Core.Entities.Users;
@@ -10,12 +11,15 @@ namespace NEXUS_Masterpiece_Orange.Areas.AI.Services;
 
 public class ExpertDirectoryService(NexusDbContext db)
 {
+    // This count and the public directory use the same eligibility rule.
+    internal IQueryable<Expert> VisibleProfiles() => db.Experts.AsNoTracking()
+        .Where(expert => expert.Status == "approved" && db.Users.Any(user => user.Id == expert.UserId && user.Status == "active" && user.Role == "expert"));
+
     // Return only active profiles that have passed admin review.
     public async Task<IReadOnlyList<ExpertResponse>> GetPublicAsync(string? search, string? city, decimal? maxPrice, CancellationToken ct)
     {
-        var query = from expert in db.Experts.AsNoTracking()
+        var query = from expert in VisibleProfiles()
                     join user in db.Users.AsNoTracking() on expert.UserId equals user.Id
-                    where expert.Status == "approved" && user.Status == "active" && user.Role == "expert"
                     select new { Expert = expert, User = user };
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -87,7 +91,7 @@ public class ExpertDirectoryService(NexusDbContext db)
                 item.Kind == "expert" && item.Status == "pending", ct);
             if (!hasPendingApplication)
             {
-                db.ApprovalRequests.Add(new ApprovalRequest
+                var approval = new ApprovalRequest
                 {
                     SubmittedBy = userId,
                     ExpertId = expert.Id,
@@ -95,11 +99,13 @@ public class ExpertDirectoryService(NexusDbContext db)
                     Status = "pending",
                     Note = "Expert profile application",
                     SubmittedAt = DateTime.UtcNow
-                });
+                };
+                db.ApprovalRequests.Add(approval);
+                await db.SaveChangesAsync(ct);
                 db.AuditLog.Add(new AuditLog { ActorId = userId, Action = "expert_application_submitted", Detail = $"Expert profile {expert.Id} submitted for review." });
                 var admins = await db.Users.Where(item => item.Role == "admin" && item.Status == "active").Select(item => item.Id).ToListAsync(ct);
                 foreach (var adminId in admins)
-                    db.Notifications.Add(new Notification { UserId = adminId, Type = "approval", Title = "Expert application to review", Body = $"{user.Name} submitted an expert profile." });
+                    db.Notifications.Add(new Notification { UserId = adminId, Type = "approval", Title = "Expert application to review", Href = $"/Common/Notifications/Approval/{approval.Id}", Body = $"{user.Name} submitted an expert profile." });
             }
         }
         else
@@ -120,21 +126,32 @@ public class ExpertDirectoryService(NexusDbContext db)
         var expert = await db.Experts.SingleOrDefaultAsync(item => item.UserId == userId && item.Status != "suspended", ct)
             ?? throw new InvalidOperationException("Create an expert profile before adding availability.");
         var slots = request.Slots;
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var locationIds = slots.Where(s => s.SpaceId.HasValue).Select(s => s.SpaceId!.Value).Distinct().ToArray();
+        var locations = await db.Spaces.AsNoTracking().Where(s => locationIds.Contains(s.Id) && s.Status == "active" &&
+                db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active"))
+            .Select(s => new { s.Id, s.Name, s.OpeningHours }).ToDictionaryAsync(s => s.Id, ct);
         foreach (var slot in slots)
         {
             if (slot.StartTime >= slot.EndTime || slot.StartTime >= new TimeOnly(23, 0) || slot.EndTime > new TimeOnly(23, 0))
                 throw new InvalidOperationException("Availability must contain at least one full-hour slot and end by 11 PM.");
             if (slot.Mode == "space" && !slot.SpaceId.HasValue || slot.Mode == "online" && slot.SpaceId.HasValue)
                 throw new InvalidOperationException("Choose a workspace for in-person availability and no workspace for online availability.");
-            if (slot.SpaceId.HasValue && !await db.Spaces.AnyAsync(item => item.Id == slot.SpaceId && item.Status == "active", ct))
-                throw new InvalidOperationException("One of the selected workspaces is unavailable.");
+            if (slot.SpaceId is int locationId)
+            {
+                if (!locations.TryGetValue(locationId, out var location))
+                    throw new InvalidOperationException("One of the selected workspaces is unavailable.");
+                if (!WorkspaceHours.TryRead(location.OpeningHours, out var hours))
+                    throw new InvalidOperationException($"{location.Name} has no valid published opening hours.");
+                if (!hours.Contains(slot.StartTime, slot.EndTime))
+                    throw new InvalidOperationException($"{location.Name} is open {hours.Canonical} (Amman time). Keep the entire in-person period within those hours.");
+            }
         }
         var overlap = slots.GroupBy(item => new { item.Weekday, item.Mode, item.SpaceId })
             .Any(group => group.OrderBy(item => item.StartTime).Zip(group.OrderBy(item => item.StartTime).Skip(1),
                 (first, next) => first.EndTime > next.StartTime).Any(item => item));
         if (overlap) throw new InvalidOperationException("Availability periods for the same day and location cannot overlap.");
 
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var saved = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id).ToListAsync(ct);
         db.ExpertAvailability.RemoveRange(saved);
         db.ExpertAvailability.AddRange(slots.Select(item => new ExpertAvailability
@@ -169,6 +186,15 @@ public class ExpertDirectoryService(NexusDbContext db)
         var expert = await db.Experts.AsNoTracking().Where(item => item.Id == expertId && item.Status == "approved")
             .Select(item => new { item.Id, item.UserId }).SingleOrDefaultAsync(ct);
         if (expert is null || !await db.Users.AnyAsync(item => item.Id == expert.UserId && item.Status == "active" && item.Role == "expert", ct)) return [];
+        WorkspaceHours? workspaceHours = null;
+        if (mode == "space")
+        {
+            if (spaceId is null) return [];
+            var openingHours = await db.Spaces.AsNoTracking()
+                .Where(s => s.Id == spaceId && s.Status == "active" && db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active"))
+                .Select(s => s.OpeningHours).SingleOrDefaultAsync(ct);
+            if (!WorkspaceHours.TryRead(openingHours, out workspaceHours)) return [];
+        }
         var availability = await db.ExpertAvailability.AsNoTracking().Where(item => item.ExpertId == expertId && item.Mode == mode &&
                 (mode == "online" ? item.SpaceId == null : item.SpaceId == spaceId))
             .ToListAsync(ct);
@@ -188,7 +214,7 @@ public class ExpertDirectoryService(NexusDbContext db)
                 for (var ticks = period.StartTime.Ticks; ticks + TimeSpan.TicksPerHour <= period.EndTime.Ticks; ticks += TimeSpan.TicksPerHour)
                 {
                     var time = TimeOnly.FromTimeSpan(TimeSpan.FromTicks(ticks));
-                    if (date.ToDateTime(time) < now.AddHours(1)) continue;
+                    if (date.ToDateTime(time) < now.AddHours(1) || workspaceHours is not null && !workspaceHours.Contains(time, time.AddHours(1))) continue;
                     var isTaken = taken.Any(item => item.SessionDate == date && item.SessionTime < time.AddHours(1) && item.SessionTime.AddHours(1) > time);
                     if (!isTaken || includeTaken) result.Add(new ExpertSlotResponse(date, time, isTaken));
                 }

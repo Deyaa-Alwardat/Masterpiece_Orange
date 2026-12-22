@@ -185,6 +185,12 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
         }
         else
             return null;
+        // The details page already shows the full reservation for personal bookings.
+        // Issue the same guarded approval token there, without a second review page.
+        var directApproval = (intent is null or "approve") &&
+            page.Booking is { CompanyBooking: false } personal && personal.Allows("approve");
+        if (directApproval)
+            intent = "approve";
         if (intent is not null)
         {
             var allowed = kind == "booking" ? page.Booking!.Allows(intent) : page.Service!.Allows(intent);
@@ -192,7 +198,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
                 page.ActionError = "This action is no longer available. Review the latest details.";
             else
             {
-                page.Intent = intent;
+                page.Intent = directApproval ? null : intent;
                 var total = page.Booking?.Total ?? 0;
                 var penalty = intent == "noshow" ? Math.Round(total * .5m, 2) : 0;
                 page.ReviewToken = reviews.Protect(JsonSerializer.Serialize(new Review(owner, stamp, id, kind, intent, Convert.ToBase64String(page.Booking?.Version ?? page.Service!.BookingVersion), total, penalty, page.Service?.Status, page.Service is null ? null : Hash(page.Service), DateTime.UtcNow.AddMinutes(5))));
@@ -253,7 +259,8 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
 
         return form.Action switch
         {
-            "approve" => "Booking approved. The customer must complete payment or settle their company invoice.",
+            "approve" when booking?.CompanyBooking == true => "Booking approved. The company can settle its invoice.",
+            "approve" => "Booking approved. The guest can now pay.",
             "decline" => "Booking declined. The customer has been notified.",
             "cancel" => "Booking cancelled. Any eligible member payment has been refunded to their wallet.",
             "noshow" => "No-show recorded. Half the payment has been refunded to the member wallet.",

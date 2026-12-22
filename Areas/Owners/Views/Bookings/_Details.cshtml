@@ -14,7 +14,24 @@ else{
 <div class="ob-review"><h3>@(Model.Intent switch{"approve"=>"Approve reservation","decline"=>"Decline reservation","noshow"=>"Record guest no-show",_=>"Cancel reservation"})</h3><p>@(Model.Intent switch{"approve"=>"Approval requests payment or issues a company invoice. It does not mark the reservation as paid.","decline"=>"The request will be declined and the guest notified. No wallet payment is taken for a pending request.","noshow"=>"Confirm attendance carefully. Half of the paid total will be retained and the remaining half refunded to the member wallet.",_=>"The reservation will be cancelled. Owner cancellations do not charge the guest a late-cancellation fee."})</p>
 @if(Model.Intent is "cancel" or "noshow"){<dl class="ob-price"><div><dt>Refund to member wallet</dt><dd data-no-i18n>@OwnerReservation.Money(Model.Refund)</dd></div>@if(Model.Intent=="noshow"){<div><dt>Retained fee</dt><dd data-no-i18n>@OwnerReservation.Money(b.Total-Model.Refund)</dd></div>}</dl>}
 <form asp-action="Confirm" method="post" data-owner-confirm><input name="Id" value="@b.Id" type="hidden" /><input name="Kind" value="booking" type="hidden" /><input name="Action" value="@Model.Intent" type="hidden" /><input name="ReviewToken" value="@Model.ReviewToken" type="hidden" />@if(Model.Intent=="noshow"){<label class="ob-attest"><input name="AttestNoShow" type="checkbox" value="true" required /><span>I confirm that the booking has ended and the guest did not attend.</span></label>}<div class="ob-actions"><a class="btn btn-secondary" asp-action="Details" asp-route-id="@b.Id" data-owner-details>Go back</a><button class="btn @(Model.Intent=="approve"?"btn-primary":"btn-danger")" type="submit">Confirm action</button></div></form></div>
-}else{<div class="ob-actions">@foreach(var action in new[]{"approve","decline","cancel","noshow"}){if(b.Allows(action)){<a class="btn @(action=="approve"?"btn-primary":"btn-secondary")" asp-action="Details" asp-route-id="@b.Id" asp-route-intent="@action" data-owner-details>@(action switch{"approve"=>"Approve","decline"=>"Decline","noshow"=>"Record no-show",_=>"Cancel booking"})</a>}}</div>}
+}else{
+<div class="ob-actions">
+    @if(b.Allows("approve") && !b.CompanyBooking && Model.ReviewToken is not null){
+        <form asp-action="Confirm" method="post" data-owner-confirm>
+            <input name="Id" value="@b.Id" type="hidden" />
+            <input name="Kind" value="booking" type="hidden" />
+            <input name="Action" value="approve" type="hidden" />
+            <input name="ReviewToken" value="@Model.ReviewToken" type="hidden" />
+            <button class="btn btn-primary" type="submit">Approve reservation</button>
+        </form>
+    }
+    @foreach(var action in new[]{"approve","decline","cancel","noshow"}){
+        if(b.Allows(action) && (action != "approve" || b.CompanyBooking)){
+            <a class="btn @(action=="approve"?"btn-primary":"btn-secondary")" asp-action="Details" asp-route-id="@b.Id" asp-route-intent="@action" data-owner-details>@(action switch{"approve"=>"Approve","decline"=>"Decline","noshow"=>"Record no-show",_=>"Cancel booking"})</a>
+        }
+    }
+</div>
+}
 <div class="ob-actions"><a class="btn btn-secondary" href="/Owners/Messages?booking=@b.Id"><svg class="i"><use href="#i-chat" /></svg><span>Message guest</span></a></div>
 <p class="ob-help ob-footnote">Owners can record a no-show within 24 hours after the booking ends and before the guest reviews it. Later attendance disputes need support review.</p>
 @if(b.CompanyBooking&&b.Payment=="paid"){<p class="ob-help ob-footnote">Paid company bookings need administrator invoice-credit review before cancellation. They cannot be marked as no-show here.</p>}

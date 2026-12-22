@@ -1,5 +1,5 @@
 /* NEXUS — shared component: portal shell for every signed-in area.
-   Members use the shared top navbar; experts, owners, companies and admins use the grouped sidebar
+   Members use the shared top navbar and grouped sidebar; other roles use their grouped sidebar
    (.side) with an account card and Log out button, plus a slim top bar with breadcrumbs and controls.
    Usage in a page:
      <body data-root="../" data-portal="user">
@@ -19,6 +19,7 @@
   const NAV = {
     user: [
       ["user-dashboard", "Overview", "grid"],
+      ["user-reports", "Reports", "chart"],
       ["user-planner", "Plan my day", "spark"],
       ["user-bookings", "Bookings & payments", "calendar"],
       ["user-pass", "NEXUS Pass", "star"],
@@ -28,10 +29,12 @@
       ["user-feedback", "My reviews", "star"],
       ["user-wallet", "Wallet & invoices", "wallet"],
       ["user-profile", "My profile", "user"],
-      ["user-settings", "Settings & support", "settings"],
+      ["user-settings", "Settings", "settings"],
+      ["user-support", "Support", "help"],
     ],
     expert: [
       ["expert-dashboard", "Overview", "grid"],
+      ["expert-reports", "Reports", "chart"],
       ["expert-calendar", "Availability calendar", "calendar"],
       ["expert-meetings", "Session requests", "video"],
       ["expert-messages", "Messages", "chat", "msg"],
@@ -43,9 +46,11 @@
     ],
     owner: [
       ["owner-dashboard", "Overview", "grid"],
-      ["owner-inventory", "Space inventory", "building"],
-      ["owner-bookings", "Booking requests", "calendar"],
-      ["owner-financials", "Financials & payouts", "wallet"],
+      ["owner-reports", "Reports", "chart"],
+      ["owner-inventory", "My spaces", "building"],
+      ["owner-bookings", "Bookings", "calendar"],
+      ["owner-venue-quotes", "Event requests", "briefcase"],
+      ["owner-financials", "Earnings & payouts", "wallet"],
       ["owner-messages", "Messages", "chat", "msg"],
       ["owner-feedback", "Guest reviews", "star"],
       ["owner-profile", "My profile", "user"],
@@ -54,6 +59,7 @@
     company: [
       ["company-dashboard", "Overview", "grid"],
       ["company-booking", "Book for the team", "plus"],
+      ["company-venue-quotes", "Venue offers", "briefcase"],
       ["company-experts", "Find an expert", "briefcase"],
       ["company-bookings", "Team bookings", "calendar"],
       ["company-meetings", "Video meetings", "video"],
@@ -66,9 +72,11 @@
     ],
     admin: [
       ["admin-dashboard", "Overview", "grid"],
+      ["admin-reports", "Reports", "chart"],
       ["admin-management", "Users & bookings", "users"],
       ["admin-approvals", "Approvals", "check-c", "appr"],
       ["admin-feedback", "Reviews", "star"],
+      ["admin-support", "Support inbox", "mail"],
       ["admin-financials", "Financials & payouts", "wallet"],
       ["admin-profile", "My profile", "user"],
       ["admin-settings", "Platform settings", "settings"],
@@ -95,31 +103,31 @@
   /* Sidebar groups per role: [title, [page ids]] — ids come from NAV above, so every link is a real page */
   const GROUPS = {
     user: [
-      ["Overview", ["user-dashboard"]],
+      ["Overview", ["user-dashboard", "user-reports"]],
       ["My workspace", ["user-bookings", "user-messages", "user-saved", "user-feedback"]],
       ["Discover", ["user-planner", "user-matchmaking"]],
-      ["Account", ["user-pass", "user-wallet", "user-profile", "user-settings"]],
+      ["Account", ["user-pass", "user-wallet", "user-profile", "user-settings", "user-support"]],
     ],
     expert: [
-      ["Overview", ["expert-dashboard"]],
+      ["Overview", ["expert-dashboard", "expert-reports"]],
       ["Work", ["expert-calendar", "expert-meetings", "expert-messages", "expert-saved", "expert-feedback"]],
       ["Account", ["expert-wallet", "expert-profile", "expert-settings"]],
     ],
     owner: [
-      ["Overview", ["owner-dashboard"]],
-      ["Manage", ["owner-inventory", "owner-bookings", "owner-messages", "owner-feedback"]],
+      ["Overview", ["owner-dashboard", "owner-reports"]],
+      ["Manage", ["owner-inventory", "owner-bookings", "owner-venue-quotes", "owner-messages", "owner-feedback"]],
       ["Finance", ["owner-financials"]],
       ["Account", ["owner-profile", "owner-settings"]],
     ],
     company: [
       ["Overview", ["company-dashboard"]],
-      ["Team", ["company-booking", "company-experts", "company-bookings", "company-meetings", "company-messages", "company-saved"]],
+      ["Team", ["company-booking", "company-venue-quotes", "company-experts", "company-bookings", "company-meetings", "company-messages", "company-saved"]],
       ["Insights", ["company-reports", "company-feedback"]],
       ["Account", ["company-profile", "company-settings"]],
     ],
     admin: [
-      ["Overview", ["admin-dashboard"]],
-      ["Operations", ["admin-management", "admin-approvals", "admin-feedback"]],
+      ["Overview", ["admin-dashboard", "admin-reports"]],
+      ["Operations", ["admin-management", "admin-approvals", "admin-support", "admin-feedback"]],
       ["Finance", ["admin-financials"]],
       ["Account", ["admin-profile", "admin-settings"]],
     ],
@@ -171,6 +179,7 @@
       const shownName = company || user.name;
 
       const here = find(role, page) || [];
+      if (role === "owner" && here[1]) o.title = here[1];
       const tone = TONE[here[2]] || "plain";
       const headIcon = here[2] || "grid";
       const topHome = role === "user" ? "" : `<a class="top-home" href="${NX.home()}" title="Back to the NEXUS home page">${NX.ic("home")}<span>Home</span></a>`;
@@ -206,7 +215,7 @@
   <div class="side-scroll">${groups}</div>
   <div class="side-user">
     ${acct}
-    <button class="side-logout" id="signOut" type="button" aria-label="Log out" data-tip="Log out">${NX.ic("logout")}<span>Log out</span></button>
+    ${role !== "user" ? `<button class="side-logout" id="signOut" type="button" aria-label="Log out" data-tip="Log out">${NX.ic("logout")}<span>Log out</span></button>` : ""}
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>`;
@@ -216,7 +225,7 @@
         <div id="pg" tabindex="-1"><div class="nx-loader" role="status" aria-label="Loading">${NX.LOGO}<i></i><i></i><i></i></div>${NX.skeleton(3)}</div>
       </main>`;
       const portalFrame = role === "user"
-        ? `<div class="portal portal-top">${NX.memberBarHTML(user, page)}${mainContent}</div>`
+        ? `<div class="portal portal-side portal-member">${NX.memberBarHTML(user, page, { sidebar: true })}${chrome}<div class="portal-main">${mainContent}</div></div>`
         : `<div class="portal portal-side">
             ${chrome}
             <div class="portal-main">
@@ -228,7 +237,7 @@
                 <div class="top-actions">
                   ${NX.bellHTML()}
                   <button class="lang-btn" id="langBtn" type="button" data-no-i18n title="${langTip}" data-tip="${langTip}" aria-label="${langTip}">${NX.ic("translate")}</button>
-                  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+                  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun" /></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon" /></svg></button>
                 </div>
               </header>
               ${mainContent}
@@ -245,7 +254,7 @@
          When a page's content arrives, a spark of light leaves the active sidebar item, travels to the page
          heading and lights it; the cards then ripple in by distance from that point. Cards also tilt in 3D
          under the pointer. Everything is skipped for reduced-motion users. */
-      if (!NX.reduced) {
+      if (!NX.reduced && role !== "owner") {
         let played = false;
         const link = () => {
           const pgBox = document.getElementById("pg");

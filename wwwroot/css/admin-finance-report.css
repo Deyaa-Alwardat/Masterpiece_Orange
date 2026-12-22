@@ -1,0 +1,92 @@
+/* Keep both reports clear until the reader chooses to open the shared chat. */
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatWidget .pa-companion-bubble,
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatWidget .pa-companion-play{display:none!important}
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatOpen.pa-companion-launcher{
+  width:52px;height:52px;min-height:52px;border:1px solid var(--line);
+  border-radius:50%;background:var(--panel);color:var(--violet-t);pointer-events:auto;
+  box-shadow:0 4px 16px #10172e24;animation:none;transform:none
+}
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatOpen.pa-companion-launcher:hover{
+  background:var(--violet-bg);border-color:var(--violet);transform:none
+}
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatOpen.pa-companion-launcher::before{
+  content:"AI";display:grid;place-items:center;width:100%;height:100%;
+  background:none;font:800 14px/1 var(--f-body)
+}
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatOpen.pa-companion-launcher::after,
+body:is([data-page="admin-reports"],[data-page="expert-reports"],[data-page="company-reports"],[data-page="user-reports"]) #nxChatOpen :is(.pa-companion-figure,.pa-companion-name){display:none!important}
+.afr-report{--afr-accent:#51ddc5;--afr-ink:#f2faff;--afr-soft:#b9cbd9;display:grid;gap:16px;max-width:1120px;margin-inline:auto;font-variant-numeric:tabular-nums}
+.afr-report h2,.afr-report h3,.afr-report p,.afr-report dl,.afr-report dd{margin:0}
+.afr-report h2,.afr-report h3{letter-spacing:-.025em}
+.afr-hero{display:grid;gap:19px;padding:clamp(18px,3.2vw,32px);border-radius:19px;border:1px solid #27435b;background:radial-gradient(ellipse at 100% 0%,#194a52 0%,transparent 52%),linear-gradient(145deg,#101c2b,#142f43);color:var(--afr-ink)}
+.afr-toolbar,.afr-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.afr-hero h2{font-size:clamp(23px,3.3vw,38px);line-height:1.15;color:var(--afr-ink)}
+.afr-kicker{font-weight:750;font-size:10px;letter-spacing:.15em;line-height:1.4;margin-block-end:6px!important;color:var(--cyan-t)}
+.afr-hero .afr-kicker{color:var(--afr-accent)}
+.afr-export{display:inline-flex;gap:7px;align-items:center;border:1px solid #58828c;border-radius:8px;padding:8px 11px;color:var(--afr-ink);font-size:13px;text-decoration:none;white-space:nowrap}
+.afr-export svg{width:16px;height:16px;color:var(--afr-accent)}.afr-export:hover{background:#28515b}
+.afr-period{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;font-size:13px;color:var(--afr-soft)}
+.afr-period nav{display:flex;gap:3px;align-items:center;padding:3px;border:1px solid #456171;background:#101e30;border-radius:9px}
+.afr-period nav a{padding:4px 8px;border-radius:6px;font-size:12px;color:var(--afr-soft);text-decoration:none;white-space:nowrap}
+.afr-period nav a:hover{color:#fff}
+.afr-period nav a[aria-current="page"]{background:var(--afr-accent);color:#102929;font-weight:800}
+.afr-money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 26px;padding-top:18px;border-top:1px solid #54717d}
+.afr-collected{display:grid;gap:4px;justify-items:start;color:var(--afr-soft);font-size:13px}
+.afr-collected strong{color:var(--afr-ink);font-size:clamp(31px,5vw,54px);font-weight:800;line-height:1.02;letter-spacing:-.045em}
+.afr-collected small{color:var(--afr-soft);font-size:.38em;letter-spacing:0}
+.afr-count{margin-top:4px}.afr-count b{color:var(--afr-ink)}
+.afr-split{display:grid;gap:9px;align-content:center}
+.afr-split h3{font-size:14px;color:var(--afr-ink)}
+.afr-bar{height:8px;display:flex;overflow:hidden;background:var(--afr-accent);border-radius:10px}
+.afr-bar span{display:block;height:100%;background:#9fb9ef}
+.afr-split-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--afr-soft);font-size:12px}
+.afr-split-values dt{display:flex;align-items:center;gap:5px}
+.afr-split-values dd{font-size:16px;font-weight:800;color:var(--afr-ink);text-align:start}
+.afr-split-values i{width:7px;height:7px;border-radius:50%;background:#9fb9ef;display:inline-block;flex:none}
+.afr-split-values>div:last-child i{background:var(--afr-accent)}
+.afr-split-values>div:last-child dd{color:var(--afr-accent)}
+.afr-followup,.afr-summary{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0}
+.afr-followup summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:13px 15px;font-size:14px}
+.afr-followup summary::-webkit-details-marker{display:none}
+.afr-followup summary svg{width:16px;height:16px;margin-inline-start:auto;flex:none;color:var(--muted)}
+.afr-followup details[open] summary svg{transform:rotate(180deg)}
+.afr-followup-title{font-weight:750;color:var(--text)}
+.afr-followup-caption{font-size:12px;color:var(--muted)}
+.afr-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#168a72;flex:none}
+.afr-status-active{background:#dc901d}
+.afr-followup-content{padding:0 15px 14px}
+.afr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.afr-actions>*{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--fill);border-radius:7px;color:var(--text);font-size:13px;text-decoration:none}
+.afr-actions a:hover{text-decoration:underline}.afr-actions strong{color:var(--cyan-t)}
+.afr-deadlines{list-style:none;margin:10px 0 0;padding:0}
+.afr-deadlines li{display:flex;gap:7px 12px;flex-wrap:wrap;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.afr-deadlines time{margin-inline-start:auto}.afr-deadlines a,.afr-ledger{color:var(--cyan-t)}
+.afr-summary-head{padding:17px 17px 13px}
+.afr-summary-head h2{font-size:clamp(18px,2.4vw,25px);line-height:1.1}
+.afr-ledger{font-size:13px;font-weight:700;text-decoration:none}.afr-ledger:hover{text-decoration:underline}
+.afr-table-wrap{overflow:auto}
+.afr-table{width:100%;min-width:550px;border-collapse:collapse;font-size:13px}
+.afr-table :is(th,td){padding:11px 14px;text-align:start;border-top:1px solid var(--line)}
+.afr-table :is(th,td):first-child{padding-inline-start:17px}
+.afr-table :is(th,td):not(:first-child){text-align:end}
+.afr-table thead{color:var(--muted);font-size:12px;background:var(--fill)}
+.afr-table td{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.afr-table td:last-child{color:var(--cyan-t);font-weight:800;padding-inline-end:17px}
+.afr-table th:last-child{padding-inline-end:17px}
+.afr-flow{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:700}
+.afr-flow::before{content:"";width:8px;height:8px;border-radius:50%;background:#4b87cb;flex:none}
+.afr-flow-company::before{background:#7b6ac6}.afr-flow-expert::before{background:#169786}
+.afr-row-count{display:inline-block;min-width:23px;text-align:center;padding:2px 4px;border-radius:6px;background:var(--fill)}
+.afr-muted{color:var(--muted);font-size:13px}
+.afr-report .afr-footnote{padding:10px 17px 14px;font-size:12px;border-top:1px solid var(--line);line-height:1.45}
+@media(max-width:650px){.afr-money,.afr-actions{grid-template-columns:1fr}.afr-money{gap:14px}.afr-split{border-top:1px solid #54717d;padding-top:12px}.afr-summary-head{padding-inline:12px}.afr-followup summary{padding-inline:11px}}
+@media(min-width:651px){.afr-actions.er-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The expert report uses the same small avatar as the owner portal. */
+body[data-page="expert-reports"] #nxChatOpen.pa-companion-launcher::before{
+  content:"";display:block;width:48px;height:48px;margin:auto;border-radius:50%;
+  background-image:url('/assets/assistant/nexus-concierge-modest-v1.png');
+  background-size:600px 400px;background-position:-55px -8px
+}
+body[data-page="expert-reports"] #nxChatOpen.pa-companion-launcher::after{content:none!important;display:none!important}
+

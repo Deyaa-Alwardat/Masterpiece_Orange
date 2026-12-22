@@ -1,0 +1,62 @@
+@model AdminSupportPage
+@{ Layout = "_Layout"; }
+<section class="am-panel ax-intro">
+    <div><span class="am-eyebrow">NEXUS SUPPORT</span><h2>Support inbox</h2><p>Open a request to read it, reply or mark it closed.</p></div>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-ghost">Back to overview</a>
+</section>
+@if (TempData["AdminSupportNotice"] is string notice) { <p class="am-notice" role="status">@notice</p> }
+@if (Model.Error is not null) { <p class="am-notice am-error" role="alert">@Model.Error</p> }
+<nav class="am-tabs" aria-label="Filter support by status">
+    @foreach (var tab in new[] { ("open", "Open"), ("answered", "Answered"), ("closed", "Closed"), ("all", "All requests") })
+    {
+        var count = tab.Item1 == "all" ? Model.Counts.Values.Sum() : Model.Counts.GetValueOrDefault(tab.Item1);
+        <a asp-route-status="@tab.Item1" aria-current="@(Model.Status == tab.Item1 ? "page" : null)" class="btn @(Model.Status == tab.Item1 ? "btn-primary" : "btn-ghost")">@tab.Item2 <bdi data-no-i18n>@count</bdi></a>
+    }
+</nav>
+<div class="ax-workspace">
+    <section class="am-panel ax-list" aria-label="Support requests">
+        @if (Model.Rows.Count == 0) { <p>No requests with this status.</p> }
+        @foreach (var row in Model.Rows)
+        {
+            <a asp-route-status="@Model.Status" asp-route-page="@Model.Page" asp-route-request="@row.Id" asp-fragment="support-detail" aria-current="@(row.Id == Model.Selected?.Id ? "true" : null)">
+                <small><bdi data-no-i18n>#@row.Id</bdi> <span>@row.Category</span></small>
+                <strong dir="auto" data-no-i18n>@row.Subject</strong>
+                <span><bdi data-no-i18n>@row.Name</bdi> <span class="ax-status @row.Status">@(row.Status switch { "answered" => "Answered", "closed" => "Closed", _ => "Open" })</span></span>
+            </a>
+        }
+        @if (Model.Pages > 1)
+        {
+            <nav class="ax-pagination" aria-label="Support inbox pages">
+                @if (Model.Page > 1) { <a asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)">Previous</a> }
+                <span data-no-i18n>@Model.Page / @Model.Pages</span>
+                @if (Model.Page < Model.Pages) { <a asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)">Next</a> }
+            </nav>
+        }
+    </section>
+    <section class="am-panel ax-detail" id="support-detail" aria-label="Request details">
+        @if (Model.Selected is { } selected)
+        {
+            <small><bdi data-no-i18n>#@selected.Id</bdi> · @selected.Category · <bdi data-no-i18n>@selected.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC</bdi></small>
+            <h2 dir="auto" data-no-i18n>@selected.Subject</h2>
+            <p><bdi data-no-i18n>@selected.Name</bdi> · @selected.Role</p>
+            <div class="ax-message" dir="auto" data-no-i18n>@selected.Message</div>
+            @if (selected.Status == "closed")
+            {
+                <p class="ax-status closed">Closed</p>
+                @if (selected.Reply is not null) { <h3>Last reply</h3><p class="ax-message" dir="auto" data-no-i18n>@selected.Reply</p> }
+            }
+            else
+            {
+                <form asp-action="Respond" method="post" class="ax-reply">
+                    <input type="hidden" name="id" value="@selected.Id" /><input type="hidden" name="filter" value="@Model.Status" /><input type="hidden" name="page" value="@Model.Page" />
+                    <label for="supportDeskReply">Reply to requester</label>
+                    <textarea id="supportDeskReply" name="Reply" maxlength="2000" rows="5" dir="auto" placeholder="Write an in-app reply.">@(Model.Draft ?? selected.Reply)</textarea>
+                    <p>The requester sees this reply inside NEXUS.</p>
+                    <div><button name="Status" value="answered" class="btn btn-primary" type="submit">Send reply</button>
+                    <button name="Status" value="closed" class="btn btn-ghost" type="submit">Close request</button></div>
+                </form>
+            }
+        }
+        else { <h2>Select a support request</h2><p>Choose a request from the inbox to read its details and reply.</p> }
+    </section>
+</div>

@@ -2,6 +2,7 @@ using System.Data;
 using System.Globalization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Entities.Payments;
 using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
@@ -16,7 +17,8 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
     {
         Validator.ValidateObject(request, new ValidationContext(request), validateAllProperties: true);
         // A serializable transaction prevents two requests from reserving the same unit at once.
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        await using var transaction = dbContext.Database.CurrentTransaction is null
+            ? await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken) : null;
         await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK, HOLDLOCK) WHERE id = {userId}", cancellationToken);
         var user = await dbContext.Users.SingleOrDefaultAsync(item => item.Id == userId && item.Status == "active", cancellationToken)
             ?? throw new BookingRuleException("An active account is required to book a workspace.");
@@ -34,7 +36,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             if (existing is not null)
             {
                 if (existing.CompanyId != companyId || existing.SpaceId != request.SpaceId) throw new BookingRuleException("This reservation request was already used. Review a new selection.");
-                await transaction.CommitAsync(cancellationToken);
+                if (transaction is not null) await transaction.CommitAsync(cancellationToken);
                 return ToResponse(existing);
             }
         }
@@ -66,10 +68,16 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
 
         await EnsureUnitsAreFreeAsync(unitIds, request, cancellationToken);
         var services = await GetAddonPricesAsync(space.Id, request.ServiceIds, cancellationToken);
-        var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), rates);
+        var waterId = await dbContext.Services.AsNoTracking().Where(item => item.Code == WorkspaceBookingRules.ComplimentaryWaterCode)
+            .Select(item => item.Id).SingleAsync(cancellationToken);
+        services.Add((waterId, 0m));
+        var offeredBase = review?.ApprovedCompanyOfferBase;
+        if (offeredBase.HasValue && (!isCompanyBooking || user.Role != "company" || dbContext.Database.CurrentTransaction?.GetDbTransaction().IsolationLevel != IsolationLevel.Serializable))
+            throw new BookingRuleException("An owner-approved offer must be accepted from the company quote flow.");
+        var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), rates, offeredBase);
         var hours=WorkspaceHours.Read(space.OpeningHours);
-        review?.Check(price, space.InstantApproval,hours.Canonical);
-        var instant = space.InstantApproval;
+        review?.Check(price, space.InstantApproval || offeredBase.HasValue,hours.Canonical);
+        var instant = space.InstantApproval || offeredBase.HasValue;
         var now = DateTime.UtcNow;
         var reviewHours=await BookingReviewExpiryService.HoursAsync(dbContext,cancellationToken);
         var booking = new Booking
@@ -88,6 +96,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             Status = instant ? "approved" : "pending",
             BaseFee = price.Base,
             ServiceFee = price.Service,
+            ServiceFeeRate = rates.UserFee,
             AddonsFee = price.Addons,
             TotalFee = price.Total,
             OwnerCommission = price.Commission,
@@ -119,7 +128,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             Body = $"A customer requested {space.Name} for {request.BookingDate:yyyy-MM-dd}."
         });
         await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         return ToResponse(booking);
     }
 
@@ -209,7 +218,8 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         if (booking.Status != "approved" || booking.PaymentStatus != "unpaid" || (booking.PayBy.HasValue && booking.PayBy <= DateTime.UtcNow)) return null;
         if (BookingTime.StartUtc(booking.BookingDate, booking.StartTime) <= DateTime.UtcNow)
             throw new BookingRuleException("This booking has already started. Payment is no longer available.");
-        try { await loyalty.ApplyToBookingAsync(userId, booking, couponCode, cancellationToken); }
+        try { var applied = await loyalty.ApplyToBookingAsync(userId, booking, couponCode, cancellationToken); review?.CheckOffer(applied); }
+        catch (DbUpdateConcurrencyException) { throw; }
         catch (InvalidOperationException exception) { throw new BookingRuleException(exception.Message); }
 
         var balance = await dbContext.WalletTransactions
@@ -418,7 +428,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
 
         var prices = await (from spaceService in dbContext.SpaceServices.AsNoTracking()
                             join service in dbContext.Services.AsNoTracking() on spaceService.ServiceId equals service.Id
-                            where spaceService.SpaceId == spaceId && ids.Contains(spaceService.ServiceId) && service.Kind == "addon"
+                            where spaceService.SpaceId == spaceId && ids.Contains(spaceService.ServiceId) && service.Kind == "addon" && service.Code != WorkspaceBookingRules.ComplimentaryWaterCode
                             select new { spaceService.ServiceId, spaceService.Price })
             .ToListAsync(cancellationToken);
         if (prices.Count != ids.Length) throw new BookingRuleException("One or more add-on services are unavailable.");

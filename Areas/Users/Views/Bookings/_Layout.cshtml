@@ -9,8 +9,10 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
 <title>@Model.Title | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
     <link rel="stylesheet" href="/css/member-experience.css?v=20261204-ui1" />
+    <link rel="stylesheet" href="~/css/member-coupon-journey.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/member-booking-coupon.css" asp-append-version="true" />
 <link rel="stylesheet" href="/css/session-assistant.css?v=20261207-session1"/></head><body data-root="/" data-page="user-bookings" data-portal="user" data-server-page="bookings" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
 <a class="member-skip" href="#pg"><span class="member-skip-en">Skip to content</span><span class="member-skip-ar" lang="ar">انتقل إلى المحتوى</span></a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script><div id="nx-portal"></div>
@@ -18,5 +20,5 @@
 @if (TempData["BookingMessage"] is string message) { <div id="bookingNotice" class="mb-notice success" role="status" tabindex="-1"><svg class="i"><use href="#i-check-c" /></svg><span>@message</span></div> }
 @if (TempData["BookingError"] is string error) { <div id="bookingNotice" class="mb-notice error" role="alert" tabindex="-1"><svg class="i"><use href="#i-alert" /></svg><span>@error</span></div> }
 @RenderBody()</div>
-<script src="/shared/js/paths.js?v=20261209-home2"></script><script src="/shared/js/auth.js?v=bookings-sql-1"></script><script src="/shared/js/ui.js?v=20261209-roles1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261204-ui1"></script><script src="/js/user-bookings.js?v=bookings-sql-1"></script>
+<partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/user-bookings.js?v=bookings-sql-1"></script>
 <script src="/js/session-assistant.js?v=20261207-session1"></script></body></html>

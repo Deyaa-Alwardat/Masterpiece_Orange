@@ -66,6 +66,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
             page.Services = await (from link in db.BookingServices join service in db.Services on link.ServiceId equals service.Id where link.BookingId == id select service.Name).ToListAsync(ct);
         }
         var invoice = await (from line in db.CompanyInvoiceLines join i in db.CompanyInvoices on line.InvoiceId equals i.Id where i.CompanyId == account.CompanyId && (kind == "spaces" ? line.BookingId == id : line.ConsultationId == id) orderby i.Id descending select new { i.Id, i.InvoiceNumber, i.Status }).FirstOrDefaultAsync(ct);
+        page.InvoiceId = invoice?.Id;
         page.InvoiceNumber = invoice?.InvoiceNumber;
         page.TransferPending = invoice != null && await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Status == "pending", ct);
         if (item.CanCancel && !page.TransferPending && invoice?.Status != "paid") page.CancelToken = tokens.Protect(JsonSerializer.Serialize(new Snapshot(actorId, stamp, account.CompanyId!.Value, id, kind, item.Version, item.Total, DateTime.UtcNow.AddMinutes(5))));

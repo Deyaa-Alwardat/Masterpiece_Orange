@@ -1,0 +1,69 @@
+/* The room lighting follows the role and password checklist in the form. */
+html:root body.register-arranged[data-auth-page] {background:var(--bg)!important}
+#main .auth,#main .panel-wrap,#main #authCard,#main #stage {
+  box-shadow:none!important;background:none!important;border:none!important;backdrop-filter:none!important;
+}
+#main .auth {max-width:1340px;align-items:stretch;gap:0;overflow:visible;border-radius:24px}
+#main #stage {
+  display:grid;place-items:center;min-height:0;padding:5%;
+  background:radial-gradient(ellipse at 50% 55%,rgba(var(--cs),.12),transparent 68%),var(--panel-2)!important;
+  border-radius:24px;overflow:hidden;
+}
+#main #authCard {padding:28px 6%;border-radius:24px;background:var(--panel)!important}
+#main #stage::before,#main #stage::after,#main .stage-copy,#scene canvas,
+#main #authCard::before,#main #authCard::after,#main .card-glow,
+#main .auth::after,#main .auth::before,#main .form-title+.form-sub {display:none!important}
+#main #scene {
+  display:block;position:relative;width:100%;height:auto;min-height:0;
+  margin:0;overflow:visible;opacity:1;transform:none;direction:ltr;
+}
+.pavilion {position:relative;isolation:isolate;aspect-ratio:3/2;width:100%;direction:ltr}
+.pavilion img {display:block;width:100%;height:auto;filter:drop-shadow(0 16px 12px #141a3d25)}
+.pavilion .room {
+  position:absolute;opacity:0;transition:opacity .7s;
+  background:linear-gradient(rgba(var(--cs),.45),rgba(var(--cs),.05) 70%,rgba(var(--cs),.25));
+  box-shadow:inset 0 3px rgb(var(--cs)),0 0 22px rgba(var(--cs),.3);
+}
+.room.expert {inset:22.6% 50.5% 47.7% 14.3%}
+.room.company {inset:22.6% 13.9% 47.7% 50.7%}
+.room.user {inset:58.7% 62.8% 10.8% 14.3%}
+.room.owner {inset:58.7% 13.9% 10.8% 63.2%}
+[data-room=user] .room.user,[data-room=company] .room.company,
+[data-room=owner] .room.owner,[data-room=expert] .room.expert {opacity:1}
+.pavilion .entry {
+  position:absolute;inset:62.5% 43.4% 11.5% 43.8%;overflow:hidden;
+  display:flex;align-items:stretch;justify-content:space-between;
+}
+.entry i {width:50%;background:linear-gradient(125deg,#ffffff42,transparent 60%,#ffffff30);transition:transform 1s}
+.pavilion .steps {position:absolute;inset:90.7% 35% 3% 35%;display:grid;align-content:space-between}
+.steps i {height:2px;opacity:0;background:linear-gradient(90deg,transparent,rgb(var(--cs)) 15% 85%,transparent);box-shadow:0 0 8px rgb(var(--cs));transition:opacity .5s}
+#main:has(#regSecurity:not([hidden]),#regS2:not([hidden])) .steps i:last-child,
+#main:has(#pwRules li.ok:not(.opt)) .steps i:nth-child(2),
+#main:has(#pwRules):not(:has(#pwRules li:not(.opt,.ok))) .steps i:first-child {opacity:1}
+#main:has(.fl.ok #fPass2):not(:has(#pwRules li:not(.opt,.ok))) .entry {
+  background:linear-gradient(90deg,#69442f,#ffe6ad 44%,#fff5cb 56%,#69442f);
+  box-shadow:0 0 20px #ffcf7699;
+}
+.entry i {background-image:url(../assets/register-pavilion.png);background-size:1562.5% 384.6%;background-position:46.8% 84.46%}
+.entry i+i {background-position:53.63% 84.46%}
+#main:has(.fl.ok #fPass2):not(:has(#pwRules li:not(.opt,.ok))) .entry i:first-child {transform:translateX(-84%)}
+#main:has(.fl.ok #fPass2):not(:has(#pwRules li:not(.opt,.ok))) .entry i:last-child {transform:translateX(84%)}
+@media(prefers-reduced-motion:no-preference){
+ .pavilion {animation:build-in 1s ease-out both}
+ @keyframes build-in {from{clip-path:inset(100% 0 0)}to{clip-path:inset(-15%)}}
+}
+@media(prefers-reduced-motion:reduce){.pavilion * {transition:none!important}}
+@media(max-width:1020px){
+ #main #stage {padding:12px}
+ #main #scene {max-width:255px}
+ #main #authCard {padding:20px}
+}
+#main #scene {--cs:inherit}
+#main #stage {background:radial-gradient(ellipse at 50% 34%,rgba(var(--cs),.16),transparent 68%),var(--panel-2)!important}
+html:not([data-theme="light"]) .pavilion::before {
+  content:"";position:absolute;inset:-18% 9% 54%;
+  background:radial-gradient(ellipse,#dcd7ff90,transparent 69%);
+}
+#main .register-role-selector .pt:not(.on) .pt-dot {color:var(--muted)}
+#main .register-role-selector .pt.on {box-shadow:0 4px 18px rgba(var(--cs),.11)}
+@media(max-width:700px){body.register-arranged #nxChatWidget {display:none!important}}

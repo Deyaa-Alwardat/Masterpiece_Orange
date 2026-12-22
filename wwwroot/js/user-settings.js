@@ -5,10 +5,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const company = document.body.dataset.serverPage === 'company-settings';
   const owner = document.body.dataset.serverPage === 'owner-settings';
   const provider = expert || owner || company;
+  const supportOnly = !provider && document.body.dataset.supportOnly === "true";
   const settingsUrl = company ? '/Companies/Settings' : owner ? '/Owners/Settings' : expert ? '/Experts/Settings' : '/Users/Settings';
   const snapshotElement = document.getElementById('nx-server-user');
   if (!snapshotElement) { location.replace(settingsUrl + location.search); return; }
-  const page = NX.Portal.init({ role: company ? 'company' : owner ? 'owner' : expert ? 'expert' : 'user', page: company ? 'company-settings' : owner ? 'owner-settings' : expert ? 'expert-settings' : 'user-settings', title: 'Settings & support', sub: 'Manage your preferences and get help with your account.' });
+  const page = NX.Portal.init({ role: company ? 'company' : owner ? 'owner' : expert ? 'expert' : 'user', page: company ? 'company-settings' : owner ? 'owner-settings' : expert ? 'expert-settings' : supportOnly ? 'user-support' : 'user-settings', title: supportOnly ? 'Support' : 'Settings & support', sub: supportOnly ? 'Send and follow your support requests.' : 'Manage your preferences and get help with your account.' });
   if (!page) return;
   const content = document.getElementById('settingsContent');
   page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('settings-mounted');
@@ -16,6 +17,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const notice = document.getElementById('settingsNotice');
   if (notice) notice.focus({ preventScroll: true });
   const form = document.getElementById('preferencesForm');
+  if (!form && supportOnly) {
+    const form = document.getElementById('supportForm');
+    const subject = document.getElementById('supportSubject');
+    const body = document.getElementById('supportMessage');
+    const count = document.getElementById('supportCount');
+    const list = document.querySelector('.settings-request-list');
+    if (list) list.querySelectorAll('.ticket-time').forEach(time => {
+      try { time.textContent = new Intl.DateTimeFormat(NX.i18n.rtl ? 'ar-JO-u-nu-latn' : 'en-GB', { timeZone: list.dataset.timeZone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(time.dateTime)); } catch (_) {}
+    });
+    if (/^#request-\d+$/.test(location.hash)) {
+      const ticket = document.getElementById(location.hash.slice(1));
+      if (ticket) { ticket.open = true; ticket.scrollIntoView({ block: 'start' }); }
+    }
+    let sent = false;
+    if (form && subject && body) {
+      form.noValidate = false;
+      body.addEventListener('input', () => { if (count) count.textContent = body.value.length + ' / 2000'; });
+      form.addEventListener('submit', event => {
+        if (sent) { event.preventDefault(); return; }
+        if (subject.value.trim().length < 4 || body.value.trim().length < 10) {
+          event.preventDefault();
+          const invalid = subject.value.trim().length < 4 ? subject : body;
+          invalid.setCustomValidity(t(invalid === subject ? 'Add a subject of 4-150 characters.' : 'Describe your request in 10-2000 characters.'));
+          invalid.reportValidity(); invalid.focus(); return;
+        }
+        sent = true;
+        const button = form.querySelector('button[type=submit]');
+        if (button) { button.disabled = true; button.querySelector('span').textContent = t('Sending.'); }
+      });
+      [subject, body].forEach(input => input.addEventListener('input', () => input.setCustomValidity('')));
+      window.addEventListener('beforeunload', event => {
+        if (!sent && (subject.value.trim() || body.value.trim())) { event.preventDefault(); event.returnValue = ''; }
+      });
+      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+    }
+    return;
+  }
   if (!form) return;
   const support = document.getElementById('supportForm');
   const save = document.getElementById('saveSettings');

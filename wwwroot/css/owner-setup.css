@@ -21,3 +21,6 @@
 .os-space-card .os-has-cover .sp-no{color:#fff;text-shadow:0 1px 4px #000}
 .os-space-card .os-has-cover .sp-dots{position:relative;gap:.3rem}
 .os-space-card .os-has-cover .sp-dots i{height:.45rem;box-shadow:0 1px 3px #0008}
+.os-hall-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin-block:16px;border:1px solid var(--line);border-radius:16px;background:var(--fill)}
+.os-hall-card strong{display:block}.os-hall-card p{margin:4px 0}.os-hall-card .btn{flex:none;white-space:normal;text-align:center}
+@media(max-width:580px){.os-hall-card{align-items:stretch;flex-direction:column}.os-hall-card .btn{align-self:flex-start}}

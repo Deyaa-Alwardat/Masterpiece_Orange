@@ -20,7 +20,7 @@ public class AdminManagementService(NexusDbContext dbContext)
         var names = await GetTargetNamesAsync(requests, cancellationToken);
         var requestIds = requests.Select(item => item.Id).ToArray();
         var documents = await dbContext.ApprovalDocuments.AsNoTracking().Where(item => requestIds.Contains(item.ApprovalId))
-            .OrderBy(item => item.Id).Select(item => new { item.ApprovalId, Response = new AdminApprovalDocumentResponse(item.Id, item.FileName, item.MimeType, item.SizeBytes) })
+            .OrderBy(item => item.Id).Select(item => new { item.ApprovalId, Response = new AdminApprovalDocumentResponse(item.Id, item.FileName, item.MimeType, item.SizeBytes, item.DocumentType) })
             .ToListAsync(cancellationToken);
         var documentsByRequest = documents.GroupBy(item => item.ApprovalId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<AdminApprovalDocumentResponse>)group.Select(item => item.Response).ToArray());

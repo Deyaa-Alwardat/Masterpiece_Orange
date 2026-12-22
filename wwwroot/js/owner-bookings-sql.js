@@ -31,8 +31,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('submit',event=>{
   if(!event.target.matches('[data-owner-confirm]'))return;
   if(submitting){event.preventDefault();return;}
-  submitting=true;const button=event.target.querySelector('button[type=submit]');button.disabled=true;button.textContent=t('Confirming…');
+  submitting=true;const button=event.target.querySelector('button[type=submit]');button.dataset.ownerOriginalLabel=button.textContent;button.disabled=true;button.textContent=t('Confirming…');
  });
- window.addEventListener('pageshow',()=>{submitting=false;document.querySelectorAll('[data-owner-confirm] button[type=submit]').forEach(button=>{button.disabled=false;button.textContent=t('Confirm action');});});
+ window.addEventListener('pageshow',()=>{submitting=false;document.querySelectorAll('[data-owner-confirm] button[type=submit]').forEach(button=>{button.disabled=false;if(button.dataset.ownerOriginalLabel){button.textContent=button.dataset.ownerOriginalLabel;delete button.dataset.ownerOriginalLabel;}});});
  document.querySelector('.ob-notice[tabindex]')?.focus({preventScroll:true});
 });

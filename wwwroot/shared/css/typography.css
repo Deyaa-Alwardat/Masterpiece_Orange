@@ -13,7 +13,7 @@
 @font-face { font-family: "Unbounded"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../assets/fonts/Unbounded-Bold.ttf") format("truetype"); }
 
 :root {
-  --f-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --f-body: "Libre Baskerville", "Noto Naskh Arabic", Georgia, serif;
   --f-head: var(--f-body);
   --f-logo: "Unbounded", "IBM Plex Sans", sans-serif;
 
@@ -32,10 +32,27 @@
   --fs-h1: clamp(2rem, 4vw, 2.75rem);
 }
 html[lang="ar"], html[dir="rtl"] {
-  --f-body: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", sans-serif;
+  --f-body: "Noto Naskh Arabic", "Libre Baskerville", Georgia, serif;
   --f-head: var(--f-body);
 }
 body { font-family: var(--f-body); font-size: var(--text-base); line-height: 1.65; }
 button, input, select, textarea { font-family: var(--f-body); }
 h1, h2, h3, h4, h5, h6 { font-family: var(--f-head); }
 small { font-size: var(--text-xs); }
+
+/* One reading family across headings, cards, navigation and form controls. */
+@font-face { font-family:"Libre Baskerville";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../assets/fonts/LibreBaskerville-Variable.ttf") format("truetype"); }
+@font-face { font-family:"Noto Naskh Arabic";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../assets/fonts/NotoNaskhArabic-Variable.ttf") format("truetype"); }
+:root { --f-display:var(--f-body); }
+body,button,input,select,textarea,nav,.btn,.button { font-family:var(--f-body); }
+h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h { font-family:var(--f-head)!important;font-synthesis:none;letter-spacing:-.035em; }
+h1,h2,.h1,.h2,.sh-h { font-weight:400!important;line-height:1.2; }
+h3,h4,h5,h6,.h3 { font-weight:500!important;line-height:1.45; }
+html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h) { letter-spacing:0;line-height:1.55; }
+
+/* Brand typography across public pages and all account portals. */
+@font-face { font-family:"Unbounded";font-style:normal;font-weight:200 900;font-display:swap;src:url("../../assets/fonts/Unbounded-Variable.ttf") format("truetype"); }
+:root { --f-body:"Unbounded","IBM Plex Sans Arabic",sans-serif;--f-head:var(--f-body);--f-display:var(--f-body);--text-base:1rem;--text-sm:.875rem;--text-xs:.8125rem; }
+html[lang="ar"],html[dir="rtl"] { --f-body:"IBM Plex Sans Arabic","Unbounded",sans-serif;--f-head:var(--f-body);--f-display:var(--f-body); }
+h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.sh-h { font-family:var(--f-head)!important;letter-spacing:-.025em; }
+body,input,button,select,textarea { font-family:var(--f-body); }

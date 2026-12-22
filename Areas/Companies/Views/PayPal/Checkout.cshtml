@@ -1,0 +1,55 @@
+@using System.Globalization
+@model CompanyOrganisationPage
+@{
+    Layout = "~/Areas/Companies/Views/Organisation/_Layout.cshtml";
+    var bill = Model.Invoice!;
+    var payment = Model.PayPalPayment!;
+    var complete = payment.Status == "completed";
+    var needsReview = payment.Status == "review";
+    var ended = payment.Status == "expired" || payment.CreatedAt.AddMinutes(30) <= DateTime.UtcNow;
+}
+<partial name="~/Areas/Companies/Views/Organisation/_Header.cshtml" model="Model" />
+<a class="mb-back" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@bill.Id">Back to company invoice</a>
+<div class="dpay-grid nx-paypal-checkout">
+    <section class="dpay-panel">
+        <span class="mw-test-badge">PAYPAL SANDBOX · No real money</span>
+        <h2>@(complete ? "Company invoice paid" : needsReview ? "Payment needs review" : ended ? "Checkout expired" : "Pay securely with PayPal")</h2>
+        @if (complete)
+        {
+            <p>PayPal verified your test payment. The company invoice is paid and the workspace booking is confirmed.</p>
+            <a class="btn btn-primary" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@bill.Id">View paid invoice</a>
+        }
+        else if (needsReview)
+        {
+            <p>PayPal verified a test payment, but the invoice or reservation changed before settlement. Do not pay again. Ask the administrator to review this payment.</p>
+        }
+        else
+        {
+            <p>Use a PayPal Sandbox buyer account. NEXUS never receives your PayPal password or card number.</p>
+            @if (!ended)
+            {
+                <div id="nxPayPalCheckout" data-payment="@payment.Id" data-client-id="@Model.PayPalClientId" data-sandbox="true" data-paypal-area="company" data-usd="@payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture)">
+                    @Html.AntiForgeryToken()
+                    <div id="nxPayPalButtons" aria-label="PayPal payment buttons"></div>
+                    <p id="nxPayPalMessage" role="status" aria-live="polite">Loading PayPal.</p>
+                    <button type="button" id="nxPayPalRetry" class="btn btn-secondary" hidden>Retry loading PayPal</button>
+                </div>
+            }
+            <form asp-action="Check" method="post" class="nx-paypal-check-form">
+               <input name="id" type="hidden" value="@payment.Id" />
+               <button type="submit" class="btn btn-secondary">Check payment status</button>
+            </form>
+            <p class="mb-footnote">Closed the PayPal window? Check this payment before trying again.</p>
+        }
+    </section>
+    <aside class="dpay-panel dpay-summary">
+        <span class="mb-eyebrow">COMPANY INVOICE</span><h2 data-no-i18n>@bill.InvoiceNumber</h2>
+        <dl class="mw-summary">
+            <div><dt>Invoice total</dt><dd dir="ltr" data-no-i18n>@payment.AmountJod.ToString("F2", CultureInfo.InvariantCulture) JOD</dd></div>
+            <div><dt>Checkout conversion rate</dt><dd dir="ltr" data-no-i18n>1 JOD = @payment.UsdPerJod.ToString("0.######", CultureInfo.InvariantCulture) USD</dd></div>
+            <div class="mw-summary-total"><dt>PayPal Sandbox total</dt><dd dir="ltr" data-no-i18n>@payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture) USD</dd></div>
+        </dl>
+        <p>This applies to the invoice, not a personal wallet.</p>
+    </aside>
+</div>
+<script src="/js/paypal-checkout.js?v=20261222-company-funding"></script>

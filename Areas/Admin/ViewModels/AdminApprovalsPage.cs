@@ -11,7 +11,7 @@ public sealed class AdminApprovalsQuery
     [StringLength(100)] public string? Search { get; set; }
     [Range(1, 1000000)] public int Page { get; set; } = 1;
 }
-public sealed record ApprovalFileCard(int Id, string Name, string? MimeType, int? Size);
+public sealed record ApprovalFileCard(int Id, string Name, string? MimeType, int? Size, string? DocumentType);
 public sealed record ApprovalFact(string Label, string? Value);
 public sealed class ApprovalCard
 {
@@ -40,6 +40,7 @@ public sealed class AdminApprovalsPage
     public ApprovalCard? Record { get; set; }
     public List<ApprovalFact> Facts { get; set; } = [];
     public List<ApprovalFileCard> Files { get; set; } = [];
+    public string? PortfolioUrl { get; set; }
     public ApprovalWorkspaceDetails? Workspace { get; set; }
     public ApprovalExpertDetails? Expert { get; set; }
     public int? RelatedVerification { get; set; }

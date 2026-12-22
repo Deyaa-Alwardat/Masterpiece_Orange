@@ -41,14 +41,47 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         var rows = Records(query.Tab);
         if (query.State != "all") rows = rows.Where(r => query.Tab == "invoices" ? (query.State == "pending" ? r.Status == "pending" : r.Status != "pending") :
             query.Tab == "payouts" ? (query.State == "pending" ? (r.Status == "requested" || r.Status == "approved") : (r.Status != "requested" && r.Status != "approved")) : (query.State == "pending" ? r.Status == "requested" : r.Status != "requested"));
-        if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(r => r.Id == id || r.Name.Contains(term) || r.Reference != null && r.Reference.Contains(term)); }
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            if (IsPayoutReference(term))
+            {
+                // An explicit payout reference identifies an ID only in the payout tab.
+                return query.Tab == "payouts" &&
+                    int.TryParse(term.AsSpan(4), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var payoutId) && payoutId > 0
+                    ? rows.Where(row => row.Id == payoutId)
+                    : rows.Where(_ => false);
+            }
+
+            int.TryParse(term, out var id);
+            rows = rows.Where(row => row.Id == id || row.Name.Contains(term) || row.Reference != null && row.Reference.Contains(term));
+        }
         return rows;
     }
+    private static bool IsPayoutReference(string term) => term.StartsWith("PAY-", StringComparison.OrdinalIgnoreCase);
+
     private IQueryable<AdminRevenueItem> Ledger(AdminFinancialQuery query)
     {
         var rows = AdminRevenueQuery.All(db).AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(r => r.Id == id || r.Name.Contains(term)); }
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            if (IsPayoutReference(term)) return rows.Where(_ => false);
+            if (term.StartsWith("BK-", StringComparison.OrdinalIgnoreCase) && int.TryParse(term.AsSpan(3), out var bookingId) && bookingId > 0)
+                rows = rows.Where(row => row.Kind == "spaces" && row.Id == bookingId);
+            else if (term.StartsWith("EX-", StringComparison.OrdinalIgnoreCase) && int.TryParse(term.AsSpan(3), out var sessionId) && sessionId > 0)
+                rows = rows.Where(row => row.Kind == "sessions" && row.Id == sessionId);
+            else if (int.TryParse(term, out var id) && id > 0)
+                rows = rows.Where(row => row.Id == id || row.Name.Contains(term));
+            else
+                rows = rows.Where(row => row.Name.Contains(term));
+        }
         return rows;
+    }
+    public async Task<AdminFinancialPage> ReportAsync(int actor, string stamp, int days, bool includeFollowUp, CancellationToken ct)
+    {
+        var name = await RequireAdmin(actor, stamp, ct);
+        return new() { Name = name, Report = await AdminFinanceReportQuery.LoadAsync(db, days, DateTime.UtcNow, includeFollowUp, ct) };
     }
     public async Task<AdminFinancialPage> ListAsync(int actor, string stamp, AdminFinancialQuery query, CancellationToken ct)
     {
@@ -62,13 +95,55 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
         return page;
     }
+    internal async Task<AdminInvoiceReviewResult> InvoiceReviewsForAssistantAsync(int actor, string stamp, string? target, CancellationToken ct)
+    {
+        await RequireAdmin(actor, stamp, ct);
+        var queue = from p in db.PaymentAttempts.AsNoTracking()
+                    join invoice in db.CompanyInvoices.AsNoTracking() on p.InvoiceId equals invoice.Id
+                    where p.Provider == "bank_transfer"
+                    select new { p.Id, p.Status, p.CreatedAt, invoice.InvoiceNumber };
+        int count;
+        List<int> ids;
+        if (target is null)
+        {
+            var pending = queue.Where(p => p.Status == "pending");
+            count = await pending.CountAsync(ct);
+            ids = await pending.OrderBy(p => p.CreatedAt).ThenBy(p => p.Id).Select(p => p.Id).Take(3).ToListAsync(ct);
+            if (count == 0)
+                ids = await queue.Where(p => p.Status == "succeeded" || p.Status == "failed" || p.Status == "cancelled")
+                    .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Select(p => p.Id).Take(1).ToListAsync(ct);
+        }
+        else
+        {
+            if (target.StartsWith("INVREF-", StringComparison.Ordinal))
+            {
+                if (!int.TryParse(target.AsSpan(7), out var id) || id <= 0) return new(0, []);
+                queue = queue.Where(p => p.Id == id);
+            }
+            else
+                queue = queue.Where(p => p.InvoiceNumber == target);
+            ids = await queue.OrderByDescending(p => p.Status == "pending").ThenByDescending(p => p.Status == "succeeded")
+                .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Select(p => p.Id).Take(1).ToListAsync(ct);
+            count = ids.Count;
+        }
+
+        var entries = new List<AdminInvoiceReviewEntry>();
+        foreach (var id in ids)
+        {
+            var state = await State(actor, stamp, id, "invoices", ct, assistantOnly: true);
+            if (state?.Page is { Record: { } record, InvoiceChecks: { } checks } page && (target is not null || count == 0 || record.Pending))
+                entries.Add(new(id, record.Status, record.Amount, record.Currency, page.CanApprove, page.Issue, checks));
+        }
+        return new(count, entries);
+    }
+
     public async Task<AdminFinancialPage?> DetailsAsync(int actor, string stamp, int id, string kind, CancellationToken ct)
     {
         var state = await State(actor, stamp, id, kind, ct); if (state is null) return null;
         if (state.Page.CanReview) state.Page.EditToken = Protect(actor, stamp, state, null, null); return state.Page;
     }
     // A protected review captures the source record, recipient and relevant funding state.
-    private async Task<Snapshot?> State(int actor, string stamp, int id, string kind, CancellationToken ct)
+    private async Task<Snapshot?> State(int actor, string stamp, int id, string kind, CancellationToken ct, bool assistantOnly = false)
     {
         var page = new AdminFinancialPage { Name = await RequireAdmin(actor, stamp, ct) };
         page.Record = await Records(kind).SingleOrDefaultAsync(r => r.Id == id, ct); if (page.Record is null) return null;
@@ -150,12 +225,35 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
                         page.Issue = "The subscription or plan changed and needs reconciliation before activation.";
                 }
             }
-            if (await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Id != id && p.Status == "succeeded", ct)) page.Issue = "This invoice already has a successful payment record.";
+            var priorSuccess = await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Id != id && p.Status == "succeeded", ct);
+            if (priorSuccess) page.Issue = "This invoice already has a successful payment record.";
+            if (assistantOnly)
+            {
+                var reference = attempt.ExternalPaymentId?.Trim().ToUpperInvariant();
+                var hasReference = !string.IsNullOrEmpty(reference);
+                var reused = hasReference && await db.PaymentAttempts.AsNoTracking().AnyAsync(p =>
+                    p.Id != id && p.Provider == "bank_transfer" && (p.Status == "pending" || p.Status == "succeeded") &&
+                    p.ExternalPaymentId != null && p.ExternalPaymentId.Trim().ToUpper() == reference, ct);
+                // Demo status is corroborated by the application-owned audit entry, not just a user-supplied prefix.
+                var demo = false;
+                if (reference is not null && System.Text.RegularExpressions.Regex.Match(reference, @"^DEMO-(CLIQ|CARD)-[0-9]+-[0-9A-F]{8}$") is { Success: true } demoMatch)
+                {
+                    var method = demoMatch.Groups[1].Value.ToLowerInvariant();
+                    var auditText = $"Simulated {method} reference submitted for invoice {invoice.Id}.";
+                    var from = attempt.CreatedAt.AddSeconds(-10);
+                    var through = attempt.CreatedAt.AddSeconds(10);
+                    demo = await db.AuditLog.AsNoTracking().AnyAsync(a => a.Action == "company_demo_reference_submitted" &&
+                        a.ActorId == attempt.UserId && a.Detail == auditText && a.CreatedAt >= from && a.CreatedAt <= through, ct);
+                }
+                page.InvoiceChecks = new(invoice.InvoiceNumber, invoice.Status, invoice.Total, invoice.Currency,
+                    lines.Count > 0 && lines.Sum(l => l.Amount) == invoice.Total, hasReference, reused, priorSuccess, demo);
+            }
         }
         if (user.Status != "active") page.Issue = "The recipient account is inactive. Review its status before approving a financial change.";
         if (actor == record.UserId) page.Issue = "You cannot approve or decline your own financial request.";
         if (record.Amount <= 0 || record.Amount > 1_000_000 || decimal.Round(record.Amount, 2) != record.Amount || record.Currency != "JOD") page.Issue = "The amount or currency is not eligible for this financial action.";
         page.CanApprove = page.CanReview && page.Issue is null;
+        if (assistantOnly) return new(page, "");
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Record = source, User = user, Funding = funding })))); return new(page, hash);
     }
     private string Protect(int actor, string stamp, Snapshot state, string? decision, string? note) => tokens.Protect(JsonSerializer.Serialize(new Review(actor, stamp, state.Page.Record!.Id, state.Page.Record.Kind, state.Hash, decision, note, DateTime.UtcNow.AddMinutes(5))));

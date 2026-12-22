@@ -1,0 +1,26 @@
+/* Wallet review stays visible even before a coupon makes the balance sufficient. */
+.mw-payment-panel .mw-discount-entry{display:grid;align-items:start;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--fill);min-width:0}
+.mw-discount-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.mw-discount-heading h3{margin:3px 0 0;font-size:1.13rem;line-height:1.25}
+.mw-discount-balance{display:flex;gap:7px;align-items:baseline;font-size:.82rem;color:var(--muted);padding:5px 8px;border-radius:8px;background:var(--panel);max-width:100%}
+.mw-discount-balance bdi{font-weight:700;color:var(--text)}
+.mw-discount-entry p{margin:0;color:var(--muted);font-size:.88rem}
+.mw-discount-form{display:grid;gap:6px;margin:0}.mw-discount-form>div{display:flex;gap:7px;flex-wrap:wrap}.mw-discount-form label{font-weight:600;font-size:.9rem}
+.mw-discount-form input{flex:1;min-width:min(100%,10rem);border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);color:var(--text)}
+.mw-discount-form .btn{min-height:40px;white-space:normal}
+.mw-discount-links{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:.88rem}
+.mw-discount-links a,.mb-coupon-picker a:not(.btn){color:var(--cyan-t)}
+.mw-method-separator{font-size:.82rem;color:var(--muted);display:flex;gap:10px;align-items:center;margin:14px 0;white-space:normal}
+.mw-method-separator::before,.mw-method-separator::after{content:"";height:1px;background:var(--line);flex:1;min-width:8px}
+.mb-coupon-picker{max-width:900px;margin-inline:auto;scroll-margin-top:100px}
+.mb-coupon-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mb-coupon-picker-head h2{margin:6px 0;font-size:clamp(1.2rem,3vw,1.7rem);overflow-wrap:anywhere}
+.mb-coupon-picker-head p{margin:0;color:var(--muted);max-width:55ch}.mb-coupon-profile{display:grid;gap:7px;align-items:start;font-size:.86rem}
+.mb-coupon-choices{margin:15px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.mb-coupon-choices li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--fill);min-width:0}
+.mb-coupon-choice-name h3{margin:3px 0;font-size:1rem;line-height:1.2;overflow-wrap:anywhere}.mb-coupon-choice-name small,.mb-coupon-choice-name time,.mb-coupon-choice-money span{font-size:.82rem;color:var(--muted)}
+.mb-coupon-choice-money{display:grid;gap:3px;min-width:0}.mb-coupon-choice-money strong{color:var(--cyan-t);font-size:1.12rem}.mb-coupon-choice-money del{white-space:nowrap}.mb-coupon-choices form{margin:0}.mb-coupon-choices .btn{white-space:normal}
+.mp-coupon-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;width:100%;margin-top:auto}
+.mp-coupon-actions .mp-copy-row{flex:1;min-width:min(13rem,100%);margin:0}
+@media(max-width:670px){.mb-coupon-choices li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.mb-coupon-choices form{grid-column:1/-1}.mb-coupon-choices form .btn{width:100%}}
+@media(max-width:450px){.mw-discount-form>div>*{width:100%}.mp-coupon-actions>.btn{width:100%}}

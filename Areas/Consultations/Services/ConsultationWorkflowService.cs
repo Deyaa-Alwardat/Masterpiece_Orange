@@ -51,8 +51,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             throw new ConsultationRuleException("Choose a session time at least one hour in the future.");
         if (request.SessionTime >= new TimeOnly(23, 0))
             throw new ConsultationRuleException("Consultations use one-hour time slots ending before midnight.");
-        if (request.Mode == "space" && !await db.Spaces.AnyAsync(item => item.Id == request.SpaceId && item.Status == "active", ct))
-            throw new ConsultationRuleException("This workspace is unavailable.");
+        if (request.Mode == "space") await EnsureWorkspaceOpenAsync(request.SpaceId, request.SessionTime, ct);
         var weekday = (byte)request.SessionDate.DayOfWeek;
         var availability = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id && item.Weekday == weekday &&
             item.Mode == request.Mode && (request.Mode == "online" ? item.SpaceId == null : item.SpaceId == request.SpaceId)).ToListAsync(ct);
@@ -138,6 +137,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         var startsAt = BookingTime.StartUtc(item.SessionDate, item.SessionTime);
         if (approve && startsAt <= DateTime.UtcNow)
             throw new ConsultationRuleException("This session has already started. It can no longer be approved.");
+        if (approve && item.Mode == "space") await EnsureWorkspaceOpenAsync(item.SpaceId, item.SessionTime, ct);
         item.Status = approve ? "approved" : "declined";
         if (approve)
         {
@@ -171,9 +171,11 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         if (item.Status != "approved" || item.PaymentStatus != "unpaid" || item.PayBy <= DateTime.UtcNow) return null;
         if (BookingTime.StartUtc(item.SessionDate, item.SessionTime) <= DateTime.UtcNow)
             throw new ConsultationRuleException("This session has already started. Payment is no longer available.");
+        if (item.Mode == "space") await EnsureWorkspaceOpenAsync(item.SpaceId, item.SessionTime, ct);
         if (item.CompanyId.HasValue && !string.IsNullOrWhiteSpace(couponCode))
             throw new ConsultationRuleException("Discount codes are not available on company invoice consultations.");
-        await loyalty.ApplyToConsultationAsync(userId, item, couponCode, ct);
+        var appliedOffer = await loyalty.ApplyToConsultationAsync(userId, item, couponCode, ct);
+        review?.CheckOffer(appliedOffer);
         var balance = await db.WalletTransactions.Where(transaction => transaction.UserId == userId)
             .SumAsync(transaction => (decimal?)transaction.Amount, ct) ?? 0m;
         if (balance < item.TotalFee) throw new ConsultationRuleException("There is not enough money in the wallet.");
@@ -324,7 +326,21 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         return true;
     }
 
-    private async Task<decimal> GetRateAsync(string key, decimal fallback, CancellationToken ct)
+    private async Task EnsureWorkspaceOpenAsync(int? spaceId, TimeOnly start, CancellationToken ct)
+    {
+        var space = await db.Spaces.AsNoTracking()
+            .Where(s => s.Id == spaceId && s.Status == "active" && db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active"))
+            .Select(s => new { s.Name, s.OpeningHours }).SingleOrDefaultAsync(ct);
+        if (space is null) throw new ConsultationRuleException("This workspace is unavailable. Choose another time or an online session.");
+        if (!WorkspaceHours.TryRead(space.OpeningHours, out var hours))
+            throw new ConsultationRuleException("This workspace has no valid published opening hours. Choose an online session or another workspace.");
+        if (!hours.Contains(start, start.AddHours(1)))
+            throw new ConsultationRuleException($"{space.Name} is open {hours.Canonical} (Amman time). Choose a session within its opening hours.");
+    }
+
+    private Task<decimal> GetRateAsync(string key, decimal fallback, CancellationToken ct) => ReadRateAsync(db,key,fallback,ct);
+
+    internal static async Task<decimal> ReadRateAsync(NexusDbContext db,string key,decimal fallback,CancellationToken ct)
     {
         var value = await db.Settings.AsNoTracking().Where(item => item.Name == key).Select(item => item.Value).SingleOrDefaultAsync(ct);
         return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) && rate >= 0 ? rate : fallback;

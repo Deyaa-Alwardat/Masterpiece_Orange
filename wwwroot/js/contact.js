@@ -38,12 +38,18 @@
       message,
     ].join("\n");
 
-    status.textContent =
-      "Your email app should open with the message ready. If it doesn’t, email nexus@nexus.jo.";
-    window.location.href =
-      "mailto:nexus@nexus.jo?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(body);
+    const T=window.NX.i18n?.t||((text)=>text);
+    status.textContent = T('Gmail opens with your message ready. Review it there before sending.');
+    window.open(window.NX.emailCompose({subject,body}), '_blank', 'noopener,noreferrer');
   });
+})();
+
+/* Direct contact actions; the original message form is unchanged. */
+(function(){
+  const address=document.getElementById('contactDirectEmail'),copy=document.getElementById('contactCopyAddress'),status=document.getElementById('contactCopyResult');
+  if(!address||!copy)return;
+  const email=window.NX.SUPPORT_EMAIL,t=text=>window.NX.i18n?.t(text)||text;
+  address.textContent=email;address.href=window.NX.emailCompose();
+  document.getElementById('contactOpenGmail').href=window.NX.emailCompose();
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(email);status.textContent=t('Email address copied.');}catch{const range=document.createRange();range.selectNodeContents(address);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent=t('Select and copy the email address above.');}});
 })();

@@ -26,14 +26,17 @@ public sealed class PassController(NexusDbContext db,LoyaltyService loyalty,IUse
    var source=snapshot.Offers.Where(o=>o.IsActive&&(model.Tab=="offers"?o.Audience!="reward":o.Audience=="reward")).OrderBy(o=>o.State=="available"?0:1).ThenBy(o=>o.Id).ToList();
    var count=model.Tab=="history"?snapshot.Ledger.Count:model.Tab=="coupons"?snapshot.Coupons.Count:source.Count;
    model.Pages=Math.Max(1,(count+11)/12);model.Page=Math.Min(model.Page,model.Pages);var skip=(model.Page-1)*12;
-   model.Offers=source.Skip(skip).Take(12).ToList();model.Coupons=snapshot.Coupons.Skip(skip).Take(12).ToList();model.Ledger=snapshot.Ledger.Skip(skip).Take(12).ToList();
-   if(model.Tab=="rewards") foreach(var card in model.Offers){
-    var offer=await db.Offers.AsNoTracking().SingleAsync(o=>o.Id==card.Id,ct);
-    var claimed=await db.Coupons.CountAsync(c=>c.OfferId==offer.Id&&c.Status!="void",ct);
-    if(offer.TotalLimit>0&&claimed>=offer.TotalLimit||snapshot.Completed<offer.MinCompletedBookings||offer.PointsCost is null or <=0)continue;
-    if(card.State!="available")continue;
-    var review=new PassRedemptionReview(UserId,Stamp,offer.Id,await db.Coupons.CountAsync(c=>c.OfferId==offer.Id&&c.UserId==UserId,ct),LoyaltyService.RedemptionTerms(offer),DateTime.UtcNow.AddMinutes(5));
-    model.Tokens[offer.Id]=tokens.Protect(JsonSerializer.Serialize(review));
+   model.Offers=source.Skip(skip).Take(12).ToList();model.Coupons=snapshot.Coupons.OrderBy(c=>c.Status=="unused"?0:1).ThenByDescending(c=>c.CreatedAt).Skip(skip).Take(12).ToList();model.Ledger=snapshot.Ledger.Skip(skip).Take(12).ToList();
+   if(model.Tab=="rewards"){
+    var availableIds=model.Offers.Where(card=>card.State=="available").Select(card=>card.Id).ToArray();
+    if(availableIds.Length!=0){
+     var available=await db.Offers.AsNoTracking().Where(offer=>availableIds.Contains(offer.Id)).ToListAsync(ct);
+     foreach(var offer in available){
+      if(offer.PointsCost is null or <=0)continue;
+      var review=new PassRedemptionReview(UserId,Stamp,offer.Id,snapshot.Coupons.Count(c=>c.OfferId==offer.Id),LoyaltyService.RedemptionTerms(offer),DateTime.UtcNow.AddMinutes(5));
+      model.Tokens[offer.Id]=tokens.Protect(JsonSerializer.Serialize(review));
+     }
+    }
    }
   }catch(Exception ex)when(DatabaseError(ex)){logger.LogWarning(ex,"Member Pass unavailable.");Response.StatusCode=503;model=new(){LoadError="Your Pass is temporarily unavailable. Please try again."};}
   return View(model);

@@ -85,6 +85,9 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
             TempData["OwnerBookingsError"] = "We could not confirm the result. Refresh the latest booking or service request before trying again.";
         }
 
+        if (form.Kind == "booking" && form.Action == "approve")
+            return RedirectToAction(nameof(Details), new { id = form.Id });
+
         return RedirectToAction(nameof(Index), new { tab = form.Kind == "service" ? "services" : "bookings" });
     }
 

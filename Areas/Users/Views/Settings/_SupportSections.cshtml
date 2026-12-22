@@ -1,0 +1,74 @@
+@using System.Globalization
+@model SettingsPageViewModel
+@{
+    var area = Model.PortalRole switch { "expert"=>"Experts", "owner"=>"Owners", "company"=>"Companies", _=>"Users" };
+    var history = Model.SupportHistory;
+    var tickets = history?.Tickets ?? Model.Tickets;
+}
+<section class="settings-card" id="contact-support" aria-labelledby="supportHeading">
+                    <header class="settings-card-head"><span class="settings-icon"><svg class="i"><use href="#i-mail" /></svg></span><div><h2 id="supportHeading">Contact support</h2><p>Send a request to our team and follow the reply on this page.</p></div></header>
+                    <form class="settings-support-form" id="supportForm" asp-area="@area" asp-controller="Settings" asp-action="SendSupport" method="post" novalidate>
+                        @if (ViewData["SupportOnly"] is true) { <input type="hidden" name="focused" value="true" /> }
+                        <div class="settings-field"><label asp-for="Support.Category">Topic</label><select asp-for="Support.Category">@foreach (var category in CreateMemberSupportRequest.Categories) { <option value="@category">@category</option> }</select><span asp-validation-for="Support.Category" class="settings-field-error"></span></div>
+                        <div class="settings-field"><label asp-for="Support.Subject">Request subject</label><input asp-for="Support.Subject" id="supportSubject" maxlength="150" minlength="4" placeholder="A short summary of your request" required /><span asp-validation-for="Support.Subject" class="settings-field-error"></span></div>
+                        <div class="settings-field settings-field-wide"><label asp-for="Support.Message">How can we help?</label><textarea asp-for="Support.Message" id="supportMessage" rows="5" maxlength="2000" minlength="10" placeholder="Tell us what happened and how we can help." required></textarea><span asp-validation-for="Support.Message" class="settings-field-error"></span><span class="settings-counter" id="supportCount" dir="ltr">@(Model.Support.Message?.Length ?? 0) / 2000</span></div>
+                        <footer class="settings-support-footer settings-field-wide"><p>Never include your password or payment card details.</p><button class="btn btn-primary" type="submit"><span>Send request</span><span aria-hidden="true">↗</span></button></footer>
+                    </form>
+                </section>
+                <section class="settings-card" id="your-requests" aria-labelledby="requestsHeading">
+                    <header class="settings-card-head"><span class="settings-icon violet"><svg class="i"><use href="#i-file" /></svg></span><div><h2 id="requestsHeading">My support requests</h2><p>Open a request to read the message, see its status or view a reply.</p></div></header>
+                    @if (history is not null)
+                    {
+                        <nav class="ms-history-filters" aria-label="Filter requests by status">
+                            @foreach (var (key, label, total) in new[] { ("all", "All requests", history.Total), ("open", "Open", history.Open), ("answered", "Answered", history.Answered), ("closed", "Closed", history.Closed) })
+                            {
+                                <a asp-area="Users" asp-controller="Settings" asp-action="Index" asp-route-section="support" asp-route-status="@key" asp-fragment="your-requests" aria-current="@(history.Status == key ? "page" : null)"><span>@label</span><b data-no-i18n>@total</b></a>
+                            }
+                        </nav>
+                    }
+                    <div class="settings-request-list" data-time-zone="@Model.SavedTimeZone">
+                    @if (tickets.Count == 0)
+                    {
+                        <div class="settings-empty"><svg class="i" aria-hidden="true"><use href="#i-mail" /></svg>
+                            @if (history is { Total: > 0 })
+                            {
+                                <h3>No requests with this status</h3>
+                                <a asp-area="Users" asp-controller="Settings" asp-action="Index" asp-route-section="support" asp-fragment="your-requests">View all requests</a>
+                            }
+                            else
+                            {
+                                <h3>No support requests yet</h3><p>When you send a request, its status and reply will appear here.</p>
+                            }
+                        </div>
+                    }
+                    @foreach (var ticket in tickets)
+                    {
+                        <details class="settings-ticket" id="request-@ticket.Id" open="@(history?.SelectedId == ticket.Id)"><summary><span class="settings-ticket-summary"><span class="settings-ticket-meta"><span dir="ltr">#@ticket.Id</span> · <span>@ticket.Category</span> · <time class="ticket-time" datetime="@DateTime.SpecifyKind(ticket.CreatedAt, DateTimeKind.Utc).ToString("O")">@Model.DisplayTime(ticket.CreatedAt).ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)</time></span><strong data-no-i18n>@ticket.Subject</strong></span><span class="settings-ticket-status @ticket.Status">@(ticket.Status == "answered" ? "Answered" : ticket.Status == "closed" ? "Closed" : "Open")</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary>
+                            <div class="settings-ticket-body"><h4>Your message</h4><p dir="auto" data-no-i18n>@ticket.Message</p>
+                            @if (!string.IsNullOrWhiteSpace(ticket.Reply)) { <div class="settings-reply"><span>Reply from NEXUS</span><p dir="auto" data-no-i18n>@ticket.Reply</p></div> }
+                            else { <p class="settings-small">@(ticket.Status=="closed" ? "This request is closed." : "Waiting for a reply from NEXUS.")</p> }
+                            </div></details>
+                    }
+                    </div>
+                    @if (history is { Matching: > 0 })
+                    {
+                        <div class="ms-history-footer">
+                            <p class="settings-small"><span>Showing requests</span> <bdi data-no-i18n>@history.From&ndash;@history.To</bdi> <span>of</span> <bdi data-no-i18n>@history.Matching</bdi></p>
+                            @if (history.Pages > 1)
+                            {
+                                <nav class="ms-history-pages" aria-label="Support history pages">
+                                    @if (history.Page > 1)
+                                    {
+                                        <a class="btn btn-ghost" asp-area="Users" asp-controller="Settings" asp-action="Index" asp-route-section="support" asp-route-status="@history.Status" asp-route-page="@(history.Page - 1)" asp-fragment="your-requests" rel="prev">Previous</a>
+                                    }
+                                    <span><span>Page</span> <bdi data-no-i18n>@history.Page / @history.Pages</bdi></span>
+                                    @if (history.Page < history.Pages)
+                                    {
+                                        <a class="btn btn-ghost" asp-area="Users" asp-controller="Settings" asp-action="Index" asp-route-section="support" asp-route-status="@history.Status" asp-route-page="@(history.Page + 1)" asp-fragment="your-requests" rel="next">Next</a>
+                                    }
+                                </nav>
+                            }
+                        </div>
+                    }
+                    else if (history is null && tickets.Count == 10) { <p class="settings-small">Showing your 10 most recent requests.</p> }
+                </section>

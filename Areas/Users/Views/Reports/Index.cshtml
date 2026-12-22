@@ -1,0 +1,67 @@
+@using System.Globalization
+@using System.Security.Claims
+@using System.Text.Json
+@using NEXUS_Masterpiece_Orange.Areas.Users.Services
+@model MemberReport
+@{
+    Layout=null;
+    var account=new{id=User.FindFirstValue(ClaimTypes.NameIdentifier),role="user",name=User.Identity?.Name??"",email=User.FindFirstValue(ClaimTypes.Email)??""};
+    string Amount(decimal x)=>x.ToString("N2",CultureInfo.InvariantCulture);
+    string Money(decimal x)=>Amount(x)+" JOD";
+    var all=Model.Paid+Model.Unpaid;
+    var width=all>0?(100*Model.Unpaid/all).ToString("0.####",CultureInfo.InvariantCulture)+"%":"0%";
+}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/>
+<script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script>
+<title>My reports | NEXUS</title><link rel="icon" href="/assets/favicon.svg"/>
+<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1"/>
+<link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1"/>
+<link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1"/>
+<link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3"/>
+<link rel="stylesheet" href="/css/admin-finance-report.css?v=20261222-buyer-reports"/>
+<link rel="stylesheet" href="/css/buyer-reports.css?v=20261222-buyer-reports"/>
+</head><body data-root="/" data-page="user-reports" data-portal="user" data-server-page="user-reports">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script><div id="nx-portal"></div>
+<div id="memberReportContent" class="afr-report br-report">
+    <section class="afr-hero" aria-labelledby="brTitle">
+        <div class="afr-toolbar"><div><p class="afr-kicker">PERSONAL REPORT</p><h2 id="brTitle">My bookings &amp; payments</h2></div>
+            <a class="afr-export" asp-action="Excel" asp-route-days="@Model.Days" asp-route-kind="@Model.Kind" asp-route-payment="@Model.Payment">Download Excel</a></div>
+        <div class="afr-period br-filter">
+            <nav aria-label="Report period">@foreach(var d in new[]{7,30,90,365}){<a asp-action="Index" asp-route-days="@d" asp-route-kind="@Model.Kind" asp-route-payment="@Model.Payment" aria-current="@(Model.Days==d?"page":null)">@d days</a>}</nav>
+            <span dir="ltr" data-no-i18n>@Model.From.ToString("dd MMM yyyy") – @Model.Through.ToString("dd MMM yyyy")</span>
+            <form class="br-picks" method="get" asp-action="Index"><input type="hidden" name="days" value="@Model.Days"/>
+                <label class="sr" for="brKind">Reservation type</label><select name="kind" id="brKind">
+                    <option value="all" selected="@(Model.Kind=="all")">All reservations</option><option value="spaces" selected="@(Model.Kind=="spaces")">Workspace bookings</option><option value="sessions" selected="@(Model.Kind=="sessions")">Expert sessions</option>
+                </select>
+                <label class="sr" for="brPayment">Payment state</label><select name="payment" id="brPayment">
+                    <option value="all" selected="@(Model.Payment=="all")">All payment states</option><option value="paid" selected="@(Model.Payment=="paid")">Paid</option><option value="unpaid" selected="@(Model.Payment=="unpaid")">Not paid</option>
+                </select><button type="submit">Apply</button>
+            </form>
+        </div>
+        <div class="afr-money"><div class="afr-collected"><span>Already paid</span><strong dir="ltr" data-no-i18n>@Amount(Model.Paid) <small>JOD</small></strong>
+            <span class="afr-count"><b data-no-i18n>@Model.Count</b> matching personal reservations</span></div>
+            <div class="afr-split"><h3>Payment breakdown</h3>@if(all>0){<div class="afr-bar" aria-hidden="true"><span style="width:@width"></span></div>}
+                <dl class="afr-split-values"><div><dt><i aria-hidden="true"></i>Not paid</dt><dd dir="ltr" data-no-i18n>@Money(Model.Unpaid)</dd></div><div><dt><i aria-hidden="true"></i>Paid</dt><dd dir="ltr" data-no-i18n>@Money(Model.Paid)</dd></div></dl></div>
+        </div>
+    </section>
+    <section class="afr-summary" aria-labelledby="brBreakdown">
+        <div class="afr-summary-head"><div><p class="afr-kicker">RESERVATION VALUE</p><h2 id="brBreakdown">By booking type</h2></div><a class="afr-ledger" href="/Users/Bookings">My bookings <span aria-hidden="true">↗</span></a></div>
+        @if(Model.Count==0){<p class="br-empty">No personal reservations match this period and filters.</p>}
+        else{<div class="afr-table-wrap" role="region" aria-label="Booking type totals" tabindex="0"><table class="afr-table br-table"><thead><tr><th scope="col">Reservation type</th><th scope="col">Count</th><th scope="col">Paid</th><th scope="col">Not paid</th></tr></thead>
+        <tbody>@foreach(var group in Model.Breakdown){<tr><th scope="row"><span class="afr-flow @(group.Key=="sessions"?"afr-flow-expert":"")">@group.Label</span></th><td data-no-i18n>@group.Count</td><td data-no-i18n>@Money(group.Paid)</td><td data-no-i18n>@Money(group.Unpaid)</td></tr>}</tbody></table></div>}
+        <p class="afr-muted afr-footnote">By service date in Amman. Company reservations, wallet top-ups, subscriptions and refunded or cancelled bookings are not included.</p>
+    </section>
+    @if(Model.Rows.Count>0)
+    {
+        <section class="afr-summary"><div class="afr-summary-head"><div><p class="afr-kicker">BOOKING ACTIVITY</p><h2>Recent reservations</h2></div></div>
+        <div class="afr-table-wrap" role="region" aria-label="Recent reservations" tabindex="0"><table class="afr-table br-table"><thead><tr><th scope="col">Reservation</th><th scope="col">Service date</th><th scope="col">Payment</th><th scope="col">Total</th></tr></thead>
+        <tbody>@foreach(var row in Model.Rows){<tr><th scope="row"><a class="afr-ledger" asp-controller="Bookings" asp-action="Details" asp-route-id="@row.Id" asp-route-kind="@row.Kind" data-no-i18n>@row.Reference · @row.Name</a></th>
+            <td data-no-i18n>@row.Date.ToString("dd MMM yyyy")</td><td><span>@row.PaymentLabel</span></td><td data-no-i18n>@Money(row.Total)</td></tr>}</tbody></table></div>
+        @if(Model.Count>Model.Rows.Count){<p class="afr-muted afr-footnote">Showing the latest 8. The summary includes all matches.</p>}</section>
+    }
+</div>
+<partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/member-report.js?v=20261222-buyer-reports"></script>
+</body></html>
+

@@ -21,3 +21,13 @@ TestResults/
 playwright-report/
 test-results/
 node_modules/
+
+# Local presentation, editor state and database artifacts
+.cursor/
+/NEXUS-Masterpiece.pptx
+*.bak
+*.bacpac
+*.dacpac
+*.mdf
+*.ndf
+*.ldf

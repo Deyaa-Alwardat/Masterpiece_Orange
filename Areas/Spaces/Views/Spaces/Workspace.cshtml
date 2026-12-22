@@ -1,7 +1,47 @@
 @using System.Text.Json
 @model WorkspaceDetailsPage
-@{ Layout = "_PublicLayout"; }
-<div class="wrap sx"><div id="spaceRoot" aria-live="polite"><div class="empty">Loading space…</div></div></div>
+@{
+    Layout = "_PublicLayout";
+    var location = NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.Present(Model.Space);
+}
+<div class="wrap sx">
+@if (Model.Profile?.Role == "user") {
+@await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", 1)
+}
+<div id="spaceRoot" aria-live="polite" data-map-link="@location.GoogleUrl" data-map-exact="@(location.Pin is not null ? "true" : "false")"><div class="empty">Loading space…</div></div></div>
+<section class="wrap sx ws-location" id="workspaceLocation" aria-labelledby="workspaceLocationTitle">
+    <div class="ws-location-card">
+        <div class="ws-location-copy">
+            <span class="ws-location-kicker">VISIT THE SPACE</span>
+            <h2 id="workspaceLocationTitle">Location</h2>
+            @if (!string.IsNullOrWhiteSpace(location.Label)) { <p class="ws-location-address" data-no-i18n>@location.Label</p> }
+            @if (location.Pin is null)
+            {
+                <p class="ws-location-help">The owner has not published an exact map pin yet. This link searches the listed area, not the workspace entrance.</p>
+            }
+            else
+            {
+                <p class="ws-location-help">Use the map pin published by the workspace to plan your visit.</p>
+            }
+            @if (location.GoogleUrl is { } google)
+            {
+                <a class="btn btn-secondary" href="@google" target="_blank" rel="noopener noreferrer">@(location.Pin is not null ? "Get directions" : "Search the area on Google Maps")</a>
+            }
+        </div>
+        @if (location.EmbeddedMapUrl is { } embed)
+        {
+            <details class="ws-location-map" data-workspace-map>
+                <summary>Show map</summary>
+                <div class="ws-location-frame">
+                    <iframe title="Published workspace location" data-src="@embed" loading="lazy" referrerpolicy="no-referrer"
+                            sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+                    <noscript><p>Use the directions button to open the map.</p></noscript>
+                    <small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
+                </div>
+            </details>
+        }
+    </div>
+</section>
 <script id="workspaceVisualData" type="application/json">@Html.Raw(JsonSerializer.Serialize(ViewData["WorkspaceVisual"], new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
 <div id="workspaceCsrf" hidden>@Html.AntiForgeryToken()</div>
 <noscript><div class="wrap sx"><h1>@Model.Space.Name</h1><p>@Model.Space.Description</p><p>Enable JavaScript to choose on the interactive 3D floor plan.</p>

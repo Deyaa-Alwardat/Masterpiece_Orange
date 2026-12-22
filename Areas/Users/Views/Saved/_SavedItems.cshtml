@@ -29,7 +29,13 @@ else
         }
         @if (item.Available) { <div class="ms-price"><strong data-no-i18n>@MemberBookingItem.Money(item.Price) <small>JOD</small></strong><span>@(Model.Kind == "spaces" ? "/ day" : "/ hour")</span></div><p class="ms-rating"><svg class="i"><use href="#i-star" /></svg>@if (item.Rating.HasValue) { <strong data-no-i18n>@item.Rating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong> } else { <span>Not rated yet</span> }</p> }
         @if (!Model.WithExperts && item.Available) { <p class="es-availability-note">Check current availability on the workspace page.</p> }
-        <div class="ms-card-actions">@if (item.Available) { <a class="btn btn-primary" href="@(Model.Kind == "spaces" ? "/Spaces/Spaces/Details?id=" : "/AI/Experts/Details?id=")@item.Id">View details</a> }
+        <div class="ms-card-actions">
+        @if (item.Available)
+        {
+            if (Model.Kind == "spaces") { <a class="btn btn-primary" href="/Spaces/Spaces/Details?id=@item.Id">View details</a> }
+            else if (User.IsInRole("company")) { <a class="btn btn-primary" href="/Companies/Experts/Expert?id=@item.Id&amp;full=true">View times and request</a> }
+            else { <a class="btn btn-primary" href="/pages/experts.html?expert=@item.Id">View times and request</a> }
+        }
         <form asp-action="Remove" method="post" data-ms-remove><input name="kind" value="@Model.Kind" type="hidden" /><input name="id" value="@item.Id" type="hidden" /><input name="q" value="@Model.Q" type="hidden" /><input name="page" value="@Model.Page" type="hidden" /><button type="submit" class="btn btn-ghost" aria-label="@(Model.WithExperts ? "Remove" : "Remove saved workspace")">Remove</button></form></div></article>
     }
     </div>

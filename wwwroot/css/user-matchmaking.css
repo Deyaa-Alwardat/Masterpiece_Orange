@@ -871,7 +871,7 @@ body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="compa
 body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="company-experts"]) #examples .pill::before {
   margin-inline-end: 0.4rem;
   color: var(--violet-t);
-  content: "✦";
+  content:'';
 }
 
 body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="company-experts"]) #mtGo {

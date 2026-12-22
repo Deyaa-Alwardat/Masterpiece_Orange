@@ -24,6 +24,47 @@ public sealed class FinancialsController(AdminFinancialService finance, ILogger<
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
     }
     [HttpGet]
+    public async Task<IActionResult> Report(int days = 30, CancellationToken ct = default)
+    {
+        if (!ModelState.IsValid || days is not (7 or 30 or 90)) return BadRequest();
+        try { return View(await finance.ReportAsync(Actor, Stamp, days, true, ct)); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpGet, EnableRateLimiting("admin-finance-export")]
+    public async Task<IActionResult> ReportCsv(int days = 30, CancellationToken ct = default)
+    {
+        if (!ModelState.IsValid || days is not (7 or 30 or 90)) return BadRequest();
+        try
+        {
+            var page = await finance.ReportAsync(Actor, Stamp, days, false, ct);
+            var report = page.Report!;
+            var csv = new System.Text.StringBuilder("Period start (Amman),Period end (Amman),Booking flow,Paid count,Customer paid JOD,Provider share JOD,NEXUS share JOD\r\n");
+            foreach (var row in report.Cycles)
+                csv.Append(System.FormattableString.Invariant($"{report.From:yyyy-MM-dd},{report.Through:yyyy-MM-dd},{row.Label},{row.Count},{row.Gross:0.00},{row.Provider:0.00},{row.Platform:0.00}\r\n"));
+            var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(bytes, "text/csv; charset=utf-8", "nexus-admin-bookings-revenue.csv");
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpGet, EnableRateLimiting("admin-finance-export")]
+    public async Task<IActionResult> ReportExcel(int days = 30, CancellationToken ct = default)
+    {
+        if (!ModelState.IsValid || days is not (7 or 30 or 90)) return BadRequest();
+        try
+        {
+            var page = await finance.ReportAsync(Actor, Stamp, days, false, ct);
+            var report = page.Report!;
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(AdminFinanceWorkbook.Build(report), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"NEXUS-Bookings-{report.Through:yyyy-MM-dd}.xlsx");
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpGet]
     public async Task<IActionResult> Details(int id, string kind = "payouts", bool partial = false, CancellationToken ct = default)
     {
         if (id <= 0 || kind is not ("payouts" or "topups" or "invoices")) return BadRequest();

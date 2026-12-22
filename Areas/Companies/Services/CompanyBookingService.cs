@@ -19,6 +19,25 @@ public sealed class CompanyBookingService(NexusDbContext db, IUserProfileService
         if (company is not null) { page.CompanyId = company.Id; page.CompanyName = company.Name; page.CompanyStatus = company.Status; }
         return page;
     }
+    public async Task<CompanyBudgetImpact?> BudgetImpactAsync(int userId, string stamp, DateOnly visitDate, decimal quote, CancellationToken ct)
+    {
+        var own = db.Companies.AsNoTracking().Where(c => c.Status == "approved" &&
+            db.Users.Any(u => u.Id == userId && u.Role == "company" && u.Status == "active" &&
+                u.CompanyId == c.Id && u.SecurityStamp == stamp));
+        var cap = await own.Select(c => (decimal?)c.MonthlyBudget).SingleOrDefaultAsync(ct);
+        if (!cap.HasValue) return null;
+        var first = new DateOnly(visitDate.Year,visitDate.Month,1); var next = first.AddMonths(1);
+        // Match the company dashboard's monthly commitments, not cash receipts or invoice totals.
+        var work = await db.Bookings.AsNoTracking().Where(x => x.Payer=="company" && own.Any(c=>c.Id==x.CompanyId) &&
+            x.BookingDate>=first && x.BookingDate<next && (x.PaymentStatus=="paid"||x.PaymentStatus=="invoiced") &&
+            (x.Status=="confirmed"||x.Status=="completed"||x.Status=="cancelled"&&x.CancelPenalty>0))
+            .SumAsync(x=>(decimal?)(x.Status=="cancelled"?x.CancelPenalty:x.TotalFee),ct) ?? 0m;
+        var expertise = await db.Consultations.AsNoTracking().Where(x => x.Payer=="company" && own.Any(c=>c.Id==x.CompanyId) &&
+            x.SessionDate>=first && x.SessionDate<next && (x.PaymentStatus=="paid"||x.PaymentStatus=="invoiced") &&
+            (x.Status=="confirmed"||x.Status=="completed"||x.Status=="cancelled"&&x.CancelPenalty>0))
+            .SumAsync(x=>(decimal?)(x.Status=="cancelled"?x.CancelPenalty:x.TotalFee),ct) ?? 0m;
+        return new CompanyBudgetImpact(first,cap.Value,work+expertise,quote);
+    }
     public async Task<CompanyBookingPage?> LoadAsync(int userId, string stamp, int? space, WorkspaceFilters filter, WorkspaceSchedule schedule, CancellationToken ct)
     {
         var page = await AccessAsync(userId, stamp, ct); if (page is null || !page.CanBook) return page;
@@ -44,6 +63,10 @@ public sealed class CompanyBookingService(NexusDbContext db, IUserProfileService
         page.Receipt = new BookingResponse(booking.Id, booking.SpaceId, booking.BookingDate, booking.Status, booking.PaymentStatus, booking.BaseFee, booking.ServiceFee, booking.AddonsFee, booking.TotalFee, booking.PayBy, booking.CancelPenalty, booking.CancellationReason);
         page.ReceiptSchedule = new WorkspaceSchedule { Date = booking.BookingDate, DurationType = booking.DurationType, StartTime = booking.StartTime, EndTime = booking.EndTime };
         page.ReceiptPeople = booking.People;
+        page.ComplimentaryWaterIncluded = await (from link in db.BookingServices.AsNoTracking()
+             join service in db.Services on link.ServiceId equals service.Id
+             where link.BookingId == id && link.Price == 0m && service.Code == NEXUS_Masterpiece_Orange.Areas.Payments.Services.WorkspaceBookingRules.ComplimentaryWaterCode
+             select link.BookingId).AnyAsync(ct);
         page.SpaceName = await db.Spaces.Where(s => s.Id == booking.SpaceId).Select(s => s.Name).SingleAsync(ct);
         page.ReceiptUnits = await (from link in db.BookingUnits join unit in db.Units on link.UnitId equals unit.Id where link.BookingId == booking.Id orderby unit.Code select unit.Name ?? unit.Code).ToListAsync(ct);
         page.InvoiceNumber = await (from line in db.CompanyInvoiceLines

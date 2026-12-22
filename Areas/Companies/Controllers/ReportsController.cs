@@ -53,6 +53,25 @@ public sealed class ReportsController(CompanyReportsService reports, ILogger<Rep
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
     }
 
+    [HttpGet, EnableRateLimiting("member-booking-export")]
+    public async Task<IActionResult> Excel(CompanyReportsQuery filter, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return BadRequest("Choose a valid report period.");
+        try
+        {
+            var page = await reports.LoadAsync(Actor, Stamp, filter, ct);
+            if(page?.Account.CanBook != true) return Forbid();
+            var export = await reports.ExportAsync(Actor, Stamp, filter, ct);
+            if(export is null) return Forbid();
+            var rows=export.Rows.Select(r=>new NEXUS_Masterpiece_Orange.Areas.Common.Services.BuyerReportLine(
+                r.Reference,r.Kind,r.Date,r.Name,r.StatusLabel,r.PaymentLabel,r.Total,r.Representative)).ToArray();
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(NEXUS_Masterpiece_Orange.Areas.Common.Services.BuyerReportWorkbook.Build("NEXUS | Company booking report",page.From,page.To,page.Breakdown,rows,true,export.Truncated),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",$"NEXUS-Company-Report-{page.To:yyyy-MM-dd}.xlsx");
+        }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+
     // Quote every cell, and neutralize formulas even when preceded by whitespace or formatting marks.
     private static string Cell(string value)
     {

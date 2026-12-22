@@ -1,0 +1,137 @@
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Companies.Services
+@using NEXUS_Masterpiece_Orange.Areas.Owners.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Companies.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@using NEXUS_Masterpiece_Orange.Core.Entities.Spaces
+@model CompanyVenueQuotePage
+@{
+ Layout="~/Areas/Companies/Views/VenueQuotes/_Layout.cshtml";
+ var req=Model.Request;
+ var space=Model.SelectedSpace;
+ var today=DateOnly.FromDateTime(BookingTime.JordanNow);
+ var now=DateTime.UtcNow;
+ string State(CompanyVenueRequest r)=>r.WithdrawnAt.HasValue?"Withdrawn":r.BookingId.HasValue?"Booked":r.VisitDate<today?"Past":"Open";
+ string Money(decimal amount)=>CompanyDashboardPage.Money(amount);
+ string Days(CompanyVenueRequest r)=>r.DayCount==1?r.VisitDate.ToString("dd MMM yyyy"):
+    r.VisitDate.Month==r.EndDate!.Value.Month && r.VisitDate.Year==r.EndDate.Value.Year
+    ?$"{r.VisitDate:dd}–{r.EndDate:dd MMM yyyy}":$"{r.VisitDate:dd MMM} – {r.EndDate:dd MMM yyyy}";
+ string Slot(CompanyVenueRequest r)=>r.Starts.HasValue?$"{r.Starts:HH:mm}–{r.Ends:HH:mm}{(r.DayCount>1?" each day":"")} · Amman":"Full day · Amman";
+ var rooms=space?.Units.Where(u=>u.Type is "team" or "private").ToArray()??[];
+ var free=rooms.Where(u=>u.Available).ToArray();
+ var eligible=free.Where(u=>req?.SingleRoom!=true||u.Capacity>=req.People).ToArray();
+ int Max(IEnumerable<int> caps)=>req?.SingleRoom==true?caps.DefaultIfEmpty().Max():caps.OrderByDescending(x=>x).Take(20).Sum();
+ var totalCapacity=Max(rooms.Select(x=>x.Capacity));
+ var freeCapacity=Max(eligible.Select(x=>x.Capacity));
+ var canOffer=req is not null&&space is not null&&req.BookingId is null&&!req.WithdrawnAt.HasValue&&req.VisitDate>=today&&space.ScheduleValid&&freeCapacity>=req.People;
+ bool outside=req?.Starts is TimeOnly starts&&req.Ends is TimeOnly ends&&space is not null&&WorkspaceHours.TryRead(space.Space.OpeningHours,out var hrs)&&!hrs.Contains(starts,ends);
+}
+<div class="vq-page vq-owner">
+ @if(TempData["VenueError"] is string problem){<p class="vq-alert vq-danger" role="alert">@problem</p>}
+ @if(TempData["VenueNotice"] is string notice){<p class="vq-alert" role="status">@notice</p>}
+ <div class="vq-layout">
+  <aside class="vq-panel vq-index" aria-label="Requests near you">
+   <div class="vq-row"><h2>Requests near you</h2><span class="vq-badge">@Model.Requests.Count</span></div>
+   @if(Model.Requests.Count==0){<p class="vq-muted">New requests appear here when they match the city of a published space you own.</p>}
+   @foreach(var item in Model.Requests)
+   {
+    <a class="vq-list-entry @(req?.Id==item.Id?"active":"")" asp-area="Owners" asp-action="Index" asp-route-id="@item.Id" aria-current="@(req?.Id==item.Id?"page":null)">
+     <strong dir="auto">@item.Title</strong><small>@item.City · @item.People people</small>
+     <span class="vq-owner-list-date">@Days(item) @if(item.WithdrawnAt.HasValue){<span class="vq-badge">Withdrawn</span>}</span>
+    </a>
+   }
+  </aside>
+  <div class="vq-main">
+   @if(req is null)
+   {
+    <section class="vq-panel"><h2>@(Model.Requests.Count==0?"You're all caught up":"Open an event request")</h2><p class="vq-muted" style="margin-top:8px">Choose a request to see the dates, group size and whether your rooms can fit.</p></section>
+   }
+   else
+   {
+    <section class="vq-panel vq-owner-brief">
+     <div class="vq-row"><div><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge">@State(req)</span></div>
+     <dl class="vq-owner-facts">
+      <div><dt>Dates</dt><dd>@Days(req)<small>@req.DayCount @(req.DayCount==1?"day":"days")</small></dd></div>
+      <div><dt>Time</dt><dd>@Slot(req)</dd></div>
+      <div><dt>People</dt><dd>@req.People<small>@(req.SingleRoom?"One room for everyone":"Multiple rooms allowed")</small></dd></div>
+      <div><dt>City</dt><dd>@req.City</dd></div>
+     </dl>
+     @if(req.Needs.Length>0){<div class="vq-note"><strong>Requested services</strong><p dir="auto">@req.Needs</p></div>}
+    </section>
+    @if(req.WithdrawnAt.HasValue){<p class="vq-note" role="status">The company withdrew this request. Your offer is kept for reference and cannot be accepted.</p>}
+    @if(req.BookingId is null && !req.WithdrawnAt.HasValue && req.VisitDate>=today)
+    {
+     <section class="vq-panel vq-owner-action">
+      @if(space is null)
+      {
+       <div class="vq-section-head"><span class="vq-kicker">STEP 1</span><h2>Choose a workspace</h2><p>We’ll check whether the same rooms fit on every requested day.</p></div>
+      }
+      else
+      {
+       <div class="vq-row vq-owner-space"><div><span class="vq-kicker">WORKSPACE CHECK</span><h2 dir="auto">@space.Space.Name</h2></div>
+        @if(Model.Spaces.Count>1){<a class="vq-link" asp-area="Owners" asp-action="Index" asp-route-id="@req.Id" asp-route-spaceId="0">Change workspace</a>}
+       </div>
+      }
+      @if(space is null && Model.Spaces.Count>0)
+      {
+       <form method="get" asp-area="Owners" asp-action="Index" asp-route-id="" class="vq-choose"><input type="hidden" name="id" value="@req.Id"><label>Workspace<select name="spaceId" required><option value="">Choose your workspace</option>@foreach(var item in Model.Spaces){<option value="@item.Id">@item.Name</option>}</select></label><button class="btn btn-primary" type="submit">Check availability</button></form>
+      }
+      else if(space is null && Model.Offers.Count==0)
+      {
+       <p class="vq-muted">No published workspace in @req.City is available for you to quote.</p>
+      }
+      else if(space is not null && !canOffer)
+      {
+       <div class="vq-cannot" role="status"><span class="vq-kicker">CAN’T SEND AN OFFER</span>
+        <h3>@(outside?"Requested hours are outside opening hours":!"".Equals(space.Error??"")&&!space.ScheduleValid?"The requested schedule doesn’t fit":totalCapacity<req.People?"Not enough seats for this request":"Not enough rooms free on every requested day")</h3>
+        @if(outside){<p>They asked for <strong>@Slot(req)</strong>. Your published hours are <strong>@space.Space.OpeningHours</strong>.</p>}
+        else if(!space.ScheduleValid && space.Error is not null){<p>@space.Error</p>}
+        @if(totalCapacity<req.People){<p>They need <strong>@req.People seats</strong>. This workspace has @(req.SingleRoom?"at most":"a combined capacity of") <strong>@totalCapacity</strong> in @(req.SingleRoom?"one room":"its listed rooms"), even before checking availability.</p>}
+        else if(!outside&&space.ScheduleValid){<p>They need <strong>@req.People seats</strong>. Only <strong>@freeCapacity</strong> fit across all the requested dates.</p>}
+        @if(req.SingleRoom && req.People > OwnerUnitEdit.MeetingRoomCapacity && totalCapacity < req.People)
+        {
+         <p class="vq-muted">If you already have a larger hall that isn't listed, add it to your inventory. It must be reviewed before you can send an offer.</p>
+         <a class="vq-link" asp-area="Owners" asp-controller="Inventory" asp-action="Index" asp-route-space="@space.Space.Id" asp-route-step="2" asp-route-addHall="true">Add an event hall</a>
+        }
+        <p class="vq-muted">Try a different workspace that fits, or ask the company to submit a request with a smaller group or different hours.</p>
+       </div>
+       @if(rooms.Length>0)
+       {
+        <details class="vq-secondary"><summary>See room capacity and availability</summary><ul>@foreach(var room in rooms){<li><span dir="auto">@(room.Name??room.Code)</span><span>@room.Capacity seats · @(room.Available?"Free on all days":"Not available for this schedule")</span></li>}</ul></details>
+       }
+      }
+      else if(space is not null && canOffer)
+      {
+       <form method="post" asp-area="Owners" asp-action="Submit" class="vq-form vq-owner-offer" data-vq-offer data-needed="@req.People" data-days="@req.DayCount" data-fee="@Model.FeePercent.ToString(CultureInfo.InvariantCulture)">
+        <input type="hidden" name="RequestId" value="@req.Id"><input type="hidden" name="SpaceId" value="@space.Space.Id"><input type="hidden" name="BriefVersion" value="@CompanyVenueQuoteService.BriefVersion(req)">
+        <fieldset class="vq-step vq-full"><legend>1. Select rooms</legend>
+         <p class="vq-muted">Only rooms free on every requested day are shown. Required capacity: <strong>@req.People</strong>.</p>
+         <div class="vq-options">@foreach(var room in eligible){<label class="vq-option"><input type="@(req.SingleRoom?"radio":"checkbox")" name="UnitIds" value="@room.Id" data-room-capacity="@room.Capacity" required="@req.SingleRoom"><span><strong dir="auto">@(room.Name??room.Code)</strong><small>@room.Capacity seats</small></span></label>}</div>
+         <output class="vq-muted" data-vq-capacity aria-live="polite">0 of @req.People seats selected</output>
+        </fieldset>
+        <fieldset class="vq-step vq-full"><legend>2. Set your price</legend>
+         <div class="vq-form"><label>Room package per day (JOD)<input name="BasePrice" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" required></label>
+          <label>Offer valid for (hours)<input name="ValidHours" type="number" min="1" max="72" value="24" required></label></div>
+         <details class="vq-secondary"><summary>Add services or notes <span class="vq-muted">(optional)</span></summary>
+          @if(space.Addons.Count>0){<div class="vq-options">@foreach(var addon in space.Addons){<label><input type="checkbox" name="ServiceIds" value="@addon.Id" data-addon="@addon.Price.ToString(CultureInfo.InvariantCulture)"> @addon.Name · @Money(addon.Price) / day</label>}</div>}
+          <label>Other items included<textarea name="Included" rows="2" maxlength="650" placeholder="e.g. Projector included"></textarea></label>
+         </details>
+        </fieldset>
+        <div class="vq-note vq-full vq-row"><span>Company total · @req.DayCount @(req.DayCount==1?"day":"days")</span><output data-vq-total aria-live="polite">—</output></div>
+        <div class="vq-full"><button class="btn btn-primary" data-vq-send type="submit" disabled>Send offer to company</button><p class="vq-muted vq-send-note">Sending the offer doesn’t reserve the rooms. They’re checked again if the company accepts.</p></div>
+       </form>
+      }
+     </section>
+    }
+    @if(Model.Offers.Count>0)
+    {
+     <section class="vq-panel"><div class="vq-section-head"><h2>Offers you sent</h2></div>
+      @foreach(var card in Model.Offers){var offer=card.Offer;
+       <div class="vq-owner-sent"><div class="vq-row"><strong dir="auto">@card.SpaceName</strong><span class="vq-badge">@(req.AcceptedOfferId==offer.Id?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":offer.ExpiresAt<=now?"Expired":"Sent")</span></div><p>@Money(offer.Total*req.DayCount) total · @offer.Capacity seats</p><p dir="auto" class="vq-muted">@offer.Rooms</p></div>
+      }
+     </section>
+    }
+   }
+  </div>
+ </div>
+</div>

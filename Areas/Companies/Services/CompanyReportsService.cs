@@ -85,6 +85,11 @@ public sealed class CompanyReportsService(NexusDbContext db, CompanyBookingServi
             Unpaid = group.Sum(row => row.Payment == "unpaid" || row.Payment == "invoiced" ? row.Total : 0m)
         }).SingleOrDefaultAsync(ct) ?? new();
 
+        var groups = await rows.GroupBy(row=>row.Kind)
+            .Select(g=>new NEXUS_Masterpiece_Orange.Areas.Common.Services.BuyerReportKind(g.Key,g.Count(),
+                g.Sum(r=>r.Payment=="paid"?r.Total:0m),g.Sum(r=>r.Payment=="unpaid"||r.Payment=="invoiced"?r.Total:0m))).ToListAsync(ct);
+        page.Breakdown=(filter.Kind=="all"?new[]{"spaces","sessions"}:new[]{filter.Kind})
+            .Select(k=>groups.SingleOrDefault(g=>g.Key==k)??new NEXUS_Masterpiece_Orange.Areas.Common.Services.BuyerReportKind(k,0,0,0)).ToArray();
         var months = await rows.GroupBy(row => new { row.Date.Year, row.Date.Month }).Select(group => new CompanyReportMonth
         {
             Year = group.Key.Year,

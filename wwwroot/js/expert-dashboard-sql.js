@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const NX = window.NX;
   const page = NX.Portal.init({ role: 'expert', page: 'expert-dashboard', title: 'Expert dashboard',
     sub: 'Your requests, upcoming sessions and earnings.',
-    actions: `<a class="btn btn-primary" href="${NX.page('expert-calendar')}">${NX.ic('calendar')}<span>Manage availability</span></a>` });
+    actions: `<a class="btn btn-secondary" href="/Experts/Reports"><span>View reports</span></a><a class="btn btn-primary" href="${NX.page('expert-calendar')}">${NX.ic('calendar')}<span>Manage availability</span></a>` });
   if (!page) return;
   const content = document.getElementById('expertDashboardContent');
   page.replaceChildren(...Array.from(content.childNodes));

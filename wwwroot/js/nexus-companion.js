@@ -22,16 +22,16 @@
     avatar.innerHTML='';avatar.classList.add('pa-concierge-avatar');
     const bubble=document.createElement('div');bubble.className='pa-companion-bubble';bubble.hidden=true;
     const invite=document.createElement('button');invite.type='button';invite.className='pa-companion-invite';
-    invite.innerHTML='<strong data-no-i18n>I can help</strong><span>'+text('Your AI assistant · Spaces & experts','مساعدة بالذكاء الاصطناعي · المساحات والخبراء')+'</span>';
+    invite.innerHTML='<strong data-no-i18n>'+text('I can help','بقدر أساعدك')+'</strong><span>'+text('Your AI assistant · Spaces & experts','مساعدة بالذكاء الاصطناعي · المساحات والخبراء')+'</span>';
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='pa-companion-dismiss';dismiss.textContent='×';dismiss.setAttribute('aria-label',text('Hide this invitation','إخفاء رسالة الترحيب'));
     bubble.append(invite,dismiss);widget.append(bubble);
     let nextTimer,bubbleTimer,animation=null,run=0,busy=false,stopped=false,lastInteraction=0,quietUntil=0,ignoreHoverUntil=0;
     const quietKey='nexus_companion_quiet_until_v2';try{quietUntil=Number(sessionStorage.getItem(quietKey))||0;}catch{}
     function state(value){launcher.dataset.pose=value;}
     function hideBubble(){clearTimeout(bubbleTimer);bubble.hidden=true;}
-    function greeting(){if(matchMedia('(max-width: 600px)').matches||!panel.hidden||Date.now()<quietUntil)return;bubble.hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,3500);}
+    function greeting(){if(document.body.dataset.portal==='owner')return;if(matchMedia('(max-width: 600px)').matches||!panel.hidden||Date.now()<quietUntil)return;bubble.hidden=false;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,3500);}
     function eligible(){return !stopped&&!document.hidden&&panel.hidden&&!motion.matches&&Date.now()-lastInteraction>2500&&!document.querySelector('dialog[open]');}
-    function schedule(delay=8000){clearTimeout(nextTimer);if(!stopped&&!document.hidden&&panel.hidden&&!motion.matches)nextTimer=setTimeout(cycle,delay);}
+    function schedule(delay=8000){if(document.body.dataset.portal==='owner')return;if(['home','spaces','login','register'].includes(document.body.dataset.page))return;clearTimeout(nextTimer);if(!stopped&&!document.hidden&&panel.hidden&&!motion.matches)nextTimer=setTimeout(cycle,delay);}
     function stop(){
       ++run;clearTimeout(nextTimer);if(animation){animation.cancel();animation=null;}
       busy=false;actor.style.transform='translateX(0px)';launcher.classList.remove('is-soft-waving');state('idle');hideBubble();
@@ -78,6 +78,6 @@
     motion.addEventListener('change',()=>{stop();if(!motion.matches)schedule(2500);});
     addEventListener('resize',()=>{lastInteraction=Date.now();if(!busy)schedule(3000);},{passive:true});
     addEventListener('pagehide',()=>{stopped=true;stop();});
-    state('idle');greeting();schedule(3000);
+    state('idle');if(!['home','spaces','login','register'].includes(document.body.dataset.page))greeting();schedule(3000);
   }
 })();

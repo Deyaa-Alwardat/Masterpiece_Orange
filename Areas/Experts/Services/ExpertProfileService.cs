@@ -83,9 +83,11 @@ public sealed class ExpertProfileService(NexusDbContext db, IUserProfileService 
         db.ExpertSkills.AddRange(names.Select(n => new ExpertSkill { ExpertId = expert.Id, SkillId = catalog[n].Id }));
         if (expert.Status == "pending" && !await db.ApprovalRequests.AnyAsync(a => a.ExpertId == expert.Id && a.Kind == "expert" && a.Status == "pending", ct))
         {
-            db.ApprovalRequests.Add(new ApprovalRequest { SubmittedBy = userId, ExpertId = expert.Id, Kind = "expert", Status = "pending", Note = "Expert profile submitted for review", SubmittedAt = DateTime.UtcNow });
+            var approval = new ApprovalRequest { SubmittedBy = userId, ExpertId = expert.Id, Kind = "expert", Status = "pending", Note = "Expert profile submitted for review", SubmittedAt = DateTime.UtcNow };
+            db.ApprovalRequests.Add(approval);
+            await db.SaveChangesAsync(ct);
             var admins = await db.Users.Where(u => u.Role == "admin" && u.Status == "active").Select(u => u.Id).ToListAsync(ct);
-            foreach (var adminId in admins) db.Notifications.Add(new Notification { UserId = adminId, Type = "request", Title = "Expert application to review", Body = "An expert profile is ready for review." });
+            foreach (var adminId in admins) db.Notifications.Add(new Notification { UserId = adminId, Type = "request", Title = "Expert application to review", Href = $"/Common/Notifications/Approval/{approval.Id}", Body = "An expert profile is ready for review." });
         }
         db.AuditLog.Add(new AuditLog { ActorId = userId, Action = "expert_profile_updated", Detail = $"Expert profile {expert.Id} updated." });
         // Advance the account version even when only the public expert fields changed.

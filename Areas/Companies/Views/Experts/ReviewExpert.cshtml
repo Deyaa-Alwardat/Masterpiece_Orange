@@ -1,0 +1,8 @@
+@model MemberMatchingPage
+@{Layout="_Layout";}
+<a class="btn btn-ghost" href="/pages/experts.html">Back to public experts</a>
+@if(TempData["MatchError"] is string error){<p class="mb-notice" role="alert">@error</p>}
+@if(ViewData["CompanyExpertPreview"] is MemberExpertPreview preview){
+ <partial name="_Expert" model="preview"/>
+}
+

@@ -1,0 +1,49 @@
+@model AdminRevenueItem
+@{
+    var payer = Model.Payer == "company" ? "Company" : "Customer";
+    var provider = Model.Kind == "spaces" ? "Space owner" : "Expert";
+    var platformDiscount = Math.Max(0m, Model.CustomerDiscount - Model.ProviderDiscount);
+    var feeRate = Model.ServiceFeeRate ?? (Model.BaseFee > 0m ? 100m * Model.ServiceFee / Model.BaseFee : (decimal?)null);
+    var feePercent = feeRate?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    var feeBasis = Model.ServiceFeeRate.HasValue && Model.AddonsFee > 0m ? "of booking + add-ons" : "of base price";
+    var commissionRate = Model.BaseFee > 0m ? 100m * Model.Commission / Model.BaseFee : (decimal?)null;
+    string Percent(decimal rate) => rate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    string Money(decimal amount) => AdminFinancialPage.Money(amount) + " JOD";
+}
+<dl class="af-revenue-summary">
+    <div><dt>@payer paid</dt><dd dir="ltr" data-no-i18n>@Money(Model.Gross)</dd></div>
+    <div><dt>@provider share</dt><dd dir="ltr" data-no-i18n>@Money(Model.Net)</dd></div>
+    <div><dt>NEXUS share</dt><dd dir="ltr" data-no-i18n>@Money(Model.Cut)</dd></div>
+</dl>
+@if (Model.Status == "cancelled")
+{
+    <small class="af-revenue-note">Amounts shown are from the cancellation fee.</small>
+}
+else
+{
+    <details class="af-revenue-detail">
+        <summary>Price breakdown</summary>
+        <dl class="af-revenue-lines">
+            <div><dt>Base price</dt><dd dir="ltr" data-no-i18n>@Money(Model.BaseFee)</dd></div>
+            @if (Model.AddonsFee > 0m)
+            {
+                <div><dt>Add-ons</dt><dd dir="ltr" data-no-i18n>+@Money(Model.AddonsFee)</dd></div>
+            }
+            <div><dt>Booking fee from @payer.ToLowerInvariant() @if (feeRate.HasValue) {<small>(<span data-no-i18n>@feePercent</span> @feeBasis)</small>}</dt><dd dir="ltr" data-no-i18n>+@Money(Model.ServiceFee)</dd></div>
+            @if (Model.CustomerDiscount > 0m)
+            {
+                <div><dt>@payer discount</dt><dd dir="ltr" data-no-i18n>−@Money(Model.CustomerDiscount)</dd></div>
+            }
+            <div><dt>Commission from @provider.ToLowerInvariant() @if (commissionRate.HasValue) {<small>(<span data-no-i18n>@Percent(commissionRate.Value)</span> of base price)</small>}</dt><dd dir="ltr" data-no-i18n>@Money(Model.Commission)</dd></div>
+            @if (Model.ProviderDiscount > 0m)
+            {
+                <div><dt>Provider-funded discount</dt><dd dir="ltr" data-no-i18n>−@Money(Model.ProviderDiscount)</dd></div>
+            }
+            @if (platformDiscount > 0m)
+            {
+                <div><dt>NEXUS-funded discount</dt><dd dir="ltr" data-no-i18n>−@Money(platformDiscount)</dd></div>
+            }
+        </dl>
+        <p class="af-revenue-note">@(platformDiscount > 0m ? "NEXUS share = booking fee + commission − NEXUS-funded discount." : "NEXUS keeps the booking fee and the commission.")</p>
+    </details>
+}

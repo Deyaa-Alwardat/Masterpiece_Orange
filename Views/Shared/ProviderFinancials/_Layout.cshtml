@@ -20,12 +20,16 @@
     <meta name="referrer" content="same-origin" />
     <title>@(Model.IsOwner ? "Financials & payouts" : "Earnings wallet") | NEXUS</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/shared/css/base.css?v=20261203-type1" />
-    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
     <link rel="stylesheet" href="/shared/components/portal.css?v=20261204-ui1" />
     <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
     <link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" />
     <link rel="stylesheet" href="/css/expert-wallet-sql.css?v=20261204-financials1" />
+@if(Model.IsOwner){
+<link rel="stylesheet" href="/css/owner-portal.css?v=20261221-owner3" />
+<script defer src="/js/owner-portal.js?v=20261222-owner-reports"></script>
+}
 </head>
 <body data-root="/" data-page="@(Model.IsOwner ? "owner-financials" : "expert-wallet")" data-portal="@Model.ProviderRole" data-server-page="@(Model.IsOwner ? "owner-financials" : "expert-wallet")">
     <a class="ew-skip" href="#pg">Skip to content</a>
@@ -36,11 +40,11 @@
         <header><h2 id="ewDialogTitle">Wallet details</h2><button class="icon-btn" type="button" data-ew-close aria-label="Close">×</button></header>
         <div id="ewDialogBody" class="ew-dialog-body" aria-live="polite"></div>
     </dialog>
-    <script src="/shared/js/paths.js?v=20261209-home2"></script>
+    <script src="/shared/js/paths.js?v=20261222-expert-reports"></script>
     <script src="/shared/js/auth.js?v=20261204-expert-profile1"></script>
-    <script src="/shared/js/ui.js?v=20261209-roles1"></script>
+    <script src="/shared/js/ui.js?v=20261212-classic-theme1"></script>
     <script src="/shared/js/format.js?v=20261109"></script>
-    <script src="/shared/components/portal-shell.js?v=20261204-ui1"></script>
+    <script src="/shared/components/portal-shell.js?v=20261222-expert-reports"></script>
     <script src="/js/expert-wallet-sql.js?v=20261204-financials1"></script>
 </body>
 </html>

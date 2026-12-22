@@ -1,0 +1,99 @@
+/* Stationary composition; only calendar, conversation and bounded human gestures animate. */
+body.register-arranged .has-register-open-journey{min-height:380px;background:none!important;isolation:isolate}
+body.register-arranged .has-register-open-journey>.portal-visual,body.register-arranged .has-register-open-journey>canvas{display:none}
+.reg-open-journey{position:absolute;inset:0;direction:ltr;pointer-events:none;isolation:isolate}
+.reg-open-journey::before{content:"";position:absolute;inset:12% -3% 0;background:radial-gradient(ellipse at 28% 65%,#8c68df16,transparent 58%),radial-gradient(ellipse at 80% 35%,#21becb12,transparent 52%);z-index:-1}
+.journey-foundation{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.journey-member{position:absolute;inset-inline-start:0;bottom:12%;width:36%;aspect-ratio:4/5}
+.journey-calendar{position:absolute;inset-inline-start:27%;bottom:14%;width:21%;height:39%;box-sizing:border-box;padding:13px 10px 9px;z-index:3;border:1px solid #c0b4e0;border-radius:13px 13px 8px 8px;background:linear-gradient(145deg,#ffffff,#ece6ff 75%,#dbd3ef);box-shadow:5px 6px 0 #8172aa80,0 12px 18px #231b421f;transform:perspective(650px) rotateY(-12deg) rotateZ(4deg);transform-origin:50% 100%;color:#27234a}
+.journey-calendar>strong{display:block;text-align:center;font:600 .53rem/1.5 var(--f-head);letter-spacing:.13em;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #b3a3d83b}
+.calendar-rings{position:absolute;inset-inline:13%;top:-5px;display:flex;justify-content:space-between}
+.calendar-rings>i{display:block;width:5px;height:13px;border:2px solid #8061bb;border-bottom-color:transparent;border-radius:6px;box-sizing:border-box;background:#c4afe2}
+.calendar-dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;height:calc(100% - 28px)}
+.calendar-dates>span{display:grid;place-items:center;min-width:0;border-radius:4px;background:#d8cdec78;color:#66557d;font:500 7px/1 var(--f-body)}
+.calendar-dates>.calendar-selected{animation:nexus-calendar-day 10s ease-in-out infinite}
+.calendar-confirm{position:absolute;inset-inline-end:-12%;top:43%;display:grid;place-items:center;width:29%;aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#77e4c7,#27b8a4);box-shadow:0 4px 9px #11897826;animation:nexus-calendar-confirm 10s ease-in-out infinite}
+.calendar-confirm svg{width:62%;height:62%;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.calendar-confirm path{stroke-dasharray:25;animation:nexus-calendar-check 10s ease-in-out infinite}
+.journey-experts{position:absolute;inset-inline-end:0;bottom:42%;width:43%;aspect-ratio:1.2;overflow:visible}
+.journey-conversation{position:absolute;inset-inline-end:8%;top:-5%;display:flex;align-items:center;justify-content:center;gap:5px;width:45px;height:27px;z-index:4;border:1px solid #b9a1df70;border-radius:15px 15px 15px 3px;background:#8b6cce24;backdrop-filter:blur(6px)}
+.journey-conversation>i{width:4px;height:4px;border-radius:50%;background:#b7a1e0;animation:nexus-chat-dot 3.6s ease-in-out infinite}
+.journey-conversation>i:nth-child(2){animation-delay:.25s}.journey-conversation>i:nth-child(3){animation-delay:.5s}
+.journey-caption{position:absolute;text-align:center;color:var(--muted);font-size:.51rem;line-height:1.6;white-space:nowrap}
+.journey-caption-space{inset-inline-start:8%;width:32%;bottom:1%}
+.journey-caption-service{inset-inline-start:46%;width:25%;top:77%}
+.journey-caption-expert{inset-inline-start:64%;width:35%;top:61%}
+:root[data-theme="light"] .journey-conversation{background:#ffffffa8;border-color:#c7b7e76b}
+:root[data-theme="light"] .journey-conversation>i{background:#8b67c0}
+html[dir="rtl"] .journey-caption{font-size:.8rem}
+@keyframes nexus-calendar-day{0%,12%,100%{background:#d8cdec78;color:#66557d}28%,86%{background:#8b63d7;color:#fff;box-shadow:0 2px 5px #734ba52b}}
+@keyframes nexus-calendar-confirm{0%,20%,100%{opacity:0;transform:scale(.75)}35%,87%{opacity:1;transform:scale(1)}}
+@keyframes nexus-calendar-check{0%,29%,100%{stroke-dashoffset:25}43%,90%{stroke-dashoffset:0}}
+@keyframes nexus-chat-dot{0%,65%,100%{opacity:.4;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media(max-width:1020px){body.register-arranged .has-register-open-journey{height:360px;min-height:360px}.reg-open-journey{inset:0 3%}}
+@media(max-width:560px){body.register-arranged .has-register-open-journey{height:320px;min-height:320px;margin-top:15px}.reg-open-journey{inset:0}.journey-calendar{padding:10px 6px 6px;height:35%;border-radius:9px}.journey-calendar>strong{font-size:.39rem;margin-bottom:6px}.calendar-dates{gap:3px}.calendar-dates>span{font-size:5px}.calendar-rings>i{height:10px;width:4px;border-width:1.5px}.journey-member{width:38%}.journey-experts{width:45%}.journey-conversation{top:-12%;width:35px;height:23px;gap:4px}.journey-conversation>i{width:3px;height:3px}.journey-caption{font-size:.42rem}.journey-caption-expert{top:62%}.journey-caption-service{top:77%}html[dir="rtl"] .journey-caption{font-size:.67rem}}
+.has-register-open-journey[data-scene-visible="false"] .reg-open-journey *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.reg-open-journey *{animation:none!important}.calendar-dates>.calendar-selected{background:#8b63d7;color:#fff}.calendar-confirm{opacity:1;transform:none}.calendar-confirm path{stroke-dashoffset:0}.journey-conversation>i{opacity:1}}
+
+.reg-open-journey .member-motion{position:absolute;inset:0;display:block;width:100%;height:100%}
+.reg-open-journey .expert-motion{position:absolute;inset:auto;inset-inline-start:0;top:-36%;display:block;width:100%;height:auto;aspect-ratio:3/4}
+
+
+/* One coherent workspace photograph: the printer rests on the actual desk. */
+.journey-member{width:57%;bottom:10%;aspect-ratio:4/3}
+.journey-experts{bottom:46%}
+.journey-member .journey-calendar{inset-inline-start:51%;bottom:20%;width:13%;height:25%;padding:7px 4px 4px;border-radius:5px;box-shadow:2px 3px 0 #8172aa70,0 4px 8px #231b4215;transform:perspective(650px) rotateY(-10deg) rotateZ(3deg)}
+.journey-member .journey-calendar>strong{font-size:.3rem;letter-spacing:.08em;margin-bottom:3px;padding-bottom:3px}
+.journey-member .calendar-dates{gap:2px;height:calc(100% - 16px)}
+.journey-member .calendar-dates>span{font-size:4px;border-radius:2px}
+.journey-member .calendar-rings{top:-4px}
+.journey-member .calendar-rings>i{height:8px;width:3px;border-width:1px}
+.journey-member .calendar-confirm{width:30%;inset-inline-end:-11%;top:43%}
+.journey-caption-space{inset-inline-start:4%;width:27%;bottom:1%}
+.journey-caption-service{inset-inline-start:31%;width:27%;top:auto;bottom:1%}
+.journey-caption-expert{top:57%}
+@media(max-width:560px){.journey-member{width:60%;bottom:11%}.journey-experts{width:43%;bottom:47%}.journey-member .journey-calendar{padding:5px 3px 2px}.journey-member .journey-calendar>strong{font-size:.22rem;margin-bottom:2px}.journey-member .calendar-dates{height:calc(100% - 11px);gap:1px}.journey-member .calendar-dates>span{font-size:3px}.journey-caption-expert{top:56%}}
+
+/* Let the photographic desks anchor the scene; no artificial display bases. */
+.journey-caption{font-size:.63rem;font-weight:500;line-height:1.5;color:var(--text);opacity:.82}
+.journey-caption-space,.journey-caption-service{bottom:1.5%}
+.journey-caption-expert{top:57%;width:43%;inset-inline-start:57%}
+@media(max-width:560px){.journey-caption{font-size:.52rem}.journey-caption-expert{top:56%}}
+
+/* 18-second story: work and booking -> printing -> expert conversation.
+   Only local details animate; neither photograph moves or fades as a whole. */
+.reg-open-journey{--journey-duration:18s}
+.journey-print-detail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2}
+.journey-printed-lines path{stroke-dasharray:130;stroke-dashoffset:130;animation:nexus-journey-print var(--journey-duration) ease-in-out infinite}
+.journey-printed-lines path:nth-child(2){animation-delay:.3s}.journey-printed-lines path:nth-child(3){animation-delay:.6s}.journey-printed-lines path:nth-child(4){animation-delay:.9s}
+.journey-printer-light{animation:nexus-journey-printer-light var(--journey-duration) ease-in-out infinite}
+.calendar-dates>.calendar-selected{animation:nexus-journey-date var(--journey-duration) ease-in-out infinite}
+.calendar-confirm{animation:nexus-journey-booked var(--journey-duration) ease-in-out infinite}
+.calendar-confirm path{animation:nexus-journey-check var(--journey-duration) ease-in-out infinite}
+.journey-conversation{animation:nexus-journey-chat var(--journey-duration) ease-in-out infinite}
+.journey-conversation>i{animation:nexus-journey-speaking var(--journey-duration) ease-in-out infinite}
+.journey-conversation>i:nth-child(2){animation-delay:.25s}.journey-conversation>i:nth-child(3){animation-delay:.5s}
+.journey-caption{animation:nexus-journey-work var(--journey-duration) ease-in-out infinite}
+.journey-caption-service{animation-name:nexus-journey-service}
+.journey-caption-expert{animation-name:nexus-journey-expert}
+.journey-caption::after{content:'';display:block;margin:5px auto 0;width:24px;height:2px;border-radius:2px;background:currentColor;opacity:.35}
+@keyframes nexus-journey-work{0%,4%,34%,100%{color:var(--muted)}10%,27%{color:#49cfdb}}
+@keyframes nexus-journey-service{0%,34%,62%,100%{color:var(--muted)}40%,56%{color:#a88ce9}}
+@keyframes nexus-journey-expert{0%,60%,98%,100%{color:var(--muted)}67%,91%{color:#49cfdb}}
+@keyframes nexus-journey-date{0%,5%,36%,100%{background:#d8cdec78;color:#66557d}12%,29%{background:#8b63d7;color:white}}
+@keyframes nexus-journey-booked{0%,10%,35%,100%{opacity:0;transform:scale(.85)}17%,29%{opacity:1;transform:scale(1)}}
+@keyframes nexus-journey-check{0%,14%,35%,100%{stroke-dashoffset:25}22%,29%{stroke-dashoffset:0}}
+@keyframes nexus-journey-print{0%,36%{stroke-dashoffset:130;opacity:0}40%{opacity:.6}54%,87%{stroke-dashoffset:0;opacity:.6}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes nexus-journey-printer-light{0%,34%,62%,100%{opacity:0}40%,47%,54%{opacity:.85}43%,50%,57%{opacity:.25}}
+@keyframes nexus-journey-chat{0%,59%,98%,100%{opacity:.35}66%,91%{opacity:1}}
+@keyframes nexus-journey-speaking{0%,60%,94%,100%{opacity:.35;transform:none}68%,80%,89%{opacity:1;transform:translateY(-2px)}74%,85%{opacity:.4;transform:none}}
+:root[data-theme="light"] .journey-caption-space,:root[data-theme="light"] .journey-caption-expert{--journey-accent:#087c91}
+:root[data-theme="light"] .journey-caption-service{--journey-accent:#7050b9}
+:root[data-theme="light"] .journey-caption{animation-name:nexus-journey-light-work}
+:root[data-theme="light"] .journey-caption-service{animation-name:nexus-journey-light-service}
+:root[data-theme="light"] .journey-caption-expert{animation-name:nexus-journey-light-expert}
+@keyframes nexus-journey-light-work{0%,4%,34%,100%{color:var(--muted)}10%,27%{color:var(--journey-accent)}}
+@keyframes nexus-journey-light-service{0%,34%,62%,100%{color:var(--muted)}40%,56%{color:var(--journey-accent)}}
+@keyframes nexus-journey-light-expert{0%,60%,98%,100%{color:var(--muted)}67%,91%{color:var(--journey-accent)}}
+.journey-tab-hidden *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.reg-open-journey *{animation:none!important}.journey-printed-lines path{stroke-dashoffset:0;opacity:.6}.journey-printer-light{opacity:.5}.journey-conversation{opacity:1}.calendar-confirm{opacity:1;transform:none}.calendar-confirm path{stroke-dashoffset:0}}

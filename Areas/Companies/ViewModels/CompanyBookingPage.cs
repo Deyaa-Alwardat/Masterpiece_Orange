@@ -16,12 +16,22 @@ public sealed class CompanyBookingPage
     public WorkspaceDetailsPage? Workspace { get; set; }
     public object? WorkspaceVisual { get; set; }
     public WorkspaceReviewPage? Review { get; set; }
+    public CompanyBudgetImpact? BudgetImpact { get; set; }
     public BookingResponse? Receipt { get; set; }
     public WorkspaceSchedule? ReceiptSchedule { get; set; }
     public int? ReceiptPeople { get; set; }
+    public bool ComplimentaryWaterIncluded { get; set; }
     public string? SpaceName { get; set; }
     public string? InvoiceNumber { get; set; }
     public List<string> ReceiptUnits { get; set; } = [];
     public List<CompanyRecentReservation> Recent { get; set; } = [];
 }
 public sealed record CompanyRecentReservation(int Id, string SpaceName, string Status, DateTime CreatedAt);
+
+public sealed record CompanyBudgetImpact(DateOnly Month, decimal Limit, decimal Committed, decimal Quote)
+{
+    public bool HasLimit => Limit > 0;
+    public decimal Projected => Committed + Quote;
+    public decimal Remaining => HasLimit ? Math.Max(0, Limit - Projected) : 0;
+    public decimal OverBy => HasLimit ? Math.Max(0, Projected - Limit) : 0;
+}

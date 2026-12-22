@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.AI.Services;
+using NEXUS_Masterpiece_Orange.Areas.AI.ViewModels;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
@@ -18,6 +19,17 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Services;
 public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService spaces, ExpertDirectoryService experts,
     OllamaDayPlanner ai, IUserProfileService profiles, OllamaExpertMatcher matcher)
 {
+    internal async Task<(bool HasPublishedSpace, int? LargestRoom)> RoomCapacityAsync(string city, CancellationToken ct)
+    {
+        var active = spaces.Active.Where(s => s.City == city);
+        if (!await active.AnyAsync(ct)) return (false, null);
+        var max = await (from unit in db.Units.AsNoTracking()
+                         join space in active on unit.SpaceId equals space.Id
+                         where !unit.IsBlocked && (unit.UnitType == "private" || unit.UnitType == "team")
+                         select (int?)unit.Capacity).MaxAsync(ct);
+        return (true, max);
+    }
+
     public async Task<DayPlannerPage> LoadAsync(int userId, string stamp, CancellationToken ct)
     {
         await RequireMemberAsync(userId, stamp, ct);
@@ -49,7 +61,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         catch (JsonException) { return null; }
     }
 
-    public async Task FindAsync(DayPlannerPage page, int userId, string stamp, bool save, CancellationToken ct)
+    public async Task FindAsync(DayPlannerPage page, int userId, string stamp, bool save, CancellationToken ct, bool includeVisual = true, bool saveOnlyWithOptions = false, IReadOnlyList<DayPlanExpert>? preparedExperts = null)
     {
         await RequireMemberAsync(userId, stamp, ct);
         var form = page.Form;
@@ -68,7 +80,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             (string.IsNullOrEmpty(form.City) || s.City == form.City) &&
             db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active" && (u.Role == "owner" || u.Role == "admin")))
             .OrderBy(s => s.DailyPrice).ThenBy(s => s.Id).Take(40).Select(s => s.Id).ToListAsync(ct);
-        var expertChoices = form.NeedExpert ? await ExpertChoicesAsync(form, userId, stamp, ct) : [];
+        var expertChoices = form.NeedExpert ? (preparedExperts is null ? await ExpertChoicesAsync(form, userId, stamp, ct) : preparedExperts.Where(e => e.Date == form.Date).ToList()) : [];
         var candidates = new List<(DayPlanOption Option, WorkspaceDetailsPage Workspace)>();
         var missingLayout = false;
         foreach (var id in candidateIds)
@@ -86,7 +98,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             var groups = new List<(List<Unit> Units, bool Mapped)>();
             groups.AddRange(units.Where(u => u.UnitType != "desk" && u.Capacity >= form.People)
                 .Select(u => (new List<Unit> { u }, false)));
-            var desks = units.Where(u => u.UnitType == "desk").ToList();
+            var desks = units.Where(u => !form.RoomOnly && u.UnitType == "desk").ToList();
             if (form.People <= 20 && desks.Count >= form.People)
             {
                 if (form.Adjacent && form.People > 1)
@@ -124,7 +136,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             .GroupBy(c => c.Option.SpaceId).Select(g => g.First()).Take(3).ToList();
         foreach (var candidate in selected)
         {
-            candidate.Option.Visual = await spaces.VisualAsync(candidate.Workspace, userId, ct);
+            if (includeVisual) candidate.Option.Visual = await spaces.VisualAsync(candidate.Workspace, userId, ct);
             page.Options.Add(candidate.Option);
         }
         page.Notice = page.Options.Count > 0 ? "Availability is a snapshot. Space and expert requests are reviewed separately; nothing is reserved or paid by planning."
@@ -132,7 +144,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             : form.NeedExpert && expertChoices.Count == 0 ? "No relevant expert has an available online hour on this date. Change the date or expertise."
             : missingLayout ? "Nearby desks cannot be verified without saved floor positions. Try a room, another workspace or turn off the adjacency requirement."
             : "No complete plan matches these requirements. Try another date, governorate, unit type or zone.";
-        if (save)
+        if (save && (!saveOnlyWithOptions || page.Options.Count > 0))
         {
             await RequireMemberAsync(userId, stamp, ct);
             var source = form.AnalysisId.HasValue ? await db.AiQueries.AsNoTracking().SingleOrDefaultAsync(q => q.Id == form.AnalysisId && q.UserId == userId && q.Purpose == "day_plan_intent" && q.Status == "completed", ct) : null;
@@ -167,17 +179,65 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         return best;
     }
 
-    private async Task<List<DayPlanExpert>> ExpertChoicesAsync(DayPlanCriteria form, int userId, string stamp, CancellationToken ct)
+    internal async Task<(DayPlannerPage Page, DateOnly CheckedThrough, bool RoomOnlyFallback)> FindChatAsync(
+        DayPlanCriteria requested, int userId, string stamp, CancellationToken ct)
+    {
+        await RequireMemberAsync(userId, stamp, ct);
+        Validator.ValidateObject(requested, new ValidationContext(requested), true);
+        var exact = new DayPlannerPage { Form = requested };
+        var today = DateOnly.FromDateTime(BookingTime.JordanNow);
+        var limit = today.AddDays((await WorkspaceBookingRules.RatesAsync(db, ct)).AdvanceDays);
+        if (requested.Date < today || requested.Date > limit ||
+            requested.DurationType == "hourly" && BookingTime.StartUtc(requested.Date, requested.StartTime) <= DateTime.UtcNow)
+            throw new ValidationException("Choose a future date and time within the booking window.");
+        if (await NEXUS_Masterpiece_Orange.Areas.Common.Services.PlatformAvailability.ReservationsPausedAsync(db, ct))
+        {
+            exact.Notice = "New reservations are paused.";
+            return (exact, requested.Date, false);
+        }
+        int days = Math.Min(8, limit.DayNumber - requested.Date.DayNumber + 1);
+        var horizon = requested.Date.AddDays(days - 1);
+        List<DayPlanExpert> slots = requested.NeedExpert ? await ExpertChoicesAsync(requested, userId, stamp, ct, days, true) : [];
+        for (int offset = 0; offset < days; offset++)
+        {
+            var date = requested.Date.AddDays(offset);
+            if (offset > 0 && requested.NeedExpert && !slots.Any(s => s.Date == date)) continue;
+            var candidate = offset == 0 ? exact : new DayPlannerPage { Form = requested.Copy() };
+            candidate.Form.Date = date;
+            await FindAsync(candidate, userId, stamp, true, ct, includeVisual: false, saveOnlyWithOptions: true, preparedExperts: slots);
+            if (candidate.Options.Count > 0 || candidate.Notice?.StartsWith("New reservations are paused", StringComparison.Ordinal) == true)
+                return (candidate, date, false);
+        }
+        if (requested.NeedExpert)
+        {
+            var roomOnly = new DayPlannerPage { Form = requested.Copy() };
+            roomOnly.Form.NeedExpert = false;
+            roomOnly.Form.ExpertTopic = null;
+            await FindAsync(roomOnly, userId, stamp, true, ct, includeVisual: false, saveOnlyWithOptions: true);
+            if (roomOnly.Options.Count > 0)
+                return (roomOnly, horizon, true);
+        }
+        return (exact, horizon, false);
+    }
+
+    private async Task<List<DayPlanExpert>> ExpertChoicesAsync(DayPlanCriteria form, int userId, string stamp, CancellationToken ct, int days = 1, bool chat = false)
     {
         var topic=(form.ExpertTopic??form.Prompt??"").Trim();
-        var matched=await matcher.MatchAsync(userId,stamp,new(){Prompt="Expert help for: "+topic,Language=Regex.IsMatch(topic,@"[\u0600-\u06ff]")?"ar":"en",MaxPrice=form.MaxBudget},ct,assistantOnly:true,availableDate:form.Date);
+        IReadOnlyList<ExpertResponse> ranked;
+        if (MemberExpertJourney.KnownSpecialty(topic) is not null)
+            ranked = (await experts.GetPublicAsync(null, null, form.MaxBudget, ct))
+                .Where(e => MemberExpertJourney.SupportsKnownTopic(e, topic)).ToArray();
+        else
+        {
+            var matched=await matcher.MatchAsync(userId,stamp,new(){Prompt="Expert help for: "+topic,Language=Regex.IsMatch(topic,@"[\u0600-\u06ff]")?"ar":"en",MaxPrice=form.MaxBudget},ct,assistantOnly:true,availableDate:chat ? null : form.Date);
+            ranked = matched.Matches.Select(entry => entry.Expert).ToArray();
+        }
         var feeValue = await db.Settings.Where(s => s.Name == "consultation_user_fee").Select(s => s.Value).SingleOrDefaultAsync(ct);
         var fee = decimal.TryParse(feeValue, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) && rate >= 0 ? rate : 6m;
         var result = new List<DayPlanExpert>();
-        foreach (var entry in matched.Matches)
+        foreach (var e in ranked)
         {
-            var e = entry.Expert;
-            var slots = await experts.GetSlotsAsync(e.Id, form.Date, 1, "online", null, false, ct);
+            var slots = await experts.GetSlotsAsync(e.Id, form.Date, days, "online", null, false, ct);
             result.AddRange(slots.Select(s => new DayPlanExpert(e.Id, e.Name, e.Title, s.Date, s.Time, e.HourlyRate, WorkspaceBookingRules.Money(e.HourlyRate * fee / 100))));
         }
         return result;

@@ -43,6 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(dialog); });
     dialog.addEventListener('close', () => {
       if (dialog === confirmation && resolveConfirmation) { resolveConfirmation(false); resolveConfirmation = null; }
+      const hall = dialog.querySelector('[data-create-hall="true"]');
+      if (hall) {
+        const workspace = hall.querySelector('[name="UnitEdit.SpaceId"]')?.value;
+        if (workspace) location.replace('/Owners/Inventory?space=' + encodeURIComponent(workspace) + '&step=2');
+        return;
+      }
       openers.get(dialog)?.focus({ preventScroll: true });
     });
   });
@@ -55,7 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function capacity() {
     if (!unitForm) return;
     const type = field('Type').value, input = field('Capacity');
-    input.max = type === 'desk' ? '1' : type === 'private' ? '8' : '30';
+    const isNewHall = unitForm.dataset.createHall === 'true';
+    input.min = isNewHall ? input.dataset.hallMin : '1';
+    input.max = type === 'desk' ? '1' : type === 'private' ? '8' : input.dataset.hallMax;
     input.readOnly = type === 'desk';
     if (type === 'desk') input.value = '1';
   }

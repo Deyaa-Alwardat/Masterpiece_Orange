@@ -98,33 +98,7 @@
                     }
                     </section>
                 }
-                <section class="settings-card" id="contact-support" aria-labelledby="supportHeading">
-                    <header class="settings-card-head"><span class="settings-icon"><svg class="i"><use href="#i-mail" /></svg></span><div><h2 id="supportHeading">Contact support</h2><p>Send a request to our team and follow the reply on this page.</p></div></header>
-                    <form class="settings-support-form" id="supportForm" asp-area="@area" asp-controller="Settings" asp-action="SendSupport" method="post" novalidate>
-                        <div class="settings-field"><label asp-for="Support.Category">Request topic</label><select asp-for="Support.Category">@foreach (var category in CreateMemberSupportRequest.Categories) { <option value="@category">@category</option> }</select><span asp-validation-for="Support.Category" class="settings-field-error"></span></div>
-                        <div class="settings-field"><label asp-for="Support.Subject">Request subject</label><input asp-for="Support.Subject" id="supportSubject" maxlength="150" minlength="4" placeholder="A short summary of your request" required /><span asp-validation-for="Support.Subject" class="settings-field-error"></span></div>
-                        <div class="settings-field settings-field-wide"><label asp-for="Support.Message">How can we help?</label><textarea asp-for="Support.Message" id="supportMessage" rows="5" maxlength="2000" minlength="10" placeholder="Tell us what happened and how we can help." required></textarea><span asp-validation-for="Support.Message" class="settings-field-error"></span><span class="settings-counter" id="supportCount" dir="ltr">@(Model.Support.Message?.Length ?? 0) / 2000</span></div>
-                        <footer class="settings-support-footer settings-field-wide"><p>Never include your password or payment card details.</p><button class="btn btn-primary" type="submit"><span>Send request</span><span aria-hidden="true">↗</span></button></footer>
-                    </form>
-                </section>
-                <section class="settings-card" id="your-requests" aria-labelledby="requestsHeading">
-                    <header class="settings-card-head"><span class="settings-icon violet"><svg class="i"><use href="#i-file" /></svg></span><div><h2 id="requestsHeading">Your latest requests</h2><p>Request times are shown in your saved time zone.</p></div></header>
-                    <div class="settings-request-list" data-time-zone="@Model.SavedTimeZone">
-                    @if (Model.Tickets.Count == 0)
-                    {
-                        <div class="settings-empty"><svg class="i"><use href="#i-mail" /></svg><h3>No support requests yet</h3><p>When you send a request, its status and reply will appear here.</p></div>
-                    }
-                    @foreach (var ticket in Model.Tickets)
-                    {
-                        <details class="settings-ticket" id="request-@ticket.Id"><summary><span class="settings-ticket-summary"><span class="settings-ticket-meta"><span dir="ltr">#@ticket.Id</span> · <span>@ticket.Category</span> · <time class="ticket-time" datetime="@DateTime.SpecifyKind(ticket.CreatedAt, DateTimeKind.Utc).ToString("O")">@Model.DisplayTime(ticket.CreatedAt).ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)</time></span><strong data-no-i18n>@ticket.Subject</strong></span><span class="settings-ticket-status @ticket.Status">@(ticket.Status == "answered" ? "Answered" : ticket.Status == "closed" ? "Closed" : "Open")</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary>
-                            <div class="settings-ticket-body"><h4>Your message</h4><p data-no-i18n>@ticket.Message</p>
-                            @if (!string.IsNullOrWhiteSpace(ticket.Reply)) { <div class="settings-reply"><span>Reply from NEXUS</span><p data-no-i18n>@ticket.Reply</p></div> }
-                            else { <p class="settings-small">Your request is with our team. Any reply will appear here.</p> }
-                            </div></details>
-                    }
-                    </div>
-                    @if (Model.Tickets.Count == 10) { <p class="settings-small">Showing your 10 most recent requests.</p> }
-                </section>
+                <partial name="~/Areas/Users/Views/Settings/_SupportSections.cshtml" model="Model" />
                 <section class="settings-account-help"><svg class="i"><use href="#i-shield" /></svg><div><h3>Need help with your account?</h3><p>For account access, email changes or account closure, choose Account in the support form above.</p></div><a class="btn btn-ghost" href="@securityUrl">Account security</a></section>
             </div>
         </div>

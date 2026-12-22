@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Common.Services;
 using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
 using NEXUS_Masterpiece_Orange.Core.Entities.Spaces;
 using NEXUS_Masterpiece_Orange.Core.Entities.AI;
@@ -84,7 +85,9 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
             (request.Kind == "verification" ? a.SubmittedBy == request.SubmittedBy : request.Kind == "space" ? a.SpaceId == request.SpaceId : request.Kind == "expert" ? a.ExpertId == request.ExpertId : a.CompanyId == request.CompanyId), ct);
         var related = request.Kind == "verification" ? null : await db.ApprovalRequests.AsNoTracking().Where(a => a.Kind == "verification" && a.SubmittedBy == user.Id).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
         var files = await db.ApprovalDocuments.AsNoTracking().Where(d => d.ApprovalId == id || related != null && d.ApprovalId == related.Id).OrderBy(d => d.Id).ToListAsync(ct);
-        var fileHashes = new List<string>(); bool available = files.Count is >= 1 and <= 3;
+        var portfolioUrl = user.Role == "expert" ? VerificationDocumentRules.ReadPortfolioUrl((related ?? request).Note) : null;
+        var proofCount = files.Count + (portfolioUrl is null ? 0 : 1);
+        var fileHashes = new List<string>(); bool available = proofCount is >= 1 and <= 3;
         foreach (var file in files.Take(6))
         {
             var opened = await documents.OpenAsync(actor, stamp, file.Id, ct);
@@ -98,7 +101,8 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
             Record = await Cards().SingleAsync(a => a.Id == id, ct),
             RelatedVerification = related?.Id,
             VerificationStatus = related?.Status,
-            Files = files.Select(d => new ApprovalFileCard(d.Id, d.FileName, d.MimeType, d.SizeBytes)).ToList(),
+            PortfolioUrl = portfolioUrl,
+            Files = files.Select(d => new ApprovalFileCard(d.Id, d.FileName, d.MimeType, d.SizeBytes, d.DocumentType ?? request.DocType)).ToList(),
             CanReview = request.Status == "pending" && actor != user.Id
         };
         if (target is Space workspace && workspace.OwnerId == user.Id)
@@ -107,7 +111,7 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
             page.Expert = await AdminApplicationDetails.ExpertAsync(db, profile, ct);
         else page.Facts = Facts(target);
         page.ApprovalIssue = actor == user.Id ? "You cannot review your own application." : user.Status != "active" ? "The applicant account is not active." : newer ? "A newer application exists. Review the latest request instead." :
-            request.Kind == "verification" ? (!available || user.Role is not ("owner" or "expert" or "company") ? "Valid private documents from an eligible provider account are required before approval." : null) :
+            request.Kind == "verification" ? (!available || user.Role is not ("owner" or "expert" or "company") ? "Valid verification evidence from an eligible provider account is required before approval." : null) :
             target switch
             {
                 Space s when s.OwnerId == user.Id && s.Status == "pending" && user.Role is "user" or "owner" or "admin" => null,
@@ -203,7 +207,7 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         var request = await db.ApprovalRequests.SingleAsync(a => a.Id == review.Id, ct);
         request.Status = review.Decision; request.DecidedBy = actor; request.DecidedAt = DateTime.UtcNow;
         db.AuditLog.Add(new AuditLog { ActorId = actor, Action = "admin_approval_" + review.Decision, Detail = $"Approval {review.Id}; decision {review.Decision}; note: {review.Note}" });
-        db.Notifications.Add(new Notification { UserId = applicant, Type = approve ? "approved" : "declined", Title = $"Application #{review.Id} reviewed", Body = review.Note ?? (approve ? "Your application was approved. Sign in again if your access has changed." : "Your application was declined. Review your submission and contact support if needed.") });
+        db.Notifications.Add(new Notification { UserId = applicant, Type = approve ? "approved" : "declined", Title = $"Application #{review.Id} reviewed", Href = $"/Common/Notifications/Approval/{review.Id}", Body = review.Note ?? (approve ? "Your application was approved. Sign in again if your access has changed." : "Your application was declined. Review your submission and contact support if needed.") });
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
     }
 }

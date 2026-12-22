@@ -3,7 +3,30 @@
 @{Layout="_Layout";}
 @if(Model.LoadError is not null) { <section class="cd-panel cd-empty" role="alert"><h2>Dashboard unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" asp-action="Index">Try again</a></section> }
 else if(!Model.Approved) {
- <section class="cd-panel cd-empty"><span class="cd-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><h2>@(Model.Status=="pending"?"Your company is under review":Model.Status=="suspended"?"Company access is paused":"Company account not linked")</h2><p data-no-i18n dir="auto">@Model.CompanyName</p><p>Company bookings and financial details are available after account approval. Contact support if you need help with your company access.</p><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></section>
+ <section class="cd-panel cd-empty"><span class="cd-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><h2>@(Model.Status=="pending"?"Your company is under review":Model.Status=="suspended"?"Company access is paused":"Company account not linked")</h2><p data-no-i18n dir="auto">@Model.CompanyName</p><p>Company bookings and financial details are available after account approval. Contact support if you need help with your company access.</p><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a>
+ @if (Model.Status == "pending")
+ {
+    @if (TempData["CompanyVerificationError"] is string error) { <p role="alert">@error</p> }
+    @if (ViewData["VerificationSubmitted"] is true)
+    {
+        <p role="status">Verification document submitted. An admin will review it.</p>
+    }
+    else
+    {
+        <form asp-area="Companies" asp-controller="Dashboard" asp-action="UploadVerification" method="post" enctype="multipart/form-data">
+            <fieldset>
+                <legend>Upload your company verification document</legend>
+                <label><input type="radio" name="documentType" value="Commercial registration" checked required /> Commercial registration</label>
+                <label><input type="radio" name="documentType" value="Tax certificate" required /> Tax certificate</label>
+                <label><input type="radio" name="documentType" value="Chamber of commerce card" required /> Chamber of commerce card</label>
+                <label for="company-verification-file">Document (PDF, JPG or PNG, up to 5 MB)</label>
+                <input id="company-verification-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+            </fieldset>
+            <button class="btn btn-primary" type="submit">Submit for review</button>
+        </form>
+    }
+ }
+ </section>
 }
 else {
  <section class="cd-hero"><div><span class="cd-eyebrow">YOUR TEAM, CONNECTED</span><h2 data-no-i18n dir="auto">@Model.CompanyName</h2><p>A clearer view of your team's workdays, commitments and next steps.</p><span class="cd-badge">Approved company</span></div><div class="cd-hero-actions"><a class="btn btn-primary" href="/Companies/Booking">Book for the team <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></a><a class="btn btn-ghost" asp-action="Index">Refresh overview</a></div></section>
@@ -20,7 +43,7 @@ else {
  </div><p class="cd-note">Pending requests and unpaid approvals are excluded. Retained cancellation fees are included; refunded payments are excluded. Invoice totals are tracked separately and are not added again.</p></section>
  <section class="cd-panel"><header class="cd-heading"><div><h2>Open invoices</h2><p>Billing records awaiting settlement.</p></div><span class="cd-badge"><b data-no-i18n>@Model.OverdueInvoices</b> <span>overdue</span></span></header>
  @if(Model.Invoices.Count==0){<div class="cd-empty"><h3>No open invoices in JOD</h3><p>There is nothing to settle in this overview.</p></div>}
- @foreach(var invoice in Model.Invoices){<article class="cd-invoice"><div class="cd-grow"><h3 data-no-i18n>@invoice.Number</h3><p class="cd-due"><span>@(invoice.Status=="overdue"?"Overdue":"Issued")</span>@if(invoice.DueAt.HasValue){<span> · </span><span>Due</span><time class="cd-time" datetime="@DateTime.SpecifyKind(invoice.DueAt.Value,DateTimeKind.Utc).ToString("O")">@invoice.DueAt.Value.ToString("yyyy-MM-dd")</time>}</p></div><b dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(invoice.Total)</b><a class="btn btn-ghost" asp-action="Details" asp-route-id="@invoice.Id" asp-route-kind="invoice" data-cd-detail>Details</a></article>}
+ @foreach(var invoice in Model.Invoices){<article class="cd-invoice"><div class="cd-grow"><h3 data-no-i18n>@invoice.Number</h3><p class="cd-due"><span>@(invoice.Status=="overdue"?"Overdue":"Issued")</span>@if(invoice.DueAt.HasValue){<span> · </span><span>Due</span><time class="cd-time" datetime="@DateTime.SpecifyKind(invoice.DueAt.Value,DateTimeKind.Utc).ToString("O")">@invoice.DueAt.Value.ToString("yyyy-MM-dd")</time>}</p></div><b dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(invoice.Total)</b><a class="btn btn-primary" asp-area="Companies" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoice.Id">Open invoice</a></article>}
  @if(Model.OtherCurrencyInvoices>0){<p class="cd-note" role="status">Invoices in other currencies are excluded from the JOD total. Review them with your billing administrator.</p>}
  </section></div><aside class="cd-stack">
  <section class="cd-panel"><header class="cd-heading"><h2>Monthly budget</h2></header>@if(Model.Budget>0){<div class="cd-budget"><strong dir="ltr" data-no-i18n>@Model.BudgetPercent%</strong><span>of planning budget committed</span></div><progress value="@Model.BudgetPercent" max="100" aria-label="Monthly budget committed">@Model.BudgetPercent%</progress><p dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(Model.Spend) / @CompanyDashboardPage.Money(Model.Budget)</p>@if(Model.OverBudget>0){<p class="cd-warning" role="status"><span>Over budget by</span> <b dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(Model.OverBudget)</b></p>}}else{<p class="cd-note">No monthly budget set. Your commitments are still tracked.</p>}</section>
