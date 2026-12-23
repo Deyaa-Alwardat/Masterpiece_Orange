@@ -1270,6 +1270,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (styles.href !== url.href) styles.href = url.href;
   }
   const script = document.createElement("script");
-  script.src = "/js/desk-service-preview.js?v=1";
+  script.src = "/js/desk-service-preview.js?v=2";
   document.head.append(script);
 }, { once: true });

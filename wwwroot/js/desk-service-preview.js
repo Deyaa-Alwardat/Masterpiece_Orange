@@ -70,7 +70,7 @@
         index = (index + 1) % options.length;
         show(options[index].dataset.servicePreview, false);
         schedule();
-      }, 4200);
+      }, 3000);
     }
     options.forEach((button, optionIndex) => button.addEventListener("click", () => {
       index = optionIndex;
