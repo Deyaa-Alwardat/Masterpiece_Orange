@@ -25,15 +25,15 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
         {
             page = Math.Clamp(page, 1, 10000);
             var transactions = await db.WalletTransactions.AsNoTracking().Where(x => x.UserId == UserId)
-                .OrderByDescending(x => x.Id).Skip((page - 1) * 15).Take(16).ToListAsync(ct);
+                .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Skip((page - 1) * 15).Take(16).ToListAsync(ct);
             var model = new MemberWalletPage
             {
                 Page = page,
                 HasNext = transactions.Count > 15,
                 Transactions = transactions.Take(15).ToList(),
                 Balance = await db.WalletTransactions.Where(x => x.UserId == UserId).SumAsync(x => (decimal?)x.Amount, ct) ?? 0m,
-                PayPalHistory = await db.Set<NEXUS_Masterpiece_Orange.Core.Entities.Payments.PayPalPayment>().AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).Take(20).ToListAsync(ct),
-                Payments = await db.SimulatedPayments.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.Id).Take(20).ToListAsync(ct)
+                PayPalHistory = await db.Set<NEXUS_Masterpiece_Orange.Core.Entities.Payments.PayPalPayment>().AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20).ToListAsync(ct),
+                Payments = await db.SimulatedPayments.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20).ToListAsync(ct)
             };
             return await PageAsync("Index", model, ct);
         }

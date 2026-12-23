@@ -4,6 +4,7 @@ public class OfferUse
 {
     public int Id { get; set; }
     public int UserId { get; set; }
+    public int? CompanyId { get; set; }
     public int OfferId { get; set; }
     public int? CouponId { get; set; }
     public int? BookingId { get; set; }

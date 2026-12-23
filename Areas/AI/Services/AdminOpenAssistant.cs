@@ -119,7 +119,7 @@ internal static class AdminOpenAssistant
         {
             var n=await db.SupportTickets.CountAsync(s=>s.Status=="open",ct);
             areas.Add((T("Open support tickets", "طلبات الدعم المفتوحة"), n, T("Support messages with an open status.","طلبات الدعم اللي حالتها مفتوحة."),
-                "/pages/admin-settings.html#support"));
+                "/Admin/Settings#support"));
         }
 
         var next = areas.FirstOrDefault(a=>a.Count>0);

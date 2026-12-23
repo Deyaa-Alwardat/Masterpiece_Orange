@@ -69,7 +69,7 @@ internal static class MemberExpertJourney
         if(account.Role!="user")throw new UnauthorizedAccessException();
         bool ar=request.Language=="ar"; string T(string en,string le)=>ar?le:en;
         var reply=new AssistantReply{Intent="member_expert_search",Source=T("Published expert profiles and verified calendar","ملفات الخبراء المنشورة ومواعيدهم المسجّلة")};
-        void Directory()=>reply.Actions.Add(new(T("Browse experts","فتح دليل الخبراء"),"/pages/experts.html"));
+        void Directory()=>reply.Actions.Add(new(T("Browse experts","فتح دليل الخبراء"),"/Home/Experts"));
         var q=Clean(request.Prompt);var today=DateOnly.FromDateTime(BookingTime.JordanNow);
         var prev=request.PreviousIntent=="member_expert_search"?request.PreviousQuestions.Reverse().ToArray():[];
         var responding=IsClarificationReply(request.Prompt,draft);
@@ -195,14 +195,14 @@ internal static class MemberExpertJourney
             else reply.Message=T($"These published slots match {stampText} (Amman time). Availability can change before booking.",
                 $"لقيت هالمواعيد المتاحة في {stampText} بتوقيت عمّان. التوفّر ممكن يتغيّر لحد تأكيد الحجز.");
             foreach(var x in found.OrderBy(x=>x.Slot.Time).ThenBy(x=>x.Expert.Id).Take(5))
-                reply.Cards.Add(new(x.Expert.Name,$"{x.Slot.Date:yyyy-MM-dd} · {x.Slot.Time:HH:mm} · {x.Mode}",x.Expert.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture)+" JOD",new(T("Expert profile","ملف الخبير"),"/pages/experts.html?expert="+x.Expert.Id)));
+                reply.Cards.Add(new(x.Expert.Name,$"{x.Slot.Date:yyyy-MM-dd} · {x.Slot.Time:HH:mm} · {x.Mode}",x.Expert.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture)+" JOD",new(T("Expert profile","ملف الخبير"),"/Home/Experts?expert="+x.Expert.Id)));
         }
         else
         {
             reply.Message=domain is null?T("These published profiles match the specialty you asked for.","هاي ملفات الخبراء المنشورة اللي تطابق التخصص اللي طلبتيه.")
                 :T($"These published profiles list {domain.Title}. Tell me a date and time to check availability.",$"هاي ملفات الخبراء المنشورة اللي عندهم {domain.Title}. إذا بدك موعد، احكيلي اليوم والساعة.");
             foreach(var e in publicProfiles.Take(3))
-                reply.Cards.Add(new(e.Name,e.Title,e.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture)+" JOD",new(T("Expert profile","ملف الخبير"),"/pages/experts.html?expert="+e.Id)));
+                reply.Cards.Add(new(e.Name,e.Title,e.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture)+" JOD",new(T("Expert profile","ملف الخبير"),"/Home/Experts?expert="+e.Id)));
         }
         Directory();return reply;
     }

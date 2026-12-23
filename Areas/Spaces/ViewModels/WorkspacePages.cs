@@ -116,6 +116,7 @@ public sealed class WorkspaceSelection : IValidatableObject
     [Required, MinLength(1), MaxLength(20)] public List<int> UnitIds { get; set; } = [];
     [Required, MaxLength(20)] public List<int> ServiceIds { get; set; } = [];
     [Range(1,100)] public int People { get; set; } = 1;
+    [StringLength(30)] public string? OfferCode {get;set;}
     public CreateBookingRequest Request() => new() { SpaceId = SpaceId, BookingDate = BookingDate, DurationType = DurationType, StartTime = StartTime, EndTime = EndTime, UnitIds = UnitIds, ServiceIds = ServiceIds, People = People, PersonalBooking = true };
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
@@ -168,6 +169,7 @@ public sealed class WorkspaceReviewPage : WorkspacePage
     public IReadOnlyList<string> Units { get; set; } = [];
     public IReadOnlyList<string> Addons { get; set; } = [];
     public bool Instant { get; set; }
+    public string? OfferCode {get;set;}
     public string Token { get; set; } = "";
 }
 public sealed class ReserveWorkspaceRequest

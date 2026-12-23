@@ -25,3 +25,7 @@ public class UpdateServiceRequestStatus
 
 public record ServiceRequestResponse(int Id, int BookingId, int UnitId, string UnitLabel,
     int ServiceId, string ServiceName, string? Note, string Status, DateTime CreatedAt);
+
+public record MemberDeskChoice(int BookingId, int UnitId, string SpaceName, string UnitName, DateOnly Date, TimeOnly? Start, TimeOnly? End);
+public record DeskCatalogItem(int Id, string Code, string Name);
+public record MemberDeskServicesPage(IReadOnlyList<MemberDeskChoice> Choices, IReadOnlyList<DeskCatalogItem> Catalog, IReadOnlyList<ServiceRequestResponse> History, string? Error = null);

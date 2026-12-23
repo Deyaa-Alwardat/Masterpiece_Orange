@@ -6,9 +6,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     esc = NX.esc,
     ic = NX.ic;
   const root = $("#svcRoot");
+  if(NX.Auth.refreshPublicSession) await NX.Auth.refreshPublicSession();
   const user = NX.Auth.user();
   if (!user || !["user", "company"].includes(user.role)) {
-    root.innerHTML = `<div class="empty">${ic("lock")}<h3>Create an account to request services</h3><p>Desk services are linked to your booking at a space${user ? ". Use a member or company account." : "."}</p><div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center"><a class="btn btn-primary" href="${NX.Auth.registerUrl("services.html")}">Create an account</a><a class="btn btn-ghost" href="${NX.page("login", { role: "user", mode: "login", next: "services.html" })}">Sign in</a></div></div>`;
+    root.innerHTML = `<div class="svc-public">
+<header class="svc-public-head"><h2>Explore desk services</h2><p>Support that helps you stay focused during a workspace reservation. Availability depends on the workspace.</p></header>
+<div class="svc-public-grid">${Object.values(SERVICES).map(service=>`<article class="svc-public-card"><span class="svc-public-icon" aria-hidden="true">${ic(service.icon)}</span><h3>${esc(service.en)}</h3><p>${esc(service.hint)}</p></article>`).join("")}</div>
+<header class="svc-public-head"><h2>How desk services work</h2><p>Service requests are linked to eligible, paid workspace bookings.</p></header>
+<ol class="svc-public-how"><li><span>1</span><div><strong>Choose a workspace</strong><small>Compare available spaces and book a desk.</small></div></li><li><span>2</span><div><strong>Sign in for your booking</strong><small>Manage your reservation and check the available services.</small></div></li><li><span>3</span><div><strong>Request a service</strong><small>Services are associated with the reserved desk.</small></div></li></ol>
+<section class="svc-public-cta"><div><h2>Ready to find your workspace?</h2><p>${user?"Use a member or company account to request services.":"Sign in or explore a workspace first."}</p></div><div class="svc-public-actions"><a class="btn btn-primary" href="${NX.page("spaces")}">Browse spaces</a><a class="btn btn-ghost" href="${NX.page("login",{role:"user",mode:"login",next:"services.html"})}">Sign in</a></div></section>
+</div>`;
     return;
   }
 

@@ -7,123 +7,95 @@
     var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "expert", name = User.Identity?.Name ?? "", email = User.FindFirstValue(ClaimTypes.Email) ?? "" };
     string Amount(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
     string Money(decimal value) => Amount(value) + " JOD";
-    var width = Model.Net > 0 ? (100 * Model.Completed / Model.Net).ToString("0.####", CultureInfo.InvariantCulture) + "%" : "0%";
+
 }
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script>
+    <script src="/shared/js/i18n-boot.js?v=20261223-expert2"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="same-origin" />
     <title>Session reports | NEXUS</title>
     <link rel="icon" href="/assets/favicon.svg" />
-    <link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" />
     <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
-    <link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" />
+    <link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" />
     <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
     <link rel="stylesheet" href="/css/admin-finance-report.css?v=20261222-expert-icon" />
     <link rel="stylesheet" href="/css/owner-report.css?v=20261222-report-chat" />
+<link rel="stylesheet" href="/css/expert-portal-polish.css?v=20261223-expert2" />
+    <link rel="stylesheet" href="/shared/components/form-controls.css?v=20261223-owner-controls" />
+    <link rel="stylesheet" href="/css/expert-reports-refine.css?v=20261223-report4" />
 </head>
-<body data-root="/" data-page="expert-reports" data-portal="expert" data-server-page="expert-reports">
+<body data-root="/" data-page="expert-reports" data-portal="expert" data-server-page="expert-reports" data-themed-controls>
 <a class="or-skip" href="#reportTitle">Skip to report</a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
 <div id="nx-portal"></div>
-<div id="expertReportContent" class="afr-report or-report">
-    <section class="afr-hero" aria-labelledby="reportTitle">
-        <div class="afr-toolbar">
-            <div><p class="afr-kicker">EXPERT REPORT</p><h2 id="reportTitle" tabindex="-1">Sessions &amp; earnings</h2></div>
-            <a class="afr-export" asp-action="Excel" asp-route-days="@Model.Days" asp-route-mode="@Model.Mode">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Download Excel
-            </a>
+<div id="expertReportContent" class="er-report">
+    <section class="er-header" aria-labelledby="reportTitle">
+        <div><h2 id="reportTitle" tabindex="-1">Sessions &amp; earnings</h2><p>Track paid sessions and your earnings by payment date.</p></div>
+        <a class="btn btn-secondary nx-report-export er-report-export" aria-label="Download sessions report (Excel)" title="Download sessions report (Excel)" asp-action="Excel" asp-route-days="@Model.Days" asp-route-mode="@Model.Mode">
+            <svg class="i" aria-hidden="true"><use href="#i-download" /></svg><span>Report</span>
+        </a>
+    </section>
+    <section class="er-filters" aria-label="Report filters">
+        <div class="er-period">
+            <span class="er-field-label">Report period</span>
+            <nav aria-label="Payment period">@foreach(var days in new[]{7,30,90}){
+                <a asp-action="Index" asp-route-days="@days" asp-route-mode="@Model.Mode" aria-current="@(Model.Days==days?"page":null)"><span data-no-i18n>@days</span> days</a>
+            }</nav>
+            <div class="er-range-group"><span class="er-field-label">Date range</span><div class="er-range"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span data-no-i18n dir="ltr">@Model.From.ToString("dd MMM yyyy") – @Model.Through.ToString("dd MMM yyyy")</span></div></div>
         </div>
-        <div class="afr-period or-filters">
-            <nav aria-label="Payment period">
-                @foreach (var days in new[] { 7, 30, 90 })
-                {
-                    <a asp-action="Index" asp-route-days="@days" asp-route-mode="@Model.Mode" aria-current="@(Model.Days == days ? "page" : null)"><span data-no-i18n>@days</span> days</a>
-                }
-            </nav>
-            <time dir="ltr" data-no-i18n>@Model.From.ToString("dd MMM yyyy") – @Model.Through.ToString("dd MMM yyyy")</time>
-            <form method="get" asp-action="Index" class="or-workspaces">
-                <input type="hidden" name="days" value="@Model.Days" />
-                <label class="sr" for="erMode">Session mode</label>
-                <select id="erMode" name="mode">
+        <form method="get" asp-action="Index" class="er-form">
+            <input type="hidden" name="days" value="@Model.Days" />
+            <div class="er-field"><label for="erMode" class="er-field-label">Session mode</label>
+                <select id="erMode" name="mode" data-nx-select>
                     <option value="">All sessions</option>
-                    <option value="online" selected="@(Model.Mode == "online")">Online</option>
-                    <option value="inperson" selected="@(Model.Mode == "inperson")">In person</option>
-                </select><button type="submit">Apply</button>
-            </form>
-        </div>
-        <div class="afr-money">
-            <div class="afr-collected">
-                <span>Your net share</span>
-                <strong dir="ltr" data-no-i18n>@Amount(Model.Net) <small>JOD</small></strong>
-                <span class="afr-count"><b data-no-i18n>@Model.Count</b> paid sessions · Clients paid <b dir="ltr" data-no-i18n>@Money(Model.CustomerPaid)</b></span>
+                    <option value="online" selected="@(Model.Mode=="online")">Online</option>
+                    <option value="inperson" selected="@(Model.Mode=="inperson")">In person</option>
+                </select>
             </div>
-            <div class="afr-split">
-                <h3>When your share is earned</h3>
-                @if (Model.Net > 0) { <div class="afr-bar" aria-hidden="true"><span style="width:@width"></span></div> }
-                <dl class="afr-split-values">
-                    <div><dt><i aria-hidden="true"></i>Completed</dt><dd dir="ltr" data-no-i18n>@Money(Model.Completed)</dd></div>
-                    <div><dt><i aria-hidden="true"></i>Upcoming</dt><dd dir="ltr" data-no-i18n>@Money(Model.Upcoming)</dd></div>
-                </dl>
-            </div>
-        </div>
+            <button class="btn btn-primary er-apply" type="submit"><svg class="i" aria-hidden="true"><use href="#i-filter" /></svg><span>Apply</span></button>
+        </form>
     </section>
-
-    <section class="afr-followup" aria-label="Needs follow-up">
-        <details open="@(Model.FollowUp > 0)">
-            <summary>
-                <span class="afr-status-dot @(Model.FollowUp > 0 ? "afr-status-active" : "")" aria-hidden="true"></span>
-                <span class="afr-followup-title">Needs follow-up</span>
-                <span class="afr-followup-caption">@(Model.FollowUp > 0 ? $"{Model.FollowUp} open items now" : "Nothing needs attention")</span>
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="afr-followup-content"><div class="afr-actions er-actions">
-                <a asp-controller="Meetings" asp-action="Index" asp-route-tab="requests"><span>Session requests to review</span><strong>@Model.NeedsReview</strong></a>
-                <a asp-controller="Meetings" asp-action="Index" asp-route-tab="payment"><span>Awaiting client payment</span><strong>@Model.WaitingForPayment</strong></a>
-            </div></div>
-        </details>
+    <section class="er-metrics" aria-label="Earnings overview">
+        <article class="er-metric er-metric-net"><div><span>Your net share</span><strong data-no-i18n dir="ltr">@Amount(Model.Net) <small>JOD</small></strong><p>Completed and upcoming share</p></div><span class="er-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg></span></article>
+        <article class="er-metric"><div><span>Completed share</span><strong data-no-i18n dir="ltr">@Amount(Model.Completed) <small>JOD</small></strong><p>Earned from completed sessions</p></div><span class="er-icon"><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg></span></article>
+        <article class="er-metric"><div><span>Upcoming share</span><strong data-no-i18n dir="ltr">@Amount(Model.Upcoming) <small>JOD</small></strong><p>Paid sessions not yet earned</p></div><span class="er-icon"><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg></span></article>
+        <article class="er-metric"><div><span>Clients paid</span><strong data-no-i18n dir="ltr">@Amount(Model.CustomerPaid) <small>JOD</small></strong><p><b data-no-i18n>@Model.Count</b> paid sessions</p></div><span class="er-icon"><svg class="i" aria-hidden="true"><use href="#i-receipt" /></svg></span></article>
     </section>
-
-    <section class="afr-summary" aria-labelledby="orBreakdown">
-        <div class="afr-summary-head"><div><p class="afr-kicker">PAYMENT BREAKDOWN</p><h2 id="orBreakdown">By session mode</h2></div>
-            <a class="afr-ledger" asp-controller="Wallet" asp-action="Index">Earnings wallet <span aria-hidden="true">↗</span></a>
-        </div>
-        @if (Model.Count == 0) { <p class="or-empty">No paid sessions in this period. Try a longer date range.</p> }
-        else {
-        <div class="afr-table-wrap" tabindex="0" role="region" aria-label="Payment breakdown table">
-        <table class="afr-table"><thead><tr><th scope="col">Session mode</th><th scope="col">Paid</th><th scope="col">Clients paid</th><th scope="col">Completed share</th><th scope="col">Upcoming share</th><th scope="col">Your share</th></tr></thead>
-            <tbody>@foreach (var row in Model.Rows) {
-                <tr><th scope="row"><span class="afr-flow @(row.Label == "In-person sessions" ? "afr-flow-company" : "")">@row.Label</span></th>
-                    <td><span class="afr-row-count" data-no-i18n>@row.Count</span></td><td data-no-i18n>@Money(row.CustomerPaid)</td>
-                    <td data-no-i18n>@Money(row.Completed)</td><td data-no-i18n>@Money(row.Upcoming)</td><td data-no-i18n>@Money(row.Net)</td></tr>
-            }</tbody>
-        </table></div> }
-        <p class="afr-muted afr-footnote">Based on payment dates in Amman. Refunded and cancelled sessions are excluded. Completed share is not the amount you can withdraw; check Earnings wallet for that balance.</p>
-        @if (Model.Recent.Count > 0)
-        {
-            <details class="or-recent"><summary>Recent paid sessions</summary>
-                <ul class="afr-deadlines">
-                @foreach (var item in Model.Recent) {
-                    <li><a asp-controller="Meetings" asp-action="Details" asp-route-id="@item.Id" data-no-i18n>S-@item.Id</a>
-                        <span>@(item.Online ? "Online" : "In person")</span><span>@(item.Earned ? "Completed share" : "Upcoming share")</span>
-                        <time datetime="@item.PaidInAmman.ToString("yyyy-MM-dd")" data-no-i18n dir="ltr">@item.PaidInAmman.ToString("dd MMM, HH:mm")</time><b dir="ltr" data-no-i18n>@Money(item.Net)</b></li>
-                }
-                </ul>
-            </details>
+    <section class="er-followup" aria-label="Needs follow-up"><details open="@(Model.FollowUp>0)">
+        <summary><span class="er-status-dot @(Model.FollowUp>0?"er-status-active":"")" aria-hidden="true"></span><strong>Needs follow-up</strong><span class="er-caption">@(Model.FollowUp>0?$"{Model.FollowUp} open items now":"Nothing needs attention")</span><svg class="i er-chev" aria-hidden="true"><use href="#i-chev-d" /></svg></summary>
+        <div class="er-followup-actions"><a asp-controller="Meetings" asp-action="Index" asp-route-tab="requests"><span>Session requests to review</span><strong data-no-i18n>@Model.NeedsReview</strong></a><a asp-controller="Meetings" asp-action="Index" asp-route-tab="payment"><span>Awaiting client payment</span><strong data-no-i18n>@Model.WaitingForPayment</strong></a></div>
+    </details></section>
+    <section class="er-breakdown" aria-labelledby="erBreakdown">
+        <div class="er-section-head"><div><h2 id="erBreakdown">By session mode</h2><p>Payment breakdown for the selected period.</p></div><a class="er-wallet" asp-controller="Wallet" asp-action="Index"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg><span>Earnings wallet</span><svg class="i er-arrow" aria-hidden="true"><use href="#i-arrow-r" /></svg></a></div>
+        @if(Model.Count==0){<p class="er-zero"><svg class="i" aria-hidden="true"><use href="#i-help" /></svg><span>No paid sessions in this period. Try a longer date range.</span></p>}
+        <div class="er-modes">
+        @foreach(var row in Model.Rows){
+            <article class="er-mode"><header><span class="er-icon"><svg class="i" aria-hidden="true"><use href="#i-@(row.Label=="Online sessions"?"video":"user")" /></svg></span><h3>@row.Label</h3><span class="er-count"><b data-no-i18n>@row.Count</b> paid sessions</span></header>
+                <dl><div><dt>Clients paid</dt><dd data-no-i18n dir="ltr">@Money(row.CustomerPaid)</dd></div><div><dt>Completed share</dt><dd data-no-i18n dir="ltr">@Money(row.Completed)</dd></div><div><dt>Upcoming share</dt><dd data-no-i18n dir="ltr">@Money(row.Upcoming)</dd></div><div class="er-mode-net"><dt>Your share</dt><dd data-no-i18n dir="ltr">@Money(row.Net)</dd></div></dl>
+            </article>
         }
+        </div>
+        <details class="er-method"><summary>How these amounts are calculated <svg class="i er-chev" aria-hidden="true"><use href="#i-chev-d" /></svg></summary><p>Based on payment dates in Amman. Refunded and cancelled sessions are excluded. Completed share is not the amount you can withdraw; check Earnings wallet for that balance.</p></details>
     </section>
+    @if(Model.Recent.Count>0){
+    <section class="er-breakdown" aria-labelledby="erRecent"><div class="er-section-head"><h2 id="erRecent">Recent paid sessions</h2></div><ul class="er-recent">
+        @foreach(var item in Model.Recent){
+        <li><a asp-controller="Meetings" asp-action="Details" asp-route-id="@item.Id" data-no-i18n>S-@item.Id</a><span>@(item.Online?"Online":"In person")</span><span class="er-recent-status" data-earned="@(item.Earned?"true":"false")">@(item.Earned?"Completed share":"Upcoming share")</span><time datetime="@item.PaidInAmman.ToString("O")" dir="ltr" data-no-i18n><span>@item.PaidInAmman.ToString("dd MMM yyyy")</span><small>@item.PaidInAmman.ToString("HH:mm")</small></time><strong data-no-i18n dir="ltr">@Money(item.Net)</strong></li>
+        }
+    </ul></section>}
 </div>
-<script src="/shared/js/paths.js?v=20261222-expert-reports"></script>
+<script src="/shared/js/paths.js?v=20261223-promos1"></script>
 <script src="/shared/js/auth.js?v=20261204-expert-profile1"></script>
-<script src="/shared/js/ui.js?v=20261222-expert-chat"></script>
+<script src="/shared/js/ui.js?v=20261223-promos1"></script>
 <script src="/shared/js/format.js?v=20261109"></script>
-<script src="/shared/components/portal-shell.js?v=20261222-expert-reports"></script>
+<script src="/shared/components/portal-shell.js?v=20261223-promos1"></script>
 <script src="/js/expert-report.js?v=20261222-expert-reports"></script>
+<script src="/js/workspace-controls.js?v=20261223-owner-controls"></script>
 </body>
 </html>
 

@@ -4,7 +4,7 @@
 @if(Model.LoadError is not null){<p class="em-notice error" role="alert">@Model.LoadError</p>}
 else if(item is not null){
 <section class="em-details"><span class="em-badge" data-no-i18n>S-@item.Id</span><h2 data-no-i18n>@item.Name</h2><p class="em-topic" data-no-i18n>@item.Topic</p>
-<dl class="em-facts"><div><dt>Date &amp; time</dt><dd data-no-i18n>@item.Date.ToString("yyyy-MM-dd") · @item.Time.ToString("HH:mm")</dd></div><div><dt>Session type</dt><dd>@(item.Mode=="online"?"Online":"In person")</dd></div><div><dt>Status</dt><dd>@item.StatusLabel</dd></div><div><dt>Payment status</dt><dd>@item.PaymentLabel</dd></div><div><dt>Client total</dt><dd data-no-i18n>@Money(item.Total)</dd></div><div><dt>Base fee</dt><dd data-no-i18n>@Money(item.BaseFee)</dd></div><div><dt>Platform commission</dt><dd data-no-i18n>@Money(item.Commission)</dd></div>
+<dl class="em-facts"><div><dt>Date &amp; time</dt><dd class="nx-ex-date" data-no-i18n><b>@item.Date.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)</b><span>@item.Time.ToString("HH:mm")</span></dd></div><div><dt>Session type</dt><dd>@(item.Mode=="online"?"Online":"In person")</dd></div><div><dt>Status</dt><dd><span class="em-badge" data-status="@(item.Status=="approved" && item.PayBy<=DateTime.UtcNow?"expired":item.Status)">@item.StatusLabel</span></dd></div><div><dt>Payment status</dt><dd><span class="em-badge" data-status="@item.PaymentStatus">@item.PaymentLabel</span></dd></div><div><dt>Client total</dt><dd data-no-i18n>@Money(item.Total)</dd></div><div><dt>Base fee</dt><dd data-no-i18n>@Money(item.BaseFee)</dd></div><div><dt>Platform commission</dt><dd data-no-i18n>@Money(item.Commission)</dd></div>
 @if(item.Net is decimal net){<div><dt>Provider net after deductions</dt><dd data-no-i18n>@Money(net)</dd></div>}
 @if(item.PayBy.HasValue&&item.Status=="approved"){<div><dt>Payment deadline (Amman)</dt><dd data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PayBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</dd></div>}
 @if(item.Location is not null){<div><dt>Location</dt><dd data-no-i18n>@item.Location</dd></div>}
@@ -18,15 +18,15 @@ else if(item is not null){
 @if(Model.Intent=="approve"){<p>The member must pay before this session is confirmed. Accepting does not credit your earnings.</p>}
 else if(Model.Intent=="decline"){<p>The member will be notified. No payment is taken for a pending request.</p>}
 else{<p>Provider cancellation does not charge the member a cancellation penalty.</p>@if(item.PaymentStatus=="paid"){<p><span>Refund to the member's wallet</span>: <strong data-no-i18n>@Money(item.Total)</strong></p>}else{<p>No paid amount will be refunded. Any eligible unpaid invoice item is removed.</p>}}
-</div><form method="post" asp-area="Experts" asp-controller="Meetings" asp-action="Confirm" class="em-confirm-form"><input type="hidden" name="Id" value="@item.Id"/><input type="hidden" name="Action" value="@Model.Intent"/><input type="hidden" name="ReviewToken" value="@Model.ReviewToken"/><input type="hidden" name="ReturnTab" value="@Model.Tab"/><button class="btn @(Model.Intent=="approve"?"btn-primary":"btn-danger")" type="submit">Confirm</button><a class="btn btn-secondary" data-em-back href="/Experts/Meetings?tab=@Model.Tab">Go back</a></form>
+</div><form method="post" asp-area="Experts" asp-controller="Meetings" asp-action="Confirm" class="em-confirm-form"><input type="hidden" name="Id" value="@item.Id"/><input type="hidden" name="Action" value="@Model.Intent"/><input type="hidden" name="ReviewToken" value="@Model.ReviewToken"/><input type="hidden" name="ReturnTab" value="@Model.Tab"/><button class="btn @(Model.Intent=="approve"?"nx-ex-accept":"nx-ex-decline")" type="submit">Confirm</button><a class="btn btn-secondary" data-em-back href="/Experts/Meetings?tab=@Model.Tab">Go back</a></form>
 }else{<div class="meeting-actions">
-@if(item.CanApprove){<a class="btn btn-primary" href="/Experts/Meetings/Details?id=@item.Id&amp;intent=approve&amp;tab=@Model.Tab" data-meeting-preview>Accept</a>}
-@if(item.CanDecline){<a class="btn btn-secondary" href="/Experts/Meetings/Details?id=@item.Id&amp;intent=decline&amp;tab=@Model.Tab" data-meeting-preview>Decline</a>}
+@if(item.CanApprove){<a class="btn nx-ex-accept" href="/Experts/Meetings/Details?id=@item.Id&amp;intent=approve&amp;tab=@Model.Tab" data-meeting-preview>Accept</a>}
+@if(item.CanDecline){<a class="btn nx-ex-decline" href="/Experts/Meetings/Details?id=@item.Id&amp;intent=decline&amp;tab=@Model.Tab" data-meeting-preview>Decline</a>}
 @if(item.CanCancel){<a class="btn btn-danger" href="/Experts/Meetings/Details?id=@item.Id&amp;intent=cancel&amp;tab=@Model.Tab" data-meeting-preview>Cancel</a>}
 @if(item.CanJoin){<a class="btn btn-primary" href="/Experts/Meetings/Join?id=@item.Id">Join meeting</a>}
 </div>}
 @await Component.InvokeAsync("SessionAssistant",new{id=item.Id})
 <p class="em-note">Meeting access through NEXUS is available from 15 minutes before the scheduled start until one hour after the start, for confirmed and paid online sessions. All times use Amman time.</p>
-<p class="em-note">Paid company invoices and attendance disputes require support review.</p><a class="link" href="/pages/contact.html">Contact us</a>
+<p class="em-note">Paid company invoices and attendance disputes require support review.</p><a class="link" href="/Home/Contact">Contact us</a>
 </section>
 }

@@ -19,6 +19,7 @@ public sealed class PassController(NexusDbContext db,LoyaltyService loyalty,IUse
  [HttpGet]
  public async Task<IActionResult> Index(string tab="rewards",int page=1,CancellationToken ct=default)
  {
+  if(tab=="offers") return Redirect("/Promotions");
   var model=new MemberPassPage{Tab=new[]{"rewards","offers","coupons","history"}.Contains(tab)?tab:"rewards",Page=Math.Clamp(page,1,10000)};
   try{
    model.Profile=await profiles.GetProfileAsync(UserId,ct);

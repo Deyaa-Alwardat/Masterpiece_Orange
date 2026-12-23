@@ -21,35 +21,60 @@ else
     var next = snapshot.Offers.Where(o => o.Audience == "reward" && o.IsActive && o.StateReason == "There are not enough points for this reward." &&
         o.MinCompletedBookings <= snapshot.Completed && o.PointsCost > 0 && o.PointsCost > snapshot.Balance)
         .OrderBy(o => o.PointsCost).FirstOrDefault();
-    <section class="mp-hero mp-overview" aria-labelledby="passBalanceTitle">
-        <div>
-            <span class="mb-eyebrow">NEXUS REWARDS</span>
-            <h2 id="passBalanceTitle">Your points balance</h2>
-            <div class="mp-balance-number"><strong id="passBalance" data-no-i18n>@snapshot.Balance</strong><span>points</span></div>
-            <p>Earn points on completed paid reservations. Exchange them for personal coupons.</p>
-            @if (next is not null)
+    var readyReward = snapshot.Offers.Where(o => o.Audience == "reward" && o.IsActive && o.State == "available" && o.PointsCost > 0)
+        .OrderBy(o => o.PointsCost).FirstOrDefault();
+    var highlightedReward = readyReward ?? next;
+    <section class="mp-hero mp-overview mp-savings-overview" aria-labelledby="passBalanceTitle">
+        <div class="mp-balance-main">
+            <span class="mp-hero-icon" aria-hidden="true"><svg class="i"><use href="#i-star" /></svg></span>
+            <div class="mp-reward-balance">
+                <span class="mb-eyebrow">NEXUS REWARDS</span>
+                <h2 id="passBalanceTitle">Turn points into discounts</h2>
+                <div class="mp-balance-number"><strong id="passBalance" data-no-i18n>@snapshot.Balance</strong><span>points available</span></div>
+                <p>Earn points on completed paid reservations, then redeem them for a discount coupon.</p>
+                <div class="mp-earning-rate"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><strong data-no-i18n>@snapshot.PointsPerJod</strong> <span>points per eligible JOD</span></div>
+            </div>
+        </div>
+        <div class="mp-overview-metrics">
+            @if (highlightedReward is not null)
             {
-                var goal = next.PointsCost!.Value;
-                <div class="mp-progress">
-                    <progress value="@Math.Clamp(snapshot.Balance, 0, goal)" max="@goal" aria-label="Progress toward the next reward"></progress>
-                    <small><strong data-no-i18n>@(goal - (long)snapshot.Balance)</strong> <span>points to</span> <bdi data-no-i18n>@next.Title</bdi></small>
+                var goal = highlightedReward.PointsCost!.Value;
+                var left = Math.Max(0L, (long)goal - snapshot.Balance);
+                <div class="mp-next-savings">
+                    <div class="mp-next-savings-top"><span>@(readyReward is not null ? "Ready to redeem" : "Next discount")</span><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></div>
+                    <strong class="mp-savings-value"><bdi data-no-i18n>@Discount(highlightedReward.DiscountType, highlightedReward.DiscountValue)</bdi> <small>off</small></strong>
+                    <span class="mp-savings-applies">@Applies(highlightedReward.AppliesTo)</span>
+                    @if (readyReward is null)
+                    {
+                        <div class="mp-progress"><progress value="@Math.Clamp(snapshot.Balance, 0, goal)" max="@goal" aria-label="Progress toward the next reward"></progress><div class="mp-progress-line"><span><b data-no-i18n>@snapshot.Balance / @goal</b> <span>points</span></span><span><b data-no-i18n>@left</b> <span>more points needed</span></span></div></div>
+                    }
+                    else
+                    {
+                        <p><strong data-no-i18n>@goal</strong> <span>points to redeem</span></p>
+                    }
+                    <a asp-route-tab="rewards" class="mp-reward-link">Browse rewards <svg class="i" aria-hidden="true"><use href="#i-arrow-go"/></svg></a>
                 </div>
             }
+            else
+            {
+                <div class="mp-next-savings"><div class="mp-next-savings-top"><span>Discount rewards</span><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></div><p>Explore rewards and their eligibility requirements.</p><a asp-route-tab="rewards" class="mp-reward-link">Browse rewards <svg class="i" aria-hidden="true"><use href="#i-arrow-go"/></svg></a></div>
+            }
+            <a class="mp-coupons-mini" asp-route-tab="coupons"><span class="mp-metric-icon" aria-hidden="true"><svg class="i"><use href="#i-receipt" /></svg></span><span><strong>My coupons</strong><small>Ready to use</small></span><b data-no-i18n>@usable</b><svg class="i" aria-hidden="true"><use href="#i-arrow-go"/></svg></a>
         </div>
-        <div class="mp-overview-links">
-            <a asp-route-tab="coupons"><span><strong>My coupons</strong><small>Copy a code to use at checkout</small></span><b data-no-i18n>@usable</b></a>
-            <a asp-route-tab="history"><span><strong>Points activity</strong><small>Earned, redeemed or reversed</small></span><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg></a>
-        </div>
+        <ol class="mp-reward-steps" aria-label="How points become savings">
+            <li><span class="mp-step-number" data-no-i18n>1</span><span><strong>Earn points</strong><small>Complete a paid reservation</small></span></li>
+            <li><span class="mp-step-number" data-no-i18n>2</span><span><strong>Redeem a reward</strong><small>Exchange points for a coupon</small></span></li>
+            <li><span class="mp-step-number" data-no-i18n>3</span><span><strong>Save on your booking</strong><small>Apply the coupon before payment</small></span></li>
+        </ol>
     </section>
-
     <nav class="mp-tabs mp-section-nav" aria-label="Pass sections">
-        @foreach (var tab in new[] { ("rewards", "Rewards"), ("offers", "Promo codes"), ("coupons", "My coupons"), ("history", "Points activity") })
-        { <a asp-route-tab="@tab.Item1" aria-current="@(Model.Tab == tab.Item1 ? "page" : null)">@tab.Item2</a> }
+        @foreach (var tab in new[] { ("rewards", "Rewards", "#i-star"), ("coupons", "My coupons", "#i-wallet"), ("history", "Points activity", "#i-clock") })
+        { <a asp-route-tab="@tab.Item1" aria-current="@(Model.Tab == tab.Item1 ? "page" : null)"><svg class="i" aria-hidden="true"><use href="@tab.Item3" /></svg><span>@tab.Item2</span></a> }
     </nav>
     <header class="mp-section-head">
         <div>
             <h2>@(Model.Tab switch { "offers" => "Promo codes", "coupons" => "My coupons", "history" => "Points activity", _ => "Redeem rewards" })</h2>
-            <p>@(Model.Tab switch { "offers" => "Copy an available promo code and apply it before payment.", "coupons" => "Personal codes can only be used from your account.", "history" => "Points are not money in your wallet.", _ => "See what your points can unlock today." })</p>
+            <p>@(Model.Tab switch { "offers" => "Copy an available promo code and apply it before payment.", "coupons" => "Personal codes can only be used from your account.", "history" => "Points are not money in your wallet.", _ => "Exchange points for real discounts on eligible reservations." })</p>
         </div>
         <a href="/Users/Settings?section=support">Get help</a>
     </header>
@@ -83,7 +108,7 @@ else
                 </details>
                 @if (isReward)
                 {
-                    <div class="mp-cost"><strong data-no-i18n>@offer.PointsCost</strong> <span>points</span></div>
+                    <div class="mp-cost"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Redeem for</span> <strong data-no-i18n>@offer.PointsCost</strong> <span>points</span></div>
                     @if (Model.Tokens.TryGetValue(offer.Id, out var token))
                     {
                         <form asp-action="Redeem" method="post" data-pass-redeem>
@@ -92,6 +117,7 @@ else
                             <button class="btn btn-primary" type="submit">Redeem reward</button>
                         </form>
                     }
+                    else if (offer.StateReason == "There are not enough points for this reward." && offer.PointsCost > snapshot.Balance) { <p class="mp-state mp-needs-points"><strong data-no-i18n>@(offer.PointsCost!.Value - (long)snapshot.Balance)</strong> <span>more points needed</span></p> }
                     else { <p class="mp-state">@(offer.StateReason ?? "This reward cannot be redeemed right now.")</p> }
                 }
                 else if (offer.State == "available" && offer.Code is not null)

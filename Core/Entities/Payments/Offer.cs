@@ -8,6 +8,8 @@ public class Offer
     public string? Code { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string RecipientRole { get; set; } = "user";
+    public int? CreatedByProviderUserId { get; set; }
     public string Audience { get; set; } = "public";
     public string DiscountType { get; set; } = string.Empty;
     public decimal DiscountValue { get; set; }

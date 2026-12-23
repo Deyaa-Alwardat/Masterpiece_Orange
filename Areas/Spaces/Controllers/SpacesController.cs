@@ -48,7 +48,7 @@ public class SpacesController(ISpaceManagementService management, WorkspaceDirec
             }
             if (book && User.Identity?.IsAuthenticated != true)
             {
-                var next = "/pages/space.html?id=" + id + "&date=" + model.Schedule.Date?.ToString("yyyy-MM-dd") + "&unitId=" + unitId + "&book=true";
+                var next = "/Spaces/Spaces/Details?id=" + id + "&date=" + model.Schedule.Date?.ToString("yyyy-MM-dd") + "&unitId=" + unitId + "&book=true";
                 return RedirectToAction("Login", "Account", new { area = "Users", role = "user", next });
             }
             if (book && User.IsInRole("company"))

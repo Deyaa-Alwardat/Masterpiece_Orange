@@ -16,3 +16,56 @@ body[data-server-page="expert-messages"] #pg { min-width: 0; }
 .em-inbox-skip { position: fixed; inset-block-start: -100px; inset-inline-start: 20px; z-index: 2000; padding: 12px 18px; border-radius: 10px; background: var(--panel); color: var(--text); border: 2px solid var(--cyan-t); }
 .em-inbox-skip:focus { inset-block-start: 12px; }
 body[data-server-page="expert-messages"] .nx-chat-launcher { display: none; }
+
+/* Expert inbox uses the unified purple palette and compact empty state. */
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox{--mm-brand:var(--violet-t);--mm-soft:var(--violet-bg);--mm-action:var(--nx-ref-primary,#6540ac);min-width:0}
+html:root body.nx-unified[data-server-page="expert-messages"] .pg-head{margin-bottom:14px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-toolbar{min-height:0;margin-bottom:12px;padding:0;gap:10px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox:has(.mm-toolbar .mm-new-button:disabled) .mm-toolbar{display:none}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-toolbar p{font-size:13px;line-height:1.45}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-status{padding:12px 14px;margin-bottom:13px;border-color:var(--line);background:var(--fill);border-radius:11px;font-size:14px;line-height:1.55}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-workspace{grid-template-columns:minmax(255px,.7fr) minmax(0,1.3fr);border-radius:16px;background:var(--panel);box-shadow:0 3px 16px #10172e05;min-width:0}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox:not(.mm-has-thread) .mm-workspace:has(.mm-list-empty){height:clamp(355px,43vh,435px);min-height:355px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox.mm-has-thread .mm-workspace{height:clamp(480px,calc(100dvh - 225px),710px);min-height:480px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-sidebar{padding:14px 14px 0;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search{padding:8px 10px;margin:0 0 10px;min-height:44px;border-radius:10px;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search input{font-size:14px;min-height:28px;border:0!important;box-shadow:none;background:transparent;padding:0!important}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search button{color:var(--mm-brand);background:var(--mm-soft)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search:focus-within{border-color:var(--mm-brand);box-shadow:0 0 0 3px var(--mm-soft)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-filters{margin:0 0 10px;padding:3px;background:var(--fill);border:1px solid var(--line);border-radius:10px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-filters a{font-size:13px;padding:8px;min-height:36px;flex:1;min-width:0;white-space:normal;text-align:center;font-weight:550}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-filters a[aria-current="page"]{background:var(--mm-action);color:#fff;box-shadow:none}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-filters a[aria-current="page"] b{background:#ffffff25;color:#fff}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-thread-list{padding:0 3px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty{padding:18px 5px;gap:8px;justify-content:center}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty>.i{width:40px;height:40px;padding:9px;background:var(--mm-soft);color:var(--mm-brand);border-radius:11px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty strong{font-size:15px;line-height:1.4}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty p{color:var(--muted);font-size:13px;line-height:1.5;max-width:32ch}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-support{font-size:13px;padding:13px 8px;color:var(--mm-brand);font-weight:550}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-empty-pane{background:var(--panel);padding:22px;gap:10px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-empty-pane .mb-eyebrow{color:var(--mm-brand);font-size:11px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-empty-pane h2{font-size:clamp(19px,1.7vw,24px);max-width:32ch;line-height:1.35}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-empty-pane p{font-size:14px;line-height:1.55;max-width:43ch}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-welcome-icon{width:58px;height:58px;border-radius:15px;margin:0;background:var(--mm-soft);color:var(--mm-brand);border:1px solid var(--line)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-welcome-icon .i{width:28px;height:28px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-text-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border-radius:10px;border:1px solid var(--line-2);color:var(--mm-brand);font-size:14px;font-weight:600;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-text-link:hover{background:var(--mm-soft);border-color:var(--mm-brand)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-empty-pane .mm-new-button{display:none!important}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-new-button,html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-composer-footer .btn-primary{background:var(--mm-action);color:#fff;border-radius:10px;border:1px solid transparent}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox :is(.mm-avatar,.mm-sender,.mm-history-link,.mm-text-link){color:var(--mm-brand)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-unread{background:var(--mm-action)}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-message p{font-size:15px;line-height:1.6}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-conversation-header h2{overflow-wrap:anywhere}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search :is(input,button):focus-visible,html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox :is(a,button,textarea):focus-visible{outline-color:var(--mm-brand)}
+html:root body.nx-unified[data-server-page="expert-messages"] .mm-mobile-session-link{display:none}
+@media(min-width:761px) and (max-width:1150px){html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-workspace{grid-template-columns:260px minmax(0,1fr)}}
+@media(max-width:760px){
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-workspace{display:block}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox:not(.mm-has-thread) .mm-workspace:has(.mm-list-empty){height:370px;min-height:350px;max-height:none}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox.mm-has-thread .mm-workspace{height:clamp(440px,calc(100dvh - 160px),670px);min-height:440px;max-height:none}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-sidebar{border-inline-end:0}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-toolbar .mm-new-button{width:100%}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-mobile-session-link{display:inline-flex;margin-top:2px}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty{padding:12px 5px}
+}
+html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search input:focus-visible{outline:none!important;box-shadow:none!important}

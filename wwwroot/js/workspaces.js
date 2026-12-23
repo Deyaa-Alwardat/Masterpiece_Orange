@@ -20,9 +20,31 @@ document.addEventListener('DOMContentLoaded', () => {
       name.tabIndex=-1;copy.append(name,status,rate);action.className='btn btn-primary';action.textContent=t('View details');close.type='button';close.className='wd-map-dismiss';close.setAttribute('aria-label',t('Close'));close.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-close" /></svg>';
       previous.type=next.type='button';previous.setAttribute('aria-label',t('Previous workspace'));next.setAttribute('aria-label',t('Next workspace'));previous.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-arrow-back" /></svg>';next.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg>';pager.className='wd-map-pager';pager.append(previous,pageNumber,next);preview.append(copy,pager,action,close);const tip=document.createElement('span');tip.className='wd-map-tip';tip.setAttribute('aria-hidden','true');tip.style.right='auto';tip.style.transform='translateX(-50%) rotate(45deg)';preview.append(tip);figure.append(preview);
       let anchor=null,regionItems=[],index=0;
-      function position(){if(preview.hidden||!anchor)return;const f=figure.getBoundingClientRect(),pin=anchor.getBoundingClientRect(),width=preview.offsetWidth;const center=pin.left+pin.width/2-f.left;const left=Math.max(8,Math.min(f.width-width-8,center-width/2));preview.style.left=left+'px';preview.style.top=(pin.top-f.top-preview.offsetHeight-12)+'px';tip.style.left=Math.max(18,Math.min(width-18,center-left))+'px';}
+      function position(){
+        if(preview.hidden||!anchor)return;
+        const f=figure.getBoundingClientRect(),link=anchor.getBoundingClientRect();
+        const shape=svg.querySelector('#'+anchor.dataset.shape);
+        const pin=link.width&&link.height?link:shape?.getBoundingClientRect();
+        if(!pin||!pin.width||!pin.height)return;
+        const nav=document.querySelector('#nx-navbar header.nav, header.nav');
+        const topLimit=Math.max(12,nav?.getBoundingClientRect().bottom+12||12);
+        const bottomLimit=window.innerHeight-12,height=preview.offsetHeight,width=preview.offsetWidth;
+        const center=pin.left+pin.width/2-f.left;
+        const left=Math.max(8,Math.min(f.width-width-8,center-width/2));
+        preview.style.left=left+'px';
+        const above=pin.top-height-12,below=pin.bottom+12;
+        const aboveFits=above>=topLimit&&above+height<=bottomLimit;
+        const belowFits=below>=topLimit&&below+height<=bottomLimit;
+        const place=aboveFits?'above':belowFits?'below':pin.top-topLimit>bottomLimit-pin.bottom?'above':'below';
+        const preferred=place==='above'?above:below;
+        const top=Math.max(topLimit,Math.min(bottomLimit-height,preferred));
+        preview.dataset.placement=place;
+        preview.style.top=(top-f.top-figure.clientTop)+'px';
+        tip.hidden=Math.abs(top-preferred)>2;
+        tip.style.left=Math.max(18,Math.min(width-18,center-left))+'px';
+      }
       function dismiss(){preview.hidden=true;links.forEach(link=>link.setAttribute('aria-expanded','false'));svg.querySelectorAll('.gov-area').forEach(shape=>shape.setAttribute('aria-expanded','false'));}
-      close.addEventListener('click',dismiss);figure.addEventListener('keydown',event=>{if(event.key==='Escape'){dismiss();map.focus();}});window.addEventListener('resize',position);new ResizeObserver(position).observe(figure);
+      close.addEventListener('click',dismiss);figure.addEventListener('keydown',event=>{if(event.key==='Escape'){dismiss();map.focus();}});window.addEventListener('resize',position);window.addEventListener('scroll',()=>{if(preview.hidden||!anchor)return;const f=figure.getBoundingClientRect();if(f.bottom<=0||f.top>=window.innerHeight)dismiss();else position();},{passive:true});new ResizeObserver(position).observe(figure);
       document.addEventListener('pointerdown',event=>{if(!figure.contains(event.target))dismiss();});map.tabIndex=-1;
       function render(){const item=regionItems[index];name.textContent=item?item.name:t(anchor.dataset.name);status.textContent=item?item.area+' · '+t(item.city):t('No published workspaces here yet.');rate.textContent=item?t('From')+' '+Number(item.price).toFixed(2)+' '+t('JOD / day'):'';rate.hidden=!item;action.hidden=!item;if(item)action.href=item.url;pager.hidden=regionItems.length<2;pageNumber.textContent=(index+1)+' / '+regionItems.length;preview.hidden=false;position();}
       previous.addEventListener('click',()=>{index=(index-1+regionItems.length)%regionItems.length;render();});next.addEventListener('click',()=>{index=(index+1)%regionItems.length;render();});
@@ -52,8 +74,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobile=matchMedia('(max-width:850px)');
     const arrange=()=>{filterPanel.open=!mobile.matches;};arrange();mobile.addEventListener('change',arrange);
     const budget=document.getElementById('maxPrice'),range=document.getElementById('budgetRange');
-    range?.addEventListener('input',()=>{budget.value=range.value;});
-    budget?.addEventListener('input',()=>{if(budget.value!==''&&budget.validity.valid)range.value=String(Math.min(Number(range.max),Number(budget.value)));});
+    const rangeMax = document.getElementById('budgetRangeMax'), clearBudget=document.getElementById('clearBudget');
+    const baseMax = Math.max(50, Number(range?.max || 0));
+    const syncBudget = () => {
+      if(!budget || !range) return;
+      const amount = Number(budget.value);
+      if(budget.value!=='' && !budget.validity.valid)return;
+      const max = Math.max(baseMax, Math.ceil(amount/10)*10);
+      range.max = String(max);
+      range.value = budget.value === '' ? String(max) : String(Math.min(max, amount));
+      if(rangeMax)rangeMax.textContent = String(max)+' JOD';
+    };
+    range?.addEventListener('input',()=>{if(budget)budget.value=range.value;});
+    budget?.addEventListener('input',syncBudget);
+    clearBudget?.addEventListener('click',()=>{if(budget){budget.value='';syncBudget();budget.focus();}});
+    syncBudget();
     document.querySelectorAll('[data-visit-date]').forEach(time=>{const date=new Date(time.dateTime+'T12:00:00');if(!Number.isNaN(date.getTime()))time.textContent=new Intl.DateTimeFormat(NX.i18n.rtl?'ar-JO-u-nu-latn':'en-GB',{dateStyle:'medium',timeZone:'Asia/Amman'}).format(date);});
     document.querySelectorAll('.wd-cover').forEach(image=>{
       const fallback=()=>{const card=image.closest('.wd-card');card?.classList.remove('has-cover');const caption=card?.querySelector('.wd-plan-caption');if(caption)caption.textContent=t('Desk availability preview');image.remove();};

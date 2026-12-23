@@ -7,6 +7,31 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('expert-profile-mounted');
   const form = document.getElementById('expertProfileForm');
   if (!form) return;
+  // Native select fallback and the existing NEXUS accessible selector.
+  document.body.dataset.themedControls='';
+  form.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');
+  if(!document.getElementById('nx-expert-profile-controls-style')){
+    const css=document.createElement('link');css.id='nx-expert-profile-controls-style';css.rel='stylesheet';css.href='/shared/components/form-controls.css?v=20261224-expert-profile1';document.head.appendChild(css);
+  }
+  if(NX.FormControls)NX.FormControls.enhance(form);
+  else if(!document.getElementById('nx-expert-profile-controls-script')){
+    const script=document.createElement('script');script.id='nx-expert-profile-controls-script';script.src='/js/workspace-controls.js?v=20261224-expert-profile1';document.head.appendChild(script);
+  }
+  // Draft image preview stays local; nothing is uploaded until the user saves.
+  const avatar=page.querySelector('.ep-avatar'),upload=form.elements['Edit.AvatarUpload'],remove=form.elements['Edit.RemoveAvatar'];
+  const originalAvatar=avatar?.innerHTML; let objectUrl=null;
+  function previewPhoto(){
+    if(!avatar||!upload)return;
+    if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+    const file=upload.files?.[0];
+    if(file&&file.size<=3*1024*1024&&['image/jpeg','image/png','image/webp'].includes(file.type)){
+      objectUrl=URL.createObjectURL(file);const img=document.createElement('img');img.alt='';img.src=objectUrl;avatar.replaceChildren(img);
+    } else if(remove?.checked){
+      const label=document.createElement('span');label.dataset.noI18n='';label.textContent=(form.elements['Edit.Name']?.value||'').trim().split(/\s+/).slice(0,2).map(p=>Array.from(p)[0]||'').join('').toUpperCase();avatar.replaceChildren(label);
+    }else if(originalAvatar!==undefined){avatar.innerHTML=originalAvatar;}
+  }
+  upload?.addEventListener('change',previewPhoto);remove?.addEventListener('change',previewPhoto);
+  window.addEventListener('pagehide',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
   const name = form.elements['Edit.Name'], title = form.elements['Edit.Title'], rate = form.elements['Edit.HourlyRate'], skills = form.elements['Edit.SkillsText'];
   const preview = () => {
     document.getElementById('epPreviewTitle').textContent = name.value;

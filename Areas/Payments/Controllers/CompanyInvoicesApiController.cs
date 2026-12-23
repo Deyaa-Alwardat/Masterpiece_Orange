@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace NEXUS_Masterpiece_Orange.Areas.Payments.Controllers;
-[ApiController,Authorize,Area("Payments"),Route("api/v1/company/invoices")]
+[ApiController,Authorize(Roles = "company"),Area("Payments"),Route("api/v1/company/invoices")]
 public sealed class CompanyInvoicesApiController:ControllerBase
 {
  [HttpGet] public IActionResult Mine()=>UseInvoices();

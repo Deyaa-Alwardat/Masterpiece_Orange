@@ -9,15 +9,26 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     const url=new URL(location.href);url.searchParams.delete('edit');url.searchParams.delete('new');history.replaceState(null,'',url);
   }, true);
   const page = document.body.dataset.page;
-  const titles = {'owner-dashboard':['Overview','Your spaces, guests and earnings at a glance.'],'owner-inventory':['My spaces','Create, publish and manage your workspaces.'],'owner-bookings':['Bookings','Review requests and follow each booking through payment.'],'owner-financials':['Earnings & payouts','Track completed earnings and your payout history.'],'owner-feedback':['Guest reviews','Feedback from verified workspace bookings.'],'owner-messages':['Messages','Keep every guest conversation in one place.'],'owner-profile':['My profile','Your personal details and profile photo.'],'owner-settings':['Settings','Manage preferences, security and support.']};
-  const title = titles[page];
+  const floorEditor = document.body.dataset.serverPage === 'owner-floor-plan';
+  document.querySelectorAll('#side .side-link').forEach(link=>{const label=link.querySelector('span')?.textContent.trim()||link.dataset.tip;if(label){link.setAttribute('aria-label',t(label));link.title=t(label);}});
+  const titles = {'owner-dashboard':['Overview','Your spaces, guests and earnings at a glance.'],'owner-inventory':['My spaces','Create, publish and manage your workspaces.'],'owner-venue-quotes':['Event requests','Review company events and prepare offers for your spaces.'],'owner-bookings':['Bookings','Review requests and follow each booking through payment.'],'owner-financials':['Earnings & payouts','Track completed earnings and your payout history.'],'owner-feedback':['Guest reviews','Feedback from verified workspace bookings.'],'owner-messages':['Messages','Keep every guest conversation in one place.'],'owner-profile':['My profile','Your personal details and profile photo.'],'owner-settings':['Settings','Manage preferences, security and support.']};
+  const title = floorEditor ? ['Floor layout','Arrange your desks and rooms before saving.'] : titles[page];
+  if(floorEditor){
+    document.body.classList.add('owner-floor-studio');
+    document.querySelectorAll('#pg a[href*="/Owners/Inventory"]').forEach(link=>{
+      const target=new URL(link.href,location.origin);
+      if(target.hash==='#spaceImages')target.searchParams.set('step','3');
+      if(link.textContent.trim()==='Manage units')target.searchParams.set('step','2');
+      link.href=target.href;
+    });
+  }
   if (title) {
     document.title = t(title[0]) + " | NEXUS";
     const heading = document.querySelector('.pg-title h1'), sub = document.querySelector('.pg-title p');
     if (heading) heading.textContent = t(title[0]);
     if (sub) sub.textContent = t(title[1]);
   }
-  if(page==='owner-inventory')document.body.classList.add('owner-motion-cards');
+  if(page==='owner-inventory'&&!floorEditor)document.body.classList.add('owner-motion-cards');
   const workspace = document.querySelector('.os-workspace');
   if(workspace){
     document.body.classList.add('owner-workspace-editor');
@@ -47,6 +58,32 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     workspace.querySelectorAll('.os-current-counts>div').forEach((tile,i)=>{const icon=document.createElement('span');icon.className='owner-inventory-symbol';icon.innerHTML=NX.ic(i===2?'users':'building');icon.setAttribute('aria-hidden','true');tile.prepend(icon);});
     const batch=workspace.querySelector('.os-batch');
     if(batch){const heading=document.createElement('header');heading.className='owner-batch-heading';heading.innerHTML='<span class="owner-panel-symbol">'+NX.ic('edit')+'</span><div><h4>'+esc(t('Update your inventory'))+'</h4><p>'+esc(t('Adjust the totals, then save your changes.'))+'</p></div>';batch.prepend(heading);}
+    const overview=workspace.querySelector('[data-step-panel="4"]');
+    if(overview){
+      overview.classList.add('owner-overview-studio');overview.dataset.listingState=workspace.querySelector('.os-heading .oi-status')?.dataset.state||'';
+      const heading=overview.querySelector('h3'),intro=overview.querySelector(':scope>p.oi-help'),kicker=overview.querySelector(':scope>.oi-eyebrow');
+      if(heading){const header=document.createElement('header');header.className='owner-overview-head';heading.before(header);const symbol=document.createElement('span');symbol.className='owner-panel-symbol';symbol.innerHTML=NX.ic('shield');symbol.setAttribute('aria-hidden','true');const copy=document.createElement('div');if(kicker)copy.append(kicker);copy.append(heading);if(intro)copy.append(intro);header.append(symbol,copy);}
+      const duplicate=overview.querySelector(':scope>a');if(duplicate)duplicate.hidden=true;
+      const facts=overview.querySelector('.os-summary');
+      if(facts){
+        facts.classList.add('owner-overview-facts');const cards=[...facts.children];
+        cards.forEach((card,i)=>{card.classList.add(i===0?'owner-overview-identity':'owner-overview-row');if(i){const label=card.querySelector('dt');label?.insertAdjacentHTML('afterbegin','<span class="owner-overview-icon">'+NX.ic(['','desk','file','layers'][i])+'</span>');}});
+        const identity=cards[0]?.querySelector('dd');
+        if(identity){
+          const name=identity.textContent.trim(),cover=workspace.querySelector('.os-cover-gallery img'),place=workspace.querySelector('.os-heading p'),status=workspace.querySelector('.os-heading .oi-status');
+          identity.removeAttribute('data-no-i18n');identity.replaceChildren();
+          if(cover){const photo=cover.cloneNode();photo.className='owner-overview-cover';photo.alt='';identity.append(photo);}
+          else{const placeholder=document.createElement('span');placeholder.className='owner-overview-placeholder';placeholder.innerHTML=NX.ic('building');placeholder.setAttribute('aria-hidden','true');identity.append(placeholder);}
+          const copy=document.createElement('div');copy.className='owner-overview-identity-copy';
+          const title=document.createElement('h4');title.dataset.noI18n='';title.textContent=name;copy.append(title);
+          if(place){const location=document.createElement('p');location.dataset.noI18n='';location.innerHTML=NX.ic('pin');location.append(document.createTextNode(place.textContent));copy.append(location);}
+          if(status)copy.append(status.cloneNode(true));identity.append(copy);
+        }
+      }
+      const notice=overview.querySelector(':scope>.oi-notice.success');
+      if(notice){notice.classList.add('owner-overview-status');notice.insertAdjacentHTML('afterbegin',NX.ic('check-c'));}
+      const actions=overview.querySelector(':scope>.oi-toolbar');if(actions){actions.classList.add('owner-overview-actions');actions.querySelector('a')?.insertAdjacentHTML('beforeend',NX.ic('external'));actions.querySelector('button')?.insertAdjacentHTML('afterbegin',NX.ic(overview.dataset.listingState==='paused'?'eye':'eye-off'));}
+    }
     const concise=[
       ['[data-step-panel="1"] .oi-section-head p','Set prices, opening hours and booking preferences.'],
       ['[data-step-panel="2"] .oi-section-head p','Set the total number of desks and rooms in this workspace.'],
@@ -56,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     concise.forEach(([selector,copy])=>{const node=workspace.querySelector(selector);if(node)node.textContent=t(copy);});
 
     workspace.querySelectorAll('.os-steps a').forEach((tab,i)=>{const icon=document.createElement('span');icon.className='owner-step-icon';icon.innerHTML=NX.ic(['edit','building','file','check'][i]);tab.prepend(icon);});
-    workspace.querySelectorAll('.os-summary dt').forEach(dt=>{const label=dt.textContent.toLowerCase();const icon=/price/.test(label)?'wallet':/hours/.test(label)?'clock':/approval/.test(label)?'check':/photo|layout/.test(label)?'file':'building';dt.insertAdjacentHTML('afterbegin',NX.ic(icon));});
+    workspace.querySelectorAll('.os-summary:not(.owner-overview-facts) dt').forEach(dt=>{const label=dt.textContent.toLowerCase();const icon=/price/.test(label)?'wallet':/hours/.test(label)?'clock':/approval/.test(label)?'check':/photo|layout/.test(label)?'file':'building';dt.insertAdjacentHTML('afterbegin',NX.ic(icon));});
     document.body.dataset.themedControls='';
     document.querySelectorAll('#selectedWorkspace select,.oi-dialog select').forEach(select=>select.dataset.nxSelect='');
     if(NX.FormControls)NX.FormControls.enhance();
@@ -77,11 +114,11 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
   if (page === 'owner-dashboard') {
 
   }
-  if (page === 'owner-inventory' && !document.querySelector('.os-workspace')) {
+  if (page === 'owner-inventory' && !floorEditor && !document.querySelector('.os-workspace')) {
     const button = document.querySelector('.oi-toolbar>a');
     if(button && actions){actions.append(button); document.querySelector('#pg>.oi-toolbar')?.remove();}
   }
-  if (page === 'owner-inventory' && !document.querySelector('.os-workspace')) {
+  if (page === 'owner-inventory' && !floorEditor && !document.querySelector('.os-workspace')) {
     document.body.classList.add('owner-spaces-library');
     const filters=document.querySelector('.oi-filters');
     if(filters){
@@ -119,6 +156,24 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       if(copy)copy.textContent=t('Try another name or clear the filters to see your spaces.');
       if(link){link.href='/Owners/Inventory';link.textContent=t('Clear filters');link.className='btn btn-secondary';}
     }
+  }
+  if(page==='owner-messages'){
+    document.body.classList.add('owner-messages-studio');
+    const inbox=document.querySelector('#mmInbox'), empty=inbox?.querySelector('.mm-empty-pane'), listEmpty=inbox?.querySelector('.mm-list-empty');
+    const toolbar=inbox?.querySelector('.mm-toolbar');
+    if(toolbar){const status=toolbar.querySelector('p');if(status){status.classList.add('owner-inbox-status');const copy=status.querySelector('span:not(.mm-sql-dot)');if(copy)copy.textContent=t('Your workspace inbox');}}
+    if(empty){
+      const heading=empty.querySelector('h2');if(heading)heading.textContent=t('Keep every guest in the loop');
+      const copy=empty.querySelector('p');if(copy)copy.textContent=t('Open a conversation to discuss arrival times, booking details or workspace needs.');
+      const link=empty.querySelector('.mm-text-link');if(link){link.classList.add('btn','btn-secondary');link.insertAdjacentHTML('afterbegin',NX.ic('calendar'));link.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));}
+      const note=document.createElement('span');note.className='owner-inbox-note';note.innerHTML=NX.ic('lock');note.append(document.createTextNode(t('Conversations are saved to your account.')));empty.append(note);
+    }
+    if(listEmpty&&!inbox.querySelector('#mmThread')){
+      inbox.classList.add('owner-inbox-empty');
+      const filtered=!!new URLSearchParams(location.search).get('q')||new URLSearchParams(location.search).get('unread')==='true';
+      if(!filtered){const detail=listEmpty.querySelector('p');if(detail)detail.textContent=t('Your guest conversations will appear here.');}
+    }
+    const close=document.querySelector('#mmStartDialog [data-mm-close]');if(close)close.innerHTML=NX.ic('close');
   }
   if (page === 'owner-bookings') action('My spaces','/Owners/Inventory');
   const earnings = document.getElementById('odEarnings'), source = document.getElementById('od-chart-data');
@@ -168,14 +223,82 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     wrap.innerHTML='<svg class="owner-donut" viewBox="0 0 120 120" role="img" aria-label="'+esc(t('Occupied units')+': '+occupied+' / '+total)+'" style="--occupied:'+percentage+'"><circle cx="60" cy="60" r="45" pathLength="100"/><circle cx="60" cy="60" r="45" pathLength="100"/></svg><div><strong data-no-i18n>'+occupied+' <small>/ '+total+'</small></strong><small>'+esc(t('units occupied'))+'</small></div>';
     occupancy.replaceWith(wrap);progress.hidden=true;
   }
-  const reviewSummary=document.querySelector('.ef-stats');
-  if(reviewSummary && Number(reviewSummary.querySelectorAll('strong')[1]?.textContent.trim())===0 && !location.search) {
-    reviewSummary.hidden=true;
-    document.querySelector('.ef-summary .ef-panel')?.setAttribute('hidden','');
-    document.querySelector('.ef-filters')?.setAttribute('hidden','');
+  if(page==='owner-profile'){
+    document.body.classList.add('owner-profile-studio');document.body.dataset.themedControls='';
+    const form=document.getElementById('profileForm');
+    if(form){
+      form.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');
+      if(NX.FormControls)NX.FormControls.enhance(form);else{const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);}
+      const emailHint=form.querySelector('.profile-email-field .field-hint');if(emailHint)emailHint.insertAdjacentHTML('afterbegin',NX.ic('lock'));
+      const cancel=document.getElementById('cancelProfile');if(cancel){cancel.insertAdjacentHTML('afterbegin',NX.ic('refresh'));}
+    }
+    document.querySelectorAll('label[for=avatarUpload]').forEach(label=>{label.tabIndex=0;label.setAttribute('role','button');label.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('avatarUpload')?.click();}});});
+    const completion=document.querySelector('.profile-completion');if(completion){const label=completion.querySelector('strong');if(label)label.textContent=t('Saved profile completeness');const note=completion.querySelector('p');if(note)note.textContent=t('Optional details can be added whenever you are ready.');}
+    const identity=document.querySelector('.identity-body');if(identity){
+      const note=identity.querySelector('.identity-note');if(note){const text=note.querySelector('span');if(text)text.textContent=t('Workspace names, prices and public details are managed separately.');const link=document.createElement('a');link.href='/Owners/Inventory';link.className='owner-profile-spaces';link.textContent=t('Manage my spaces');link.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));note.after(link);}
+    }
+    const security=document.querySelector('#account-security');if(security){security.classList.add('owner-profile-security');security.querySelector('a')?.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));}
+  }
+  if(page==='owner-financials'){
+    document.body.classList.add('owner-finance-studio');document.body.dataset.themedControls='';
+    const overview=document.querySelector('.ew-overview'),balance=overview?.querySelector('.ew-balance'),intro=overview?.querySelector(':scope>div:first-child');
+    if(balance){
+      const label=balance.querySelector(':scope>span'),badge=intro?.querySelector('.ew-simulation');
+      if(label){const head=document.createElement('div');head.className='owner-balance-heading';head.innerHTML=NX.ic('wallet');label.before(head);head.append(label);}
+      if(badge){badge.insertAdjacentHTML('afterbegin',NX.ic('shield'));balance.append(badge);}if(intro&&intro!==balance)intro.hidden=true;
+    }
+    document.querySelectorAll('.ew-stats>section').forEach((card,i)=>card.style.setProperty('--finance-order',i));
+    const formula=document.querySelector('.ew-reconciliation');if(formula){formula.querySelectorAll(':scope>div').forEach((item,i)=>{const label=item.querySelector('span');if(label)label.insertAdjacentHTML('afterbegin',NX.ic(['receipt','wallet','check-c'][i]));});const details=document.createElement('details');details.className='owner-finance-breakdown';const summary=document.createElement('summary');summary.innerHTML=NX.ic('receipt');const label=document.createElement('span');label.textContent=t('How completed earnings are calculated');summary.append(label);summary.insertAdjacentHTML('beforeend',NX.ic('chev-d'));formula.before(details);details.append(summary,formula);}
+    const ledger=document.querySelector('.ew-ledger'),tabs=ledger?.querySelectorAll('.ew-ledger-heading nav a');
+    tabs?.forEach((tab,i)=>tab.insertAdjacentHTML('afterbegin',NX.ic(i?'wallet':'receipt')));
+    const filters=ledger?.querySelector('.ew-filters');
+    if(filters){filters.setAttribute('role','search');filters.setAttribute('aria-label',t('Filter financial records'));
+      const input=filters.querySelector('input[type=search]');if(input){const wrap=document.createElement('div');wrap.className='owner-finance-search';input.before(wrap);wrap.innerHTML=NX.ic('search');wrap.append(input);}
+      filters.querySelector('button[type=submit]')?.insertAdjacentHTML('afterbegin',NX.ic('filter'));
+      const filtered=!!input?.value.trim()||filters.querySelector('select[name=status]')?.value!=='all';
+      const empty=ledger.querySelector('.mb-empty');if(empty){
+        const icon=empty.querySelector(':scope>.i');if(icon){const badge=document.createElement('span');badge.className='owner-finance-empty-icon';badge.setAttribute('aria-hidden','true');icon.before(badge);badge.append(icon);}
+        const copy=document.createElement('div');copy.className='owner-finance-empty-copy';const heading=empty.querySelector('h3'),description=empty.querySelector('p');if(heading)copy.append(heading);if(description)copy.append(description);empty.querySelector('.owner-finance-empty-icon')?.after(copy);
+        const action=empty.querySelector('a'),payouts=filters.querySelector('[name=tab]')?.value==='payouts';
+        if(filtered){if(description)description.textContent=t('Try another reference or status, or clear your filters.');if(action){action.href=tabs?.[payouts?1:0]?.href||'/Owners/Financials';action.textContent=t('Clear filters');}}
+        else if(payouts&&action){action.href=tabs?.[0]?.href||'/Owners/Financials';action.textContent=t('View booking earnings');}
+        if(action){action.classList.remove('btn-ghost');action.classList.add('btn-secondary');action.insertAdjacentHTML('beforeend',NX.ic(filtered?'refresh':'arrow-r'));}
+      }
+    }
+    document.querySelectorAll('.ew-filters select,.ew-draft select').forEach(select=>select.dataset.nxSelect='');
+    if(NX.FormControls)NX.FormControls.enhance();else{const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);}
+    document.querySelectorAll('.ew-record').forEach((card,i)=>card.style.setProperty('--finance-order',Math.min(i,5)));
+    const close=document.querySelector('[data-ew-close]');if(close)close.innerHTML=NX.ic('close');
+  }
+  if(page==='owner-feedback'){
+    document.body.classList.add('owner-reviews-studio');
+    const stats=document.querySelector('.ef-stats'), workspace=document.querySelector('.ef-workspace'),filters=document.querySelector('.ef-filters'),results=document.querySelector('.ef-results');
+    if(stats){stats.hidden=false;stats.setAttribute('aria-label',t('Review summary for selected workspaces'));stats.querySelectorAll('.ef-stat').forEach((card,i)=>card.style.setProperty('--review-order',i));}
+    document.querySelector('.ef-summary .ef-panel')?.removeAttribute('hidden');
+    if(filters&&workspace){
+      filters.hidden=false;filters.setAttribute('role','search');filters.setAttribute('aria-label',t('Filter guest reviews'));workspace.before(filters);
+      const input=filters.querySelector('input[type=search]');if(input){const wrap=document.createElement('div');wrap.className='owner-review-search';input.before(wrap);wrap.innerHTML=NX.ic('search');wrap.append(input);}
+      filters.querySelector('button[type=submit]')?.classList.add('owner-review-apply');
+      document.body.dataset.themedControls='';filters.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');
+      if(NX.FormControls)NX.FormControls.enhance(filters);else{const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);}
+      const filtered=!!input?.value.trim()||!!filters.querySelector('[name=spaceId]')?.value||!!filters.querySelector('[name=rating]')?.value||filters.querySelector('[name=sort]')?.value!=='newest';
+      if(filtered&&!results?.querySelector('.ef-results-heading .ef-clear')){const clear=document.createElement('a');clear.className='ef-clear';clear.href='/Owners/Feedback';clear.textContent=t('Clear filters');results?.querySelector('.ef-results-heading')?.append(clear);}
+      const empty=results?.querySelector('.ef-empty');if(empty){
+        const symbol=empty.querySelector(':scope>.i');if(symbol){const badge=document.createElement('span');badge.className='owner-review-empty-icon';badge.setAttribute('aria-hidden','true');symbol.before(badge);badge.append(symbol);}
+        const heading=empty.querySelector('h3'),description=empty.querySelector('p'),action=empty.querySelector('a');
+        if(filtered){if(heading)heading.textContent=t('No reviews match these filters');if(description)description.textContent=t('Try another workspace, rating or search term.');if(action){action.href='/Owners/Feedback';action.textContent=t('Clear filters');}}
+        else{if(heading)heading.textContent=t('Your first guest review starts here');if(description)description.textContent=t('After a completed booking, guests can share a rating and feedback. You will find it here.');}
+        if(action){action.classList.remove('btn-ghost');action.classList.add('btn-secondary');action.insertAdjacentHTML('beforeend',NX.ic(filtered?'refresh':'arrow-r'));}
+      }
+    }
+    const summary=document.querySelector('.ef-summary');if(summary&&workspace)workspace.append(summary);
+    const trust=document.querySelector('.ef-trust');if(trust){const heading=trust.querySelector('h2'),copy=trust.querySelector('p');if(heading)heading.textContent=t('Verified guest feedback');if(copy)copy.textContent=t('Only guests with completed bookings can review. You can message them privately from the review details.');}
+    document.querySelectorAll('.ef-review-card').forEach((card,i)=>{card.style.setProperty('--review-order',Math.min(i,5));card.querySelector('.of-space-name')?.insertAdjacentHTML('afterbegin',NX.ic('building'));});
+    const close=document.querySelector('[data-ef-close]');if(close)close.innerHTML=NX.ic('close');
   }
   const settings=document.querySelector('.settings-shortcuts');
   if(settings) {
+    document.body.classList.add('owner-settings-studio');
     const groups=[
       {id:'preferences',label:'Preferences',ids:['preferences','time-zone'],forms:['preferencesForm']},
       {id:'account-security',label:'Security',ids:['account-security'],forms:[]},
@@ -183,11 +306,14 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       {id:'contact-support',label:'Support',ids:['contact-support','your-requests'],forms:[]}
     ];
     settings.replaceChildren();
-    groups.forEach(group=>{
-      const link=document.createElement('a');link.href='#'+group.id;link.textContent=t(group.label);settings.append(link);group.link=link;
+    groups.forEach((group,index)=>{
+      const link=document.createElement('a');link.href='#'+group.id;link.setAttribute('aria-controls',group.id);
+      const badge=document.createElement('span');badge.className='owner-settings-nav-icon';badge.setAttribute('aria-hidden','true');badge.innerHTML=NX.ic(['settings','shield','inbox','chat'][index]);
+      const copy=document.createElement('span');copy.className='owner-settings-nav-copy';const title=document.createElement('strong');title.textContent=t(group.label);const hint=document.createElement('small');hint.textContent=t(['Notifications and display time','Password and account access','Recent account activity','Help and request history'][index]);copy.append(title,hint);link.append(badge,copy);settings.append(link);group.link=link;
     });
     const groupFor=id=>groups.find(g=>g.ids.includes(id)||g.ids.some(i=>document.getElementById(i)?.contains(document.getElementById(id))))||groups[0];
     function select(group){
+      const main=document.querySelector('.settings-main');if(main)main.dataset.settingsSection=group.id;
       groups.forEach(g=>{
         g.link.toggleAttribute('aria-current',g===group);
         if(g===group)g.link.setAttribute('aria-current','page');
@@ -195,6 +321,17 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       });
       document.querySelector('.settings-account-help')?.setAttribute('hidden','');
     }
+    document.body.dataset.themedControls='';
+    document.querySelector('label[for=Edit_TimeZone]')?.setAttribute('for','settingsTimeZone');
+    document.querySelectorAll('.settings-main select').forEach(select=>select.dataset.nxSelect='');
+    if(NX.FormControls)NX.FormControls.enhance();else{const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);}
+    const push=document.getElementById('browser-notifications');if(push){
+      const details=document.createElement('details');details.className='owner-device-settings';const summary=document.createElement('summary');summary.innerHTML=NX.ic('bell');const label=document.createElement('span');label.textContent=t('Browser notifications');summary.append(label);const status=push.querySelector('#pushState');if(status)summary.append(status);summary.insertAdjacentHTML('beforeend',NX.ic('chev-d'));push.before(details);details.append(summary,push);
+    }
+    const cancel=document.getElementById('cancelSettings');cancel?.insertAdjacentHTML('afterbegin',NX.ic('refresh'));
+    const supportButton=document.querySelector('#supportForm button[type=submit]');if(supportButton){supportButton.querySelector('[aria-hidden=true]')?.remove();supportButton.insertAdjacentHTML('beforeend',NX.ic('send'));}
+    document.querySelectorAll('.settings-ticket .settings-chevron').forEach(chevron=>chevron.innerHTML=NX.ic('chev-d'));
+    const updatesEmpty=document.querySelector('#account-updates .settings-empty');if(updatesEmpty)updatesEmpty.insertAdjacentHTML('afterbegin',NX.ic('inbox'));
     select(groupFor(location.hash.slice(1)));
     window.addEventListener('hashchange',()=>select(groupFor(location.hash.slice(1))));
     const error=document.querySelector('.settings-field-error:not(:empty),.input-validation-error');

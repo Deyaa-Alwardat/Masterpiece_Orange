@@ -43,6 +43,7 @@ public sealed class CompanyReservationItem
     public decimal Base { get; set; }
     public decimal Fee { get; set; }
     public decimal Addons { get; set; }
+    public decimal Discount {get;set;}
     public decimal Total { get; set; }
     public string? CancelReason { get; set; }
     public DateTime? ReviewBy { get; set; }

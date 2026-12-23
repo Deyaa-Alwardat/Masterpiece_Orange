@@ -5,10 +5,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!page || !content) return;
   page.replaceChildren(...Array.from(content.childNodes)); content.remove();
   document.body.classList.add('expert-calendar-mounted');
+  if(document.documentElement.lang==='ar'){
+    const month=page.querySelector('.ec-month'), selected=page.querySelector('.ec-day-panel time');
+    if(month) month.textContent=new Intl.DateTimeFormat('ar-JO-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month.dateTime+'-01T00:00:00Z'));
+    if(selected) selected.textContent=new Intl.DateTimeFormat('ar-JO-u-nu-latn',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(selected.dateTime+'T00:00:00Z'));
+  }
   const form = document.getElementById('expertCalendarForm');
   if (!form || !window.HTMLDialogElement?.prototype.showModal) return;
   const rows = document.getElementById('ecPeriods'), add = document.getElementById('ecAdd');
   const save = document.getElementById('ecSave'), pause = form.querySelector('.ec-pause');
+  const footer = form.querySelector('.ec-actions');
   const blank = rows.querySelector('[data-ec-template="yes"]');
   const template = blank?.cloneNode(true) || rows.querySelector('.ec-period')?.cloneNode(true);
   if (!template) return;
@@ -23,13 +29,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const notice = document.getElementById('ecDraftNotice');
   const empty = document.getElementById('ecEmptySchedule');
   let dirty = false;
-  function setDirty(){ dirty = true; change(notice, 'Unsaved changes. Select Save working hours when you’re done.'); }
+  function setDirty(){ dirty = true; renderCount(); change(notice, 'Unsaved changes. Select Save working hours when you’re done.'); }
   function renderCount(){
     const amount = list().filter(active).length;
     empty.hidden = amount > 0;
-    pause.hidden = amount > 0;
+    pause.hidden = amount > 0 || !dirty;
     if (amount) pause.querySelector('input').checked = false;
-    save.disabled = false;
+    footer.hidden = !dirty;
+    save.disabled = !dirty;
     add.disabled = list().length >= 50;
   }
   function reindex(){
@@ -163,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
   list().forEach(row=>enhance(row));reindex();
   form.addEventListener('invalid',event=>{const row=event.target.closest('.ec-period'); if(row?.querySelector('.ec-period-fields').hidden)row.querySelector('[data-ec-edit]').click();},true);
   form.addEventListener('submit',()=>{dirty=false;save.disabled=true;});
-  window.addEventListener('pageshow',()=>{save.disabled=false;});
+  window.addEventListener('pageshow',renderCount);
   document.getElementById('ecReload')?.addEventListener('click',event=>{
     if (dirty && !window.confirm(tr('Reloading discards unsaved hours. Continue?'))) event.preventDefault();
   });

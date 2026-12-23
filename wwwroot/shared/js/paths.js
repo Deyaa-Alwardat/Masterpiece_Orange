@@ -30,6 +30,12 @@
     if (name === "user-profile") return "/Users/Profile" + q;
     if (name === "user-support") return "/Users/Settings?section=support";
     if (name === "user-settings") return "/Users/Settings" + q;
+    if (name === "booking-summary" || name === "checkout") return "/Home/LegacyReservation";
+    if (name === "user-services") return "/Users/Services" + q;
+    if (name === "about") return "/Home/About" + q;
+    if (name === "contact") return "/Home/Contact" + q;
+    if (name === "legal") return "/Home/Legal" + q;
+    if (name === "services") return "/Home/Services" + q;
     if (name === "user-planner") return "/Users/Planner" + q;
     if (name === "register") return "/Users/Account/Register" + q;
     if (name === "expert-settings") return "/Experts/Settings" + q;
@@ -52,13 +58,14 @@
     if (name === "admin-feedback") return "/Admin/Feedback" + q;
     if (name === "admin-support") return "/Admin/Support" + q;
     if (name === "admin-settings") return "/Admin/Settings" + q;
+    if (name === "admin-plans") return "/Admin/Plans" + q;
     if (name === "admin-profile") return "/Admin/Profile" + q;
     if (name === "admin-reports") return "/Admin/Financials/Report" + q;
     if (name === "admin-financials") return "/Admin/Financials" + q;
     if (name === "admin-approvals") return "/Admin/Approvals" + q;
     if (name === "admin-management") return "/Admin/Management" + q;
     if (name === "admin-dashboard") return "/Admin/Dashboard" + q;
-    if (name === "company-experts") return "/pages/experts.html" + q;
+    if (name === "company-experts") return "/Home/Experts" + q;
     if (name === "company-booking") return "/Companies/Booking" + q;
     if (name === "company-profile") return "/Companies/Profile" + q;
     if (name === "company-dashboard") return "/Companies/Dashboard" + q;
@@ -74,7 +81,8 @@
     if (name === "owner-dashboard") return "/Owners/Dashboard" + q;
     if (name === "expert-dashboard") return "/Experts/Dashboard" + q;
     if (name === "user-hub") return "/Users/Hub" + q;
-    if (name === "user-matchmaking") return "/pages/experts.html" + q;
+    if (name === "user-matchmaking") return "/Home/Experts" + q;
+    if (/^(user|company|owner|expert)-promotions$/.test(name)) return "/Promotions"+q;
     if (name === "user-pass") return "/Users/Pass" + q;
     if (name === "user-dashboard") return "/Users/Dashboard" + q;
     if (name === "user-feedback") return "/Users/Reviews" + q;
@@ -83,12 +91,12 @@
     if (name === "user-reports") return "/Users/Reports" + q;
     if (name === "user-wallet") return "/Users/Wallet" + q;
     if (name === "user-bookings") return "/Users/Bookings" + q;
-    if (name === "experts") return "/pages/experts.html" + q;
+    if (name === "experts") return "/Home/Experts" + q;
     if (name === "spaces") return "/Spaces/Spaces" + q;
     if (name === "space") return "/Spaces/Spaces/Details" + q;
     return NX.root + "pages/" + name + ".html" + q;
   };
-  NX.home = (hash) => NX.root + "index.html" + (hash || "");
+  NX.home = (hash) => "/" + (hash || "");
   NX.asset = (p) => NX.root + "assets/" + p;
 
   /** Role registry: login page, landing page and accent colour of every portal */

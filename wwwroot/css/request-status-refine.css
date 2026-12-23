@@ -1,0 +1,54 @@
+body[data-portal]{--rq-good:var(--mint-t);--rq-good-bg:var(--mint-bg);--rq-warn:var(--amber-t);--rq-warn-bg:var(--amber-bg);--rq-bad:var(--err);--rq-bad-bg:var(--pink-bg)}
+body[data-portal] :is(.nx-request-status,.em-badge)[data-status]:is([data-status="confirmed"],[data-status="completed"],[data-status="paid"]),body[data-portal] .ob-status:is([data-state="confirmed"],[data-state="completed"],[data-state="done"]),body[data-portal] .mb-badge.mint{color:var(--rq-good)!important;background:var(--rq-good-bg)!important;border-color:color-mix(in srgb,var(--rq-good) 23%,transparent)!important}
+body[data-portal] :is(.nx-request-status,.em-badge)[data-status]:is([data-status="pending"],[data-status="requested"],[data-status="approved"],[data-status="unpaid"],[data-status="invoiced"]),body[data-portal] .ob-status:is([data-state="pending"],[data-state="approved"],[data-state="open"],[data-state="progress"]),body[data-portal] .mb-badge.amber{color:var(--rq-warn)!important;background:var(--rq-warn-bg)!important;border-color:color-mix(in srgb,var(--rq-warn) 23%,transparent)!important}
+body[data-portal] :is(.nx-request-status,.em-badge)[data-status]:is([data-status="declined"],[data-status="rejected"],[data-status="cancelled"],[data-status="expired"]),body[data-portal] .ob-status[data-state="cancelled"],body[data-portal] .mb-badge:is(.red,.danger){color:var(--rq-bad)!important;background:var(--rq-bad-bg)!important;border-color:color-mix(in srgb,var(--rq-bad) 23%,transparent)!important}
+body[data-portal] :is(.nx-request-status,.ob-status,.mb-card-top .mb-badge,.em-details .em-badge){display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;font-size:13px;font-weight:650;line-height:1.35;padding:5px 9px;border:1px solid var(--line);border-radius:999px;white-space:normal}
+body[data-portal] :is(.nx-request-status,.ob-status)::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+body[data-server-page="expert-meetings"] .meetings-layout{gap:16px}
+body[data-server-page="expert-meetings"] .nx-requests-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body[data-server-page="expert-meetings"] .meetings-stat-card{padding:14px 15px;gap:12px;min-height:86px;align-items:center}
+body[data-server-page="expert-meetings"] .stat-val{font-family:var(--f-body);font-size:clamp(1.25rem,2vw,1.65rem);font-weight:700}
+body[data-server-page="expert-meetings"] .stat-lbl{font-size:13px;line-height:1.35}
+body[data-server-page="expert-meetings"] .stat-icon{width:40px;height:40px}
+body[data-server-page="expert-meetings"] .nx-request-panel{padding:20px}
+.nx-request-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.nx-request-heading h2{font-size:20px;font-weight:650;margin:0}
+body[data-server-page="expert-meetings"] .em-tabs{gap:6px;margin:0 0 8px;padding-bottom:10px}
+body[data-server-page="expert-meetings"] .em-tabs a{min-height:37px;padding:7px 10px;font-size:13px;border-radius:9px}
+body[data-server-page="expert-meetings"] .em-tabs b{font-size:12px}
+body[data-server-page="expert-meetings"] .meetings-filter-bar{gap:9px;padding:12px 0 16px;justify-content:flex-start}
+body[data-server-page="expert-meetings"] .meetings-search-box{max-width:420px;flex:1}
+body[data-server-page="expert-meetings"] .meetings-search-box svg{inset-inline-start:13px;left:auto}
+body[data-server-page="expert-meetings"] .meetings-search-box input{padding-inline-start:38px;min-height:42px}
+body[data-server-page="expert-meetings"] .meetings-list{gap:8px}
+body[data-server-page="expert-meetings"] .nx-request-row{display:grid;grid-template-columns:minmax(140px,1.55fr) minmax(105px,1fr) minmax(90px,.9fr) minmax(120px,1fr) auto;align-items:center;gap:14px;padding:15px;border-radius:13px}
+.nx-request-person{display:flex;align-items:center;gap:10px;min-width:0}
+.nx-request-avatar,.nx-empty-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;color:var(--violet-t);background:var(--violet-bg);border-radius:11px}
+.nx-request-avatar .i,.nx-empty-icon .i{width:21px;height:21px}
+.nx-request-person .client-meta{min-width:0}
+.nx-request-person .client-meta h3{font-size:15px;line-height:1.35;margin:2px 0}
+.nx-request-ref{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nx-request-topic{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:13px!important}
+.nx-request-cell{display:grid;align-content:center;gap:4px;min-width:0}
+.nx-request-cell strong{font-size:14px;font-variant-numeric:tabular-nums}
+.nx-request-cell .detail-label{font-size:11px;letter-spacing:.05em}
+.nx-request-cell small{font-size:12px;color:var(--muted)}
+.nx-request-cell .mode-badge{width:fit-content;padding:0;background:transparent;font-size:13px;color:var(--muted)}
+.nx-request-view{min-height:40px!important;font-weight:650}
+.nx-request-view .i{width:15px;height:15px}
+[dir="rtl"] .nx-request-view .i{transform:scaleX(-1)}
+body[data-server-page="expert-meetings"] .em-empty{padding:19px;display:flex;align-items:center;gap:14px;text-align:start;background:var(--fill);border:1px dashed var(--line-2);border-radius:13px}
+body[data-server-page="expert-meetings"] .em-empty h2{font-size:17px;margin:0 0 3px}
+body[data-server-page="expert-meetings"] .em-empty p{margin:0;line-height:1.45;font-size:14px}
+body[data-server-page="expert-meetings"] .em-empty .btn{margin-inline-start:auto;flex:none}
+body[data-server-page="expert-meetings"] .em-note{margin-top:13px}
+body[data-server-page="expert-meetings"] .em-dialog>header{position:sticky;top:0;z-index:1;background:var(--panel);padding:8px 0 14px}
+@media(max-width:1200px){body[data-server-page="expert-meetings"] .nx-request-row{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-request-person{grid-column:1/-1}.nx-request-row .meeting-actions{grid-column:1/-1;justify-content:flex-end}.nx-request-row .meeting-actions .btn{min-width:110px}body[data-server-page="expert-meetings"] .nx-requests-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body[data-server-page="expert-meetings"] .nx-request-panel{padding:13px}body[data-server-page="expert-meetings"] .meetings-stat-card{padding:11px;min-height:74px;gap:7px;flex-wrap:nowrap}body[data-server-page="expert-meetings"] .stat-icon{width:32px;height:32px}body[data-server-page="expert-meetings"] .stat-lbl{font-size:12px}body[data-server-page="expert-meetings"] .em-tabs{flex-wrap:wrap}body[data-server-page="expert-meetings"] .meetings-filter-bar .hint{margin:0}body[data-server-page="expert-meetings"] .em-empty{align-items:flex-start;flex-wrap:wrap;padding:14px}body[data-server-page="expert-meetings"] .em-empty .btn{margin-inline-start:0;width:100%}body[data-server-page="expert-meetings"] .em-empty>div{flex:1;min-width:0}.nx-request-row .meeting-actions .btn{flex:1}}
+/* A single selected violet tab; neutral surfaces elsewhere. */
+html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 11px;gap:6px}
+html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a{background:transparent;color:var(--muted);border:1px solid transparent}
+html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a.active{background:#5b3fc0;color:#fff;border-color:#5b3fc0;font-weight:650}
+html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a.active b{background:#ffffff25;color:#fff}
+html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a:not(.active):hover{background:var(--fill);color:var(--text)}
+body[data-server-page="expert-meetings"] .em-empty{background:var(--panel)}

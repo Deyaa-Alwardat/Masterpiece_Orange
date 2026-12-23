@@ -37,19 +37,20 @@
    {
     <a class="vq-list-entry @(req?.Id==item.Id?"active":"")" asp-area="Owners" asp-action="Index" asp-route-id="@item.Id" aria-current="@(req?.Id==item.Id?"page":null)">
      <strong dir="auto">@item.Title</strong><small>@item.City · @item.People people</small>
-     <span class="vq-owner-list-date">@Days(item) @if(item.WithdrawnAt.HasValue){<span class="vq-badge">Withdrawn</span>}</span>
+     <span class="vq-owner-list-date">@Days(item) @if(item.WithdrawnAt.HasValue){<span class="vq-badge" data-state="withdrawn">Withdrawn</span>}</span>
     </a>
    }
   </aside>
   <div class="vq-main">
    @if(req is null)
    {
-    <section class="vq-panel"><h2>@(Model.Requests.Count==0?"You're all caught up":"Open an event request")</h2><p class="vq-muted" style="margin-top:8px">Choose a request to see the dates, group size and whether your rooms can fit.</p></section>
+    <section class="vq-panel vq-owner-empty"><h2>@(Model.Requests.Count==0?"You're all caught up":"Open an event request")</h2><p class="vq-muted">@(Model.Requests.Count==0?"Company requests will appear when they match the city of a published space you own.":"Choose a request to see the dates, group size and whether your rooms can fit.")</p>
+     @if(Model.Requests.Count==0){<a class="btn btn-secondary" href="/Owners/Inventory"><svg class="i" aria-hidden="true"><use href="#i-building" /></svg><span>View my spaces</span></a>}</section>
    }
    else
    {
     <section class="vq-panel vq-owner-brief">
-     <div class="vq-row"><div><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge">@State(req)</span></div>
+     <div class="vq-row"><div><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge" data-state="@State(req).ToLowerInvariant()">@State(req)</span></div>
      <dl class="vq-owner-facts">
       <div><dt>Dates</dt><dd>@Days(req)<small>@req.DayCount @(req.DayCount==1?"day":"days")</small></dd></div>
       <div><dt>Time</dt><dd>@Slot(req)</dd></div>
@@ -128,7 +129,7 @@
     {
      <section class="vq-panel"><div class="vq-section-head"><h2>Offers you sent</h2></div>
       @foreach(var card in Model.Offers){var offer=card.Offer;
-       <div class="vq-owner-sent"><div class="vq-row"><strong dir="auto">@card.SpaceName</strong><span class="vq-badge">@(req.AcceptedOfferId==offer.Id?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":offer.ExpiresAt<=now?"Expired":"Sent")</span></div><p>@Money(offer.Total*req.DayCount) total · @offer.Capacity seats</p><p dir="auto" class="vq-muted">@offer.Rooms</p></div>
+       <div class="vq-owner-sent"><div class="vq-row"><strong dir="auto">@card.SpaceName</strong><span class="vq-badge" data-state="@(req.AcceptedOfferId==offer.Id?"accepted":req.WithdrawnAt.HasValue?"withdrawn":req.BookingId.HasValue?"not-selected":offer.ExpiresAt<=now?"expired":"sent")">@(req.AcceptedOfferId==offer.Id?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":offer.ExpiresAt<=now?"Expired":"Sent")</span></div><p>@Money(offer.Total*req.DayCount) total · @offer.Capacity seats</p><p dir="auto" class="vq-muted">@offer.Rooms</p></div>
       }
      </section>
     }

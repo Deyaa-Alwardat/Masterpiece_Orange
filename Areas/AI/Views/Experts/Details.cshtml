@@ -28,7 +28,7 @@
 </section>
 
 @if (User.IsInRole("user") || User.IsInRole("company")) {
- <a class="btn btn-primary" href="@(User.IsInRole("company") ? "/Companies/Experts/Expert?id="+Model.Expert.Id+"&full=true" : "/pages/experts.html?expert="+Model.Expert.Id)">View times and request</a>
+ <a class="btn btn-primary" href="@(User.IsInRole("company") ? "/Companies/Experts/Expert?id="+Model.Expert.Id+"&full=true" : "/Home/Experts?expert="+Model.Expert.Id)">View times and request</a>
  <form action="@(User.IsInRole("company") ? "/Companies/Saved/Save" : "/Users/Saved/Save")" method="post" style="margin:24px 0">
  @Html.AntiForgeryToken()
  <input name="kind" type="hidden" value="experts" />

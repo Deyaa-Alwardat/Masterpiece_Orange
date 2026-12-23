@@ -55,3 +55,57 @@ body[data-server-page="expert-profile"] .orb-tip { display:none; }
 @media(max-width:1150px){.ep-layout { grid-template-columns:minmax(0,1fr); }.ep-preview { position:static; }.ep-preview-body { padding-bottom:24px; }.ep-jump { display:none; }.ep-help { margin:0!important; }.ep-footer { flex-wrap:wrap; }}
 @media(max-width:600px){.ep-fields { grid-template-columns:minmax(0,1fr); }.ep-section { padding:20px; }.ep-footer>div { width:100%; flex-wrap:wrap; }.ep-footer .btn { flex:1; }.ep-section h2 { font-size:1.25rem; }.ep-preview-body { padding-inline:20px; }}
 @media(prefers-reduced-motion:reduce){body[data-server-page="expert-profile"] *,body[data-server-page="expert-profile"] *::before,body[data-server-page="expert-profile"] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }}
+
+/* Expert profile: practical editing and an accurate, compact live preview. */
+html:root body.nx-unified[data-server-page="expert-profile"] #pg{--ep-brand:var(--violet-t);--ep-soft:var(--violet-bg);--ep-action:var(--nx-ref-primary,#6540ac);min-width:0}
+html:root body.nx-unified[data-server-page="expert-profile"] .pg-head{margin-bottom:16px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-layout{grid-template-columns:minmax(205px,260px) minmax(0,1fr);gap:16px;align-items:start}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview{padding:0!important;border-radius:15px;border:1px solid var(--nx-ref-border,var(--line));top:90px;background:var(--panel);overflow:hidden;min-width:0}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-cover{min-height:70px;padding:14px 16px;background:var(--ep-action);color:#fff;border-radius:0}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-cover span{font-size:11px;letter-spacing:.07em}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview-body{padding:0 16px 16px;gap:6px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-avatar{width:64px;height:64px;margin-top:-28px;border:3px solid var(--panel);border-radius:15px;background:var(--ep-action);font-size:23px;box-shadow:0 3px 10px #23154214}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-status{font-size:12px;padding:4px 9px;border-radius:999px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview h2{margin:1px 0;font-size:20px;line-height:1.3}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview-body>p{font-size:14px;line-height:1.45}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-rate{font-size:24px;line-height:1.2;color:var(--ep-brand);margin-top:4px;max-width:100%;overflow-wrap:anywhere}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-muted{font-size:12px;line-height:1.5}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-help{font-size:13px;line-height:1.5;padding:10px 0;margin:6px 0!important}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-jump{display:flex;align-items:center;padding:9px 10px;margin:0;width:100%;border-radius:9px;font-size:13px;font-weight:550;color:var(--text);min-height:38px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-jump:hover,html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-jump:focus-visible{background:var(--ep-soft);color:var(--ep-brand)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-jump::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ep-brand);margin-inline-end:8px;flex:none}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice{padding:12px 15px;border-radius:12px;margin:0 0 14px;line-height:1.45}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice strong{font-size:14px;font-weight:650}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice p{font-size:13px;color:var(--text);line-height:1.5;margin:4px 0 0}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice[data-status="pending"]{background:var(--amber-bg);color:var(--amber-t);border-color:color-mix(in srgb,var(--amber-t) 25%,transparent)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice[data-status="approved"]{background:var(--mint-bg);color:var(--mint-t);border-color:color-mix(in srgb,var(--mint-t) 25%,transparent)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-notice[data-status="suspended"]{background:var(--pink-bg);color:var(--err);border-color:color-mix(in srgb,var(--err) 25%,transparent)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-section{padding:16px 18px;margin-bottom:14px;border-radius:15px;scroll-margin-top:94px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-section>header{gap:10px;padding-bottom:12px;margin-bottom:14px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-section h2{font-size:19px;line-height:1.3}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-section header p{font-size:13px;line-height:1.4;margin:3px 0 0}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-icon{width:36px;height:36px;border-radius:10px;background:var(--ep-soft);color:var(--ep-brand)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-icon .i{width:18px;height:18px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields{gap:14px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields label:not(.ep-check){font-size:14px;line-height:1.4;margin-bottom:5px;font-weight:600}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields :is(input:not([type=checkbox],[type=hidden]),select,textarea,.wd-control-trigger){min-height:44px;font-size:14px!important;line-height:1.5;padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);width:100%}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields input[readonly]{background:var(--fill);color:var(--muted);cursor:default}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields textarea{min-height:74px;resize:vertical}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields small{font-size:12px;line-height:1.45;margin-top:5px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields input[type=file]{padding:8px 10px;max-width:100%;font-size:13px!important;background:var(--fill);cursor:pointer}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields input[type=file]::file-selector-button{font:600 13px/1.4 var(--f-body);padding:8px 11px;margin-inline-end:10px;border:1px solid var(--line-2);border-radius:8px;color:var(--ep-brand);background:var(--panel);cursor:pointer}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields input[type=file]::file-selector-button:hover{background:var(--ep-soft)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg #expert-public .ep-fields>.field:nth-child(-n+2){grid-column:auto}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-skills{gap:6px;margin:9px 0 0}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-skill{min-height:34px;padding:6px 10px;border-radius:999px;font-size:12px}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-skill[aria-pressed=true]{background:var(--ep-soft);border-color:var(--ep-brand);color:var(--ep-brand)}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer{position:sticky;bottom:10px;z-index:4;padding:12px 14px;gap:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 -3px 14px #2719430a}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer .btn{min-height:42px;border-radius:10px;padding:9px 13px;font-size:13px;white-space:normal}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer .btn-primary{background:var(--ep-action);color:#fff;border-color:transparent}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer .btn-secondary{background:var(--panel);color:var(--ep-brand);border:1px solid var(--line-2)}
+html:root body.nx-unified[data-server-page="expert-profile"] .wd-select-options>button{min-height:42px;font-size:14px!important}
+html:root body.nx-unified[data-server-page="expert-profile"] #pg :is(a,button,select,input,textarea):focus-visible{outline-color:var(--ep-brand)}
+@media(max-width:1150px){html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-layout{grid-template-columns:minmax(185px,220px) minmax(0,1fr);gap:12px}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview{position:sticky;top:90px}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-section{padding:14px}}
+@media(max-width:860px){html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-layout{grid-template-columns:1fr}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview{position:static}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview-body{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-avatar{grid-column:1;grid-row:1/5}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview-body>:not(.ep-avatar){grid-column:2}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-preview-body .ep-help{grid-column:1/-1;border-bottom:0;padding-bottom:0}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-jump{display:none}}
+@media(max-width:540px){html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-fields{grid-template-columns:1fr;gap:13px}html:root body.nx-unified[data-server-page="expert-profile"] #pg #expert-public .ep-fields>.field:nth-child(-n+2){grid-column:1/-1}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer{bottom:0;gap:8px}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer>div{display:flex;flex-wrap:nowrap;width:100%}html:root body.nx-unified[data-server-page="expert-profile"] #pg .ep-footer>div .btn{flex:1;min-width:0}}

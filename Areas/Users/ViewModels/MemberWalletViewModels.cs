@@ -57,6 +57,7 @@ public sealed class MemberWalletPage : MemberBookingsPage
     public SimulatedPayment? Payment { get; set; }
     public DemoVerificationView? Verification { get; set; }
     public string Purpose { get; set; } = "Add funds to your wallet";
+    public static string TransactionLabel(string type) => type switch { "topup" => "Wallet top-up", "booking" => "Workspace booking", "consultation" => "Expert session", "refund" => "Refund", "payout" => "Payout", "adjustment" => "Adjustment", _ => "Transaction" };
     public static string ProviderName(string provider) => provider switch
     { "card" => "Visa / Mastercard", "orange_money" => "Orange Money", "cliq" => "CliQ · JoPACC", _ => "Unavailable" };
 }

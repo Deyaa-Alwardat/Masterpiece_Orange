@@ -92,3 +92,54 @@ body[data-server-page="profile"] .pg-main { max-width: 1320px; margin-inline: au
 @media(prefers-reduced-motion: reduce) { .profile-form .field input,.profile-form .field select,.profile-form .field textarea { transition: none; } }
 .profile-file { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .identity-body:has(.profile-file:focus-visible) .profile-photo-actions label { outline:2px solid var(--violet); outline-offset:4px; }
+
+/* Member account refinement: scoped so Owner/Admin shared profile markup is untouched. */
+html:root body[data-portal="user"][data-server-page="profile"] { --ma-brand:var(--nx-ref-primary,#6540ac); --ma-tint:var(--violet-bg,#ede7f7); }
+html:root body[data-portal="user"][data-server-page="profile"] .user-profile-layout { grid-template-columns:minmax(235px,.72fr) minmax(0,1.8fr); gap:18px; max-width:none; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-identity { border-radius:16px; border-color:var(--nx-ref-border,var(--line)); top:94px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-cover { height:96px; background:linear-gradient(135deg,#6540ac,#8868b8); }
+html:root body[data-portal="user"][data-server-page="profile"] .cover-label { color:#fff; inset-block-start:15px; inset-inline-start:20px; font-size:10px; letter-spacing:.08em; }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-body { padding:0 20px 20px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo-wrap { width:76px; height:76px; margin-block:-35px 12px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo { width:76px; height:76px; border-radius:18px; background:linear-gradient(135deg,#6540ac,#966dc3); font-size:26px; }
+html:root body[data-portal="user"][data-server-page="profile"] .photo-edit { background:var(--ma-brand); border-radius:9px; }
+html:root body[data-portal="user"][data-server-page="profile"] :is(.profile-eyebrow,.photo-feedback:not(.is-error),.profile-tag .i,.save-state.is-dirty,.required-mark) { color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-body h2 { font-size:20px; letter-spacing:-.015em; font-weight:650; }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-email { font-size:13px; }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-tags { margin-block-start:12px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-tag:not(.profile-tag-soft) { background:var(--ma-tint); color:var(--violet-t); border-color:transparent; }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-since { margin-block:10px 14px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo-actions { flex-wrap:wrap; gap:8px 12px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo-actions .link { min-height:34px; display:inline-flex; align-items:center; padding:5px 9px; border:1px solid var(--line); border-radius:8px; color:var(--violet-t); text-decoration:none; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo-actions .remove-photo:not([hidden]) { color:var(--muted); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-photo-actions .remove-photo[hidden] { display:none; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-completion { margin-block-start:16px; padding-block-start:14px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-completion progress { height:7px; accent-color:var(--ma-brand); margin-block:9px 7px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-completion progress::-webkit-progress-value { background:var(--ma-brand); }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-note { padding:10px 11px; border-radius:10px; background:var(--fill); margin-block-start:14px; }
+html:root body[data-portal="user"][data-server-page="profile"] .identity-note .i { color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-sections { gap:16px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-section { padding:22px; border-radius:16px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-section-head { padding-block-end:14px; margin-block-end:17px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-section-icon { background:var(--ma-tint); border-color:transparent; color:var(--violet-t); width:40px; height:40px; border-radius:11px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-section-head h2 { font-size:20px; font-weight:650; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form { gap:15px 16px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field>label { font-size:14px; margin-block-end:6px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field :is(input,select,textarea) { border-radius:9px; padding:10px 12px; background:var(--panel); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field :is(input,select) { min-height:45px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field textarea { min-height:94px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field input[readonly] { background:var(--fill); color:var(--muted); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field :is(input,select,textarea):focus { border-color:var(--violet-t); box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 16%,transparent); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form .field .password-input input { padding-inline-end:46px; }
+html:root body[data-portal="user"][data-server-page="profile"] .password-toggle { inset-block-start:4px; }
+html:root body[data-portal="user"][data-server-page="profile"] .password-guidance { background:var(--fill); border-color:var(--line); }
+html:root body[data-portal="user"][data-server-page="profile"] .password-guidance .i { color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form-footer { padding-block-start:14px; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form-footer .btn-primary:not(:disabled) { background:var(--ma-brand); border-color:var(--ma-brand); color:#fff; }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form-footer .btn-ghost { border-color:var(--line); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-form-footer .btn-ghost:hover { color:var(--violet-t); border-color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="profile"] .profile-notice.success { background:var(--mint-bg); color:var(--mint-t); border-color:var(--line); }
+html:root body[data-portal="user"][data-server-page="profile"] :is(.profile-photo-actions,.profile-form,.profile-identity) :is(a,button,label):focus-visible { outline:2px solid var(--violet-t); outline-offset:3px; }
+@media(max-width:980px){html:root body[data-portal="user"][data-server-page="profile"] .user-profile-layout { grid-template-columns:minmax(210px,.66fr) minmax(0,1.5fr); gap:14px; } html:root body[data-portal="user"][data-server-page="profile"] .profile-section { padding:18px; }}
+@media(max-width:850px){html:root body[data-portal="user"][data-server-page="profile"] .user-profile-layout { grid-template-columns:minmax(0,1fr); } html:root body[data-portal="user"][data-server-page="profile"] .profile-identity { position:static; } }
+@media(max-width:520px){html:root body[data-portal="user"][data-server-page="profile"] .profile-section { padding:16px; } html:root body[data-portal="user"][data-server-page="profile"] .profile-form { grid-template-columns:minmax(0,1fr); } html:root body[data-portal="user"][data-server-page="profile"] .profile-save-actions { width:100%; } html:root body[data-portal="user"][data-server-page="profile"] .profile-save-actions .btn { flex:1; } }

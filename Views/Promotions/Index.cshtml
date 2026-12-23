@@ -1,0 +1,83 @@
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
+@model PromotionPage
+@{
+    Layout = "/Views/Shared/_PortalPageLayout.cshtml";
+    ViewData["Title"] = Model.IsProvider ? "Manage offers" : "Offers & discounts";
+    ViewData["PortalScreen"] = Model.Role+"-promotions";
+    string money(decimal d)=>d.ToString("0.##",CultureInfo.InvariantCulture)+" JOD";
+    string amount(NEXUS_Masterpiece_Orange.Core.Entities.Payments.Offer o)=>o.DiscountType=="percent"?o.DiscountValue.ToString("0.##",CultureInfo.InvariantCulture)+"%":money(o.DiscountValue);
+    string audience(string role)=>role=="user"?"Individuals":role=="company"?"Companies":"Individuals & companies";
+    string Link(NEXUS_Masterpiece_Orange.Core.Entities.Payments.Offer o)
+    {
+        var code=Uri.EscapeDataString(o.Code??"");
+        if(Model.Role=="company")return o.SpaceId.HasValue?"/Companies/Booking?space="+o.SpaceId+"&offer="+code:o.ExpertId.HasValue?"/Companies/Experts/Expert?id="+o.ExpertId+"&full=true&offer="+code:"/Companies/Booking";
+        return o.SpaceId.HasValue?"/Spaces/Spaces/Details?id="+o.SpaceId:o.ExpertId.HasValue?"/AI/Experts/Details?id="+o.ExpertId:"/Spaces/Spaces";
+    }
+}
+<link rel="stylesheet" href="~/css/promotions.css" asp-append-version="true"/>
+<div class="nx-promotion">
+    @if(TempData["PromotionError"] is string e){<p class="np-feedback np-error" role="alert">@e</p>}
+    @if(Model.Error is not null){<p class="np-feedback np-error" role="alert">@Model.Error</p>}
+    <section class="np-hero">
+        <div><span class="np-eyebrow"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg> NEXUS <span>OFFERS</span></span>
+        <h2>@(Model.IsProvider?"Manage your promotions":"Find your next offer")</h2>
+        <p>@(Model.IsProvider?"Create and manage discounts for your services.":"Book eligible spaces or expert sessions at a better price. Promotions do not require points.")</p>
+        @if(Model.IsProvider && Model.Providers.Count>0){<a href="#createPromotion" class="np-primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Create offer</span></a>}
+        else if(Model.Role=="user"){<a href="/Users/Pass" class="np-secondary"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Looking for your points? NEXUS Rewards</span></a>}
+        </div><div class="np-hero-count"><span class="np-hero-symbol" aria-hidden="true">%</span><strong data-no-i18n>@Model.Cards.Count(c=>c.State=="Available")</strong><span>Available offers</span></div>
+    </section>
+    @if(Model.IsProvider){
+        <section class="np-stats" aria-label="Offer performance">
+            <div><span class="np-metric-icon"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></span><span>Active offers</span><strong data-no-i18n>@Model.Cards.Count(c=>c.State=="Available")</strong></div>
+            <div><span class="np-metric-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Claimed uses</span><strong data-no-i18n>@Model.Cards.Sum(c=>c.Used)</strong></div>
+            <div><span class="np-metric-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span>Paused or expired</span><strong data-no-i18n>@Model.Cards.Count(c=>c.State is "Paused" or "Expired")</strong></div>
+        </section>
+        <section class="np-create" id="createPromotion"><header class="np-section-head"><div><span class="np-eyebrow">NEW PROMOTION</span><h2>Create an offer</h2><p>Discounts come from your earnings. NEXUS fees and commissions do not change.</p></div></header>
+        @if(Model.Providers.Count==0){<div class="np-empty"><span class="np-empty-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><div><h3>Service approval required</h3><p>@(Model.Role=="expert"?"Your expert profile must be approved before you can publish offers.":"Publish an active workspace before creating an offer.")</p></div><a class="np-secondary" href="@(Model.Role=="expert"?"/Experts/Profile":"/Owners/Inventory")">@(Model.Role=="expert"?"View profile":"Manage spaces")</a></div>}
+        else{
+          <form asp-action="Create" method="post" class="np-form" id="promotionForm">
+            <div asp-validation-summary="All" class="np-validation" role="alert"></div>
+            <div class="np-fields">
+                @if(Model.Role=="owner"){<label class="np-field np-wide"><span>Workspace</span><select asp-for="Form.SpaceId" required><option value="">Choose workspace</option>@foreach(var p in Model.Providers){<option value="@p.Id" data-no-i18n>@p.Name</option>}</select></label>}
+                <label class="np-field"><span>Offer title</span><input asp-for="Form.Title" placeholder="@(Model.Role=="expert" ? "Weekend consultation offer" : "Weekend workspace offer")" maxlength="100" required/></label>
+                <label class="np-field"><span>Promo code</span><input asp-for="Form.Code" maxlength="30" pattern="[A-Za-z0-9-]{3,30}" placeholder="NEXUS10" required autocomplete="off" class="np-code-input"/></label>
+                <label class="np-field np-wide"><span>Description <small>Optional</small></span><textarea asp-for="Form.Description" maxlength="300" rows="2" placeholder="Explain what customers can book"></textarea></label>
+                <label class="np-field"><span>Who can use it?</span><select asp-for="Form.RecipientRole"><option value="both">Individuals &amp; companies</option><option value="user">Individuals only</option><option value="company">Companies only</option></select></label>
+                <label class="np-field"><span>Discount type</span><select asp-for="Form.DiscountType" id="npDiscountType"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (JOD)</option></select></label>
+                <label class="np-field"><span>Discount value</span><input asp-for="Form.DiscountValue" type="number" min=".01" step=".01" id="npDiscountValue" required/></label>
+                <label class="np-field"><span>Minimum spend (JOD)</span><input asp-for="Form.MinSpend" type="number" min="0" step=".01"/></label>
+                <label class="np-field" id="npCap"><span>Maximum discount (JOD) <small>0 = no cap</small></span><input asp-for="Form.MaxDiscount" type="number" min="0" step=".01"/></label>
+                <label class="np-field"><span>Expires on</span><input asp-for="Form.ExpiresAt" type="date" required/></label>
+                <label class="np-field"><span>Uses per customer / company</span><input asp-for="Form.PerUserLimit" type="number" min="1" max="1000" required/></label>
+                <label class="np-field"><span>Total uses <small>0 = unlimited</small></span><input asp-for="Form.TotalLimit" type="number" min="0" max="1000000"/></label>
+            </div>
+            <aside class="np-preview"><span class="np-eyebrow">LIVE PREVIEW</span><div class="np-preview-ticket"><strong id="npPreviewAmount" data-no-i18n>10%</strong><span>off</span></div><p id="npPreviewTitle">Your offer</p><p>Customers see the discount before confirming. The discount reduces your payout, not the platform fee.</p><button class="np-primary" type="submit">Publish offer</button></aside>
+          </form>
+        }
+        </section>
+    }
+    <section><header class="np-section-head"><div><span class="np-eyebrow">@(Model.IsProvider?"YOUR PROMOTIONS":"DISCOVER SAVINGS")</span><h2>@(Model.IsProvider?"Your offers":"Explore offers")</h2><p>@(Model.IsProvider?"Track usage, pause or resume offers at any time.":"Choose a promotion and book the eligible service. Use the code before payment.")</p></div>
+    @if(!Model.IsProvider){<label class="np-filter"><span>Filter by service</span><select id="npFilter"><option value="all">All services</option><option value="space">Workspaces</option><option value="consultation">Expert sessions</option></select></label>}</header>
+    @if(Model.Cards.Count==0){<div class="np-empty"><span class="np-empty-icon">%</span><div><h3>@(Model.IsProvider?"No offers yet":"No offers available right now")</h3><p>@(Model.IsProvider?(Model.Providers.Count>0?"Create your first promotion above.":"Your offers will appear here once your service is approved."):"Check back when providers publish new promotions.")</p></div></div>}
+    <div class="np-grid" id="npGrid">
+        @foreach(var c in Model.Cards){var o=c.Offer;
+        <article class="np-card" data-kind="@o.AppliesTo">
+            <div class="np-ticket"><div><strong data-no-i18n>@amount(o)</strong><span>off</span></div><span class="np-status @(c.State=="Available"?"is-live":"")" data-state="@c.State.ToLowerInvariant()">@c.State</span></div>
+            <div class="np-card-body"><span class="np-eyebrow">@(o.AppliesTo=="space"?"WORKSPACE":o.AppliesTo=="consultation"?"EXPERT SESSION":"NEXUS PROMOTION")</span><h3 dir="auto" data-no-i18n>@o.Title</h3><p class="np-provider" dir="auto" data-no-i18n>@c.Provider</p>
+            @if(!string.IsNullOrWhiteSpace(o.Description)){<p data-no-i18n dir="auto">@o.Description</p>}
+            <div class="np-facts"><span><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><span>Expires</span> <b data-no-i18n>@(o.ExpiresAt?.ToString("yyyy-MM-dd")??"—")</b></span><span><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg><span>Minimum spend</span> <b data-no-i18n>@money(o.MinSpend)</b></span>
+            @if(o.MaxDiscount>0){<span><span>Maximum discount</span> <b data-no-i18n>@money(o.MaxDiscount)</b></span>}
+            @if(o.MinCompletedBookings>0){<span><span>Completed reservations required</span> <b data-no-i18n>@o.MinCompletedBookings</b></span>}
+            @if(Model.IsProvider){<span><span>Audience</span><b>@audience(o.RecipientRole)</b></span><span><span>Uses</span><b data-no-i18n>@c.Used / @(o.TotalLimit==0?"∞":o.TotalLimit.ToString())</b></span>}</div>
+            <div class="np-code"><span>Promo code</span><b data-no-i18n dir="ltr">@o.Code</b>@if(!Model.IsProvider&&c.State=="Available"){<button type="button" class="np-copy" data-copy="@o.Code">Copy</button>}</div>
+            @if(Model.IsProvider && c.State!="Expired"){<form asp-action="SetActive" method="post"><input type="hidden" name="offerId" value="@o.Id"/><input type="hidden" name="active" value="@(!o.IsActive?"true":"false")"/><button class="np-secondary" type="submit">@(o.IsActive?"Pause offer":"Resume offer")</button></form>}
+            else if(!Model.IsProvider && c.State=="Available"){<a class="np-primary" href="@Link(o)">Book with this offer</a>}
+            </div>
+        </article>}
+    </div><p class="np-empty" id="npNoMatches" hidden>No offers for this service.</p>
+    </section>
+</div>
+@section Scripts {
+<script src="~/js/promotions.js" asp-append-version="true"></script>
+}

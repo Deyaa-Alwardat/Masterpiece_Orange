@@ -81,6 +81,16 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         var legacyVenueOfferFee = offeredBase.HasValue && feeRate is null ? review!.Price.Service : (decimal?)null;
         var price = WorkspaceBookingRules.Calculate(space, units, request, services.Sum(item => item.Price), bookingRates, offeredBase, legacyVenueOfferFee);
         var hours=WorkspaceHours.Read(space.OpeningHours);
+        var originalPrice=price;
+        var offerCode=review?.OfferCode;
+        if(!string.IsNullOrWhiteSpace(offerCode))
+        {
+            if(!isCompanyBooking || user.Role!="company" || offeredBase.HasValue)throw new BookingRuleException("Promotion codes apply to regular company bookings only.");
+            try{
+                var offer=await loyalty.PreviewCompanyAsync(userId,companyId!.Value,offerCode,"space",price.Total,price.Base+price.Addons-price.Commission,space.Id,null,cancellationToken);
+                price=price with {Total=offer.PayableAmount,Discount=offer.Discount};
+            }catch(LoyaltyRuleException ex){throw new BookingRuleException(ex.Message);}
+        }
         review?.Check(price, space.InstantApproval || offeredBase.HasValue,hours.Canonical);
         var instant = space.InstantApproval || offeredBase.HasValue;
         var now = DateTime.UtcNow;
@@ -103,7 +113,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             ServiceFee = price.Service,
             ServiceFeeRate = feeRate,
             AddonsFee = price.Addons,
-            TotalFee = price.Total,
+            TotalFee = originalPrice.Total,
             OwnerCommission = price.Commission,
             PaymentStatus = isCompanyBooking && instant ? "invoiced" : "unpaid",
             PaymentMethod = isCompanyBooking ? "invoice" : null,
@@ -114,6 +124,12 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
 
         dbContext.Bookings.Add(booking);
         await dbContext.SaveChangesAsync(cancellationToken);
+        if(!string.IsNullOrWhiteSpace(offerCode))
+        {
+            try{var applied=await loyalty.ApplyToBookingAsync(userId,booking,offerCode,cancellationToken);
+                if(applied?.Discount!=price.Discount||booking.TotalFee!=price.Total)throw new DbUpdateConcurrencyException("The promotion changed. Review again.");
+            }catch(LoyaltyRuleException ex){throw new BookingRuleException(ex.Message);}
+        }
         foreach (var unit in units)
             dbContext.BookingUnits.Add(new BookingUnit { BookingId = booking.Id, UnitId = unit.Id });
         foreach (var service in services)
@@ -195,6 +211,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             if (bookingRecord.CompanyId.HasValue)
                 await IssueCompanyInvoiceAsync(bookingRecord, result.Space.Name, cancellationToken);
         }
+        else if(bookingRecord.CompanyId.HasValue) await loyalty.ReleaseUseAsync(bookingRecord.Id,null,true,cancellationToken);
         dbContext.Notifications.Add(new Notification
         {
             UserId = bookingRecord.UserId,
@@ -339,7 +356,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         var previousStatus = booking.Status;
         booking.Status = "cancelled";
         AddStatusAudit(booking.Id, userId, previousStatus, booking.Status);
-        if (booking.CompanyId.HasValue) booking.PaymentStatus = "unpaid";
+        if (booking.CompanyId.HasValue) { booking.PaymentStatus = "unpaid"; await loyalty.ReleaseUseAsync(booking.Id,null,true,cancellationToken); }
         if (booking.PaymentStatus != "paid" && booking.PaymentStatus != "refunded")
             dbContext.Notifications.Add(new Notification { UserId = booking.UserId, BookingId = booking.Id, Type = "cancelled", Title = "Booking cancelled", Body = "Your workspace request was cancelled. No wallet payment was taken." });
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -489,7 +506,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         {
             InvoiceId = invoice.Id,
             BookingId = booking.Id,
-            Description = $"Workspace booking: {spaceName} on {booking.BookingDate:yyyy-MM-dd}",
+            Description = $"Workspace booking: {spaceName} on {booking.BookingDate:yyyy-MM-dd}"+(booking.DiscountAmount>0?$" (promotion −{booking.DiscountAmount:0.00} JOD)":""),
             Amount = booking.TotalFee
         });
         await dbContext.SaveChangesAsync(ct);

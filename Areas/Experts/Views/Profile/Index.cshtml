@@ -10,27 +10,28 @@
     var initials = string.Concat(account.name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => StringInfo.GetNextTextElement(n))).ToUpperInvariant();
 }
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261209-nav3"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261223-expert2"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
 <title>Expert profile | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261204-hub1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/expert-profile.css?v=20261204-expert-profile1" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/expert-profile.css?v=20261204-expert-profile1" />
+<link rel="stylesheet" href="/css/expert-portal-polish.css?v=20261223-expert2" />
 </head><body data-root="/" data-page="expert-profile" data-portal="expert" data-server-page="expert-profile">
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
 <div id="nx-portal"></div><div id="expertProfileContent">
 <noscript><h1>Expert profile</h1><a href="/Experts/Dashboard">Expert dashboard</a></noscript>
 @if(TempData["ExpertProfileMessage"] is string message){<div class="ep-notice success" role="status">@message</div>}
 @if(Model.LoadError is not null){<section class="panel card" role="alert"><h2>Profile temporarily unavailable</h2><p>@Model.LoadError</p><a class="btn btn-primary" href="/Experts/Profile">Try again</a></section>}
-else if(Model.Status == "missing" || Model.Profile is null){<section class="panel card"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p><a class="btn btn-secondary" href="/pages/contact.html">Contact us</a></section>}
+else if(Model.Status == "missing" || Model.Profile is null){<section class="panel card"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p><a class="btn btn-secondary" href="/Home/Contact">Contact us</a></section>}
 else {
  <div class="ep-layout"><aside class="ep-preview panel card" aria-labelledby="epPreviewTitle">
   <div class="ep-cover"><span>YOUR EXPERT CARD</span></div><div class="ep-preview-body">
   <div class="ep-avatar">@if(photo is not null){<img src="@photo" alt="" />}else{<span data-no-i18n>@initials</span>}</div>
-  <span class="ep-status">@(Model.Status == "approved" ? "Approved" : Model.Status == "pending" ? "Pending" : "Suspended")</span><h2 id="epPreviewTitle" data-no-i18n>@Model.Edit.Name</h2><p id="epPreviewHeadline" data-no-i18n>@Model.Edit.Title</p>
+  <span class="ep-status" data-status="@(Model.CanResubmit?"rejected":Model.Status)">@(Model.Status == "approved" ? "Approved" : Model.Status == "pending" ? "Pending" : Model.CanResubmit ? "Rejected" : "Suspended")</span><h2 id="epPreviewTitle" data-no-i18n>@Model.Edit.Name</h2><p id="epPreviewHeadline" data-no-i18n>@Model.Edit.Title</p>
   <strong class="ep-rate" id="epPreviewRate" data-no-i18n>@Model.Edit.HourlyRate.ToString("0.00",CultureInfo.InvariantCulture) JOD</strong><span class="ep-muted">per one-hour session</span>
-  <p class="ep-help">Preview of your profile details. Changes go live after you save, subject to your approval status.</p>
+  <p class="ep-help">Your preview updates as you edit. Only saved, approved details are public.</p>
   <a class="ep-jump" href="#expert-personal">Personal details</a><a class="ep-jump" href="#expert-public">Public expert profile</a>
   </div></aside>
  <div class="ep-editor">
-  <div class="ep-notice" role="status">
+  <div class="ep-notice" data-status="@Model.Status" role="status">
   @if(Model.Status == "approved"){<strong>Your profile is approved.</strong><p>Your public details update after saving. Approval status and ratings are managed by the platform.</p>}
   else if(Model.Status == "pending"){<strong>Profile under review.</strong><p>Your changes are saved, but your profile appears publicly only after admin approval.</p>}
   else if(Model.CanResubmit){<strong>Profile not approved.</strong><p>Correct your details and select the review request below to resubmit your application.</p>}
@@ -45,7 +46,7 @@ else {
      <div class="field"><label asp-for="Edit.Name">Display name</label><input asp-for="Edit.Name" required minlength="2" maxlength="100" autocomplete="name" /><span asp-validation-for="Edit.Name" class="ep-error"></span></div>
      <div class="field"><label for="expertEmail">Email address</label><input id="expertEmail" value="@Model.Profile.Email" type="email" readonly autocomplete="email" /><small>Your email is linked to your sign-in.</small></div>
      <div class="field"><label asp-for="Edit.Phone">Phone number</label><input asp-for="Edit.Phone" type="tel" maxlength="30" autocomplete="tel" /><span asp-validation-for="Edit.Phone" class="ep-error"></span></div>
-     <div class="field"><label asp-for="Edit.City">Governorate</label><select asp-for="Edit.City"><option value="">Choose a governorate</option>@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City" class="ep-error"></span></div>
+     <div class="field"><label asp-for="Edit.City">Governorate</label><select asp-for="Edit.City" data-nx-select><option value="">Choose a governorate</option>@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City" class="ep-error"></span></div>
      <div class="field ep-full"><label asp-for="Edit.Bio">Personal introduction</label><textarea asp-for="Edit.Bio" maxlength="500" rows="3"></textarea><span asp-validation-for="Edit.Bio" class="ep-error"></span><small>Optional. Up to 500 characters.</small></div>
      <div class="field ep-full"><label asp-for="Edit.AvatarUpload">Profile photo</label><input asp-for="Edit.AvatarUpload" type="file" accept="image/jpeg,image/png,image/webp" /><small>JPG, PNG or WebP. Up to 3 MB.</small><span asp-validation-for="Edit.AvatarUpload" class="ep-error"></span>@if(photo is not null){<label class="ep-check"><input asp-for="Edit.RemoveAvatar" /> <span>Remove current photo</span></label>}</div>
     </div>
@@ -65,5 +66,5 @@ else {
  </div></div>
 }
 </div>
-<script src="/shared/js/paths.js?v=20261222-expert-reports"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261212-classic-theme1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261222-expert-reports"></script><script src="/js/expert-profile-sql.js?v=20261204-expert-profile1"></script>
+<script src="/shared/js/paths.js?v=20261223-promos1"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261223-promos1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261223-promos1"></script><script src="/js/expert-profile-sql.js?v=20261204-expert-profile1"></script>
 </body></html>

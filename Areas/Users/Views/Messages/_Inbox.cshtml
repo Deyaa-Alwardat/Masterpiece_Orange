@@ -21,7 +21,7 @@ else
                 <form asp-action="Index" method="get" class="mm-search">
                     <label class="sr" for="mmSearch">Search conversations</label>
                     <svg class="i" aria-hidden="true"><use href="#i-search" /></svg>
-                    <input id="mmSearch" name="q" type="search" maxlength="80" value="@Model.Q" placeholder="Search conversations…" />
+                    <input id="mmSearch" name="q" type="search" autocomplete="off" maxlength="80" value="@Model.Q" placeholder="Search conversations…" />
                     <button type="submit" aria-label="Search conversations"><svg class="i"><use href="#i-arrow-r" /></svg></button>
                 </form>
                 <nav class="mm-filters" aria-label="Conversation filters">
@@ -31,7 +31,7 @@ else
                 <div class="mm-thread-list">
                     @if (Model.Threads.Count == 0)
                     {
-                        <div class="mm-list-empty"><svg class="i"><use href="#i-inbox" /></svg><strong>@(Model.Q.Length > 0 || Model.UnreadOnly ? "No matching conversations" : "No conversations yet")</strong><p>@(Model.UnreadOnly ? "You're all caught up." : Model.PortalRole == "expert" ? "Message a client from your sessions." : Model.PortalRole == "owner" ? "Message a guest from your workspace bookings." : "Start a conversation with a contact from your bookings.")</p></div>
+                        <div class="mm-list-empty"><svg class="i"><use href="#i-inbox" /></svg><strong>@(Model.Q.Length > 0 || Model.UnreadOnly ? "No matching conversations" : "No conversations yet")</strong><p>@(Model.UnreadOnly ? "You're all caught up." : Model.PortalRole == "expert" ? (!Model.CanSend ? "Your message history will appear here." : "Message a client from your sessions.") : Model.PortalRole == "owner" ? "Message a guest from your workspace bookings." : "Start a conversation with a contact from your bookings.")</p>@if(Model.PortalRole=="expert"){<a class="mm-text-link mm-mobile-session-link" href="@Model.MeetingsUrl">View my sessions</a>}</div>
                     }
                     @foreach (var thread in Model.Threads)
                     {

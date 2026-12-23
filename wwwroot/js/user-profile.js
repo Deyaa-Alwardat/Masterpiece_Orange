@@ -92,6 +92,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("cancelProfile").addEventListener("click", (event) => {
     event.preventDefault();
+    if(owner && !notice?.classList.contains('error') && !conflict){
+      ++photoRead;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
+      form.reset();fileInput.value='';
+      if(photo.dataset.avatar)showPhoto(photo.dataset.avatar);else initials();
+      removeButton.hidden=!photo.dataset.avatar;photoFeedback.textContent='';photoFeedback.classList.remove('is-error');
+      form.querySelectorAll('[aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
+      form.querySelectorAll('.field-error').forEach(hint=>hint.textContent='');
+      updateState();return;
+    }
+
     if (passwordForm && Array.from(passwordForm?.querySelectorAll('input:not([type="hidden"])') || []).some(input => input.value) && !window.confirm(t("Your unsaved profile changes will be lost. Continue?"))) return;
     submitting = true; location.assign(profilePath);
   });

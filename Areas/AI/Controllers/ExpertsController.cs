@@ -59,7 +59,7 @@ public class ExpertsController(ExpertDirectoryService experts) : Controller
         }
     }
 
-    [Authorize(Roles = "user,expert"), HttpGet]
+    [Authorize(Roles = "expert"), HttpGet]
     public async Task<IActionResult> Availability(CancellationToken ct)
     {
         var slots = await experts.GetAvailabilityAsync(CurrentUserId(), ct);
@@ -67,7 +67,7 @@ public class ExpertsController(ExpertDirectoryService experts) : Controller
             slots.Select(slot => $"{slot.Weekday},{slot.StartTime:HH\\:mm},{slot.EndTime:HH\\:mm},{slot.Mode},{slot.SpaceId}")) });
     }
 
-    [Authorize(Roles = "user,expert"), HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "expert"), HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Availability(ExpertAvailabilityPageViewModel model, CancellationToken ct)
     {
         // Parse one weekly period per line: weekday,start,end,mode,spaceId (use - for online).

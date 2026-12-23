@@ -231,10 +231,10 @@
               (!fo.checked || e.slotCount > 0),
           )
           .sort((a, b) => sameCity(b) - sameCity(a) || (b.slotCount > 0) - (a.slotCount > 0) || (b.rating || 4) - (a.rating || 4));
-        count.textContent = l.length + (l.length === 1 ? " expert" : " experts");
+        count.textContent = l.length + (NX.i18n.rtl ? (l.length === 1 ? " خبير" : " خبراء") : (l.length === 1 ? " expert" : " experts"));
         list.innerHTML = l.length
           ? l.map(card).join("")
-          : `<div style="grid-column:1/-1"><div class="empty">${ic("search")}<h3>No experts match</h3><p>Try another specialty, or describe your problem above.</p></div></div>`;
+          : `<div style="grid-column:1/-1"><div class="empty">${ic("search")}<h3>${experts.length ? NX.i18n.t("No experts match") : (NX.i18n.rtl ? "لا يوجد خبراء متاحون الآن" : "No experts available right now")}</h3><p>${experts.length ? NX.i18n.t("Try another specialty, or describe your problem above.") : (NX.i18n.rtl ? "سيظهر الخبراء هنا بعد نشر ملفاتهم." : "Published experts will appear here.")}</p></div></div>`;
       }
       fq.addEventListener("input", renderList);
       fn.addEventListener("change", renderList);

@@ -123,3 +123,65 @@ body.mm-dialog-open { overflow: hidden; }
 @media(max-width: 760px) {
   body[data-server-page="messages"]:has(#mmThread) .nx-chat-launcher { display: none; }
 }
+
+/* Member Messages: compact Owner-aligned visual treatment. Keep other portals unchanged. */
+body[data-portal="user"][data-server-page="messages"] #pg { min-width:0; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox { --mm-brand:var(--violet-t,#6540ac); --mm-tint:var(--violet-bg,#ede6f7); min-width:0; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar { padding:14px 18px; margin:0 0 16px; border:1px solid var(--nx-ref-border,var(--line)); border-radius:14px; background:var(--panel); gap:12px; box-shadow:0 2px 8px #2a163505; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar p { font-size:14px; font-weight:500; color:var(--muted); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-sql-dot { background:var(--mm-brand); width:8px; height:8px; box-shadow:0 0 0 4px var(--mm-tint); margin-inline-end:3px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar .mm-new-button { background:#6540ac; color:#fff; border:1px solid transparent; border-radius:10px; padding:10px 16px; min-height:44px; box-shadow:none; white-space:nowrap; font-size:14px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar .mm-new-button:hover { background:#51338e; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-workspace { grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr); border:1px solid var(--nx-ref-border,var(--line)); border-radius:17px; box-shadow:0 4px 18px #2a163508; background:var(--panel); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox:not(.mm-has-thread) .mm-workspace { height:clamp(360px,46vh,460px); min-height:360px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox.mm-has-thread .mm-workspace { min-height:480px; height:clamp(480px,calc(100dvh - 245px),710px); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-sidebar { background:var(--panel); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-search { padding:9px 11px; margin:16px 15px 12px; border-radius:10px; min-height:44px; background:var(--fill); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-search:focus-within { border-color:var(--mm-brand); box-shadow:0 0 0 3px var(--mm-tint); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-search button { color:var(--mm-brand); background:var(--panel); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters { padding:0; margin:0 15px 12px; gap:4px; border:1px solid var(--line); border-radius:10px; background:var(--fill); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters a { flex:1; min-width:0; padding:10px 8px; font-size:13px; font-weight:500; text-align:center; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters a[aria-current="page"] { background:var(--mm-tint); color:var(--mm-brand); font-weight:600; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters a[aria-current="page"] b { background:var(--panel); color:var(--mm-brand); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-thread-list { padding:0 12px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty { padding:28px 12px 20px; gap:10px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty > .i { box-sizing:content-box; padding:12px; width:23px; height:23px; border-radius:12px; color:var(--mm-brand); background:var(--mm-tint); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty strong { font-size:15px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty p { font-size:13px; line-height:1.6; max-width:28ch; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-support { padding:14px 12px; color:var(--mm-brand); font-weight:500; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-empty-pane { background:radial-gradient(ellipse at 50% 37%,var(--mm-tint),transparent 62%),var(--fill); gap:12px; padding:28px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-empty-pane .mm-new-button { display:none!important; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-welcome-icon { height:66px; width:66px; margin-bottom:4px; border-radius:17px; border:1px solid var(--line-2); color:var(--mm-brand); background:var(--panel); box-shadow:0 6px 20px #6540ac10; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-welcome-icon .i { width:30px; height:30px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-empty-pane .mb-eyebrow { color:var(--mm-brand); font-size:11px; letter-spacing:.06em; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-empty-pane h2 { font-size:clamp(21px,2vw,27px); max-width:28ch; font-weight:650; line-height:1.35; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-empty-pane p { font-size:14px; line-height:1.7; max-width:43ch; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-text-link { color:var(--mm-brand); font-weight:600; padding:8px 12px; border:1px solid var(--line-2); border-radius:9px; background:var(--panel); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-text-link:hover { border-color:var(--mm-brand); background:var(--mm-tint); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-avatar { color:var(--mm-brand); background:var(--mm-tint); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-thread[aria-current="page"] { border-color:var(--mm-brand); background:var(--mm-tint); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-unread { background:#6540ac; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-sender,body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-history-link { color:var(--mm-brand); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-message.mm-mine { background:var(--mm-tint); border-color:var(--line-2); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-composer-footer .btn-primary,body[data-portal="user"][data-server-page="messages"] #mmStartDialog .btn-primary { background:#6540ac; color:#fff; }
+body[data-portal="user"][data-server-page="messages"] #mmStartDialog .mm-no-contacts>.i { color:var(--violet-t); }
+body[data-portal="user"][data-server-page="messages"] #mmInbox :is(a,button,textarea):focus-visible,body[data-portal="user"][data-server-page="messages"] #mmStartDialog :is(input,select,button,textarea):focus-visible { outline-color:var(--violet-t,#6540ac); }
+@media(max-width:760px){
+ body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar { padding:12px; margin-bottom:12px; }
+ body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar p { font-size:12px; }
+ body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-toolbar .mm-new-button { width:100%; justify-content:center; }
+ body[data-portal="user"][data-server-page="messages"] #mmInbox:not(.mm-has-thread) .mm-workspace { min-height:315px; height:clamp(315px,50vh,410px); max-height:none; }
+ body[data-portal="user"][data-server-page="messages"] #mmInbox.mm-has-thread .mm-workspace { min-height:450px; height:clamp(450px,calc(100dvh - 170px),670px); max-height:none; }
+ body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters a { font-size:12px; }
+}
+
+
+/* Tighten empty list spacing; retain distinct help and booking routes. */
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-search { margin:14px 14px 10px; min-height:46px; padding-block:8px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-filters { margin:0 14px 8px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty { padding:16px 10px 12px; gap:8px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty>.i { padding:9px; width:21px; height:21px; }
+body[data-portal="user"][data-server-page="messages"] #mmInbox:not(.mm-has-thread) .mm-workspace { height:clamp(390px,49vh,460px); min-height:390px; }
+body[data-portal="user"][data-server-page="messages"] #mmStartDialog .mb-eyebrow { color:var(--violet-t); }
+@media(min-width:761px) { body[data-portal="user"][data-server-page="messages"] #mmInbox .mm-list-empty p { max-width:36ch; } }
+@media(max-width:760px) { body[data-portal="user"][data-server-page="messages"] #mmInbox:not(.mm-has-thread) .mm-workspace { min-height:330px; height:clamp(330px,52vh,410px); } }

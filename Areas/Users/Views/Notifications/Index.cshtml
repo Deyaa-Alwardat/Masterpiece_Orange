@@ -1,35 +1,51 @@
 @model IReadOnlyList<NEXUS_Masterpiece_Orange.Core.Entities.Shared.Notification>
 @{
+    Layout = "~/Views/Shared/_PortalPageLayout.cshtml";
     ViewData["Title"] = "Notifications";
     var zone = (TimeZoneInfo)ViewData["TimeZone"]!;
+    var unreadCount = Model.Count(item => !item.IsRead);
 }
-<section class="content-heading">
-    <p class="eyebrow">Your updates</p>
-    <h1>Notifications</h1>
-</section>
-@if (ViewData["BookingAlerts"] is false)
-{
-    <p>Booking and session alerts are hidden. <a href="/Users/Settings#preferences">Manage your notification settings</a></p>
-}
-@if (Model.Count == 0)
-{
-    <div class="empty-state"><h2>You're all caught up</h2></div>
-}
-else
-{
-    @foreach (var item in Model)
+<section class="mn-notifications" aria-label="Notifications">
+    <header class="mn-toolbar">
+        <div class="mn-heading">
+            <span class="mn-icon" aria-hidden="true"><svg class="i"><use href="#i-bell" /></svg></span>
+            <div><h2>Your updates</h2><p><strong data-no-i18n>@Model.Count</strong> <span>Notifications</span></p></div>
+        </div>
+        <span class="mn-unread-counter"><strong data-no-i18n>@unreadCount</strong> <span>Unread</span></span>
+        <a class="btn btn-secondary" href="/Users/Settings#preferences"><svg class="i" aria-hidden="true"><use href="#i-settings" /></svg><span>Notification preferences</span></a>
+    </header>
+    @if (ViewData["BookingAlerts"] is false)
     {
-        <article class="space-card">
-            <p class="eyebrow">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.CreatedAt, DateTimeKind.Utc), zone).ToString("yyyy-MM-dd HH:mm") · @item.Type</p>
-            <h2>@item.Title</h2>
-            <p>@item.Body</p>
-            @if (!item.IsRead)
-            {
-                <form asp-area="Users" asp-controller="Notifications" asp-action="MarkRead" method="post" class="inline-form">
-                    <input type="hidden" name="id" value="@item.Id" />
-                    <button class="nav-button" type="submit">Mark as read</button>
-                </form>
-            }
-        </article>
+        <p class="mn-alert"><svg class="i" aria-hidden="true"><use href="#i-bell" /></svg><span>Booking and session alerts are hidden.</span><a href="/Users/Settings#preferences">Manage your notification settings</a></p>
     }
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state mn-empty"><span class="mn-icon" aria-hidden="true"><svg class="i"><use href="#i-check-c" /></svg></span><h2>You're all caught up</h2></div>
+    }
+    else
+    {
+        <div class="mn-list">
+        @foreach (var item in Model)
+        {
+            <article class="space-card mn-row @(item.IsRead ? "is-read" : "is-unread")">
+                <span class="mn-icon" aria-hidden="true"><svg class="i"><use href="@(item.IsRead ? "#i-check-c" : "#i-bell")" /></svg></span>
+                <div class="mn-content">
+                    <div class="mn-meta"><time datetime="@DateTime.SpecifyKind(item.CreatedAt, DateTimeKind.Utc).ToString("O")">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.CreatedAt, DateTimeKind.Utc), zone).ToString("yyyy-MM-dd HH:mm")</time><span class="mn-type" data-no-i18n>@item.Type</span><span class="mn-state">@(item.IsRead ? "Read" : "Unread")</span></div>
+                    <h2 data-no-i18n>@item.Title</h2>
+                    <p dir="auto" data-no-i18n>@item.Body</p>
+                </div>
+                @if (!item.IsRead)
+                {
+                    <form asp-area="Users" asp-controller="Notifications" asp-action="MarkRead" method="post" class="inline-form">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="btn btn-secondary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg><span>Mark as read</span></button>
+                    </form>
+                }
+            </article>
+        }
+        </div>
+    }
+</section>
+@section Scripts {
+    <link rel="stylesheet" href="~/css/member-notifications-refine.css" asp-append-version="true" />
 }

@@ -1,10 +1,10 @@
 -- NEXUS final database schema for Microsoft SQL Server
--- Generated from the 34 EF Core migrations. Contains no live accounts or
+-- Generated from the 38 EF Core migrations. Contains no live accounts or
 -- business records. Migrations may add built-in lookup/configuration rows.
 -- In SQL Server Management Studio, create an empty user database, select it
 -- in the database dropdown, open this file and execute it.
--- The default application database name is NexusWorkspaceCodeFirstDb.
--- To use another name, configure the app's NexusDatabase connection string.
+-- Default application database: NexusWorkspaceCodeFirstDb.
+-- To use another database name, configure ConnectionStrings:NexusDatabase.
 SET NOCOUNT ON;
 IF DB_ID() <= 4
 BEGIN
@@ -12,6 +12,7 @@ BEGIN
     SET NOEXEC ON;
 END;
 GO
+
 IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
     CREATE TABLE [__EFMigrationsHistory] (
@@ -44,7 +45,6 @@ BEGIN
         CONSTRAINT [CK_users_status] CHECK ([status] IN ('active', 'pending', 'suspended'))
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -73,7 +73,6 @@ BEGIN
         CONSTRAINT [FK_spaces_owner_id] FOREIGN KEY ([owner_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -82,7 +81,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_users_email] ON [users] ([email]) WHERE [email] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -91,7 +89,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_spaces_owner_id] ON [spaces] ([owner_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -100,7 +97,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_spaces_status] ON [spaces] ([status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -110,7 +106,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'202611210001_InitialUsersAndSpaces', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -123,7 +118,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] DROP CONSTRAINT [CK_users_role];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -132,7 +126,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] DROP CONSTRAINT [CK_users_status];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -141,7 +134,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_spaces_status] ON [spaces];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -150,7 +142,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] DROP CONSTRAINT [CK_spaces_daily_price_rule];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -159,7 +150,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] DROP CONSTRAINT [CK_spaces_hourly_price_rule];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -168,7 +158,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] DROP CONSTRAINT [CK_spaces_status];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -177,7 +166,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] ADD [company_id] int NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -191,7 +179,6 @@ BEGIN
         CONSTRAINT [PK_amenities] PRIMARY KEY ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -208,7 +195,6 @@ BEGIN
         CONSTRAINT [FK_audit_log_actor_id] FOREIGN KEY ([actor_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -232,7 +218,6 @@ BEGIN
         CONSTRAINT [CK_companies_status] CHECK (status IN ('pending', 'approved', 'suspended'))
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -256,7 +241,6 @@ BEGIN
         CONSTRAINT [FK_experts_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -272,7 +256,6 @@ BEGIN
         CONSTRAINT [FK_favorite_spaces_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -307,7 +290,6 @@ BEGIN
         CONSTRAINT [FK_offers_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -329,7 +311,6 @@ BEGIN
         CONSTRAINT [FK_payouts_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -345,7 +326,6 @@ BEGIN
         CONSTRAINT [CK_services_kind] CHECK (kind IN ('addon', 'desk_service'))
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -359,7 +339,6 @@ BEGIN
         CONSTRAINT [PK_settings] PRIMARY KEY ([name])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -372,7 +351,6 @@ BEGIN
         CONSTRAINT [PK_skills] PRIMARY KEY ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -393,7 +371,6 @@ BEGIN
         CONSTRAINT [FK_support_tickets_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -409,7 +386,6 @@ BEGIN
         CONSTRAINT [FK_threads_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -434,7 +410,6 @@ BEGIN
         CONSTRAINT [FK_units_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -452,7 +427,6 @@ BEGIN
         CONSTRAINT [FK_user_preferences_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -467,7 +441,6 @@ BEGIN
         CONSTRAINT [FK_space_amenities_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -487,7 +460,6 @@ BEGIN
         CONSTRAINT [FK_company_members_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -512,7 +484,6 @@ BEGIN
         CONSTRAINT [FK_meetings_created_by] FOREIGN KEY ([created_by]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -543,7 +514,6 @@ BEGIN
         CONSTRAINT [FK_approval_requests_submitted_by] FOREIGN KEY ([submitted_by]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -566,7 +536,6 @@ BEGIN
         CONSTRAINT [FK_expert_availability_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -582,7 +551,6 @@ BEGIN
         CONSTRAINT [FK_favorite_experts_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -604,7 +572,6 @@ BEGIN
         CONSTRAINT [FK_coupons_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -621,7 +588,6 @@ BEGIN
         CONSTRAINT [FK_space_services_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -636,7 +602,6 @@ BEGIN
         CONSTRAINT [FK_expert_skills_skill_id] FOREIGN KEY ([skill_id]) REFERENCES [skills] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -654,7 +619,6 @@ BEGIN
         CONSTRAINT [FK_messages_thread_id] FOREIGN KEY ([thread_id]) REFERENCES [threads] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -670,7 +634,6 @@ BEGIN
         CONSTRAINT [FK_thread_participants_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -684,7 +647,6 @@ BEGIN
         CONSTRAINT [FK_meeting_attendees_meeting_id] FOREIGN KEY ([meeting_id]) REFERENCES [meetings] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -702,7 +664,6 @@ BEGIN
         CONSTRAINT [FK_approval_documents_approval_id] FOREIGN KEY ([approval_id]) REFERENCES [approval_requests] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -755,7 +716,6 @@ BEGIN
         CONSTRAINT [FK_bookings_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -804,7 +764,6 @@ BEGIN
         CONSTRAINT [FK_consultations_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -820,7 +779,6 @@ BEGIN
         CONSTRAINT [FK_booking_services_service_id] FOREIGN KEY ([service_id]) REFERENCES [services] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -835,7 +793,6 @@ BEGIN
         CONSTRAINT [FK_booking_units_unit_id] FOREIGN KEY ([unit_id]) REFERENCES [units] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -857,7 +814,6 @@ BEGIN
         CONSTRAINT [FK_service_requests_unit_id] FOREIGN KEY ([unit_id]) REFERENCES [units] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -882,7 +838,6 @@ BEGIN
         CONSTRAINT [FK_notifications_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -906,7 +861,6 @@ BEGIN
         CONSTRAINT [FK_points_ledger_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -930,7 +884,6 @@ BEGIN
         CONSTRAINT [FK_reviews_consultation_id] FOREIGN KEY ([consultation_id]) REFERENCES [consultations] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -955,7 +908,6 @@ BEGIN
         CONSTRAINT [FK_wallet_transactions_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -964,7 +916,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_users_company_id] ON [users] ([company_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -973,7 +924,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [users] ADD CONSTRAINT [CK_users_role] CHECK (role IN (''user'', ''expert'', ''owner'', ''company'', ''admin''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -982,7 +932,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [users] ADD CONSTRAINT [CK_users_status] CHECK (status IN (''active'', ''pending'', ''suspended''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -991,7 +940,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [spaces] ADD CONSTRAINT [CK_spaces_daily_price_rule] CHECK (daily_price >= 0)');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1000,7 +948,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [spaces] ADD CONSTRAINT [CK_spaces_hourly_price_rule] CHECK (hourly_price >= 0)');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1009,7 +956,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [spaces] ADD CONSTRAINT [CK_spaces_status] CHECK (status IN (''pending'', ''active'', ''paused'', ''rejected''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1018,7 +964,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_amenities_code] ON [amenities] ([code]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1027,7 +972,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_documents_approval_id] ON [approval_documents] ([approval_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1036,7 +980,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_requests_company_id] ON [approval_requests] ([company_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1045,7 +988,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_requests_decided_by] ON [approval_requests] ([decided_by]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1054,7 +996,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_requests_expert_id] ON [approval_requests] ([expert_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1063,7 +1004,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_requests_space_id] ON [approval_requests] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1072,7 +1012,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_requests_submitted_by] ON [approval_requests] ([submitted_by]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1081,7 +1020,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_approval_status] ON [approval_requests] ([status], [submitted_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1090,7 +1028,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_audit_log_actor_id] ON [audit_log] ([actor_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1099,7 +1036,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_booking_services_service_id] ON [booking_services] ([service_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1108,7 +1044,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_booking_units_unit_id] ON [booking_units] ([unit_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1117,7 +1052,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_bookings_company_id] ON [bookings] ([company_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1126,7 +1060,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_bookings_coupon_id] ON [bookings] ([coupon_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1135,7 +1068,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE INDEX [IX_bookings_payby] ON [bookings] ([pay_by]) WHERE [status] = ''approved''');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1144,7 +1076,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_bookings_space_date] ON [bookings] ([space_id], [booking_date]) INCLUDE ([status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1153,7 +1084,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_bookings_user_status] ON [bookings] ([user_id], [status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1162,7 +1092,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_companies_tax_id] ON [companies] ([tax_id]) WHERE [tax_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1171,7 +1100,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_company_members_user_id] ON [company_members] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1180,7 +1108,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_company_members_company_id_email] ON [company_members] ([company_id], [email]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1189,7 +1116,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_consultations_company_id] ON [consultations] ([company_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1198,7 +1124,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_consultations_coupon_id] ON [consultations] ([coupon_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1207,7 +1132,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_consultations_expert_date] ON [consultations] ([expert_id], [session_date]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1216,7 +1140,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_consultations_space_id] ON [consultations] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1225,7 +1148,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_consultations_user_id] ON [consultations] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1234,7 +1156,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UX_consultations_expert_slot] ON [consultations] ([expert_id], [session_date], [session_time]) WHERE [status] IN (''requested'', ''approved'', ''confirmed'', ''completed'')');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1243,7 +1164,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_coupons_offer_id] ON [coupons] ([offer_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1252,7 +1172,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_coupons_user_id] ON [coupons] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1261,7 +1180,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_coupons_code] ON [coupons] ([code]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1270,7 +1188,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_expert_availability_expert_id] ON [expert_availability] ([expert_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1279,7 +1196,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_expert_availability_space_id] ON [expert_availability] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1288,7 +1204,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_expert_skills_skill_id] ON [expert_skills] ([skill_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1297,7 +1212,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_experts_home_space_id] ON [experts] ([home_space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1306,7 +1220,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_experts_user_id] ON [experts] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1315,7 +1228,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_favorite_experts_expert_id] ON [favorite_experts] ([expert_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1324,7 +1236,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_favorite_spaces_space_id] ON [favorite_spaces] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1333,7 +1244,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_meetings_company_id] ON [meetings] ([company_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1342,7 +1252,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_meetings_created_by] ON [meetings] ([created_by]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1351,7 +1260,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_messages_sender_id] ON [messages] ([sender_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1360,7 +1268,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_messages_thread_id] ON [messages] ([thread_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1369,7 +1276,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_notifications_booking_id] ON [notifications] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1378,7 +1284,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_notifications_consultation_id] ON [notifications] ([consultation_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1387,7 +1292,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_notifications_user_id] ON [notifications] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1396,7 +1300,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_offers_space_id] ON [offers] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1405,7 +1308,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_offers_code] ON [offers] ([code]) WHERE [code] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1414,7 +1316,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payouts_user_id] ON [payouts] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1423,7 +1324,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_points_ledger_booking_id] ON [points_ledger] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1432,7 +1332,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_points_ledger_consultation_id] ON [points_ledger] ([consultation_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1441,7 +1340,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_points_ledger_offer_id] ON [points_ledger] ([offer_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1450,7 +1348,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_points_user] ON [points_ledger] ([user_id], [created_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1459,7 +1356,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_reviews_author_id] ON [reviews] ([author_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1468,7 +1364,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_reviews_booking_id] ON [reviews] ([booking_id]) WHERE [booking_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1477,7 +1372,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_reviews_consultation_id] ON [reviews] ([consultation_id]) WHERE [consultation_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1486,7 +1380,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_service_requests_booking_id] ON [service_requests] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1495,7 +1388,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_service_requests_service_id] ON [service_requests] ([service_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1504,7 +1396,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_service_requests_unit_id] ON [service_requests] ([unit_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1513,7 +1404,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_services_code] ON [services] ([code]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1522,7 +1412,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_skills_name] ON [skills] ([name]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1531,7 +1420,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_space_amenities_amenity_id] ON [space_amenities] ([amenity_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1540,7 +1428,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_space_services_service_id] ON [space_services] ([service_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1549,7 +1436,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_support_tickets_user_id] ON [support_tickets] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1558,7 +1444,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_thread_participants_user_id] ON [thread_participants] ([user_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1567,7 +1452,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_threads_space_id] ON [threads] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1576,7 +1460,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_units_space_id_code] ON [units] ([space_id], [code]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1585,7 +1468,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE CLUSTERED INDEX [CIX_wallet_transactions] ON [wallet_transactions] ([user_id], [created_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1594,7 +1476,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_wallet_transactions_booking_id] ON [wallet_transactions] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1603,7 +1484,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_wallet_transactions_consultation_id] ON [wallet_transactions] ([consultation_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1612,7 +1492,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] ADD CONSTRAINT [FK_users_company_id] FOREIGN KEY ([company_id]) REFERENCES [companies] ([id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1622,7 +1501,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121182828_ExpandNexusSchema', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -1650,7 +1528,6 @@ BEGIN
         CONSTRAINT [FK_ai_queries_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1677,7 +1554,6 @@ BEGIN
         CONSTRAINT [FK_company_invoices_companies_company_id] FOREIGN KEY ([company_id]) REFERENCES [companies] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1697,7 +1573,6 @@ BEGIN
         CONSTRAINT [CK_subscription_plans_price] CHECK ([price] >= 0)
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1721,7 +1596,6 @@ BEGIN
         CONSTRAINT [FK_ai_recommendations_spaces_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1751,7 +1625,6 @@ BEGIN
         CONSTRAINT [FK_subscriptions_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1775,7 +1648,6 @@ BEGIN
         CONSTRAINT [FK_company_invoice_lines_subscriptions_subscription_id] FOREIGN KEY ([subscription_id]) REFERENCES [subscriptions] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1809,7 +1681,6 @@ BEGIN
         CONSTRAINT [FK_payment_attempts_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1818,7 +1689,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_ai_queries_user_id_created_at] ON [ai_queries] ([user_id], [created_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1827,7 +1697,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_ai_recommendations_expert_id] ON [ai_recommendations] ([expert_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1836,7 +1705,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_ai_recommendations_query_id_rank] ON [ai_recommendations] ([query_id], [rank]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1845,7 +1713,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_ai_recommendations_space_id] ON [ai_recommendations] ([space_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1854,7 +1721,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_company_invoice_lines_booking_id] ON [company_invoice_lines] ([booking_id]) WHERE [booking_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1863,7 +1729,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_company_invoice_lines_consultation_id] ON [company_invoice_lines] ([consultation_id]) WHERE [consultation_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1872,7 +1737,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_company_invoice_lines_invoice_id] ON [company_invoice_lines] ([invoice_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1881,7 +1745,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_company_invoice_lines_subscription_id] ON [company_invoice_lines] ([subscription_id]) WHERE [subscription_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1890,7 +1753,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_company_invoices_company_id_period_start] ON [company_invoices] ([company_id], [period_start]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1899,7 +1761,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_company_invoices_invoice_number] ON [company_invoices] ([invoice_number]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1908,7 +1769,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payment_attempts_booking_id] ON [payment_attempts] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1917,7 +1777,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payment_attempts_consultation_id] ON [payment_attempts] ([consultation_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1926,7 +1785,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_payment_attempts_idempotency_key] ON [payment_attempts] ([idempotency_key]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1935,7 +1793,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payment_attempts_invoice_id] ON [payment_attempts] ([invoice_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1944,7 +1801,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_payment_attempts_provider_external_payment_id] ON [payment_attempts] ([provider], [external_payment_id]) WHERE [external_payment_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1953,7 +1809,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payment_attempts_subscription_id] ON [payment_attempts] ([subscription_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1962,7 +1817,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_payment_attempts_user_id_created_at] ON [payment_attempts] ([user_id], [created_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1971,7 +1825,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_subscriptions_company_id_status] ON [subscriptions] ([company_id], [status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1980,7 +1833,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_subscriptions_plan_code] ON [subscriptions] ([plan_code]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1989,7 +1841,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_subscriptions_provider_external_subscription_id] ON [subscriptions] ([provider], [external_subscription_id]) WHERE [external_subscription_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -1998,7 +1849,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_subscriptions_user_id_status] ON [subscriptions] ([user_id], [status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2008,7 +1858,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121184324_AddAiPaymentsAndInvoices', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2021,7 +1870,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [wallet_transactions] ADD [wallet_top_up_id] int NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2046,7 +1894,6 @@ BEGIN
         CONSTRAINT [FK_wallet_top_ups_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2055,7 +1902,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_wallet_transactions_wallet_top_up_id] ON [wallet_transactions] ([wallet_top_up_id]) WHERE [wallet_top_up_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2064,7 +1910,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_wallet_top_ups_reference] ON [wallet_top_ups] ([reference]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2073,7 +1918,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_wallet_top_ups_resolved_by] ON [wallet_top_ups] ([resolved_by]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2082,7 +1926,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_wallet_top_ups_status] ON [wallet_top_ups] ([status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2091,7 +1934,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_wallet_top_ups_user_id_requested_at] ON [wallet_top_ups] ([user_id], [requested_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2100,7 +1942,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [wallet_transactions] ADD CONSTRAINT [FK_wallet_transactions_wallet_top_up_id] FOREIGN KEY ([wallet_top_up_id]) REFERENCES [wallet_top_ups] ([id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2110,7 +1951,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121185427_AddWalletTopUps', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2123,7 +1963,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_company_invoices_company_id_period_start] ON [company_invoices];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2132,7 +1971,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_company_invoices_company_id_period_start] ON [company_invoices] ([company_id], [period_start]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2142,7 +1980,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121190016_AllowMultipleCompanyInvoicesPerPeriod', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2155,7 +1992,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_points_ledger_booking_id] ON [points_ledger];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2164,7 +2000,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_points_ledger_consultation_id] ON [points_ledger];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2194,7 +2029,6 @@ BEGIN
         CONSTRAINT [FK_offer_uses_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2203,7 +2037,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_points_ledger_booking_id_reason] ON [points_ledger] ([booking_id], [reason]) WHERE [booking_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2212,7 +2045,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_points_ledger_consultation_id_reason] ON [points_ledger] ([consultation_id], [reason]) WHERE [consultation_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2221,7 +2053,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_offer_uses_booking_id] ON [offer_uses] ([booking_id]) WHERE [booking_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2230,7 +2061,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_offer_uses_consultation_id] ON [offer_uses] ([consultation_id]) WHERE [consultation_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2239,7 +2069,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_offer_uses_coupon_id] ON [offer_uses] ([coupon_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2248,7 +2077,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_offer_uses_offer_id_status] ON [offer_uses] ([offer_id], [status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2257,7 +2085,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_offer_uses_user_id_offer_id_status] ON [offer_uses] ([user_id], [offer_id], [status]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2267,7 +2094,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121194340_AddLoyaltyOfferUsesAndPointIdempotency', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2280,7 +2106,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [offers] ADD [expert_id] int NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2289,7 +2114,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_offers_expert_id] ON [offers] ([expert_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2298,7 +2122,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [offers] ADD CONSTRAINT [FK_offers_expert_id] FOREIGN KEY ([expert_id]) REFERENCES [experts] ([id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2308,7 +2131,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121194848_AddOfferExpertTarget', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2321,7 +2143,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [meetings] ADD [room_code] varchar(50) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2330,7 +2151,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [consultations] ADD [meeting_room_code] varchar(50) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2339,7 +2159,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_meetings_room_code] ON [meetings] ([room_code]) WHERE [room_code] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2348,7 +2167,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_consultations_meeting_room_code] ON [consultations] ([meeting_room_code]) WHERE [meeting_room_code] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2358,7 +2176,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121203943_AddPersistentMeetingRoomCodes', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2371,7 +2188,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [consultations] ADD [cancel_penalty] decimal(10,2) NOT NULL DEFAULT 0.0;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2380,7 +2196,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [consultations] ADD [cancel_reason] varchar(10) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2389,7 +2204,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [cancel_reason] varchar(10) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2398,7 +2212,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [consultations] ADD CONSTRAINT [CK_consultations_cancel_penalty_rule] CHECK (cancel_penalty >= 0)');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2407,7 +2220,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [consultations] ADD CONSTRAINT [CK_consultations_cancel_reason] CHECK (cancel_reason IS NULL OR cancel_reason IN (''late'', ''noshow''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2416,7 +2228,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [bookings] ADD CONSTRAINT [CK_bookings_cancel_reason] CHECK (cancel_reason IS NULL OR cancel_reason IN (''late'', ''noshow''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2426,7 +2237,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261121204940_AddCancellationOutcomes', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2439,7 +2249,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] ADD [security_stamp] varchar(32) NOT NULL DEFAULT (LOWER(REPLACE(CONVERT(varchar(36), NEWID()), '-', '')));
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2458,7 +2267,6 @@ BEGIN
         CONSTRAINT [FK_password_reset_tokens_users] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2467,7 +2275,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_password_reset_tokens_user_created] ON [password_reset_tokens] ([user_id], [created_at]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2476,7 +2283,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [UQ_password_reset_tokens_hash] ON [password_reset_tokens] ([token_hash]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2486,7 +2292,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261201094521_AddPasswordResetTokensAndSecurityStamp', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2499,7 +2304,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] ADD [avatar_image] varbinary(max) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2508,7 +2312,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [users] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2518,7 +2321,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261202204354_AddMemberProfilePhotoAndRowVersion', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2531,7 +2333,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [user_preferences] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2541,7 +2342,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261203071014_AddUserSettingsConcurrency', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2567,7 +2367,6 @@ BEGIN
         CONSTRAINT [FK_browser_push_devices_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2586,7 +2385,6 @@ BEGIN
         CONSTRAINT [FK_browser_push_deliveries_notifications_notification_id] FOREIGN KEY ([notification_id]) REFERENCES [notifications] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2595,7 +2393,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_browser_push_deliveries_notification_id] ON [browser_push_deliveries] ([notification_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2604,7 +2401,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_browser_push_devices_endpoint_hash] ON [browser_push_devices] ([endpoint_hash]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2613,7 +2409,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_browser_push_devices_user_id_enabled] ON [browser_push_devices] ([user_id], [enabled]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2623,7 +2418,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261203081909_AddBrowserPushNotifications', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2636,7 +2430,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [consultations] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2645,7 +2438,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2655,7 +2447,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261203093458_AddReservationConcurrency', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2668,7 +2459,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [request_id] uniqueidentifier NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2677,7 +2467,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_bookings_member_request] ON [bookings] ([user_id], [request_id]) WHERE [request_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2687,7 +2476,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261203122249_AddWorkspaceReservationIdempotency', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2726,7 +2514,6 @@ BEGIN
         CONSTRAINT [FK_simulated_payments_wallet_transactions_wallet_transaction_id] FOREIGN KEY ([wallet_transaction_id]) REFERENCES [wallet_transactions] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2735,7 +2522,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_simulated_payments_booking_id] ON [simulated_payments] ([booking_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2744,7 +2530,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_simulated_payments_consultation_id] ON [simulated_payments] ([consultation_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2753,7 +2538,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_simulated_payments_user_id_request_id] ON [simulated_payments] ([user_id], [request_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2762,7 +2546,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_simulated_payments_wallet_transaction_id] ON [simulated_payments] ([wallet_transaction_id]) WHERE [wallet_transaction_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2772,7 +2555,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261203184720_AddSimulatedMemberPayments', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2785,7 +2567,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_messages_sender_id] ON [messages];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2794,7 +2575,6 @@ IF NOT EXISTS (
 BEGIN
     DROP INDEX [IX_messages_thread_id] ON [messages];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2803,7 +2583,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [messages] ADD [client_request_id] uniqueidentifier NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2812,7 +2591,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_messages_thread_id_id] ON [messages] ([thread_id], [id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2821,7 +2599,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UX_messages_sender_request] ON [messages] ([sender_id], [client_request_id]) WHERE [client_request_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2831,7 +2608,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261204070650_AddMessageRequestSafety', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2844,7 +2620,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [payouts] ADD [client_request_id] uniqueidentifier NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2853,7 +2628,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UX_payouts_user_request] ON [payouts] ([user_id], [client_request_id]) WHERE [client_request_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2863,7 +2637,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261204160000_AddPayoutRequestSafety', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2876,7 +2649,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [units] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2885,7 +2657,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] ADD [request_id] uniqueidentifier NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2894,7 +2665,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] ADD [row_version] rowversion NOT NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2912,7 +2682,6 @@ BEGIN
         CONSTRAINT [FK_space_images_spaces_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2921,7 +2690,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UQ_spaces_owner_request] ON [spaces] ([owner_id], [request_id]) WHERE [request_id] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2930,7 +2698,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_space_images_space_id_kind] ON [space_images] ([space_id], [kind]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2940,7 +2707,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261204165430_AddOwnerInventorySafety', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -2953,7 +2719,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [units] ADD [plan_x] decimal(7,6) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2962,7 +2727,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [units] ADD [plan_y] decimal(7,6) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2982,7 +2746,6 @@ BEGIN
         CONSTRAINT [FK_space_floor_plans_spaces_space_id] FOREIGN KEY ([space_id]) REFERENCES [spaces] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -2991,7 +2754,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [units] ADD CONSTRAINT [CK_units_plan_position] CHECK (([plan_x] IS NULL AND [plan_y] IS NULL) OR ([plan_x] IS NOT NULL AND [plan_y] IS NOT NULL AND [plan_x] BETWEEN 0 AND 1 AND [plan_y] BETWEEN 0 AND 1))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3000,7 +2762,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_space_floor_plans_image_id] ON [space_floor_plans] ([image_id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3010,7 +2771,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261205212620_AddWorkspaceFloorPlans', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3023,7 +2783,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] DROP CONSTRAINT [CK_spaces_status];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3032,7 +2791,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [approval_requests] DROP CONSTRAINT [CK_approval_requests_status];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3041,7 +2799,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [spaces] ADD CONSTRAINT [CK_spaces_status] CHECK (status IN (''draft'', ''pending'', ''active'', ''paused'', ''rejected''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3050,7 +2807,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [approval_requests] ADD CONSTRAINT [CK_approval_requests_status] CHECK (status IN (''pending'', ''approved'', ''rejected'', ''withdrawn''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3060,7 +2816,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261207083540_AddWorkspaceDraftSetup', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3084,7 +2839,6 @@ BEGIN
         SELECT 1 FROM dbo.services AS existing WHERE existing.code = choices.code
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3094,7 +2848,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261207090000_AddWorkspaceAddonCatalog', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3107,7 +2860,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [space_images] ADD [is_cover] bit NOT NULL DEFAULT CAST(0 AS bit);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3119,7 +2871,6 @@ BEGIN
     JOIN (SELECT space_id, MIN(id) AS cover_id FROM dbo.space_images WHERE kind = 'photo' GROUP BY space_id) AS chosen
       ON image.id = chosen.cover_id;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3128,7 +2879,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [UX_space_images_cover] ON [space_images] ([space_id]) WHERE [is_cover] = 1');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3137,7 +2887,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [space_images] ADD CONSTRAINT [CK_space_images_cover] CHECK (is_cover = 0 OR kind = ''photo'')');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3147,7 +2896,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261207100950_AddWorkspaceCoverImage', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3174,7 +2922,6 @@ BEGIN
         CONSTRAINT [FK_consultation_notes_consultations_consultation_id] FOREIGN KEY ([consultation_id]) REFERENCES [consultations] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3184,7 +2931,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261207194226_AddConsultationNotes', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3217,7 +2963,6 @@ BEGIN
         CONSTRAINT [FK_simulated_payment_verifications_simulated_payments_payment_id] FOREIGN KEY ([payment_id]) REFERENCES [simulated_payments] ([id]) ON DELETE CASCADE
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3227,7 +2972,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261208131855_AddSimulatedPaymentVerification', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3240,7 +2984,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] DROP CONSTRAINT [CK_bookings_cancel_reason];
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3249,7 +2992,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [review_by] datetime2 NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3258,7 +3000,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [review_reminder_sent_at] datetime2 NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3267,7 +3008,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE INDEX [IX_bookings_review_by] ON [bookings] ([review_by]) WHERE [status] = ''pending''');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3276,7 +3016,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [bookings] ADD CONSTRAINT [CK_bookings_cancel_reason] CHECK (cancel_reason IS NULL OR cancel_reason IN (''late'', ''noshow'', ''timeout''))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3286,7 +3025,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261208212644_AddWorkspaceReviewDeadlines', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3323,7 +3061,6 @@ BEGIN
         CONSTRAINT [FK_paypal_payments_wallet_transactions_WalletTransactionId] FOREIGN KEY ([WalletTransactionId]) REFERENCES [wallet_transactions] ([id])
     );
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3332,7 +3069,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_paypal_payments_BookingId] ON [paypal_payments] ([BookingId]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3341,7 +3077,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_paypal_payments_CaptureId] ON [paypal_payments] ([CaptureId]) WHERE [CaptureId] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3350,7 +3085,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_paypal_payments_ConsultationId] ON [paypal_payments] ([ConsultationId]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3359,7 +3093,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_paypal_payments_OrderId] ON [paypal_payments] ([OrderId]) WHERE [OrderId] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3368,7 +3101,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_paypal_payments_Status_NextCheckAt] ON [paypal_payments] ([Status], [NextCheckAt]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3377,7 +3109,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE UNIQUE INDEX [IX_paypal_payments_UserId_RequestId] ON [paypal_payments] ([UserId], [RequestId]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3386,7 +3117,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'CREATE UNIQUE INDEX [IX_paypal_payments_WalletTransactionId] ON [paypal_payments] ([WalletTransactionId]) WHERE [WalletTransactionId] IS NOT NULL');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3396,7 +3126,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261214120549_AddPayPalProviderPayments', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3409,7 +3138,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [approval_documents] ADD [document_type] nvarchar(60) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3419,7 +3147,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261220193000_AddVerificationDocumentTypes', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3432,7 +3159,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [paypal_payments] ADD [CompanyInvoiceId] int NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3441,7 +3167,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE INDEX [IX_paypal_payments_CompanyInvoiceId] ON [paypal_payments] ([CompanyInvoiceId]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3450,7 +3175,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [paypal_payments] ADD CONSTRAINT [FK_paypal_payments_company_invoices_CompanyInvoiceId] FOREIGN KEY ([CompanyInvoiceId]) REFERENCES [company_invoices] ([id]);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3460,7 +3184,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261221192900_AddCompanyPayPalInvoice', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3473,7 +3196,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [bookings] ADD [service_fee_rate] decimal(9,4) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3483,7 +3205,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261221200500_RecordWorkspaceBookingFeeRate', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3496,7 +3217,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] ADD [map_latitude] decimal(9,6) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3505,7 +3225,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [spaces] ADD [map_longitude] decimal(9,6) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3514,7 +3233,6 @@ IF NOT EXISTS (
 BEGIN
     EXEC(N'ALTER TABLE [spaces] ADD CONSTRAINT [CK_spaces_map_pin] CHECK ((map_latitude IS NULL AND map_longitude IS NULL) OR (map_latitude IS NOT NULL AND map_longitude IS NOT NULL AND map_latitude BETWEEN -85 AND 85 AND map_longitude BETWEEN -180 AND 180 AND (map_latitude <> 0 OR map_longitude <> 0)))');
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3524,7 +3242,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261222080100_AddWorkspaceMapPins', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3564,7 +3281,6 @@ BEGIN
     CREATE INDEX IX_company_venue_offers_OwnerId ON dbo.company_venue_offers(OwnerId);
     CREATE INDEX IX_company_venue_offers_SpaceId ON dbo.company_venue_offers(SpaceId);
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3574,7 +3290,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261222122000_AddCompanyVenueQuotes', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3587,7 +3302,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [company_venue_requests] ADD [EndDate] date NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3596,7 +3310,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [company_venue_requests] ADD [BookingIds] nvarchar(100) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3606,7 +3319,6 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261222125200_AddVenueEventDates', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
@@ -3619,7 +3331,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [company_venue_requests] ADD [WithdrawnAt] datetime2 NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3629,11 +3340,9 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261222194500_AddVenueRequestWithdrawal', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
-
 
 BEGIN TRANSACTION;
 IF NOT EXISTS (
@@ -3643,7 +3352,6 @@ IF NOT EXISTS (
 BEGIN
     ALTER TABLE [company_venue_offers] ADD [ServiceFeeRate] decimal(5,2) NULL;
 END;
-GO
 
 IF NOT EXISTS (
     SELECT * FROM [__EFMigrationsHistory]
@@ -3653,10 +3361,180 @@ BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261222212600_RecordVenueOfferServiceFeeRate', N'10.0.12');
 END;
-GO
 
 COMMIT;
 GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    ALTER TABLE [offers] ADD [recipient_role] nvarchar(10) NOT NULL DEFAULT N'user';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    ALTER TABLE [offers] ADD [created_by_provider_user_id] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    ALTER TABLE [offer_uses] ADD [company_id] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [offers] ADD CONSTRAINT [CK_offers_recipient] CHECK (recipient_role IN (''user'', ''company'', ''both''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    CREATE INDEX [IX_offer_uses_company_id_offer_id_status] ON [offer_uses] ([company_id], [offer_id], [status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223205800_ProviderPromotions'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261223205800_ProviderPromotions', N'10.0.12');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223223800_SeedDeskServiceCatalog'
+)
+BEGIN
+    INSERT INTO dbo.services(code,name,kind)
+    SELECT v.code,v.name,N'desk_service'
+    FROM (VALUES ('desk_wifi',N'Wi-Fi assistance'),('desk_display',N'Display support'),('desk_maintenance',N'Maintenance'),('desk_hospitality',N'Hospitality assistance'),('desk_printing',N'Printing assistance')) v(code,name)
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.services s WHERE s.code=v.code);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261223223800_SeedDeskServiceCatalog'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261223223800_SeedDeskServiceCatalog', N'10.0.12');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_recipient] nvarchar(254) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_request_key] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_amount_usd] decimal(12,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_merchant_id] nvarchar(64) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_batch_id] nvarchar(64) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_item_id] nvarchar(64) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_state] nvarchar(32) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_approved_at] datetime2 NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    ALTER TABLE [payouts] ADD [paypal_next_check_at] datetime2 NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_payouts_paypal_request_key] ON [payouts] ([paypal_request_key]) WHERE [paypal_request_key] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261224004200_AddPayPalPayoutTracking'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261224004200_AddPayPalPayoutTracking', N'10.0.12');
+END;
+
+COMMIT;
+GO
+
 
 SET NOEXEC OFF;
 GO

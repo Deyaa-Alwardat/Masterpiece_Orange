@@ -8,7 +8,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.AI.Controllers;
 
 [ApiController]
 [Area("AI")]
-[Authorize]
+[Authorize(Roles = "user,company")]
 [Route("api/v1/ai/matches")]
 public class AiMatchingApiController(IAiMatchingService matches) : ControllerBase
 {
@@ -19,7 +19,7 @@ public class AiMatchingApiController(IAiMatchingService matches) : ControllerBas
             string.IsNullOrWhiteSpace(request.Area) && !request.MaxPrice.HasValue)
             return BadRequest(new { error = "Add a search phrase, location or budget to find a match." });
 
-        if(request.Kind=="expert")return Conflict(new { error="Use the expert directory matching flow so specialty evidence and ranking are consistent.",url="/pages/experts.html" });
+        if(request.Kind=="expert")return Conflict(new { error="Use the expert directory matching flow so specialty evidence and ranking are consistent.",url="/Home/Experts" });
         var result = await matches.MatchAsync(CurrentUserId(), request, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, result);
     }

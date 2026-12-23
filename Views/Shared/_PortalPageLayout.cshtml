@@ -1,0 +1,43 @@
+@using System.Security.Claims
+@using System.Text.Json
+@{
+    Layout = null;
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "user";
+    var screen = ViewData["PortalScreen"]?.ToString() ?? role + "-notifications";
+    var title = ViewData["Title"]?.ToString() ?? "Notifications";
+    var account = new { id=User.FindFirstValue(ClaimTypes.NameIdentifier),role,name=User.Identity?.Name??"",email=User.FindFirstValue(ClaimTypes.Email)??"" };
+}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="dark light"/><meta name="robots" content="noindex"/>
+<script src="/shared/js/i18n-boot.js?v=20261223-expert2"></script>
+<title>@title | NEXUS</title><link rel="icon" href="/assets/favicon.svg"/>
+<link rel="stylesheet" href="~/shared/css/base.css" asp-append-version="true"/>
+<link rel="stylesheet" href="~/shared/components/navbar.css" asp-append-version="true"/>
+<link rel="stylesheet" href="~/shared/components/portal.css?v=20261223-unified2" asp-append-version="true"/>
+<link rel="stylesheet" href="~/shared/css/system.css" asp-append-version="true"/>
+@if(role=="owner"){<link rel="stylesheet" href="~/css/owner-portal.css?v=20261223-unified2" asp-append-version="true"/>}
+@if(role=="expert"){<link rel="stylesheet" href="/css/expert-portal-polish.css?v=20261223-expert2" />}
+@await RenderSectionAsync("Styles", required:false)
+</head><body data-root="/" data-page="@screen" data-portal="@role" data-server-page="@screen" data-nx-title="@title">
+<script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(account))</script>
+<div id="nx-portal"></div>
+<div id="nxPortalLegacyContent" class="nx-ref-legacy">
+ @if(TempData["Message"] is string message){<p class="panel" role="status">@message</p>}
+ @RenderBody()
+</div>
+<script src="/shared/js/paths.js?v=20261223-promos1"></script>
+<script src="/shared/js/auth.js?v=20261223-nav-layout5"></script>
+<script src="/shared/js/ui.js?v=20261223-promos1"></script>
+<script src="/shared/js/format.js?v=20261109"></script>
+<script src="~/shared/components/portal-shell.js" asp-append-version="true"></script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const data=document.body.dataset,content=document.getElementById("nxPortalLegacyContent");
+ const pg=window.NX?.Portal?.init({role:data.portal,page:data.page,title:data.nxTitle});
+ if(pg&&content){pg.append(content);pg.querySelector(".skel-wrap")?.remove();pg.querySelector(".nx-loader")?.remove();}
+});
+</script>
+@await RenderSectionAsync("Scripts", required:false)
+</body></html>

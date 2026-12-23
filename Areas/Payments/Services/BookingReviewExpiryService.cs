@@ -34,6 +34,7 @@ public sealed class BookingReviewExpiryService(NexusDbContext db)
             else changed = 0;
             if (changed > 0)
             {
+                if(expired&&b.Payer=="company")await db.OfferUses.Where(u=>u.BookingId==b.Id&&u.CompanyId!=null&&u.Status=="used").ExecuteUpdateAsync(u=>u.SetProperty(x=>x.Status,"released").SetProperty(x=>x.ReleasedAt,now),ct);
                 var owner = await db.Spaces.Where(s => s.Id == b.SpaceId).Select(s => s.OwnerId).SingleAsync(ct);
                 var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(b.ReviewBy!.Value, DateTimeKind.Utc), BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm");
                 db.Notifications.Add(new() { UserId = owner, BookingId = b.Id, Type = expired ? "expired" : "request", Title = expired ? "Reservation review expired" : "Reservation needs your review", Body = expired ? $"Request B-{b.Id} expired without payment and its units were released." : $"Review B-{b.Id} before {local} (Amman).", Href = "/Owners/Bookings/Details/" + b.Id });

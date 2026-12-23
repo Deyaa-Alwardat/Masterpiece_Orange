@@ -10,10 +10,10 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 
-public sealed class ProviderFinancialService(NexusDbContext db, PayoutService payouts, IUserProfileService profiles, IDataProtectionProvider protection)
+public sealed class ProviderFinancialService(NexusDbContext db, PayoutService payouts, IUserProfileService profiles, IDataProtectionProvider protection, PayPalPayoutSettings paypal)
 {
     private readonly IDataProtector reviews = protection.CreateProtector("Nexus.ProviderPayoutReview.v2");
-    private sealed record Review(int UserId, string Role, string Stamp, Guid RequestId, decimal Amount, string Method, DateTime ExpiresAt);
+    private sealed record Review(int UserId, string Role, string Stamp, Guid RequestId, decimal Amount, string Method, string? PayPalRecipient, decimal? PayPalAmountUsd, DateTime ExpiresAt);
 
     public async Task<ProviderFinancialPage?> LoadAsync(int userId, string? tab, string? status, string? q, int page, CancellationToken ct, string role = "expert")
     {
@@ -28,7 +28,8 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         model.Gross = completed.Sum(i => i.Gross); model.Deductions = completed.Sum(i => i.Cut); model.Net = completed.Sum(i => i.Net);
         var setting = await db.Settings.Where(s => s.Name == "min_payout").Select(s => s.Value).SingleOrDefaultAsync(ct);
         var minimum = decimal.TryParse(setting, NumberStyles.Number, CultureInfo.InvariantCulture, out var min) ? Math.Max(1, min) : 1;
-        model.Flow = new ProviderPayoutFlow { Minimum = minimum, Available = model.Available, Approved = model.ProviderStatus == "approved" };
+        model.Flow = new ProviderPayoutFlow { Minimum = minimum, Available = model.Available, Approved = model.ProviderStatus == "approved", PayPalAvailable = paypal.Available(db), PayPalRate = paypal.Rate };
+        if (model.Flow.PayPalAvailable) model.Flow.Draft.Method = "paypal";
         if (model.Tab == "earnings")
         {
             var rows = earnings.Items.Where(i => (model.Status == "all" || i.Status == model.Status) &&
@@ -54,12 +55,19 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         if (model is null) return null;
         model.Flow.Draft = draft;
         if (!model.Flow.Approved) throw new InvalidOperationException("Your expert profile must be approved before requesting a payout.");
-        if (draft.Method is not ("bank" or "cliq" or "orange") || draft.RequestId == Guid.Empty) throw new InvalidOperationException("Choose a payout method and refresh the form if needed.");
+        if (draft.Method is not ("bank" or "cliq" or "paypal") || draft.RequestId == Guid.Empty) throw new InvalidOperationException("Choose a payout method and refresh the form if needed.");
         if (draft.Amount < model.Flow.Minimum || draft.Amount > 1_000_000 || decimal.Round(draft.Amount, 2) != draft.Amount)
             throw new InvalidOperationException("Check the minimum payout and enter an amount with at most two decimal places.");
         if (draft.Amount > model.Available) throw new InvalidOperationException("The requested amount exceeds your available completed earnings.");
+        if (draft.Method == "paypal")
+        {
+            if (!model.Flow.PayPalAvailable) throw new InvalidOperationException("PayPal payouts are not available on this account.");
+            draft.PayPalRecipient = PayPalPayoutSettings.ValidateRecipient(draft.PayPalRecipient);
+            model.Flow.PayPalAmountUsd = paypal.Quote(draft.Amount);
+        }
+        else draft.PayPalRecipient = null;
         model.Flow.Confirm = true;
-        model.Flow.Token = reviews.Protect(JsonSerializer.Serialize(new Review(userId, role, stamp, draft.RequestId, draft.Amount, draft.Method, DateTime.UtcNow.AddMinutes(5))));
+        model.Flow.Token = reviews.Protect(JsonSerializer.Serialize(new Review(userId, role, stamp, draft.RequestId, draft.Amount, draft.Method, draft.PayPalRecipient, model.Flow.PayPalAmountUsd, DateTime.UtcNow.AddMinutes(5))));
         return model;
     }
 
@@ -68,9 +76,9 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         Review review;
         try { review = JsonSerializer.Deserialize<Review>(reviews.Unprotect(token))!; }
         catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException) { throw new InvalidOperationException("The payout review expired or changed. Review your request again."); }
-        if (review is null || review.UserId != userId || review.Role != role || review.Stamp != stamp || review.ExpiresAt <= DateTime.UtcNow || review.Method is not ("bank" or "cliq" or "orange"))
+        if (review is null || review.UserId != userId || review.Role != role || review.Stamp != stamp || review.ExpiresAt <= DateTime.UtcNow || review.Method is not ("bank" or "cliq" or "paypal"))
             throw new InvalidOperationException("The payout review expired or changed. Review your request again.");
-        return await payouts.RequestAsync(userId, role, new RequestPayoutRequest { Amount = review.Amount, Method = ProviderPayoutFlow.StoredMethod(review.Method), ClientRequestId = review.RequestId }, ct, stamp);
+        return await payouts.RequestAsync(userId, role, new RequestPayoutRequest { Amount = review.Amount, Method = ProviderPayoutFlow.StoredMethod(review.Method), ClientRequestId = review.RequestId, PayPalRecipient = review.PayPalRecipient, PayPalAmountUsd = review.PayPalAmountUsd }, ct, stamp);
     }
 
     public async Task<ProviderFinancialPage?> DetailsAsync(int userId, int id, CancellationToken ct, string role = "expert")
@@ -78,6 +86,6 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         if (role is not ("owner" or "expert") || !await db.Users.AnyAsync(u => u.Id == userId && u.Role == role && u.Status == "active", ct)) return null;
         var payout = await db.Payouts.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id && p.UserId == userId, ct);
         if (payout is null) return null;
-        return new ProviderFinancialPage { ProviderRole = role, Profile = await profiles.GetProfileAsync(userId, ct), Selected = new ProviderPayoutItem(payout.Id, payout.Amount, ProviderPayoutFlow.DisplayMethod(payout.Method), payout.Status, payout.RequestedAt, payout.ResolvedAt, payout.Note) };
+        return new ProviderFinancialPage { ProviderRole = role, Profile = await profiles.GetProfileAsync(userId, ct), Selected = new ProviderPayoutItem(payout.Id, payout.Amount, ProviderPayoutFlow.DisplayMethod(payout.Method), payout.Status, payout.RequestedAt, payout.ResolvedAt, payout.Note, payout.PayPalState, payout.PayPalBatchId, payout.PayPalAmountUsd) };
     }
 }

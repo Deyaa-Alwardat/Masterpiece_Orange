@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     page.querySelectorAll('[data-planner-form]').forEach(form=>form.addEventListener('submit',async event=>{
       event.preventDefault();if(pending)return;
-      pending=true;form.setAttribute('aria-busy','true');document.body.classList.add('dp-thinking');
+      pending=true;form.setAttribute('aria-busy','true');document.body.classList.add('dp-thinking');document.body.classList.toggle('dp-ai-thinking',form.dataset.plannerForm==='ai');
       const button=form.querySelector('button[type=submit]'),working=page.querySelector('#plannerWorking');button.disabled=true;working.hidden=false;
       working.querySelector('.dp-spinner').hidden=false;
       working.querySelector('[data-working-text]').textContent=t(form.dataset.plannerForm==='ai'?'AI is planning your day…':'Checking workspace prices, availability and expert times…');
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         working.querySelector('.dp-spinner').hidden=true;
         const text=working.querySelector('[data-working-text]');text.textContent=t('We could not finish this request. Your message is still here. Please try again.');
       }finally{
-        clearTimeout(timer);pending=false;document.body.classList.remove('dp-thinking');
+        clearTimeout(timer);pending=false;document.body.classList.remove('dp-thinking','dp-ai-thinking');
         if(form.isConnected){form.removeAttribute('aria-busy');button.disabled=false;}
       }
     }));

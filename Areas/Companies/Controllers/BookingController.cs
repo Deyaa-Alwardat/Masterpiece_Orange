@@ -20,12 +20,13 @@ public sealed class BookingController(CompanyBookingService pages, WorkspaceRese
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private string Stamp => User.FindFirstValue("nexus_security_stamp") ?? "";
     [HttpGet]
-    public async Task<IActionResult> Index(int? space, WorkspaceFilters filter, WorkspaceSchedule schedule, CancellationToken ct, int? unitId = null, int? people = null)
+    public async Task<IActionResult> Index(int? space, WorkspaceFilters filter, WorkspaceSchedule schedule, CancellationToken ct, int? unitId = null, int? people = null, string? offer=null)
     {
         try
         {
             var page = await pages.LoadAsync(UserId, Stamp, space, filter, schedule, ct);
             if (page is null) return NotFound();
+            if(page.Workspace is not null && offer?.Length<=30)page.Workspace.Selection.OfferCode=offer;
             if (page.Workspace is not null && people is >= 1 and <= 100)
                 page.Workspace.Selection.People = people.Value;
             if (unitId.HasValue && page.Workspace is not null)

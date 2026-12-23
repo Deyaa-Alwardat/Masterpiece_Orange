@@ -68,7 +68,13 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         var baseFee = expert.HourlyRate;
         var serviceFee = Math.Round(baseFee * await GetRateAsync("consultation_user_fee", 6m, ct) / 100m, 2);
         var commission = Math.Round(baseFee * await GetRateAsync("consultation_commission", 10m, ct) / 100m, 2);
-        if (reviewedTotal.HasValue && reviewedTotal.Value != baseFee + serviceFee) throw new ConsultationRuleException("The session price changed. Open the expert details and review the latest total.");
+        var discount=0m;
+        if(companyReview is not null&&!string.IsNullOrWhiteSpace(companyReview.OfferCode)){
+            try {var preview=await loyalty.PreviewCompanyAsync(userId,companyId!.Value,companyReview.OfferCode,"consultation",baseFee+serviceFee,baseFee-commission,null,expert.Id,ct);
+                discount=preview.Discount;if(discount!=companyReview.Discount)throw new ConsultationRuleException("The offer changed. Review again.");}
+            catch(LoyaltyRuleException ex){throw new ConsultationRuleException(ex.Message);}
+        }
+        if (reviewedTotal.HasValue && reviewedTotal.Value != baseFee + serviceFee-discount) throw new ConsultationRuleException("The session price changed. Open the expert details and review the latest total.");
         var consultation = new Consultation
         {
             UserId = userId,
@@ -93,6 +99,11 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         };
         db.Consultations.Add(consultation);
         await db.SaveChangesAsync(ct);
+        if(companyReview is not null&&!string.IsNullOrWhiteSpace(companyReview.OfferCode)){
+            try {var applied=await loyalty.ApplyToConsultationAsync(userId,consultation,companyReview.OfferCode,ct);
+                if(applied?.Discount!=discount||reviewedTotal!=consultation.TotalFee)throw new ConsultationRuleException("The offer changed. Review again.");}
+            catch(LoyaltyRuleException ex){throw new ConsultationRuleException(ex.Message);}
+        }
         db.Notifications.Add(new Notification
         {
             UserId = expert.UserId,
@@ -146,6 +157,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             if (item.PayBy > startsAt) item.PayBy = startsAt;
             if (item.CompanyId.HasValue) await IssueCompanyInvoiceAsync(item, ct);
         }
+        else if(item.CompanyId.HasValue) await loyalty.ReleaseUseAsync(null,item.Id,true,ct);
         db.Notifications.Add(new Notification
         {
             UserId = item.UserId,
@@ -263,6 +275,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             }
             item.PaymentStatus = "unpaid";
         }
+        if(item.CompanyId.HasValue)await loyalty.ReleaseUseAsync(null,item.Id,true,ct);
         db.Notifications.Add(new Notification
         {
             UserId = item.UserId,
@@ -382,7 +395,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
         {
             InvoiceId = invoice.Id,
             ConsultationId = consultation.Id,
-            Description = $"Expert consultation on {consultation.SessionDate:yyyy-MM-dd}",
+            Description = $"Expert consultation on {consultation.SessionDate:yyyy-MM-dd}"+(consultation.DiscountAmount>0?$" (promotion −{consultation.DiscountAmount:0.00} JOD)":""),
             Amount = consultation.TotalFee
         });
         await db.SaveChangesAsync(ct);

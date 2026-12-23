@@ -8,7 +8,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Payments.Controllers;
 
 [ApiController]
 [Area("Payments")]
-[Authorize]
+[Authorize(Roles = "user")]
 [Route("api/v1/wallet/top-ups")]
 public class WalletTopUpsApiController(WalletTopUpService topUps) : ControllerBase
 {

@@ -18,7 +18,7 @@ public class ReviewsApiController(UserReviewService reviews) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<ReviewResponse>>> ExpertReviews(int expertId, CancellationToken ct) =>
         Ok(await reviews.ForExpertAsync(expertId, ct));
 
-    [HttpPost, Authorize]
+    [HttpPost, Authorize(Roles = "user")]
     public async Task<IActionResult> Create(CreateReviewRequest request, CancellationToken ct)
     {
         if (User.IsInRole("company")) return Conflict(new { error = "Use /Companies/Feedback to review your company reservations." });

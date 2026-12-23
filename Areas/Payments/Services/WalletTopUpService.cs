@@ -17,7 +17,7 @@ public class WalletTopUpService(NexusDbContext db)
             .Select(item => item.Role)
             .SingleOrDefaultAsync(ct);
         if (role is null) throw new InvalidOperationException("An active account is required.");
-        if (role == "company") throw new InvalidOperationException("Company accounts are billed by invoice and do not have a wallet.");
+        if (role != "user") throw new InvalidOperationException("Only member accounts can receive personal wallet credit.");
 
         var reference = request.Reference.Trim();
         if (reference.Length is < 3 or > 100) throw new InvalidOperationException("Enter a valid transfer reference.");
@@ -56,8 +56,8 @@ public class WalletTopUpService(NexusDbContext db)
         var topUp = await db.WalletTopUps.SingleOrDefaultAsync(item => item.Id == id && item.Status == "requested", ct);
         if (topUp is null) return false;
         if (decision == "approved" && await db.Users.AsNoTracking()
-                .AnyAsync(item => item.Id == topUp.UserId && item.Role == "company", ct))
-            throw new InvalidOperationException("Company accounts cannot receive wallet credit.");
+                .AnyAsync(item => item.Id == topUp.UserId && item.Role != "user", ct))
+            throw new InvalidOperationException("Only member accounts can receive personal wallet credit.");
 
         topUp.Status = decision;
         topUp.ResolvedBy = adminId;

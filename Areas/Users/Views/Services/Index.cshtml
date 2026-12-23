@@ -1,0 +1,79 @@
+@using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels
+@model MemberDeskServicesPage
+@{
+    Layout = "~/Views/Shared/_PortalPageLayout.cshtml";
+    ViewData["PortalScreen"] = "user-services";
+    ViewData["Title"] = "Desk services";
+    var ready = Model.Choices.Count > 0 && Model.Catalog.Count > 0;
+    string StatusLabel(string state) => state switch { "open" => "Received", "progress" => "In progress", "done" => "Completed", _ => state };
+    string Icon(string code) => code switch { "desk_wifi" => "wifi", "desk_display" => "screen", "desk_maintenance" => "tools", "desk_hospitality" => "coffee", "desk_printing" => "printer", _ => "zap" };
+}
+@section Styles {
+<link rel="stylesheet" href="~/css/member-desk-services.css" asp-append-version="true" />
+}
+<div class="mds">
+    <section class="mds-intro"><div><span class="mds-kicker">AT YOUR DESK</span><h2>Make your workspace work for you.</h2><p>Ask your workspace owner for assistance during an active, paid reservation. Track the request here.</p></div><a class="btn btn-secondary" href="/Users/Bookings"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg>My bookings</a></section>
+    @if(Model.Error is not null){<p class="mds-alert" role="alert">@Model.Error</p>}
+    else{
+    @if(TempData["ServiceError"] is string error){<p class="mds-alert" role="alert">@error</p>}
+    <div class="mds-grid">
+        <section class="mds-panel" aria-labelledby="service-request-title">
+            <h2 id="service-request-title">Request a service</h2>
+            @if(!ready){
+                <div class="mds-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><div><h3>@(Model.Choices.Count == 0 ? "No active paid booking" : "Services are currently unavailable")</h3><p>@(Model.Choices.Count == 0 ? "You can send a request once your paid workspace reservation is in progress." : "Please check back later.")</p></div></div>
+                <a class="btn btn-primary" href="/Spaces/Spaces">Browse workspaces</a>
+            }else{
+                <form method="post" asp-area="Users" asp-controller="Services" asp-action="Create" class="mds-form">
+                    <label for="service-reservation">Workspace and reserved unit</label>
+                    <select required id="service-reservation" name="reservation">
+                        @foreach(var choice in Model.Choices){<option value="@choice.BookingId:@choice.UnitId" data-no-i18n>@choice.SpaceName · @choice.UnitName · B-@choice.BookingId</option>}
+                    </select>
+                    <fieldset><legend>What do you need?</legend><div class="mds-options">
+                    @foreach(var entry in Model.Catalog){<label class="mds-option"><input type="radio" name="serviceId" value="@entry.Id" required /><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg><span>@entry.Name</span></label>}
+                    </div></fieldset>
+                    <label for="service-note">Additional details (optional)</label><textarea id="service-note" name="note" maxlength="300" rows="3" placeholder="Tell the workspace owner what you need."></textarea>
+                    <p class="mds-hint">This sends an assistance request only. It does not charge your wallet.</p>
+                    <button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send" /></svg>Send request</button>
+                </form>
+            }
+            @if(!ready && Model.Catalog.Count>0){<h3 class="mds-sub">Available request types</h3><div class="mds-preview">@foreach(var entry in Model.Catalog){<span><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg>@entry.Name</span>}</div>}
+        </section>
+        <section class="mds-panel" aria-labelledby="service-history-title">
+            <div class="mds-history-heading"><div><h2 id="service-history-title">My service requests</h2><p>Follow the status of requests you sent.</p></div><a class="btn btn-secondary btn-sm" href="/Users/Services"><svg class="i" aria-hidden="true"><use href="#i-refresh" /></svg>Refresh</a></div>
+            @if(Model.History.Count == 0){<div class="mds-empty"><svg class="i" aria-hidden="true"><use href="#i-inbox" /></svg><div><h3>No service requests yet</h3><p>Requests will appear here after you send them.</p></div></div>}
+            else{@foreach(var request in Model.History){var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc), TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+                <article class="mds-ticket" data-request-id="@request.Id"><header><h3>@request.ServiceName</h3><span class="mds-status" aria-live="polite" data-status="@request.Status">@StatusLabel(request.Status)</span></header><p data-no-i18n>@request.UnitLabel · B-@request.BookingId · R-@request.Id</p><time datetime="@request.CreatedAt.ToString("O")" data-no-i18n>@local.ToString("dd MMM yyyy") · @local.ToString("HH:mm")</time>
+                @if(!string.IsNullOrWhiteSpace(request.Note)){<p class="mds-note" data-no-i18n>@request.Note</p>}
+                </article>
+            }}
+        </section>
+    </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+(() => {
+ const note=document.getElementById("service-note");
+ if(note&&window.NX?.i18n) note.placeholder=NX.i18n.t(note.placeholder);
+ const labels={open:"Received",progress:"In progress",done:"Completed"};
+ let pending=false;
+ async function refreshStatuses(){
+  if(pending||document.hidden||!document.querySelector(".mds-ticket"))return;
+  pending=true;
+  try{
+   const res=await fetch("/api/v1/service-requests/mine",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
+   if(!res.ok)return;
+   const list=await res.json(); if(!Array.isArray(list))return;
+   for(const request of list){
+    if(!Number.isInteger(request.id)||!labels[request.status])continue;
+    const badge=document.querySelector('.mds-ticket[data-request-id="'+request.id+'"] .mds-status');
+    if(badge&&badge.dataset.status!==request.status){badge.dataset.status=request.status;badge.textContent=window.NX?.i18n?.t(labels[request.status])||labels[request.status];}
+   }
+  }catch{}finally{pending=false;}
+ }
+ setInterval(refreshStatuses,20000);
+ document.addEventListener("visibilitychange",refreshStatuses);
+})();
+</script>
+}

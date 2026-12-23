@@ -24,6 +24,16 @@ public class PayoutConfiguration : IEntityTypeConfiguration<Payout>
         entity.Property(x => x.RequestedAt).HasColumnName("requested_at").HasColumnType("datetime2").IsRequired().HasDefaultValueSql("SYSUTCDATETIME()");
         entity.Property(x => x.ResolvedAt).HasColumnName("resolved_at").HasColumnType("datetime2");
         entity.Property(x => x.ClientRequestId).HasColumnName("client_request_id");
+        entity.Property(x => x.PayPalRecipient).HasColumnName("paypal_recipient").HasMaxLength(254);
+        entity.Property(x => x.PayPalRequestKey).HasColumnName("paypal_request_key");
+        entity.Property(x => x.PayPalAmountUsd).HasColumnName("paypal_amount_usd").HasPrecision(12, 2);
+        entity.Property(x => x.PayPalMerchantId).HasColumnName("paypal_merchant_id").HasMaxLength(64);
+        entity.Property(x => x.PayPalBatchId).HasColumnName("paypal_batch_id").HasMaxLength(64);
+        entity.Property(x => x.PayPalItemId).HasColumnName("paypal_item_id").HasMaxLength(64);
+        entity.Property(x => x.PayPalState).HasColumnName("paypal_state").HasMaxLength(32);
+        entity.Property(x => x.PayPalApprovedAt).HasColumnName("paypal_approved_at");
+        entity.Property(x => x.PayPalNextCheckAt).HasColumnName("paypal_next_check_at");
+        entity.HasIndex(x => x.PayPalRequestKey).IsUnique().HasFilter("[paypal_request_key] IS NOT NULL");
         entity.HasIndex(x => x.UserId);
         entity.HasIndex(x => new { x.UserId, x.ClientRequestId }).IsUnique()
             .HasFilter("[client_request_id] IS NOT NULL").HasDatabaseName("UX_payouts_user_request");

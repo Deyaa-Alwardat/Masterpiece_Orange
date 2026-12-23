@@ -214,9 +214,11 @@ public class AccountController(
     }
 
     [HttpGet]
-    public IActionResult Login(string? next = null, string? role = null)
+    public IActionResult Login(string? next = null, string? role = null, string? returnUrl = null)
     {
-        if (User.Identity?.IsAuthenticated == true) return RedirectToAction(nameof(Continue), new { next = SafeNext(next) });
+        next ??= returnUrl;
+        if (User.Identity?.IsAuthenticated == true && (!ValidRole(role) || User.IsInRole(role!)))
+            return RedirectToAction(nameof(Continue), new { next = SafeNext(next) });
         SetAuthPageState(ValidRole(role) ? role : "user", null, null, SafeNext(next), null);
         ViewData["AuthSuccess"] = TempData["AuthSuccess"]?.ToString();
         return Content(AuthPageHtml("login.html"), "text/html");
@@ -253,7 +255,11 @@ public class AccountController(
             return ShowLoginError(model, SafeNext(returnUrl), "Unable to sign in with these details. Check your email and password, or try again later.");
         }
         loginThrottle.Succeeded(email);
-        // Authenticate once, then use the stored role. The selected sign-in tab cannot grant a role.
+        // Sign-in tabs are explicit role boundaries, not a way to re-label an account.
+        // Verify the password first so the mismatch cannot reveal whether an email exists.
+        if (!string.Equals(model.Role, user.Role, StringComparison.Ordinal))
+            return ShowLoginError(model, SafeNext(returnUrl), "This account belongs to a different role. Select its correct account type.");
+        // The persisted role, never the posted role, is used for the authenticated claim.
         if (passwordResult == PasswordVerificationResult.SuccessRehashNeeded)
         {
             // Refresh older password hashes after a successful sign-in.
@@ -421,17 +427,18 @@ public class AccountController(
         var role = User.FindFirstValue(ClaimTypes.Role) ?? "user";
         var home = role switch
         {
-            "user" => "user-bookings.html",
-            "expert" => "expert-dashboard.html",
-            "owner" => "owner-dashboard.html",
-            "company" => "company-dashboard.html",
-            "admin" => "admin-dashboard.html",
-            _ => "index.html"
+            "user" => "/Users/Dashboard",
+            "expert" => "/Experts/Dashboard",
+            "owner" => "/Owners/Dashboard",
+            "company" => "/Companies/Dashboard",
+            "admin" => "/Admin/Dashboard",
+            _ => "/"
         };
         var destination=SafeNext(next);
         var targetRole=Regex.Match(destination??"",@"^/pages/(user|expert|owner|company|admin)-",RegexOptions.IgnoreCase);
         if(targetRole.Success&&targetRole.Groups[1].Value!=role)destination=null;
-        ViewData["Next"] = destination ?? (role == "user" ? "/Users/Dashboard" : "/pages/" + home);
+        if (destination?.StartsWith("/Users/Services", StringComparison.OrdinalIgnoreCase) == true && role != "user") destination = null;
+        ViewData["Next"] = destination ?? home;
         ViewData["SessionRole"] = role;
         ViewData["SessionName"] = User.Identity?.Name ?? string.Empty;
         ViewData["SessionEmail"] = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
@@ -512,7 +519,9 @@ public class AccountController(
 
     private static string? SafeNext(string? next)
     {
-        if (string.IsNullOrWhiteSpace(next)) return null;
+        if (string.IsNullOrWhiteSpace(next) || next.Any(char.IsControl) || next.Contains('\\')) return null;
+        var path = next.Split('?', '#')[0];
+        if (new[] { "/", "/Home/Index", "/Home/Experts", "/Home/Services", "/Home/About", "/Home/Contact", "/Home/Legal", "/Spaces/Spaces", "/Spaces/Spaces/Details", "/Users/Services" }.Contains(path, StringComparer.OrdinalIgnoreCase)) return next;
         if (next.StartsWith("/pages/", StringComparison.OrdinalIgnoreCase) && !next.StartsWith("//", StringComparison.Ordinal))
             return next;
         if (!next.Contains('/') && System.Text.RegularExpressions.Regex.IsMatch(next, @"^[a-z0-9-]+\.html(?:\?[\w=&%.,:+-]*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
@@ -531,7 +540,7 @@ public class AccountController(
         }
         // Remove the authentication cookie when the member signs out.
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return Redirect("/pages/login.html");
+        return Redirect("/Users/Account/Login");
     }
 
     [HttpGet]

@@ -169,9 +169,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   function servicePicker() {
     const opts = svcOptions();
     if (!opts.length) return "";
-    return `<h3 class="zone-t" style="margin-top:1.2rem">Add services <span class="hint">(optional · set by the space owner)</span></h3>
-      <div class="chips" role="group" aria-label="Add services to this booking">${opts.map((k) => `<label class="chip"><input type="checkbox" data-svc="${k}"${services.includes(k) ? " checked" : ""}>${ic(NX.SERVICES[k].icon)} ${esc(NX.SERVICES[k].en)} <small class="muted">· ${NX.priceTag(sp, k)}</small></label>`).join("")}</div>
-      <p class="hint">Only services with a price change your total, and no workspace fee is added to them. Included ones cost nothing.</p>`;
+    const t=text=>NX.i18n?.t(text)||text;
+    return '<section class="ws-service-section" aria-labelledby="workspaceServicesTitle"><header class="ws-service-header"><span class="ws-section-symbol" aria-hidden="true">'+ic('zap')+'</span><div><h3 id="workspaceServicesTitle">'+esc(t('Make your day more comfortable'))+'</h3><p>'+esc(t('Optional extras from this workspace.'))+'</p></div><span class="ws-optional-tag">'+esc(t('Optional'))+'</span></header><div class="ws-service-grid" role="group" aria-label="'+esc(t('Add services to this booking'))+'">'+opts.map(k=>{
+      const service=NX.SERVICES[k],name=service.en;
+      const kind=/coffee|قهو/i.test(name)?'coffee':/project|عرض/i.test(name)?'projector':/snack|وجبات|وجبة/i.test(name)?'snacks':/tea|شاي/i.test(name)?'tea':'other';
+      const symbol=kind==='other'?ic(service.icon):'<svg class="i" aria-hidden="true"><use href="/assets/icons/bootstrap-services.svg#'+kind+'"/></svg>';
+      return '<label class="ws-service-card" data-service-kind="'+kind+'"><input type="checkbox" data-svc="'+esc(k)+'"'+(services.includes(k)?' checked':'')+'><span class="ws-service-icon" aria-hidden="true">'+symbol+'</span><span class="ws-service-copy"><strong>'+esc(name)+'</strong><small>'+esc(NX.priceTag(sp,k))+'</small></span><span class="ws-service-check" aria-hidden="true">'+ic('check')+'</span></label>';
+    }).join('')+'</div><p class="ws-service-note">'+ic('shield')+'<span>'+esc(t('Only selected extras are added to your booking total.'))+'</span></p></section>';
   }
   /* ---------- 3D floor map: every zone and every room of the space ---------- */
   let floor = null;

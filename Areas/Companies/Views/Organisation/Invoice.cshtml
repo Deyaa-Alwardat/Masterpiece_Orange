@@ -44,7 +44,8 @@
                         }
                     </dl>
                 }
-                <div class="mw-order-total"><span>Invoice total</span><strong dir="ltr" data-no-i18n>@total <small>@invoice.Currency</small></strong></div>
+                @if(Model.PromotionDiscount>0){<dl class="mb-price-lines"><div><dt>Before discount</dt><dd data-no-i18n>@((invoice.Total+Model.PromotionDiscount).ToString("0.00")) @invoice.Currency</dd></div><div><dt>Promotion discount</dt><dd data-no-i18n>−@Model.PromotionDiscount.ToString("0.00") @invoice.Currency</dd></div></dl>}
+                <div class="mw-order-total"><span>@(Model.PromotionDiscount>0?"After discount":"Invoice total")</span><strong dir="ltr" data-no-i18n>@total <small>@invoice.Currency</small></strong></div>
             </div>
 
             @if (Model.Attempts.Count > 0)

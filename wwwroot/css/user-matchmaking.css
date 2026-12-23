@@ -1021,3 +1021,93 @@ body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="compa
 /* v13: expert network is a 3D scene */
 body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="company-experts"]) .matchmaking-radar.mm-scene { display: block; aspect-ratio: auto; width: 100%; min-height: 0; border: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 22%, transparent), transparent 74%); box-shadow: none; }
 body:is([data-page="user-matchmaking"], [data-page="experts"], [data-page="company-experts"]) .matchmaking-radar.mm-scene .sc3d { height: clamp(14rem, 22vw, 18rem); --u: clamp(1.5rem, 2.6vw, 2.1rem); }
+/* 20261223 Signed-in member directory refinement; catalog role set only by ExpertBooking/Catalog.
+   Guests, experts, owners and company users retain the public presentation. */
+body[data-page="experts"][data-card-role="user"]{--me-brand:var(--violet-t,#6540ac);--me-tint:color-mix(in srgb,var(--me-brand) 10%,transparent);--me-action:#6540ac}
+:root[data-theme="light"] body[data-page="experts"][data-card-role="user"]{--me-brand:#6540ac}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ai-panel{margin-block-start:0;padding:clamp(16px,2.2vw,25px);border:1px solid var(--line-2);border-radius:18px;background:var(--panel);box-shadow:0 3px 14px #2a163508}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ai-panel::before,body[data-page="experts"][data-card-role="user"] #mmRoot .ai-glow{opacity:0}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-intro{min-height:0;grid-template-columns:minmax(0,1.5fr) minmax(150px,.5fr);gap:18px;align-items:center;margin-block-end:12px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-intro h2{font-size:clamp(23px,2.5vw,32px);line-height:1.2;max-width:35ch;letter-spacing:-.025em;margin:6px 0}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-copy p{font-size:14px;line-height:1.6;max-width:58ch;margin-block:6px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-kicker{color:var(--me-brand);letter-spacing:.075em;font-size:11px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-truth{font-size:12px;margin-block-start:8px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-radar.mm-scene{max-width:235px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-radar.mm-scene .sc3d{height:clamp(8.5rem,15vw,12rem);--u:clamp(1.1rem,1.9vw,1.55rem)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow{padding:10px 12px;gap:10px;margin-block:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--fill);box-shadow:none}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow-step>span{background:var(--me-tint);color:var(--me-brand);border-color:var(--line-2);width:31px;height:31px;border-radius:9px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow-step small{font-size:12px;line-height:1.35;color:var(--muted)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow-step b{font-size:13px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow>i{background:var(--line-2)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-prompt-head{margin-block:10px 6px;gap:8px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-prompt-head label{font-size:15px;font-weight:650;color:var(--text)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ai-panel textarea{min-height:100px;resize:vertical;padding:12px 14px;font-size:14px;line-height:1.55;border-radius:12px;border-color:var(--line-2);background:var(--fill);box-shadow:none}
+body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-input-help{margin:6px 0 0;font-size:12px;line-height:1.5}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ai-bar{gap:10px;margin-block-start:8px}
+body[data-page="experts"][data-card-role="user"] #mmRoot #examples .pill{min-height:36px;padding:7px 10px;border-radius:8px;font-size:12px}
+body[data-page="experts"][data-card-role="user"] #mmRoot #mtGo{min-height:44px;background:var(--me-action);border-color:transparent;box-shadow:none;border-radius:10px;padding:10px 16px;font-size:14px}
+body[data-page="experts"][data-card-role="user"] #mmRoot #mtGo:hover:not(:disabled){background:#51338e;transform:none;filter:none}
+body[data-page="experts"][data-card-role="user"] #mmRoot :is(input,textarea,select,button,a):focus-visible{outline:2px solid var(--me-brand);outline-offset:3px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-market{margin-block-start:18px;padding:clamp(14px,2vw,22px);border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-market .section-head{margin-block:0 14px;text-align:start}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-market .section-head h2{font-size:clamp(20px,2.1vw,27px);letter-spacing:-.02em}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-market .section-head p{font-size:14px;line-height:1.5}
+body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row{gap:8px;margin:0 0 14px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--fill)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row .field{min-width:0}
+body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row :is(input,select){min-height:44px;border-radius:9px;font-size:14px;background:var(--panel);color:var(--text)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row select option{background:var(--panel);color:var(--text)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-card{padding:16px;border-radius:14px;min-width:0;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 9px #2a163506}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-card h3{font-size:18px;overflow-wrap:anywhere}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-card .tag.acc{background:var(--me-tint);color:var(--me-brand)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-card .btn-primary,body[data-page="experts"][data-card-role="user"] #mmRoot .match .btn-primary{min-height:42px;border-radius:9px;background:var(--me-action);color:#fff;box-shadow:none}
+body[data-page="experts"][data-card-role="user"] #mmRoot .ex-card:hover{border-color:var(--me-brand);box-shadow:0 8px 18px #6540ac14}
+body[data-page="experts"][data-card-role="user"] #mmRoot .match{border-radius:14px;padding:16px;background:var(--panel);border-color:var(--line);gap:10px 12px}
+body[data-page="experts"][data-card-role="user"] #mmRoot .match:hover{border-color:var(--me-brand);box-shadow:none}
+body[data-page="experts"][data-card-role="user"] #mmRoot .mt-ai-rank,body[data-page="experts"][data-card-role="user"] #mmRoot .mt-ai-fit{color:var(--me-brand);background:var(--me-tint);border-color:var(--line)}
+body[data-page="experts"][data-card-role="user"] #mmRoot .match .why{font-size:14px;line-height:1.6}
+@media(max-width:760px){body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-intro{grid-template-columns:minmax(0,1fr) minmax(90px,.4fr);gap:10px}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-intro h2{font-size:clamp(20px,4.3vw,25px);max-width:none}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-radar.mm-scene .sc3d{height:8rem;--u:1rem}body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row .field{flex:1 1 45%}body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row .grow{flex-basis:100%}}
+@media(max-width:500px){body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-intro{grid-template-columns:1fr;gap:0}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-radar.mm-scene{display:none}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow{grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 6px;gap:5px}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow>i{display:none}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow-step{flex-direction:column;align-items:center;text-align:center;gap:5px}body[data-page="experts"][data-card-role="user"] #mmRoot .matchmaking-flow-step small{font-size:12px;overflow-wrap:anywhere}body[data-page="experts"][data-card-role="user"] #mmRoot #mtGo{width:100%}body[data-page="experts"][data-card-role="user"] #mmRoot #mtGo kbd{display:none}body[data-page="experts"][data-card-role="user"] #mmRoot .tools-row .field{flex-basis:100%}body[data-page="experts"][data-card-role="user"] #mmRoot .match{padding:12px}}
+@media(prefers-reduced-motion:reduce){body[data-page="experts"][data-card-role="user"] #mmRoot :is(.ex-card,.match,#mtGo){animation:none;transition:none;transform:none}}
+
+/* Public expert directory controls: visible labels, one clear action. */
+html:root body[data-page="experts"] #mmRoot{--ex-form-action:#6540ac;--ex-form-brand:var(--violet-t,#6540ac);--ex-form-bg:var(--violet-bg);min-width:0}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-prompt-head label{font-size:19px;font-weight:650}
+html:root body[data-page="experts"] #mmRoot #mtIn{min-height:104px;border:1px solid var(--line-2);background:var(--panel);border-radius:12px;padding:14px;font-size:16px;line-height:1.55;box-shadow:none}
+html:root body[data-page="experts"] #mmRoot #mtIn:focus-visible{outline:2px solid var(--ex-form-brand);outline-offset:2px;box-shadow:none}
+html:root body[data-page="experts"] #mmRoot .ai-bar{align-items:flex-start;gap:12px;margin-top:12px}
+html:root body[data-page="experts"] #mmRoot .ai-bar #examples{gap:7px;flex:1;min-width:0}
+html:root body[data-page="experts"] #mmRoot #examples .pill{min-height:38px;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);box-shadow:none}
+html:root body[data-page="experts"] #mmRoot #examples .pill:hover{border-color:var(--ex-form-brand);background:var(--ex-form-bg);color:var(--ex-form-brand)}
+html:root body[data-page="experts"] #mmRoot .nx-match-action{display:grid;gap:6px;justify-items:center;flex:none}
+html:root body[data-page="experts"] #mmRoot #mtGo{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;min-width:180px;padding:12px 19px;border:1px solid transparent;border-radius:10px;background:var(--ex-form-action)!important;color:#fff!important;box-shadow:none!important;font-size:15px;font-weight:650;filter:none}
+html:root body[data-page="experts"] #mmRoot #mtGo .i{width:19px;height:19px;color:#fff}
+html:root body[data-page="experts"] #mmRoot #mtGo:hover:not(:disabled){background:#51338e!important;transform:none;filter:none}
+html:root body[data-page="experts"] #mmRoot #mtGo:disabled{opacity:.7;cursor:wait}
+html:root body[data-page="experts"] #mmRoot .nx-match-shortcut{font-size:12px;color:var(--muted);line-height:1.4;text-align:center}
+html:root body[data-page="experts"] #mmRoot .nx-match-shortcut kbd{margin:0 0 0 3px;background:var(--fill);color:var(--text);font:550 12px/1.2 var(--f-body);border:1px solid var(--line);border-radius:6px;padding:3px 5px}
+html:root body[data-page="experts"] #mmRoot .ex-market{padding:20px 24px;border-radius:17px}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head{margin-bottom:13px;gap:10px;align-items:baseline}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head h2{font-size:clamp(22px,2.3vw,29px);font-weight:650;margin:0;line-height:1.3}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head p{font-size:14px;margin:0;line-height:1.5}
+html:root body[data-page="experts"] #mmRoot .tools-row{display:grid;grid-template-columns:minmax(180px,1.45fr) minmax(145px,1fr) minmax(115px,.8fr) minmax(125px,.9fr);align-items:end;gap:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:0 0 16px}
+html:root body[data-page="experts"] #mmRoot .tools-row .field{width:100%;min-width:0;display:grid;gap:6px;margin:0}
+html:root body[data-page="experts"] #mmRoot .tools-row .field label:not(.sr){font-size:13px;font-weight:650;line-height:1.4;color:var(--text);margin:0}
+html:root body[data-page="experts"] #mmRoot .tools-row :is(input[type=search],select,.wd-control-trigger){width:100%;min-width:0;min-height:45px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font:400 14px/1.5 var(--f-body);padding:9px 12px;box-shadow:none}
+html:root body[data-page="experts"] #mmRoot .tools-row select[hidden]{display:none!important}
+html:root body[data-page="experts"] #mmRoot .tools-row :is(input[type=search],select,.wd-control-trigger):focus-visible{outline:2px solid var(--ex-form-brand);outline-offset:2px;box-shadow:none}
+html:root body[data-page="experts"] #mmRoot .tools-row .wd-control-trigger .i{width:16px;height:16px;color:var(--ex-form-brand)}
+html:root body[data-page="experts"] .wd-select-options>button{font-size:14px!important;min-height:42px}
+html:root body[data-page="experts"] #mmRoot .tools-row .ex-open{grid-column:1/3;display:inline-flex;align-items:center;justify-self:start;gap:9px;margin:0;min-height:38px;min-width:0;padding:7px 10px;background:var(--fill);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:13px;font-weight:550;cursor:pointer;white-space:normal}
+html:root body[data-page="experts"] #mmRoot .tools-row .ex-open input{accent-color:var(--ex-form-action);width:18px;height:18px;min-height:18px;flex:none;margin:0;cursor:pointer}
+html:root body[data-page="experts"] #mmRoot .tools-row .ex-open:has(input:checked){background:var(--ex-form-bg);color:var(--ex-form-brand);border-color:var(--ex-form-brand)}
+html:root body[data-page="experts"] #mmRoot .nx-filter-end{grid-column:3/5;justify-self:end;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html:root body[data-page="experts"] #mmRoot .tools-row #exCount{color:var(--text);font-size:13px;font-weight:650;white-space:nowrap;padding:6px 10px;border-radius:999px;background:var(--ex-form-bg);border:1px solid var(--line)}
+html:root body[data-page="experts"] #mmRoot .nx-filter-clear{font-size:13px;font-weight:600;color:var(--ex-form-brand);background:var(--panel);border:1px solid var(--line-2);border-radius:9px;min-height:36px;padding:7px 11px;cursor:pointer}
+html:root body[data-page="experts"] #mmRoot .nx-filter-clear[hidden]{display:none!important}
+html:root body[data-page="experts"] #mmRoot .ex-list .empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 15px;min-height:0!important;padding:20px;text-align:start;border-radius:13px;background:var(--panel)}
+html:root body[data-page="experts"] #mmRoot .ex-list .empty>.i{width:43px;height:43px;padding:10px;border-radius:12px;background:var(--ex-form-bg);color:var(--ex-form-brand);flex:none;margin:0}
+html:root body[data-page="experts"] #mmRoot .ex-list .empty h3{font-size:18px;line-height:1.35;margin:0}
+html:root body[data-page="experts"] #mmRoot .ex-list .empty p{margin:0;min-width:0;font-size:14px;color:var(--muted);line-height:1.55}
+html:root body[data-page="experts"] #mmRoot :is(.nx-filter-clear,#mtGo,#examples .pill):focus-visible{outline:2px solid var(--ex-form-brand);outline-offset:2px}
+@media(max-width:900px){html:root body[data-page="experts"] #mmRoot .tools-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html:root body[data-page="experts"] #mmRoot .tools-row .ex-open{grid-column:1}html:root body[data-page="experts"] #mmRoot .nx-filter-end{grid-column:2}html:root body[data-page="experts"] #mmRoot .ex-market{padding:16px}}
+@media(max-width:550px){html:root body[data-page="experts"] #mmRoot .ai-bar{flex-direction:column;align-items:stretch}html:root body[data-page="experts"] #mmRoot .nx-match-action{width:100%;gap:5px}html:root body[data-page="experts"] #mmRoot #mtGo{width:100%;min-width:0}html:root body[data-page="experts"] #mmRoot .nx-match-shortcut{display:none}html:root body[data-page="experts"] #mmRoot .ex-market{padding:13px}html:root body[data-page="experts"] #mmRoot .tools-row{padding:11px;grid-template-columns:1fr;gap:10px}html:root body[data-page="experts"] #mmRoot .tools-row .ex-open,html:root body[data-page="experts"] #mmRoot .nx-filter-end{grid-column:1;justify-self:stretch}html:root body[data-page="experts"] #mmRoot .nx-filter-end{justify-content:space-between}html:root body[data-page="experts"] #mmRoot .ex-list .empty{padding:14px;gap:9px}html:root body[data-page="experts"] #mmRoot .ex-list .empty p{flex-basis:100%}}

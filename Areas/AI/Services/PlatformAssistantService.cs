@@ -22,12 +22,12 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
     }
     public static List<AssistantLink> Shortcuts(string role) => role switch
     {
-        "user" => [new("My bookings", "/Users/Bookings"), new("Find an expert", "/pages/experts.html")],
+        "user" => [new("My bookings", "/Users/Bookings"), new("Find an expert", "/Home/Experts")],
         "expert" => [new("Session requests", "/Experts/Meetings"), new("My calendar", "/Experts/Calendar"), new("My profile", "/Experts/Profile")],
         "owner" => [new("My workspaces", "/Owners/Inventory"), new("Reservations", "/Owners/Bookings"), new("My profile", "/Owners/Profile")],
         "company" => [new("Team bookings", "/Companies/Bookings"), new("Company reports", "/Companies/Reports"), new("Find an expert", "/Companies/Experts")],
         "admin" => [new("Review applications", "/Admin/Approvals"), new("Platform dashboard", "/Admin/Dashboard"), new("Financial reports", "/Admin/Financials/Report")],
-        _ => [new("Sign in", "/Users/Account/Login"), new("Browse workspaces", "/Spaces/Spaces"), new("Find an expert", "/pages/experts.html")]
+        _ => [new("Sign in", "/Users/Account/Login"), new("Browse workspaces", "/Spaces/Spaces"), new("Find an expert", "/Home/Experts")]
     };
     public async Task<AssistantReply> AskAsync(int actor, string stamp, AssistantRequest request, CancellationToken ct)
     {
@@ -345,7 +345,7 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
             reply.Title = intent.Intent == "plan" ? T("Build your workday", "خطّط ليوم عملك") : T("Find the right expertise", "اعثر على الخبرة المناسبة");
             reply.Message = T("Your request is ready to carry into the comparison page. Review the options there; nothing has been booked or charged.", "طلبك جاهز لصفحة المقارنة. راجع الخيارات هناك؛ لم يُنشأ حجز ولم يُخصم أي مبلغ.");
             var target = intent.Intent == "plan" ? "plan" : "match";
-            var url = role == "user" ? (target == "plan" ? "/Users/Planner" : "/pages/experts.html") + "?handoff=" + Uri.EscapeDataString(handoff.Create(id, stamp, target, request.Prompt)) : "/Companies/Experts";
+            var url = role == "user" ? (target == "plan" ? "/Users/Planner" : "/Home/Experts") + "?handoff=" + Uri.EscapeDataString(handoff.Create(id, stamp, target, request.Prompt)) : "/Companies/Experts";
             reply.Actions = [new(T("Compare my options", "قارن الخيارات"), url)]; reply.Source = T("AI request handoff · review required", "نقل طلب AI · يتطلب المراجعة"); return reply;
         }
         if (intent.Intent == "expert_ops") return await ExpertOperationsAssistant.BuildAsync(db, payouts, account, request, intent.Query, ct);
@@ -499,7 +499,7 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         {
             var e = match.Expert; var rating = e.RatingAvg.HasValue ? e.RatingAvg.Value.ToString("0.0", CultureInfo.InvariantCulture) + "/5" : "—";
             var detail = e.Title + "\n" + match.Reason + "\n" + (ar ? $"التقييم: {rating} · {match.ReviewCount} مراجعات · {e.SessionsCount} جلسات مكتملة" : $"Rating: {rating} · {match.ReviewCount} reviews · {e.SessionsCount} completed sessions");
-            reply.Cards.Add(new(e.Name, detail, Money(e.HourlyRate) + (ar ? " / ساعة" : " / hour"), new(ar ? "عرض ملف الخبير" : "View expert profile", "/pages/experts.html?expert=" + e.Id)));
+            reply.Cards.Add(new(e.Name, detail, Money(e.HourlyRate) + (ar ? " / ساعة" : " / hour"), new(ar ? "عرض ملف الخبير" : "View expert profile", "/Home/Experts?expert=" + e.Id)));
         }
         return reply;
     }
@@ -508,7 +508,7 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         bool ar = request.Language == "ar"; var reply = new AssistantReply { Intent = "expert_prices", Title = ar ? "أسعار الخبراء المقترحين" : "Recommended expert prices" };
         if (prior is null || prior.Experts.Length == 0) { reply.Message = ar ? "أي خبير تقصد؟ احكيلي التخصص أو اطلب مني ترشيح خبراء أولًا." : "Which expert do you mean? Tell me the specialty or ask for recommendations first."; return reply; }
         var published = await new ExpertDirectoryService(db).GetPublicAsync(null, null, null, ct);
-        foreach (var id in prior.Experts) { var expert = published.FirstOrDefault(e => e.Id == id); if (expert is null) continue; reply.Cards.Add(new(expert.Name, expert.Title, Money(expert.HourlyRate) + (ar ? " / ساعة" : " / hour"), new(ar ? "عرض الملف" : "View profile", "/pages/experts.html?expert=" + id))); }
+        foreach (var id in prior.Experts) { var expert = published.FirstOrDefault(e => e.Id == id); if (expert is null) continue; reply.Cards.Add(new(expert.Name, expert.Title, Money(expert.HourlyRate) + (ar ? " / ساعة" : " / hour"), new(ar ? "عرض الملف" : "View profile", "/Home/Experts?expert=" + id))); }
         reply.ExpertIds = reply.Cards.Count == 0 ? [] : prior.Experts.Where(id => published.Any(e => e.Id == id)).ToArray();
         reply.Message = reply.Cards.Count == 0 ? (ar ? "الملفات المقترحة لم تعد متاحة. اطلب ترشيحات جديدة." : "The suggested profiles are no longer available. Ask for new recommendations.")
             : string.Join(ar ? "، " : "; ", reply.Cards.Select(c => c.Title + ": " + c.Value)) + (ar ? ". هاي الأسعار المنشورة حاليًا، راجع الإجمالي عند اختيار موعد الجلسة." : ". These are current published rates; review the final total when choosing a session.");

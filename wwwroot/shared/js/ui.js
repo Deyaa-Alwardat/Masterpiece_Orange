@@ -329,7 +329,7 @@
     });
   };
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     document.body.insertAdjacentHTML("afterbegin", SPRITE);
     let savedTheme = "";
     try {
@@ -468,8 +468,25 @@
     document.addEventListener('keydown', event => {if(event.key==='Escape')closeExplore(true);});
     document.addEventListener('focusin', event => {if(!event.target.closest?.('.nx-explore'))closeExplore();});
 
+    NX.customerNavHTML = (user, active) => {
+      const P=NX.page, LOGO=NX.LOGO, shownName=user.name, page=active==="experts"?"user-matchmaking":active;
+      const langTip=NX.i18n?.rtl?"Switch language: English":"\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0644\u063a\u0629: \u0627\u0644\u0639\u0631\u0628\u064a\u0629";
+      const cur=id=>id===page?' aria-current="page"':"";
+      const main=[["user-dashboard","Dashboard","grid"],["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],["user-promotions","Offers","receipt"],["user-planner","Plan my day","spark"],["user-bookings","My bookings","calendar"],["user-services","Services","zap"]];
+      const account=[["user-profile","My profile","user"],["user-wallet","Wallet & invoices","wallet"],["user-pass","NEXUS Rewards","star"],["user-messages","Messages","chat","msg"],["user-saved","Saved spaces & experts","heart"],["user-reports","Reports","chart"],["user-feedback","My reviews","star"],["user-settings","Settings","settings"],["user-support","Support","help"]];
+      const link=n=>`<a class="mbar-link" href="${P(n[0])}"${cur(n[0])}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3]?`<b class="side-badge" data-badge="${n[3]}" hidden></b>`:""}</a>`;
+      return `<header class="mbar member-navbar" id="mbar"><div class="mbar-in">
+        <a class="brand mbar-brand" href="/" aria-label="NEXUS - home">${LOGO}<span class="wordmark">NEXUS</span></a>
+        <nav class="mbar-nav" id="mbarNav" aria-label="Main navigation">${main.map(link).join("")}</nav>
+        <div class="mbar-end">${NX.bellHTML()}<div class="member-utility"><button class="lang-btn" id="langBtn" type="button" data-no-i18n title="${langTip}" aria-label="${langTip}">${NX.ic("translate")}</button><button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme"><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
+        <button class="icon-btn mbar-burger" id="mbarBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mbarNav">${NX.ic("menu")}</button>
+        <details class="member-account" id="memberAccount"><summary aria-label="Account menu">${NX.userAvatar(user,36)}<span class="member-account-label">Account</span><span class="member-account-caret" aria-hidden="true">▾</span></summary>
+        <div class="member-account-menu"><div class="member-account-identity"><b data-no-i18n>${NX.esc(shownName)}</b><span data-no-i18n>${NX.esc(user.email)}</span></div><nav aria-label="Account navigation">${account.map(link).join("")}</nav>
+        <div class="member-account-controls"><button class="mbar-out" id="signOut" type="button" aria-label="Log out">${NX.ic("logout")}<span>Log out</span></button></div>
+        </div></details></div></div></header>`;
+    };
     /* Account navigation: each signed-in role gets its own destinations. */
-    NX.memberBarHTML = (user, active, options = {}) => {
+    NX.memberBarHTML = (user, active, options = {}) => { if(user.role === "user") return NX.customerNavHTML(user,active);
       const P = NX.page, role = user.role, profile = NX.PROFILE_PAGE[role], cur = (id) => (active === id ? ' aria-current="page"' : "");
       const primary = {
         user: [["spaces","Spaces"],["experts","Experts"],["user-bookings","My bookings"]],
@@ -510,16 +527,52 @@
 
     /* signed-in state of the navbar — one place, every public page.
        Signed in: dashboard link + "My profile" + "Log out"; signed out: Sign in / Get started. */
+    const publicNav = NX.$("header.nav");
+    if (publicNav && !document.getElementById("nx-server-user") && NX.Auth?.refreshPublicSession && !document.body.dataset.authPage) await NX.Auth.refreshPublicSession();
     const u = NX.Auth && NX.Auth.user();
     document.body.dataset.cardRole = u?.role || "guest";
+    // Reuse the approved Owner workspace field system for the signed-in Member.
+    if (u?.role === "user") {
+      const loadStyle = (id,href) => { if(document.getElementById(id))return;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href=href;document.head.appendChild(l); };
+      loadStyle("nx-member-control-base","/shared/components/form-controls.css?v=20261223-member-forms3");
+      loadStyle("nx-member-form-style","/shared/components/member-forms.css?v=20261223-member-forms3");
+      const marked=new WeakSet();
+      const mark=container=>{
+        const items=container?.matches?.("select")?[container]:[...(container?.querySelectorAll?.("select")||[])];
+        let changed=false;
+        items.forEach(select=>{
+          if(select.multiple||select.size>1||select.hasAttribute("data-native-control")||marked.has(select))return;
+          marked.add(select);select.dataset.nxSelect="";select.classList.add("nx-member-native-select");changed=true;
+        });
+        return changed;
+      };
+      const enhance=()=>NX.FormControls?.enhance?.(document);
+      mark(document);
+      if(NX.FormControls)enhance();
+      else { const script=document.createElement("script");script.id="nx-member-form-controls-script";script.src="/js/workspace-controls.js?v=20261223-member-forms3";script.onload=enhance;document.head.appendChild(script); }
+      new MutationObserver(records=>{
+        let changed=false;
+        records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&mark(node))changed=true}));
+        if(changed)enhance();
+      }).observe(document.body,{childList:true,subtree:true});
+    }
     const pubNav = NX.$("header.nav");
     if (pubNav && u && NX.ROLES[u.role]) {
       const f = document.body.dataset.page || location.pathname.split("/").pop().replace(".html", "");
       const css = (href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); };
       css(NX.root + "shared/components/portal" + (NX.i18n && NX.i18n.rtl ? ".rtl" : "") + ".css?v=20261203-wallet2");
+      if(u.role==="user") css("/shared/components/member-navbar.css?v=20261223-layout6");
       pubNav.outerHTML = NX.memberBarHTML(u, f === "space" ? "spaces" : f);
       const mb = NX.$("#mbarBtn"), mn = NX.$("#mbarNav");
       mb.addEventListener("click", () => { const o = mn.classList.toggle("open"); mb.setAttribute("aria-expanded", String(o)); });
+      const menuAccount=NX.$("#memberAccount");
+      if(menuAccount){
+        const closeNav=()=>{mn.classList.remove("open");mb.setAttribute("aria-expanded","false")};
+        menuAccount.addEventListener("toggle",()=>{if(menuAccount.open)closeNav()});
+        mb.addEventListener("click",()=>{menuAccount.open=false});
+        document.addEventListener("pointerdown",e=>{if(!menuAccount.contains(e.target))menuAccount.open=false});
+        document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuAccount.open=false;closeNav()}});
+      }
       NX.$("#signOut").addEventListener("click", () => NX.Auth.logout());
       NX.mountBell(u.role);
       if (NX.Api && NX.Api.unread) NX.Api.unread().then((n) => document.querySelectorAll('[data-badge="msg"]').forEach((b) => { b.textContent = n > 9 ? "9+" : n; b.hidden = !n; }));
@@ -769,6 +822,13 @@
     const rows = new Map();
     let portfolioInput = null;
     const showError = message => { error.textContent = message ? t(message) : ""; };
+    const isPortfolioUrl = value => {
+      try {
+        const url = new URL(value);
+        return /^https:\/\//i.test(value) && !/\s|\\/.test(value) &&
+          url.protocol === "https:" && !!url.hostname && !url.username && !url.password && url.href.length <= 270;
+      } catch { return false; }
+    };
     for (const type of types) {
       if (role === "expert" && type === "Portfolio") {
         const row = document.createElement("div");
@@ -779,6 +839,7 @@
         portfolioInput = row.querySelector("input");
         portfolioInput.addEventListener("input", () => {
           portfolioInput.removeAttribute("aria-invalid");
+          row.classList.toggle("is-attached", isPortfolioUrl(portfolioInput.value.trim()));
           showError("");
         });
         list.appendChild(row);
@@ -797,7 +858,7 @@
         const file = files.get(type);
         row.classList.toggle("is-attached", !!file);
         icon.innerHTML = NX.ic(file ? "check-c" : "file");
-        name.textContent = file ? file.name : "";
+        name.textContent = file ? t("Attached") + " · " + file.name : "";
         name.title = file ? file.name : "";
         caption.hidden = !!file;
         remove.hidden = !file;
@@ -843,12 +904,7 @@
           focusType = "Business licence";
         } else if (portfolioInput?.value.trim()) {
           const value = portfolioInput.value.trim();
-          let valid = false;
-          try {
-            const url = new URL(value);
-            valid = /^https:\/\//i.test(value) && !/\s|\\/.test(value) && url.protocol === "https:" && !!url.hostname && !url.username && !url.password && url.href.length <= 270;
-          } catch {}
-          if (!valid) {
+          if (!isPortfolioUrl(value)) {
             showError("Enter a valid HTTPS portfolio link.");
             portfolioInput.setAttribute("aria-invalid", "true");
             portfolioInput.focus();
@@ -1201,3 +1257,19 @@
     watch.observe(document.body, { childList: true, subtree: true });
   };
 })();
+
+/* Load the desk preview on existing Services views as well as newly built ones. */
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.body.dataset.page !== "services" || !document.querySelector(".sv-head [data-scene='desk']")) return;
+  const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find(link =>
+    /\/css\/services(?:\.rtl)?\.css$/.test(new URL(link.href).pathname)
+  );
+  if (styles) {
+    const url = new URL(styles.href);
+    url.searchParams.set("v", "desk-rotation3");
+    if (styles.href !== url.href) styles.href = url.href;
+  }
+  const script = document.createElement("script");
+  script.src = "/js/desk-service-preview.js?v=1";
+  document.head.append(script);
+}, { once: true });

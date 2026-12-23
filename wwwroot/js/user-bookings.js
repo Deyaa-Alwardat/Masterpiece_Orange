@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!user) { location.replace('/Users/Account/Login'); return; }
   try { sessionStorage.setItem('nx_store_session', JSON.stringify(user)); } catch (_) {}
   const page = NX.Portal.init({ role: 'user', page: 'user-bookings', title: document.body.dataset.pageTitle, sub: document.body.dataset.pageSubtitle,
-    actions: '<a class="btn btn-primary" href="/pages/spaces.html">' + NX.ic('plus') + '<span>New booking</span></a>' });
+    actions: '<a class="btn btn-primary" href="/Spaces/Spaces">' + NX.ic('plus') + '<span>New booking</span></a>' });
   if (!page) return;
   const content = document.getElementById('bookingsContent');
   page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('bookings-mounted');

@@ -61,7 +61,15 @@
         <rect x="22" y="104" width="106" height="9" rx="4.5" class="rb-line"/><rect x="22" y="120" width="70" height="9" rx="4.5" class="rb-line"/><g transform="translate(22 138)"><circle cx="6" cy="8" r="5" fill="#34d6a0"/><text x="18" y="12" class="rb-pt">${esc(tr("Online now"))}</text></g></g>${pill(341, 276, "NEXUS team", "#29d6f0", 0)}
       <g transform="translate(180 200)" class="rb-reply"><rect x="-4" y="-18" width="76" height="34" rx="14" fill="#34d6a0"/><path d="M12 -2 l6 6 11 -12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><text x="44" y="4" text-anchor="middle" class="rb-send">${esc(tr("Reply"))}</text></g>`, "Write to us — a real person replies within a day"),
   };
-  const mount = () => document.querySelectorAll("[data-scene]").forEach((el) => { const f = S[el.dataset.scene]; if (f && !el.dataset.rb && !el.firstChild) { el.dataset.rb = 1; el.classList.add("rb"); el.innerHTML = f(); } });
+  const mount = () => document.querySelectorAll("[data-scene]").forEach(el => {
+    if (el.dataset.rb || el.firstChild) return;
+    if (document.body.dataset.page === "services" && el.matches(".sv-head .sv-scene[data-scene='desk']")) return;
+    const scene = S[el.dataset.scene];
+    if (!scene) return;
+    el.dataset.rb = "1";
+    el.classList.add("rb");
+    el.innerHTML = scene();
+  });
   NX.mountScenes = mount;
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mount) : mount();
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(mount, 60); }).observe(document.documentElement, { childList: true, subtree: true });

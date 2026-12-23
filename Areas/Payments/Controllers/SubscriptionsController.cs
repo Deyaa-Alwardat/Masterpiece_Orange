@@ -6,7 +6,7 @@ using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Payments.Controllers;
 
-[Area("Payments"), Authorize]
+[Area("Payments"), Authorize(Roles = "user,company")]
 public class SubscriptionsController(SubscriptionService subscriptions) : Controller
 {
     [HttpGet]

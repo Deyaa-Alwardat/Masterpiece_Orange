@@ -7,7 +7,7 @@ using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 
-[Area("Users"), Authorize]
+[Area("Users"), Authorize(Roles = "user")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class NotificationsController(NexusDbContext db) : Controller
 {

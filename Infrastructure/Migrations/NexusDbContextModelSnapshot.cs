@@ -1117,6 +1117,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasDefaultValue("public")
                         .HasColumnName("audience");
 
+                    b.Property<int?>("CreatedByProviderUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by_provider_user_id");
+
                     b.Property<string>("Code")
                         .HasMaxLength(30)
                         .IsUnicode(false)
@@ -1191,6 +1195,14 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasDefaultValue("nexus")
                         .HasColumnName("provider_type");
 
+                    b.Property<string>("RecipientRole")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("user")
+                        .HasColumnName("recipient_role");
+
                     b.Property<int?>("SpaceId")
                         .HasColumnType("int")
                         .HasColumnName("space_id");
@@ -1223,6 +1235,8 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_offers_applies_to", "applies_to IN ('space', 'consultation', 'any')");
 
+                            t.HasCheckConstraint("CK_offers_recipient", "recipient_role IN ('user', 'company', 'both')");
+
                             t.HasCheckConstraint("CK_offers_audience", "audience IN ('public', 'member', 'reward')");
 
                             t.HasCheckConstraint("CK_offers_discount_type", "discount_type IN ('percent', 'fixed')");
@@ -1252,6 +1266,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(30)")
                         .HasColumnName("code");
+
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("company_id");
 
                     b.Property<int?>("ConsultationId")
                         .HasColumnType("int")
@@ -1305,6 +1323,8 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                     b.HasIndex("CouponId");
 
                     b.HasIndex("OfferId", "Status");
+
+                    b.HasIndex("CompanyId", "OfferId", "Status");
 
                     b.HasIndex("UserId", "OfferId", "Status");
 
@@ -1564,6 +1584,48 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("note");
 
+                    b.Property<decimal?>("PayPalAmountUsd")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)")
+                        .HasColumnName("paypal_amount_usd");
+
+                    b.Property<DateTime?>("PayPalApprovedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("paypal_approved_at");
+
+                    b.Property<string>("PayPalBatchId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("paypal_batch_id");
+
+                    b.Property<string>("PayPalItemId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("paypal_item_id");
+
+                    b.Property<string>("PayPalMerchantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("paypal_merchant_id");
+
+                    b.Property<DateTime?>("PayPalNextCheckAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("paypal_next_check_at");
+
+                    b.Property<string>("PayPalRecipient")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("paypal_recipient");
+
+                    b.Property<Guid?>("PayPalRequestKey")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("paypal_request_key");
+
+                    b.Property<string>("PayPalState")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("paypal_state");
+
                     b.Property<DateTime>("RequestedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
@@ -1588,6 +1650,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("PK_payouts");
+
+                    b.HasIndex("PayPalRequestKey")
+                        .IsUnique()
+                        .HasFilter("[paypal_request_key] IS NOT NULL");
 
                     b.HasIndex("UserId");
 

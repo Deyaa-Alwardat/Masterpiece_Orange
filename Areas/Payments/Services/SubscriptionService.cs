@@ -69,7 +69,10 @@ public class SubscriptionService(NexusDbContext db)
             ?? throw new InvalidOperationException("An active account is required.");
         var plan = await db.SubscriptionPlans.SingleOrDefaultAsync(item => item.Code == request.PlanCode && item.IsActive, ct)
             ?? throw new InvalidOperationException("This subscription plan is unavailable.");
-        var companyId = await ResolveCompanyIdAsync(userId, user.CompanyId, request.CompanyId, ct);
+        if (user.Role is not ("user" or "company")) throw new InvalidOperationException("This account type cannot subscribe.");
+        if (user.Role == "user" && request.CompanyId.HasValue) throw new InvalidOperationException("Personal subscriptions cannot use a company account.");
+        var companyId = user.Role == "company" ? await ResolveCompanyIdAsync(userId, user.CompanyId, request.CompanyId, ct) : null;
+        if (user.Role == "company" && companyId is null) throw new InvalidOperationException("An approved company account is required.");
         if (plan.Price > 0 && request.PaymentMethod == "invoice" && !companyId.HasValue)
             throw new InvalidOperationException("Company invoicing requires a verified company membership.");
         if (plan.Price > 0 && companyId.HasValue && request.PaymentMethod == "wallet")
@@ -164,18 +167,15 @@ public class SubscriptionService(NexusDbContext db)
 
     private async Task<int[]> GetCompanyIdsAsync(int userId, CancellationToken ct)
     {
-        var owned = await db.Users.Where(item => item.Id == userId && item.CompanyId.HasValue)
-            .Select(item => item.CompanyId!.Value).ToListAsync(ct);
-        var member = await db.CompanyMembers.Where(item => item.UserId == userId).Select(item => item.CompanyId).ToListAsync(ct);
-        var ids = owned.Concat(member).Distinct().ToArray();
+        var ids = await db.Users.Where(item => item.Id == userId && item.Role == "company" && item.Status == "active" && item.CompanyId.HasValue)
+            .Select(item => item.CompanyId!.Value).ToArrayAsync(ct);
         return await db.Companies.Where(item => ids.Contains(item.Id) && item.Status == "approved")
             .Select(item => item.Id).ToArrayAsync(ct);
     }
 
     private async Task<int?> ResolveCompanyIdAsync(int userId, int? linkedCompanyId, int? requestedCompanyId, CancellationToken ct)
     {
-        var ids = await db.CompanyMembers.Where(item => item.UserId == userId).Select(item => item.CompanyId).ToListAsync(ct);
-        var allowed = ids.Concat(linkedCompanyId.HasValue ? [linkedCompanyId.Value] : []).Distinct().ToArray();
+        var allowed = linkedCompanyId.HasValue ? new[] { linkedCompanyId.Value } : Array.Empty<int>();
         allowed = await db.Companies.Where(item => allowed.Contains(item.Id) && item.Status == "approved")
             .Select(item => item.Id).ToArrayAsync(ct);
         if (requestedCompanyId.HasValue)

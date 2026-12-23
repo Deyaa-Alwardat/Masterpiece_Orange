@@ -367,3 +367,8 @@ body[data-page="spaces"][data-server-page="workspaces"] :is(.wd-filter-panel,.wd
 .wd-results .wd-card .sp-info h3 {font-size:clamp(1rem,1.65vw,1.35rem);line-height:1.32;white-space:normal;overflow-wrap:anywhere}
 .wd-results .wd-card .sp-cta {min-height:42px}
 @media(max-width:530px){.wd-collection{gap:7px}.wd-collection a{padding:8px;gap:6px;font-size:.75rem}.wd-collection a .i{width:15px;height:15px}}
+
+.wd-budget-hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.wd-budget-hint small{font-size:12px;color:var(--muted);line-height:1.4}
+.wd-budget-clear{padding:4px 6px;border:0;border-radius:5px;background:transparent;color:var(--violet-t);font:600 12px/1.4 var(--f-body);cursor:pointer}
+.wd-budget-clear:hover{background:var(--fill)}

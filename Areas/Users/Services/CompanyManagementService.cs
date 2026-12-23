@@ -132,14 +132,11 @@ public class CompanyManagementService(NexusDbContext db)
     private async Task<int?> FindCompanyIdAsync(int userId, bool requireAdmin, CancellationToken ct)
     {
         var account = await db.Users.Where(item => item.Id == userId)
-            .Select(item => new { item.CompanyId, item.Role }).SingleOrDefaultAsync(ct);
-        if (account?.CompanyId is int linkedId && (!requireAdmin || account.Role == "company") &&
-            await db.Companies.AnyAsync(item => item.Id == linkedId && item.Status == "approved", ct))
-            return linkedId;
-        return await (from member in db.CompanyMembers
-                      join company in db.Companies on member.CompanyId equals company.Id
-                      where member.UserId == userId && company.Status == "approved" && (!requireAdmin || member.IsAdmin)
-                      select (int?)company.Id).FirstOrDefaultAsync(ct);
+            .Select(item => new { item.CompanyId, item.Role, item.Status }).SingleOrDefaultAsync(ct);
+        if (account is null || account.Role != "company" || account.Status != "active") return null;
+        if (account.CompanyId is int linkedId &&
+            await db.Companies.AnyAsync(item => item.Id == linkedId && item.Status == "approved", ct)) return linkedId;
+        return null;
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

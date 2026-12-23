@@ -1,0 +1,15 @@
+#main .auth {max-width:1340px;align-items:stretch;gap:0;overflow:visible;background:none;border:0;box-shadow:none}
+#main #stage {display:grid;place-items:center;min-height:0;padding:0;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 62% 35%,#fffaf0,#ede4de 65%,#dbd1df) !important}
+#main #authCard {padding:28px 6%;border-radius:24px;background:var(--panel) !important}
+#main #stage::before,#main #stage::after,#main .stage-copy,#main #scene>canvas,#main #authCard::before,#main #authCard::after,#main .card-glow,#main .auth::after,#main .auth::before,#main .form-title+.form-sub {display:none !important}
+#main #scene {display:block;position:relative;width:100%;height:auto;min-height:0;margin:0;overflow:visible;opacity:1;transform:none;background:none;direction:ltr}
+#main .optics {position:relative;width:100%;aspect-ratio:4/3;isolation:isolate}
+#main .optics::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at var(--light-x,70%) 42%,#fff8dfbb,transparent 52%);pointer-events:none}
+#main #scene .optics canvas {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#main .projection {opacity:0;filter:blur(3px);transform:translateX(8px);transition:opacity .28s,transform .5s,filter .5s}
+#main .projection.lit {opacity:.45;filter:blur(1.4px);transform:none;transition-delay:.12s}
+#main #stage:has(.optics) {box-shadow:inset 0 0 0 1px #61547513 !important}
+html[data-theme=dark] #main #stage {background:radial-gradient(ellipse at 62% 35%,#c7b8b0,#988a9c 68%,#706781) !important}
+@media(max-width:1020px){#main #stage{height:145px}#main #scene{width:235px;max-width:100%}#main #authCard{padding:20px}}
+@media(prefers-reduced-motion:reduce){#main .projection{transition:none}}
+@media(max-width:700px){body.register-arranged #nxChatWidget{display:none !important}}

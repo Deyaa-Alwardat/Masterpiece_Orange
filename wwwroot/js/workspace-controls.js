@@ -2,8 +2,10 @@
    Icons use the existing local Bootstrap Icons sprite (MIT, The Bootstrap Authors). */
 function initWorkspaceControls() {
   'use strict';
-  const root = document.querySelector('body[data-page="spaces"][data-server-page="workspaces"],body[data-page="contact"],body[data-page="register"],body[data-themed-controls]');
+  const root = document.querySelector('body[data-page="spaces"][data-server-page="workspaces"],body[data-page="contact"],body[data-page="register"],body[data-themed-controls],body[data-portal="user"],body[data-card-role="user"]');
   if (!root) return;
+  if (window.NX?.FormControls) { window.NX.FormControls.enhance(root); return; }
+  const memberScope = root.dataset.portal === "user" || root.dataset.cardRole === "user"; let generatedId=0;
   const t = value => window.NX.i18n.t(value);
   const locale = document.documentElement.lang.startsWith('ar') ? 'ar-JO-u-nu-latn' : 'en-GB';
   const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}" /></svg>`;
@@ -59,7 +61,7 @@ function initWorkspaceControls() {
   document.querySelectorAll('.wd-filter-group').forEach(group => group.addEventListener('toggle', () => close()));
 
   function triggerFor(field, kind) {
-    const label = document.querySelector(`label[for="${field.id}"]`);
+    const label = document.querySelector(`label[for="${field.id}"]`) || (memberScope ? field.closest(".field,.settings-field,.dp-field-grid>div,.br-field,.mb-studio-field,.mm-field,.contact-field")?.querySelector("label") : null);
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.id = field.id + 'Trigger';
@@ -74,7 +76,8 @@ function initWorkspaceControls() {
   const enhanced = new WeakSet();
   const selectSelector = '.wd-search select,.wd-group-body select,.contact-field select,body.register-arranged #authRoot select,select[data-nx-select]';
   function enhanceSelect(select) {
-    if (enhanced.has(select) || select.multiple) return;
+    if (enhanced.has(select) || select.multiple || select.size>1) return;
+    if(memberScope && !select.id) { do { select.id="memberSelect"+(++generatedId); } while(document.getElementById(select.id)!==select); }
     enhanced.add(select);
     const trigger = triggerFor(select, 'wd-select-trigger');
     const value = document.createElement('span');
@@ -83,14 +86,15 @@ function initWorkspaceControls() {
     trigger.insertAdjacentHTML('beforeend', icon('chev-d'));
     trigger.setAttribute('aria-haspopup', 'listbox');
     const label = trigger.getAttribute('aria-label');
-    const update = () => { value.textContent = t(select.selectedOptions[0]?.textContent || '');trigger.setAttribute('aria-label', label + ': ' + value.textContent); };
+    const update = () => { value.textContent = t(select.selectedOptions[0]?.textContent || '');trigger.setAttribute('aria-label', label + ': ' + value.textContent); if(memberScope){trigger.disabled=select.disabled; const invalid=select.getAttribute("aria-invalid");if(invalid)trigger.setAttribute("aria-invalid",invalid);else trigger.removeAttribute("aria-invalid");} };
     update();
     select.addEventListener('invalid', event => { event.preventDefault();trigger.setAttribute('aria-invalid','true');trigger.focus();show(); });
     select.addEventListener('change', () => trigger.removeAttribute('aria-invalid'));
     select.addEventListener('input', update);
-    select.hidden = true;
+    select.hidden = true; if(memberScope)select.classList.add("nx-member-native-select");
     select.addEventListener('change', update);
     select.form?.addEventListener('reset', () => queueMicrotask(update));
+    if(memberScope){const observer=new MutationObserver(update);observer.observe(select,{attributes:true,attributeFilter:["disabled","aria-invalid"],childList:true,subtree:true});}
     function show(direction = 0) {
       const panel = document.createElement('div');
       panel.className = 'wd-control-popover wd-select-options';
@@ -103,11 +107,12 @@ function initWorkspaceControls() {
       const buttons = options.map((option, index) => {
         const button = document.createElement('button');
         button.type = 'button';button.setAttribute('role', 'option');
-        button.setAttribute('aria-selected', String(option.selected));button.disabled = option.disabled;
+        button.setAttribute('aria-selected', String(option.selected));button.disabled = option.disabled || (option.parentElement?.tagName==="OPTGROUP" && option.parentElement.disabled);
         const text = document.createElement('span');text.textContent = t(option.textContent);
         button.append(text);button.insertAdjacentHTML('beforeend', icon('check'));
         button.addEventListener('click', () => {
           select.value = option.value;
+          if(memberScope)select.dispatchEvent(new Event('input', { bubbles: true }));
           select.dispatchEvent(new Event('change', { bubbles: true }));
           update();close(true);
         });

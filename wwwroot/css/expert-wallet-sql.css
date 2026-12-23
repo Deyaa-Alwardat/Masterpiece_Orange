@@ -11,3 +11,70 @@ body[data-server-page="owner-financials"] .pg-main{min-width:0}
 @media(max-width:760px){.ew-amounts{grid-template-columns:1fr}.ew-amounts>div{display:flex;justify-content:space-between;gap:12px}.ew-amounts dd{font-size:16px}.ew-record h3{font-size:20px}.ew-review-facts>div{flex-wrap:wrap}.ew-stats>section{padding:20px}}
 
 body:is([data-server-page="expert-wallet"],[data-server-page="owner-financials"]) .nx-chat-launcher{display:none}
+
+/* Expert wallet: balance first, clear payout eligibility, same form controls and status language. */
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg{--ew-brand:var(--violet-t);--ew-soft:var(--violet-bg);--ew-action:var(--nx-ref-primary,#6540ac);min-width:0}
+html:root body.nx-unified[data-server-page="expert-wallet"] .pg-head{margin-bottom:16px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview{grid-template-columns:minmax(240px,.95fr) minmax(220px,1.05fr);gap:20px;align-items:center;padding:18px 20px;margin:0 0 13px;border:1px solid var(--nx-ref-border,var(--line));border-radius:15px;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview>div:first-child{grid-column:2;grid-row:1;min-width:0;padding:4px 0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance{grid-column:1;grid-row:1;min-width:0;padding:16px;border:1px solid color-mix(in srgb,var(--ew-brand) 25%,var(--line));border-radius:13px;background:var(--ew-soft)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview .mb-eyebrow{color:var(--ew-brand);font-size:11px;letter-spacing:.05em}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview h2{font-size:22px;line-height:1.35;margin:4px 0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview p{font-size:14px;line-height:1.5;margin:0 0 12px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-simulation{font-size:12px;padding:6px 9px;border-radius:9px;background:var(--panel);color:var(--ew-brand);border-color:var(--line-2);white-space:normal}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance>span{font-size:14px;font-weight:600;color:var(--text)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance>strong{font-size:clamp(29px,3vw,39px);line-height:1.15;margin:5px 0 7px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance small{font-size:13px;font-weight:600}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance p{font-size:12px;line-height:1.45;margin:0 0 10px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance>.btn{height:auto;min-height:42px;width:100%;background:var(--ew-action);border:1px solid transparent;color:#fff;font-size:14px;border-radius:10px;padding:10px 14px;box-shadow:none}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance>.btn:disabled{color:var(--muted)!important;background:var(--fill-2)!important;border-color:var(--line)!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-payout-reason{font-size:12px!important;line-height:1.4;margin:7px 0 0!important;color:var(--muted)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-notice{padding:11px 14px;margin:0 0 13px;font-size:14px;line-height:1.5;border-radius:11px;background:var(--fill);border-color:var(--line)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-notice a,html:root body.nx-unified[data-server-page="expert-wallet"] #pg :is(.ew-help a,.ew-text-link,.ew-record footer a){color:var(--ew-brand);font-weight:600}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 13px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats>section{min-width:0;padding:14px 16px;gap:11px;align-items:center;border-radius:14px;border-color:var(--nx-ref-border,var(--line))}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats>section>div{min-width:0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stat-icon{width:36px;height:36px;background:var(--ew-soft);color:var(--ew-brand);border-radius:11px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stat-icon .i{width:19px;height:19px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats p{font-size:13px;line-height:1.4;margin:0 0 4px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats strong{font-size:clamp(21px,2vw,27px);font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats small{font-size:11px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats div>span{font-size:12px;line-height:1.4;margin-top:4px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-reconciliation{gap:14px;padding:13px 16px;margin:0 0 16px;background:var(--panel);border-radius:13px;border-color:var(--nx-ref-border,var(--line))}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-reconciliation div>span{font-size:13px;line-height:1.4;margin:0 0 4px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-reconciliation b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-reconciliation>span{font-size:18px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger{padding:16px;border-radius:15px;background:var(--panel);border:1px solid var(--nx-ref-border,var(--line));min-width:0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger-heading{gap:12px;margin:0 0 12px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger-heading nav{padding:3px;gap:5px;border-radius:10px;background:var(--fill)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger-heading nav a{padding:8px 12px;font-size:14px;min-height:36px;border-radius:8px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger-heading nav a[aria-current="page"]{background:var(--ew-action);color:#fff}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger-heading p{font-size:13px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters{display:grid;grid-template-columns:minmax(150px,1.4fr) minmax(135px,.7fr) auto;align-items:end;padding:12px;gap:10px;border-radius:12px;margin:0 0 12px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters>div{min-width:0;gap:5px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters label{font-size:13px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters :is(input:not([type=hidden]),select,.wd-control-trigger){font-size:14px!important;min-height:43px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);padding:9px 12px;width:100%;color:var(--text)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters .btn{min-height:43px;height:43px;font-size:14px;border-radius:10px;background:var(--ew-action);color:#fff;white-space:nowrap}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters>.ew-text-link{grid-column:1/-1;font-size:13px;justify-self:start}
+html:root body.nx-unified[data-server-page="expert-wallet"] .wd-select-options>button{font-size:14px!important;min-height:40px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 12px;text-align:start;place-items:initial;padding:16px;min-height:0;border:1px solid var(--nx-ref-border,var(--line));border-radius:12px;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty>.i{grid-column:1;grid-row:1/3;box-sizing:border-box;width:44px;height:44px;padding:10px;background:var(--ew-soft);color:var(--ew-brand);border-radius:12px;margin:0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty h3{grid-column:2;grid-row:1;align-self:end;margin:0;font-size:17px;line-height:1.35}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty p{grid-column:2;grid-row:2;align-self:start;margin:0;font-size:14px;line-height:1.5}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty .btn{grid-column:3;grid-row:1/3;min-height:40px;align-self:center;justify-self:end;margin:0;border-radius:9px;border:1px solid var(--line-2);background:var(--panel);color:var(--ew-brand);font-size:13px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-records{gap:13px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-record{padding:17px;border-radius:14px;animation:none}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-record h3{font-size:18px;margin:5px 0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-amounts{gap:10px;margin:16px 0}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-record footer{margin-top:12px;padding-top:12px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;padding:5px 9px;border-radius:999px}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-status::before{content:"";width:6px;height:6px;flex:none;background:currentColor;border-radius:50%}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-status:is(.earned,.paid,.approved){color:var(--mint-t);background:var(--mint-bg)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-status:is(.requested,.upcoming){color:var(--amber-t);background:var(--amber-bg)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-status.rejected{color:var(--err);background:var(--pink-bg)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-help{padding:13px 15px;gap:10px;margin-top:14px;border-radius:12px;background:var(--panel)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-help>.i{width:19px;height:19px;color:var(--ew-brand)}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-help p,html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-help a{font-size:13px;line-height:1.5}
+@media(max-width:760px){html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview{grid-template-columns:1fr;gap:12px;padding:14px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-overview>div:first-child{grid-column:1;grid-row:2}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance{grid-row:1;grid-column:1;padding:14px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats{gap:7px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats>section{padding:10px;display:grid;gap:5px;align-items:start}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stat-icon{width:30px;height:30px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats p{font-size:11px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats strong{font-size:20px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-stats div>span{font-size:11px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger{padding:11px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-filters{grid-template-columns:1fr;padding:10px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty{grid-template-columns:40px 1fr;grid-template-rows:auto auto auto;gap:4px 10px;padding:13px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty>.i{width:40px;height:40px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-ledger .mb-empty .btn{grid-column:1/-1;grid-row:3;justify-self:stretch;margin-top:8px}html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-help a{margin-inline-start:0}}
+html[dir=rtl] body.nx-unified[data-server-page="expert-wallet"] #pg :is(.ew-balance>strong,.ew-stats strong,.ew-reconciliation b){text-align:right}
+html:root body.nx-unified[data-server-page="expert-wallet"] #pg .ew-balance>.btn:disabled{border-color:var(--line-2)!important}

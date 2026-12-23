@@ -12,6 +12,7 @@ public class OfferConfiguration : IEntityTypeConfiguration<Offer>
         // Keep this feature's mapping aligned with its reviewed SQL table.
         entity.ToTable("offers", table =>
         {
+            table.HasCheckConstraint("CK_offers_recipient", "recipient_role IN ('user', 'company', 'both')");
             table.HasCheckConstraint("CK_offers_audience", "audience IN ('public', 'member', 'reward')");
             table.HasCheckConstraint("CK_offers_discount_type", "discount_type IN ('percent', 'fixed')");
             table.HasCheckConstraint("CK_offers_discount_value_rule", "discount_value > 0");
@@ -25,6 +26,8 @@ public class OfferConfiguration : IEntityTypeConfiguration<Offer>
         entity.Property(x => x.Code).HasColumnName("code").HasColumnType("varchar(30)").HasMaxLength(30).IsUnicode(false);
         entity.Property(x => x.Title).HasColumnName("title").HasColumnType("nvarchar(100)").HasMaxLength(100).IsRequired();
         entity.Property(x => x.Description).HasColumnName("description").HasColumnType("nvarchar(300)").HasMaxLength(300);
+        entity.Property(x => x.RecipientRole).HasColumnName("recipient_role").HasMaxLength(10).HasDefaultValue("user").IsRequired();
+        entity.Property(x => x.CreatedByProviderUserId).HasColumnName("created_by_provider_user_id");
         entity.Property(x => x.Audience).HasColumnName("audience").HasColumnType("nvarchar(10)").HasMaxLength(10).IsRequired().HasDefaultValue("public");
         entity.Property(x => x.DiscountType).HasColumnName("discount_type").HasColumnType("nvarchar(10)").HasMaxLength(10).IsRequired();
         entity.Property(x => x.DiscountValue).HasColumnName("discount_value").HasColumnType("decimal(8,2)").HasPrecision(8, 2).IsRequired();

@@ -13,7 +13,12 @@ if (document.body.dataset.serverPage === 'wallet') {
         timeZone: 'Asia/Amman', dateStyle: 'short', timeStyle: 'short', hour12: false
       }).format(new Date(element.dateTime));
     });
-    formatDates(document);
+    const formatWalletDates = root => root.querySelectorAll('.mw-date-time').forEach(element => {
+      const date=new Date(element.dateTime); if(Number.isNaN(date.getTime()))return;
+      element.querySelector('.mw-date').textContent=new Intl.DateTimeFormat(locale,{timeZone:'Asia/Amman',day:'2-digit',month:'short',year:'numeric'}).format(date);
+      element.querySelector('.mw-time').textContent=new Intl.DateTimeFormat(locale,{timeZone:'Asia/Amman',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+    });
+    formatDates(document);formatWalletDates(document);
 
     // Native dialog provides keyboard focus trapping and Escape-to-close.
     const dialog = document.getElementById('mwReceiptDialog');
@@ -31,7 +36,7 @@ if (document.body.dataset.serverPage === 'wallet') {
     };
     const showReceipt = template => {
       receiptBody.replaceChildren(template.content.cloneNode(true));
-      formatDates(receiptBody);
+      formatDates(receiptBody);formatWalletDates(receiptBody);
       NX.i18n.walk?.(receiptBody);
       receiptBody.removeAttribute('aria-busy');
       printButton.hidden = false;

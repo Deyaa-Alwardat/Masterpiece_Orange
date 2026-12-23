@@ -1,0 +1,75 @@
+/* Calendar-only refinement: compact month, visible true counts and actionable side rail. */
+html:root body[data-page="expert-calendar"] .ec-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.95fr);align-items:start;gap:18px;margin-bottom:0}
+html:root body[data-page="expert-calendar"] .ec-main .calendar-summary{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:0}
+html:root body[data-page="expert-calendar"] .calendar-stat{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "note value";align-items:center;gap:5px 14px;padding:13px 16px;border-radius:14px;min-height:77px;background:var(--panel)}
+html:root body[data-page="expert-calendar"] .calendar-stat .stat-label{grid-area:label;margin:0;color:var(--text);font:600 15px/1.4 var(--f-body)}
+html:root body[data-page="expert-calendar"] .calendar-stat .stat-value{grid-area:value;font:650 29px/1.15 var(--f-body);color:var(--text);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html:root body[data-page="expert-calendar"] .calendar-stat .stat-note{grid-area:note;margin:0;color:var(--muted);font:400 13px/1.4 var(--f-body)}
+html:root body[data-page="expert-calendar"] .ec-main :is(.ec-month-panel,.ec-day-panel,.ec-weekly){border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:none;padding:19px;min-width:0;min-height:0}
+.ec-side-stack{display:grid;gap:15px;align-content:start;min-width:0}
+html:root body[data-page="expert-calendar"] .ec-main .panel-h{margin-bottom:12px;gap:10px;align-items:flex-start}
+html:root body[data-page="expert-calendar"] .ec-main .panel-h h2{font-size:22px!important;font-weight:650;letter-spacing:0;line-height:1.3}
+html:root body[data-page="expert-calendar"] .ec-main .panel-h .hint{font-size:14px!important;line-height:1.5;margin:4px 0 0;color:var(--muted)}
+.ec-month-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 9px}
+html:root body[data-page="expert-calendar"] .ec-main .acts{gap:7px;flex-wrap:nowrap;max-width:100%}
+html:root body[data-page="expert-calendar"] .ec-main .icon-btn{width:38px;height:38px;flex-basis:38px;border-radius:9px;border:1px solid var(--line);background:var(--fill);color:var(--violet-t)}
+html:root body[data-page="expert-calendar"] .ec-month{font:650 17px/1.4 var(--f-body);min-width:112px;text-align:center;white-space:nowrap}
+html:root body[data-page="expert-calendar"] .ec-month-controls .btn{min-height:38px;padding:7px 11px;border-radius:9px;font-size:14px}
+.ec-hours-jump .i,.ec-review .i{height:17px;width:17px;flex:none}
+html:root body[data-page="expert-calendar"] .ec-main .cal-head,html:root body[data-page="expert-calendar"] .ec-main .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+html:root body[data-page="expert-calendar"] .ec-main .cal-head{margin:5px 0 7px;padding:0;color:var(--muted);font:600 12px/1.4 var(--f-body);letter-spacing:.04em}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell{box-sizing:border-box;aspect-ratio:auto!important;height:49px;min-height:49px;max-height:49px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5px 3px;gap:4px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);transition:background .15s,border .15s}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell b{font:600 15px/1.15 var(--f-body);letter-spacing:0}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.blank{border-color:transparent;background:transparent;pointer-events:none}
+html:root body[data-page="expert-calendar"] .ec-main a.cal-cell:hover{border-color:var(--violet-t);background:var(--violet-bg);transform:none}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.off:not(.sel){background:var(--fill);color:var(--muted);opacity:.68}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.today{border-color:var(--violet-t);box-shadow:none}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.today b{color:var(--violet-t)}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.sel{background:var(--violet-bg);color:var(--violet-t);border-color:var(--violet-t);box-shadow:inset 0 0 0 1px var(--violet-t);opacity:1}
+html:root body[data-page="expert-calendar"] .ec-main .cal-cell.has-sessions::after{display:none}
+html:root body[data-page="expert-calendar"] .ec-main .cal-dots{display:flex;gap:3px;justify-content:center;min-height:5px;max-width:100%;flex-wrap:nowrap}
+html:root body[data-page="expert-calendar"] .ec-main :is(.cal-dots,.cal-legend) i{width:6px;height:6px;flex-basis:6px}
+html:root body[data-page="expert-calendar"] .ec-main :is(.cal-dots,.cal-legend) i.confirmed{background:#159575}
+html:root body[data-page="expert-calendar"] .ec-main :is(.cal-dots,.cal-legend) i.requested{background:#d99820}
+html:root body[data-page="expert-calendar"] .ec-main :is(.cal-dots,.cal-legend) i.completed{background:var(--violet-t)}
+html:root body[data-page="expert-calendar"] .ec-main .cal-legend{margin-top:11px;padding-top:10px;gap:8px 12px;font-size:13px;color:var(--muted);line-height:1.4}
+html:root body[data-page="expert-calendar"] .ec-main .cal-legend .hint{font-size:12px!important;margin:0;line-height:1.4}
+html:root body[data-page="expert-calendar"] .ec-empty{display:flex;align-items:flex-start;gap:11px;text-align:start;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--fill);margin:8px 0 12px;line-height:1.55}
+.ec-empty-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--violet-bg);color:var(--violet-t)}
+.ec-empty-icon .i{width:21px;height:21px}
+html:root body[data-page="expert-calendar"] .ec-empty h3{font-size:16px!important;margin:0 0 4px;line-height:1.4;font-weight:650}
+html:root body[data-page="expert-calendar"] .ec-empty p{font-size:14px!important;line-height:1.5;margin:0;color:var(--muted)}
+html:root body[data-page="expert-calendar"] .ec-review{display:inline-flex;min-height:38px;font-size:14px;padding:8px 11px;border-radius:9px;gap:8px;color:var(--violet-t)}
+html:root body[data-page="expert-calendar"] .ec-main .session-card{grid-template-columns:minmax(86px,auto) minmax(0,1fr);align-items:start;gap:10px;padding:10px;margin-bottom:9px;border-radius:11px}
+html:root body[data-page="expert-calendar"] .ec-main .session-time{padding:7px 6px;min-width:0}
+html:root body[data-page="expert-calendar"] .ec-main .session-content h3{font-size:16px!important;margin:0 0 4px}
+html:root body[data-page="expert-calendar"] .ec-main .session-content :is(p,small){font-size:14px!important;line-height:1.5}
+html:root body[data-page="expert-calendar"] .ec-weekly{margin:0;scroll-margin-top:95px}
+html:root body[data-page="expert-calendar"] .ec-weekly>.panel-h{display:grid;gap:11px;margin-bottom:10px}
+html:root body[data-page="expert-calendar"] .ec-weekly-buttons{justify-content:flex-start;gap:8px}
+html:root body[data-page="expert-calendar"] .ec-weekly-buttons .btn{min-height:40px;font-size:14px;padding:8px 12px;border-radius:9px;white-space:normal}
+html:root body[data-page="expert-calendar"] .ec-note{font-size:13px!important;line-height:1.5;margin:10px 0;padding:10px;background:var(--fill);border-radius:9px}
+html:root body[data-page="expert-calendar"] .ec-empty-schedule{font-size:14px!important;line-height:1.5;padding:12px;margin:8px 0 0}
+html:root body[data-page="expert-calendar"] .ec-periods{gap:9px;margin-top:9px}
+html:root body[data-page="expert-calendar"] .ec-period{padding:10px 12px;border-radius:11px}
+html:root body[data-page="expert-calendar"] .ec-period legend{font-size:12px;padding-inline:5px}
+html:root body[data-page="expert-calendar"] .ec-row-top{gap:6px;margin:0}
+html:root body[data-page="expert-calendar"] .ec-row-top strong{font-size:14px!important;line-height:1.45}
+html:root body[data-page="expert-calendar"] .ec-weekly .ec-period-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+html:root body[data-page="expert-calendar"] .ec-weekly .ec-place{grid-column:1/-1}
+html:root body[data-page="expert-calendar"] .ec-weekly .ec-period-fields label{font-size:13px;gap:5px}
+html:root body[data-page="expert-calendar"] .ec-weekly .ec-period-fields :is(select,input[type=time]){height:44px;min-height:44px;padding:8px;font-size:16px!important}
+html:root body[data-page="expert-calendar"] .ec-pause{font-size:13px!important;gap:8px;padding:10px;line-height:1.45;margin-top:10px}
+html:root body[data-page="expert-calendar"] .ec-actions{margin-top:12px;gap:8px;justify-content:flex-end}
+html:root body[data-page="expert-calendar"] .ec-actions .btn{min-height:40px;font-size:14px;padding:8px 12px;white-space:normal}
+html:root body[data-page="expert-calendar"] .ec-draft{font-size:13px;margin-top:9px}
+html:root body[data-page="expert-calendar"] :is(a,button,input,select):focus-visible{outline-color:var(--violet-t)}
+@media(max-width:1100px){html:root body[data-page="expert-calendar"] .ec-main{grid-template-columns:minmax(0,1fr)}.ec-side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.ec-side-stack{grid-template-columns:1fr}html:root body[data-page="expert-calendar"] .ec-main .calendar-summary{grid-template-columns:minmax(0,1fr);gap:7px}html:root body[data-page="expert-calendar"] .calendar-stat{min-height:62px;padding:9px 12px}html:root body[data-page="expert-calendar"] .calendar-stat .stat-value{font-size:24px}html:root body[data-page="expert-calendar"] .ec-main .panel-h h2{font-size:20px!important}}
+@media(max-width:650px){html:root body[data-page="expert-calendar"] .ec-main{gap:12px}html:root body[data-page="expert-calendar"] .ec-main :is(.ec-month-panel,.ec-day-panel,.ec-weekly){padding:13px}html:root body[data-page="expert-calendar"] .ec-main .cal-cell{height:44px;min-height:44px;max-height:44px;border-radius:7px}html:root body[data-page="expert-calendar"] .ec-main .cal-head,html:root body[data-page="expert-calendar"] .ec-main .cal-grid{gap:3px}html:root body[data-page="expert-calendar"] .ec-main .cal-cell b{font-size:14px}html:root body[data-page="expert-calendar"] .ec-main .cal-head{font-size:11px}html:root body[data-page="expert-calendar"] .ec-main .acts{width:auto;justify-content:flex-start}html:root body[data-page="expert-calendar"] .ec-month-controls{gap:8px}html:root body[data-page="expert-calendar"] .ec-main .icon-btn{width:36px;height:36px;flex-basis:36px}html:root body[data-page="expert-calendar"] .ec-month{min-width:98px;font-size:15px}html:root body[data-page="expert-calendar"] .ec-hours-jump{display:none}.ec-side-stack{gap:12px}}
+
+/* A saved period is one compact row; keep the legend available to assistive tech. */
+body.expert-calendar-mounted[data-page="expert-calendar"] .ec-period legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html:root body[data-page="expert-calendar"] .ec-period{padding:7px 10px}
+html:root body[data-page="expert-calendar"] .ec-row-top .btn{min-height:38px;padding:6px 9px}
+html:root body[data-page="expert-calendar"] .ec-periods{gap:7px}

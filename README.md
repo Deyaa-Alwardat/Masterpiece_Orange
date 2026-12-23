@@ -1,6 +1,6 @@
 # NEXUS
 
-A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications and educational payment simulation.
+A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal Sandbox checkout and provider payout workflows.
 
 ## Project structure
 
@@ -20,7 +20,7 @@ A workspace booking and expert consultation platform built with ASP.NET Core MVC
 1. Open `NEXUS_Masterpiece_Orange.sln` in Visual Studio with the .NET 10 SDK installed.
 2. Start local SQL Server and configure the `NexusDatabase` connection string using User Secrets or environment variables.
 3. Choose **NEXUS Masterpiece Orange** and press F5. The normal profile uses `NexusWorkspaceCodeFirstDb` by default; pending EF Core migrations apply at startup.
-4. To use the existing seeded database and accounts, select **NEXUS Development Data**. This uses `NexusWorkspace_TestData` and does not reset existing data.
+4. Keep the normal profile pointed to `NexusWorkspaceCodeFirstDb`. Optional development data is isolated and is not required to run the platform.
 
 To prepare the optional seed on a new machine, run from the project directory:
 
@@ -34,9 +34,9 @@ Public asset URLs such as `/css/...` and `/assets/...` map to files inside `wwwr
 
 EF Core entities and migrations define the active database schema. `docs/database/NEXUS_Database.sql` is an original design reference. Read-only SQL helpers under `scripts/sql` inspect application data; choose the database used by the running profile.
 
-The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 35 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance. New Venue Offers include a 12% NEXUS fee paid by the company on the room package and paid add-ons. Standard company and member bookings keep their regular 6% default; owner commission remains separate.
+The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 38 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance. New Venue Offers include a 12% NEXUS fee paid by the company on the room package and paid add-ons. Standard company and member bookings keep their regular 6% default; owner commission remains separate.
 
-Payment simulation and PayPal Sandbox use test funds only. PayPal is off in the checked-in settings. Keep provider credentials and configuration local.
+PayPal Sandbox checkout and payout integration use test funds only; live payouts require separate production activation, merchant approval and verified funding. PayPal is off in the checked-in settings. Keep provider credentials and configuration local. See [PayPal payout integration](docs/PayPal-Payouts.md).
 
 ## Source control
 
@@ -62,4 +62,4 @@ Manual unpaid workspace requests have a review deadline (default 24 hours, cappe
 
 The planner uses the same expert matcher and specialty-evidence ranking as the expert directory, then applies date, slot and remaining-budget checks. Historical rule-based searches remain readable; the retired expert-creation API directs clients to the current directory.
 
-Sign-in failures use one generic response. The stored account role controls successful routing, with per-account attempt protection supplementing the IP limiter. All MVC/API writes require antiforgery validation. Portal screens keep their primary tasks ahead of assistance; mobile uses a compact assistant button without a welcome overlay.
+Sign-in verifies the password and selected account type against the stored role. Private MVC areas and API operations enforce role authorization on the server, and a changed account security stamp invalidates older sessions. Per-account attempt protection supplements the IP limiter. All MVC/API writes require antiforgery validation. Portal screens keep their primary tasks ahead of assistance; mobile uses a compact assistant button without a welcome overlay.

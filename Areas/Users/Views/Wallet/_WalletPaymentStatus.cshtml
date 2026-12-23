@@ -1,0 +1,16 @@
+@model string
+@{
+    var (tone,label) = Model.ToLowerInvariant() switch
+    {
+        "succeeded" or "completed" or "paid" or "captured" => ("success","Successful"),
+        "cancelled" or "canceled" => ("danger","Cancelled"),
+        "failed" => ("danger","Failed"),
+        "declined" or "rejected" => ("danger","Rejected"),
+        "expired" => ("neutral","Expired"),
+        "refunded" => ("neutral","Refunded"),
+        "approved" => ("pending","Awaiting completion"),
+        "pending" or "created" or "processing" => ("pending","Pending"),
+        _ => ("neutral","Unknown status")
+    };
+}
+<span class="mw-payment-status mw-status-@tone"><span class="mw-status-dot" aria-hidden="true"></span><span>@label</span></span>

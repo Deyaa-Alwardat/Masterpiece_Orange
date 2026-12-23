@@ -12,14 +12,14 @@ namespace NEXUS_Masterpiece_Orange.Areas.Spaces.Controllers;
 [Route("api/v1/service-requests")]
 public class DeskServiceRequestsApiController(DeskServiceRequestService requests) : ControllerBase
 {
-    [HttpGet("mine")]
+    [HttpGet("mine"), Authorize(Roles = "user,company")]
     public async Task<ActionResult<IReadOnlyList<ServiceRequestResponse>>> Mine(CancellationToken ct) =>
-        Ok(await requests.GetMineAsync(CurrentUserId(), ct));
+        Ok(await requests.GetMineAsync(CurrentUserId(), ct, User.IsInRole("user")));
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, Authorize(Roles = "user,company"), ValidateAntiForgeryToken]
     public async Task<ActionResult<ServiceRequestResponse>> Create(CreateServiceRequest request, CancellationToken ct)
     {
-        try { return StatusCode(StatusCodes.Status201Created, await requests.CreateAsync(CurrentUserId(), request, ct)); }
+        try { return StatusCode(StatusCodes.Status201Created, await requests.CreateAsync(CurrentUserId(), request, ct, User.IsInRole("user"))); }
         catch (InvalidOperationException exception) { return BadRequest(new { error = exception.Message }); }
     }
 

@@ -8,7 +8,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 
-public class PayoutService(NexusDbContext db)
+public class PayoutService(NexusDbContext db, PayPalPayoutSettings paypal)
 {
     public async Task<EarningsResponse> GetMineAsync(int userId, string role, CancellationToken ct)
     {
@@ -32,7 +32,15 @@ public class PayoutService(NexusDbContext db)
     {
         if (role is not ("owner" or "expert")) throw new InvalidOperationException("Only owners and experts can request payouts.");
         var method = (request.Method ?? "").Trim();
-        if (method.Length is < 8 or > 60) throw new InvalidOperationException("Choose a valid payout method.");
+        var isPayPal = method == "PayPal payout";
+        string? recipient = null;
+        if (isPayPal)
+        {
+            if (!paypal.Available(db)) throw new InvalidOperationException("PayPal payouts are not available on this account.");
+            recipient = PayPalPayoutSettings.ValidateRecipient(request.PayPalRecipient);
+            if (request.PayPalAmountUsd != paypal.Quote(request.Amount)) throw new InvalidOperationException("The payout exchange rate changed. Review your request again.");
+        }
+        if (method.StartsWith("Orange Money", StringComparison.OrdinalIgnoreCase) || method.Length is < 8 or > 60) throw new InvalidOperationException("Choose a valid payout method.");
         if (request.Amount < 1 || request.Amount > 1_000_000 || decimal.Round(request.Amount, 2) != request.Amount)
             throw new InvalidOperationException("Enter an amount between 1 and 1,000,000 JOD with at most two decimal places.");
         if (request.ClientRequestId is null || request.ClientRequestId == Guid.Empty) throw new InvalidOperationException("Refresh the payout form before trying again.");
@@ -44,7 +52,7 @@ public class PayoutService(NexusDbContext db)
             var previous = await db.Payouts.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == userId && p.ClientRequestId == request.ClientRequestId, ct);
             if (previous is not null)
             {
-                if (previous.Amount != request.Amount || previous.Method != method)
+                if (previous.Amount != request.Amount || previous.Method != method || previous.PayPalRecipient != recipient || (isPayPal && previous.PayPalAmountUsd != request.PayPalAmountUsd))
                     throw new InvalidOperationException("This payout form was already used. Refresh before requesting another payout.");
                 await tx.CommitAsync(ct);
                 return new PayoutResponse(previous.Id, userId, "", role, previous.Amount, previous.Method, previous.Status, previous.RequestedAt, previous.ResolvedAt, previous.Note);
@@ -68,6 +76,11 @@ public class PayoutService(NexusDbContext db)
             ClientRequestId = request.ClientRequestId,
             Amount = amount,
             Method = method,
+            PayPalRecipient = recipient,
+            PayPalRequestKey = isPayPal ? Guid.NewGuid() : null,
+            PayPalAmountUsd = isPayPal ? request.PayPalAmountUsd : null,
+            PayPalMerchantId = isPayPal ? paypal.MerchantId : null,
+            PayPalState = isPayPal ? "REQUESTED" : null,
             Status = "requested",
             RequestedAt = DateTime.UtcNow
         };
@@ -101,6 +114,11 @@ public class PayoutService(NexusDbContext db)
         await LockAccountAsync(userId.Value, ct);
         var payout = await db.Payouts.SingleOrDefaultAsync(item => item.Id == payoutId && (item.Status == "requested" || item.Status == "approved"), ct);
         if (payout is null) return false;
+        var isPayPal = payout.Method == "PayPal payout";
+        // An approved provider transfer is reserved until PayPal reports a final outcome.
+        if (isPayPal && payout.Status != "requested") return false;
+        if (isPayPal && request.Decision == "paid" && (!paypal.Available(db) || payout.PayPalMerchantId != paypal.MerchantId || payout.PayPalRequestKey is null || payout.PayPalAmountUsd is null || payout.PayPalRecipient is null))
+            throw new InvalidOperationException("PayPal payout configuration has changed. The request cannot be sent.");
         if (request.Decision == "paid")
         {
             var user = await db.Users.SingleAsync(item => item.Id == payout.UserId, ct);
@@ -113,20 +131,23 @@ public class PayoutService(NexusDbContext db)
             if (payout.Amount > Math.Max(0, earned - alreadyReserved))
                 throw new InvalidOperationException("Completed earnings have changed; review the payout amount before paying it.");
         }
-        payout.Status = request.Decision;
+        var queued = isPayPal && request.Decision == "paid";
+        payout.Status = queued ? "approved" : request.Decision;
+        if (queued) { payout.PayPalApprovedAt = DateTime.UtcNow; payout.PayPalNextCheckAt = DateTime.UtcNow; payout.PayPalState = "QUEUED"; }
+        else if (isPayPal) payout.PayPalState = "REJECTED";
         payout.Note = Clean(request.Note);
-        payout.ResolvedAt = DateTime.UtcNow;
+        payout.ResolvedAt = queued ? null : DateTime.UtcNow;
         db.AuditLog.Add(new AuditLog
         {
             ActorId = adminId,
-            Action = request.Decision == "paid" ? "payout_marked_paid" : "payout_rejected",
-            Detail = $"Payout {payout.Id} for {payout.Amount:0.00} JOD was {request.Decision}."
+            Action = queued ? "paypal_payout_approved" : request.Decision == "paid" ? "payout_marked_paid" : "payout_rejected",
+            Detail = $"Payout {payout.Id} for {payout.Amount:0.00} JOD was {payout.Status}."
         });
         db.Notifications.Add(new Notification
         {
             UserId = payout.UserId,
-            Type = request.Decision == "paid" ? "paid" : "declined",
-            Title = request.Decision == "paid" ? "Payout marked as sent" : "Payout request rejected",
+            Type = queued ? "approved" : request.Decision == "paid" ? "paid" : "declined",
+            Title = queued ? "Payout approved; awaiting PayPal" : request.Decision == "paid" ? "Payout marked as sent" : "Payout request rejected",
             Body = payout.Note ?? "Your payout request was updated.",
             Href = (await db.Users.Where(u => u.Id == payout.UserId).Select(u => u.Role).SingleAsync(ct)) == "owner"
                 ? "/Owners/Financials?tab=payouts" : "/Experts/Wallet?tab=payouts"

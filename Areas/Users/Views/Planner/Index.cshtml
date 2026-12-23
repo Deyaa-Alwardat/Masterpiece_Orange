@@ -9,7 +9,7 @@
 else{
 <section class="dp-ai-intro @(Model.Searched?"dp-returning":"")">
  <div class="dp-intro-copy"><span class="dp-ai-label"><svg class="i"><use href="#i-spark"/></svg><span>NEXUS AI</span></span><h1>@(Model.Searched?"A few good options. One great day.":"One message. A better workday.")</h1><p>A space to focus. An expert to help. Tell us what you have in mind.</p></div>
- <div class="dp-ai-stage" aria-hidden="true"><div class="dp-ai-connection"><i></i><i></i><i></i></div><div class="dp-ai-tile dp-ai-space"><svg class="i"><use href="#i-building"/></svg><span>Your space</span></div><div class="dp-ai-core"><svg class="i"><use href="#i-spark"/></svg><b>AI</b></div><div class="dp-ai-tile dp-ai-expert"><svg class="i"><use href="#i-video"/></svg><span>Your expert</span></div><div class="dp-ai-stage-caption">One connected workday</div></div>
+ <div class="dp-ai-stage" aria-hidden="true"><div class="dp-ai-connection"><i></i><i></i><i></i></div><div class="dp-ai-tile dp-ai-space"><svg class="i"><use href="#i-building"/></svg><span>Your space</span></div><div class="dp-ai-core"><svg class="dp-ai-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M9 2v2.5M15 2v2.5M9 19.5V22M15 19.5V22M2 9h2.5M2 15h2.5M19.5 9H22M19.5 15H22M12 7.5l1.25 3.25L16.5 12l-3.25 1.25L12 16.5l-1.25-3.25L7.5 12l3.25-1.25z"/></svg><b>AI</b></div><div class="dp-ai-tile dp-ai-expert"><svg class="i"><use href="#i-video"/></svg><span>Your expert</span></div><div class="dp-ai-stage-caption">One connected workday</div></div>
 </section>
 @if(Model.Error is not null){<div class="dp-notice dp-error" role="alert">@Model.Error<div asp-validation-summary="All"></div></div>}
 

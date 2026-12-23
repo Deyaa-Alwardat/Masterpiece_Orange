@@ -1,14 +1,17 @@
 @using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
 @model ProviderPayoutFlow
-<div data-ew-flow>
-    <span class="ew-simulation">Educational simulation · No real transfers</span>
+<div data-ew-flow class="ew-payout-flow">
+    <ol class="ew-payout-stage" data-step="@(Model.Confirm ? "2" : "1")" aria-label="Payout progress"><li aria-current="@(Model.Confirm ? "false" : "step")"><b>1</b><span>Request details</span></li><li aria-current="@(Model.Confirm ? "step" : "false")"><b>2</b><span>Review &amp; confirm</span></li></ol>
     @if (Model.Error is not null) { <p class="ew-notice error" role="alert">@Model.Error</p> }
     @if (Model.Confirm)
     {
-        <h3>Review your payout request</h3><p class="ew-flow-note">Check the amount and method before confirming. This review expires in 5 minutes.</p>
-        <dl class="ew-review-facts"><div><dt>Amount</dt><dd dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Draft.Amount) JOD</dd></div><div><dt>Method</dt><dd>@ProviderPayoutFlow.MethodName(Model.Draft.Method)</dd></div><div><dt>Available after this request</dt><dd dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Available - Model.Draft.Amount) JOD</dd></div></dl>
-        <p class="ew-flow-note">The amount is reserved while the administrator reviews your request. A rejected request releases it again.</p>
-        <form asp-action="Confirm" method="post" data-ew-confirm><input name="Token" value="@Model.Token" type="hidden"/><div class="ew-flow-actions"><a class="btn btn-ghost" asp-action="Request" data-ew-back>Change request</a><button class="btn btn-primary" type="submit">Confirm payout request</button></div></form>
+        <h3>Review your payout request</h3>
+        <p class="ew-flow-note">Check the amount and destination before confirming.</p>
+        <div class="ew-review-total"><span>Amount to withdraw</span><strong dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Draft.Amount) <small>JOD</small></strong></div>
+        <dl class="ew-review-facts"><div><dt>Method</dt><dd>@ProviderPayoutFlow.MethodName(Model.Draft.Method)</dd></div>@if(Model.Draft.Method == "paypal"){<div><dt>PayPal recipient</dt><dd dir="ltr" data-no-i18n>@Model.Draft.PayPalRecipient</dd></div><div><dt>PayPal amount</dt><dd dir="ltr" data-no-i18n>@Model.PayPalAmountUsd?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) USD</dd></div>}<div><dt>Available after this request</dt><dd dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Available - Model.Draft.Amount) JOD</dd></div></dl>
+        <p class="ew-payout-notice"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>@(Model.Draft.Method == "paypal" ? "Your amount is reserved until PayPal confirms the Sandbox payout. No real funds move." : "The amount is reserved while the administrator reviews your request. No funds are transferred.")</span></p>
+        <form asp-action="Confirm" method="post" data-ew-confirm><input name="Token" value="@Model.Token" type="hidden"/><div class="ew-flow-actions"><a class="btn btn-ghost" asp-action="Request" data-ew-back>Change request</a><button class="btn btn-primary ew-payout-primary" type="submit">Confirm payout request</button></div></form>
+        <p class="ew-expiration">This review expires in 5 minutes.</p>
         <template data-ew-edit><partial name="~/Views/Shared/ProviderFinancials/_Draft.cshtml" model="Model" /></template>
     }
     else

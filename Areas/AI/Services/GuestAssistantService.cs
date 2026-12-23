@@ -121,7 +121,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
             return r;
         }
         AssistantLink BrowseSpaces() => new(T("Browse spaces", "تصفح المساحات"), "/Spaces/Spaces");
-        AssistantLink BrowseExperts() => new(T("Browse experts", "تصفح الخبراء"), "/pages/experts.html");
+        AssistantLink BrowseExperts() => new(T("Browse experts", "تصفح الخبراء"), "/Home/Experts");
         AssistantLink SignIn() => new(T("Sign in", "سجّل دخولك"), "/Users/Account/Login");
 
         if ((FaqTopic(prompt) ?? (prior?.Intent == "guest_registration" && RegistrationRole(q) is not null ? "requirements" : null)) is { } faq)
@@ -139,7 +139,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
             {
                 r.Message = T("Open Contact us to reach the NEXUS team. Fill in your name, email, subject and message. The page opens a Gmail draft for you to review and send; the chat doesn't send it.",
                     "من صفحة تواصل معنا بتقدري توصلي لفريق NEXUS. اكتبي الاسم والإيميل والموضوع ورسالتك. الصفحة بتفتح مسودة على Gmail لتراجعيها وتبعتيها بنفسك؛ الشات ما ببعت الرسالة.");
-                r.Actions = [new(T("Contact NEXUS", "تواصلي مع NEXUS"), "/pages/contact.html")];
+                r.Actions = [new(T("Contact NEXUS", "تواصلي مع NEXUS"), "/Home/Contact")];
             }
             else if (faq == "login")
             {
@@ -388,7 +388,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                     detail += T(" · Available online: ", " · مواعيد أونلاين متاحة: ") + string.Join(", ", slots.Take(3).Select(s => s.Time.ToString("HH:mm")));
                 }
                 r.Cards.Add(new(e.Name, detail, T("Base session rate: ", "سعر الجلسة الأساسي: ") + Money(e.HourlyRate),
-                    new(T("Open expert profile", "شوف صفحة الخبير"), "/pages/experts.html?expert=" + e.Id)));
+                    new(T("Open expert profile", "شوف صفحة الخبير"), "/Home/Experts?expert=" + e.Id)));
                 if (r.Cards.Count == 3) break;
             }
             r.Message = r.Cards.Count > 0

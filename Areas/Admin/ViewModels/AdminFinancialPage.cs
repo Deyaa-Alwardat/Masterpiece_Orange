@@ -69,6 +69,7 @@ public sealed class AdminFinancialPage
     public AdminFinancialRecord? Record { get; set; }
     public List<FinanceFact> Facts { get; set; } = [];
     public List<FinanceFact> Lines { get; set; } = [];
+    public bool IsPayPalPayout { get; set; }
     public bool CanReview { get; set; }
     public bool CanApprove { get; set; }
     public string? Issue { get; set; }

@@ -6,6 +6,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     await NX.expertsReady;
     await NX.Matchmaker.mount(root, { showUpcomingSessions: false });
     await NX.MatchStudio.decorate(root);
+    // All public visitors get the same accessible directory controls.
+    const tr = value => NX.i18n.rtl ? ({'Search experts':'البحث عن الخبراء','Keyboard shortcut':'اختصار لوحة المفاتيح'}[value] || NX.i18n.t(value)) : NX.i18n.t(value);
+    const row = root.querySelector('.ex-market .tools-row');
+    if(row){
+      const names={eQ:'Search experts',eNeed:'Specialty',eCity:'City',eWhere:'Location'};
+      for(const [id,label] of Object.entries(names)){
+        const tag=row.querySelector('label[for="'+id+'"]');
+        if(tag){tag.classList.remove('sr');tag.textContent=tr(label);}
+      }
+      const selects=[...row.querySelectorAll('select')];selects.forEach(select=>select.dataset.nxSelect='');
+      const search=row.querySelector('#eQ'),open=row.querySelector('#eOpen'),count=row.querySelector('#exCount');
+      if(search)search.autocomplete='off';
+      if(count){
+        count.setAttribute('role','status');count.setAttribute('aria-live','polite');
+        const end=document.createElement('div');end.className='nx-filter-end';
+        const clear=document.createElement('button');clear.type='button';clear.className='nx-filter-clear';clear.textContent=tr('Clear filters');
+        count.before(end);end.append(clear,count);
+        const state=()=>clear.hidden=![search?.value,open?.checked,...selects.map(s=>s.value)].some(Boolean);
+        row.addEventListener('input',state);row.addEventListener('change',state);
+        clear.addEventListener('click',()=>{
+          if(search){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));}
+          if(open){open.checked=false;open.dispatchEvent(new Event('change',{bubbles:true}));}
+          selects.forEach(select=>{select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));});
+          state();search?.focus({preventScroll:true});
+        });state();
+      }
+      document.body.dataset.themedControls='';
+      if(!document.getElementById('nx-public-expert-controls-style')){
+        const css=document.createElement('link');css.id='nx-public-expert-controls-style';css.rel='stylesheet';css.href='/shared/components/form-controls.css?v=20261224-public-expert1';document.head.appendChild(css);
+      }
+      if(NX.FormControls)NX.FormControls.enhance(row);
+      else if(!document.getElementById('nx-public-expert-controls-script')){
+        const script=document.createElement('script');script.id='nx-public-expert-controls-script';script.src='/js/workspace-controls.js?v=20261224-public-expert1';document.head.appendChild(script);
+      }
+    }
+    const button=root.querySelector('#mtGo'),shortcut=button?.querySelector('kbd');
+    if(button&&shortcut){
+      const box=document.createElement('div');box.className='nx-match-action';
+      const hint=document.createElement('span');hint.className='nx-match-shortcut';
+      hint.textContent=tr('Keyboard shortcut')+': ';hint.append(shortcut);
+      button.before(box);box.append(button,hint);
+    }
     if(new URL(location.href).searchParams.get('from')==='home'){
       try {
         const raw=sessionStorage.getItem('nx_expert_home_draft');

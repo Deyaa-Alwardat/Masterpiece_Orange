@@ -40,9 +40,9 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
             (c.Date>today||c.Date==today&&c.Time>time)&&(c.PayBy==null||c.PayBy>utc));
         page.Requests=await all.CountAsync(c=>c.Status=="requested",ct);page.Upcoming=await upcoming.CountAsync(ct);
         page.AwaitingPayment=await awaitingPayment.CountAsync(ct);
-        page.Completed=await all.CountAsync(c=>c.Status=="completed"&&c.PaymentStatus=="paid",ct);page.All=await all.CountAsync(ct);
+        page.Completed=await all.CountAsync(c=>c.Status=="completed"&&c.PaymentStatus=="paid",ct);page.All=await all.CountAsync(ct);page.Closed=await all.CountAsync(c=>c.Status=="declined"||c.Status=="cancelled",ct);
         page.Tab=query.Tab is null?(page.Requests>0?"requests":page.Upcoming>0?"upcoming":page.AwaitingPayment>0?"payment":"upcoming"):ExpertMeetingsPage.NormalTab(query.Tab);
-        var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"payment"=>awaitingPayment,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),_=>all};
+        var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"payment"=>awaitingPayment,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),"closed"=>all.Where(c=>c.Status=="declined"||c.Status=="cancelled"),_=>all};
         if(page.Q.Length>0){var reference=page.Q.StartsWith("S-",StringComparison.OrdinalIgnoreCase)?page.Q[2..]:page.Q;int.TryParse(reference,out var id);filtered=filtered.Where(c=>c.Id==id||c.Name.Contains(page.Q)||c.Topic.Contains(page.Q));}
         page.Total=await filtered.CountAsync(ct);page.Pages=Math.Max(1,(int)Math.Ceiling(page.Total/12d));page.Page=Math.Clamp(query.Page,1,page.Pages);
         filtered=page.Tab is "requests" or "upcoming" or "payment"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.Date).ThenByDescending(c=>c.Time).ThenByDescending(c=>c.Id);

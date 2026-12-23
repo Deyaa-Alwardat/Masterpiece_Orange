@@ -1,0 +1,7 @@
+@using System.Globalization
+@model DateTime
+@{
+    var utc=DateTime.SpecifyKind(Model,DateTimeKind.Utc);
+    var local=TimeZoneInfo.ConvertTimeFromUtc(utc,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+}
+<time class="mw-date-time" datetime="@utc.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'",CultureInfo.InvariantCulture)" data-no-i18n><span class="mw-date">@local.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)</span><span class="mw-time" dir="ltr">@local.ToString("HH:mm",CultureInfo.InvariantCulture)</span></time>

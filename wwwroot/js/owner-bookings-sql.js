@@ -36,3 +36,43 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('pageshow',()=>{submitting=false;document.querySelectorAll('[data-owner-confirm] button[type=submit]').forEach(button=>{button.disabled=false;if(button.dataset.ownerOriginalLabel){button.textContent=button.dataset.ownerOriginalLabel;delete button.dataset.ownerOriginalLabel;}});});
  document.querySelector('.ob-notice[tabindex]')?.focus({preventScroll:true});
 });
+
+/* Visual enhancements preserve server filters, counts, links and confirmation forms. */
+document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
+ const NX=window.NX, root=document.querySelector('#pg');if(!root)return;
+ const icon=(name)=>NX.ic(name), t=value=>NX.i18n.t(value);
+ document.body.classList.add('owner-bookings-studio');
+ const stats=[...root.querySelectorAll('.ob-stats>a')];
+ const hints=['Review new requests','Follow payment status','See today’s arrivals','Keep guests updated'];
+ stats.forEach((card,i)=>{
+  card.dataset.metric=['approval','payment','today','services'][i];
+  const symbol=card.querySelector(':scope>.i');if(symbol){const badge=document.createElement('span');badge.className='ob-metric-icon';badge.setAttribute('aria-hidden','true');symbol.before(badge);badge.append(symbol);}
+  const hint=document.createElement('small');hint.textContent=t(hints[i]);card.append(hint);
+  const arrow=document.createElement('span');arrow.className='ob-metric-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=icon('arrow-r');card.append(arrow);
+  const value=card.querySelector('strong');if(i===0&&Number(value?.textContent.trim())>0)card.classList.add('needs-attention');
+  card.style.setProperty('--ob-order',i);
+ });
+ root.querySelectorAll('.ob-tabs a').forEach((tab,i)=>tab.insertAdjacentHTML('afterbegin',icon(i?'coffee':'calendar')));
+ const filters=root.querySelector('.ob-filters');
+ if(filters){
+  document.body.dataset.themedControls='';filters.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');
+  const search=filters.querySelector('.ob-search input');if(search){const wrap=document.createElement('div');wrap.className='ob-search-field';search.before(wrap);wrap.innerHTML=icon('search');wrap.append(search);}
+  filters.querySelector('button[type=submit]')?.insertAdjacentHTML('afterbegin',icon('filter'));
+  if(NX.FormControls)NX.FormControls.enhance();else{
+   const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);
+   const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);
+  }
+ }
+ root.querySelector('.ob-list-heading>a')?.insertAdjacentHTML('afterbegin',icon('download'));
+ const empty=root.querySelector('.ob-empty:not([role=alert])');if(empty){
+  const symbol=empty.querySelector(':scope>.i');if(symbol){const badge=document.createElement('span');badge.className='ob-empty-symbol';badge.setAttribute('aria-hidden','true');symbol.before(badge);badge.append(symbol);}
+  const copy=document.createElement('div');copy.className='ob-empty-copy';const heading=empty.querySelector('h3'),description=empty.querySelector('p');if(heading)copy.append(heading);if(description)copy.append(description);empty.querySelector('.ob-empty-symbol')?.after(copy);
+  empty.querySelector('a')?.insertAdjacentHTML('beforeend',icon('arrow-r'));
+ }
+ root.querySelectorAll('.ob-card').forEach((card,i)=>{
+  card.style.setProperty('--ob-order',Math.min(i,5));
+  const space=card.querySelector('.ob-space');space?.insertAdjacentHTML('afterbegin',icon('building'));
+  const action=card.querySelector('[data-owner-details]');action?.querySelector('span[aria-hidden]')?.remove();action?.insertAdjacentHTML('beforeend',icon('arrow-r'));
+ });
+ const close=document.querySelector('[data-ob-close]');if(close)close.innerHTML=icon('close');
+}));

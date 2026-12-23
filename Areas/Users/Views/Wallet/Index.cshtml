@@ -1,25 +1,38 @@
 @model MemberWalletPage
 @{ Layout = "_Layout"; }
-<section class="mw-overview"><div><span class="mb-eyebrow">YOUR NEXUS WALLET</span><h2>Ready for your next workday.</h2><p>One place for your balance and every payment.</p>@if (Model.SimulationEnabled) { <span class="mw-test-badge">DEMO MODE · No real money</span> }</div><div class="mw-balance"><span>Available balance</span><strong data-no-i18n>@MemberBookingItem.Money(Model.Balance) <small>JOD</small></strong>@if (Model.SimulationEnabled || Model.PayPalEnabled) { <a class="btn btn-primary" asp-action="AddFunds"><svg class="i"><use href="#i-plus" /></svg><span>Add funds</span></a> }</div></section>
-<section class="mb-panel mw-ledger"><header><span class="mb-eyebrow">YOUR ACCOUNT ACTIVITY</span><h2>Wallet transactions</h2></header>
+<section class="mw-overview" aria-labelledby="walletBalanceTitle">
+    <div class="mw-overview-primary">
+        <span class="mw-overview-icon" aria-hidden="true"><svg class="i"><use href="#i-wallet" /></svg></span>
+        <div class="mw-balance-copy">
+            <span class="mb-eyebrow">YOUR NEXUS WALLET</span>
+            <h2 id="walletBalanceTitle">Available balance</h2>
+            <strong class="mw-balance-amount" data-no-i18n>@MemberBookingItem.Money(Model.Balance) <small>JOD</small></strong>
+            @if (Model.SimulationEnabled) { <span class="mw-test-badge">DEMO MODE · No real money</span> }
+        </div>
+    </div>
+    <div class="mw-overview-actions"><p>One place for your balance and every payment.</p>
+        @if (Model.SimulationEnabled || Model.PayPalEnabled) { <a class="btn btn-primary" asp-action="AddFunds"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg><span>Add funds</span></a> }
+    </div>
+</section>
+<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-wallet" /></svg></span><div><h2>Wallet transactions</h2></div></header>
 @if (Model.Transactions.Count == 0) { <div class="mb-empty"><svg class="i"><use href="#i-wallet" /></svg><h3>A fresh start.</h3><p>Your payments, refunds and wallet top-ups will appear here.</p></div> }
-else { <div class="mw-table-wrap"><table class="mw-transactions"><caption class="sr">Wallet transactions</caption><thead><tr><th>Reference</th><th>Description</th><th>Date</th><th>Amount</th></tr></thead><tbody>@foreach (var row in Model.Transactions) { <tr><td data-no-i18n>W-@row.Id</td><td><strong>@row.Type</strong><small data-no-i18n>@row.Description</small></td><td><time class="mb-timestamp" datetime="@row.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</time></td><td class="@(row.Amount >= 0 ? "mw-credit" : "")" data-no-i18n>@(row.Amount > 0 ? "+" : "")@MemberBookingItem.Money(row.Amount) JOD</td></tr> }</tbody></table></div><nav class="mb-pagination">@if (Model.Page > 1) { <a class="btn btn-secondary" asp-route-page="@(Model.Page - 1)">Previous</a> }<span>Page <b data-no-i18n>@Model.Page</b></span>@if (Model.HasNext) { <a class="btn btn-secondary" asp-route-page="@(Model.Page + 1)">Next</a> }</nav> }
+else { <div class="mw-table-wrap" tabindex="0" role="region" aria-label="Wallet transactions"><table class="mw-transactions"><caption class="sr">Wallet transactions</caption><thead><tr><th>Reference</th><th>Description</th><th><span>Date &amp; time</span><small class="mw-column-note">Amman time</small></th><th>Amount</th></tr></thead><tbody>@foreach (var row in Model.Transactions) { <tr><td data-no-i18n>W-@row.Id</td><td><strong>@MemberWalletPage.TransactionLabel(row.Type)</strong><small data-no-i18n>@row.Description</small></td><td><partial name="_WalletDate" model="row.CreatedAt" /></td><td class="@(row.Amount >= 0 ? "mw-credit" : "")" data-no-i18n>@(row.Amount > 0 ? "+" : "")@MemberBookingItem.Money(row.Amount) JOD</td></tr> }</tbody></table></div><nav class="mb-pagination">@if (Model.Page > 1) { <a class="btn btn-secondary" asp-route-page="@(Model.Page - 1)">Previous</a> }<span>Page <b data-no-i18n>@Model.Page</b></span>@if (Model.HasNext) { <a class="btn btn-secondary" asp-route-page="@(Model.Page + 1)">Next</a> }</nav> }
 </section>
 @if (Model.PayPalHistory.Count > 0)
 {
-<section class="mb-panel mw-ledger"><header><span class="mb-eyebrow">PAYPAL HISTORY</span><h2>PayPal payments</h2></header>
-<div class="mw-table-wrap"><table><thead><tr><th>Mode</th><th>Wallet credit</th><th>PayPal total</th><th>Status</th><th></th></tr></thead><tbody>
+<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>PayPal payments</h2></div></header>
+<div class="mw-table-wrap" tabindex="0" role="region" aria-label="PayPal payments"><table><caption class="sr">PayPal payments</caption><thead><tr><th>Mode</th><th>Wallet credit</th><th>PayPal total</th><th><span>Date &amp; time</span><small class="mw-column-note">Amman time</small></th><th>Status</th><th></th></tr></thead><tbody>
 @foreach (var row in Model.PayPalHistory)
 {
-<tr><td data-no-i18n>@row.Environment</td><td data-no-i18n>@row.AmountJod.ToString("F2") JOD</td><td data-no-i18n>@row.AmountUsd.ToString("F2") USD</td><td>@row.Status</td><td><a href="/Users/PayPal/Checkout?id=@row.Id">View payment</a></td></tr>
+<tr><td data-no-i18n>@row.Environment</td><td data-no-i18n>@row.AmountJod.ToString("F2") JOD</td><td data-no-i18n>@row.AmountUsd.ToString("F2") USD</td><td><partial name="_WalletDate" model="row.CreatedAt" /></td><td><partial name="_WalletPaymentStatus" model="row.Status" /></td><td><a href="/Users/PayPal/Checkout?id=@row.Id">View payment</a></td></tr>
 }
 </tbody></table></div></section>
 }
 @if (Model.SimulationEnabled || Model.Payments.Count > 0)
 {
-<section class="mb-panel mw-ledger"><header><span class="mb-eyebrow">CHECKOUT HISTORY</span><h2>Recent test payments</h2><p>Only successful test payments affect your wallet. Pending checkouts expire after 10 minutes.</p></header>
+<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>Recent test payments</h2><p>Only successful test payments affect your wallet. Pending checkouts expire after 10 minutes.</p></div></header>
 @if (Model.Payments.Count == 0) { <p>No test payments yet.</p> }
-else { <div class="mw-table-wrap"><table class="mw-payments"><caption class="sr">Recent test payments</caption><thead><tr><th>Reference</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>@foreach (var row in Model.Payments) { var status = row.Status == "pending" && row.ExpiresAt <= DateTime.UtcNow ? "expired" : row.Status; <tr><td data-no-i18n>TEST-@row.Id</td><td>@MemberWalletPage.ProviderName(row.Provider)</td><td data-no-i18n>@MemberBookingItem.Money(row.Amount) JOD</td><td><span class="mb-badge @(status == "succeeded" ? "mint" : "muted")">@status</span></td><td>@if (Model.SimulationEnabled) { @if (status == "pending") { <a asp-action="Checkout" asp-route-id="@row.Id">Continue checkout</a> } else { <a asp-action="Checkout" asp-route-id="@row.Id" data-payment-preview>View payment</a> } }</td></tr> }</tbody></table></div> }
+else { <div class="mw-table-wrap" tabindex="0" role="region" aria-label="Recent test payments"><table class="mw-payments"><caption class="sr">Recent test payments</caption><thead><tr><th>Reference</th><th>Method</th><th><span>Date &amp; time</span><small class="mw-column-note">Amman time</small></th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>@foreach (var row in Model.Payments) { var status = row.Status == "pending" && row.ExpiresAt <= DateTime.UtcNow ? "expired" : row.Status; <tr><td data-no-i18n>TEST-@row.Id</td><td>@MemberWalletPage.ProviderName(row.Provider)</td><td><partial name="_WalletDate" model="row.CreatedAt" /></td><td data-no-i18n>@MemberBookingItem.Money(row.Amount) JOD</td><td><partial name="_WalletPaymentStatus" model="status" /></td><td>@if (Model.SimulationEnabled) { @if (status == "pending") { <a asp-action="Checkout" asp-route-id="@row.Id">Continue checkout</a> } else { <a asp-action="Checkout" asp-route-id="@row.Id" data-payment-preview>View payment</a> } }</td></tr> }</tbody></table></div> }
 <p class="mb-footnote">Showing your latest 20 test checkouts. Test receipts are not tax invoices.</p></section>
 
 }

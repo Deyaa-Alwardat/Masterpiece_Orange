@@ -33,12 +33,14 @@
             </nav>
             <span data-no-i18n dir="ltr">@report.From.ToString("dd MMM yyyy") – @report.Through.ToString("dd MMM yyyy")</span>
         </div>
+
+        <div class="nx-ref-report-metrics" aria-label="Revenue totals">
+            <article class="nx-ref-metric" data-nx-icon="wallet"><span>Total paid by customers</span><strong dir="ltr" data-no-i18n>@Money(collected)</strong><small>Recognized payments</small></article>
+            <article class="nx-ref-metric" data-nx-icon="users"><span>Provider share</span><strong dir="ltr" data-no-i18n>@Money(provider)</strong><small>Net share for providers</small></article>
+            <article class="nx-ref-metric" data-nx-icon="chart"><span>NEXUS share</span><strong dir="ltr" data-no-i18n>@Money(platform)</strong><small>Fees and commissions, before expenses</small></article>
+            <article class="nx-ref-metric" data-nx-icon="check-c"><span>Paid bookings &amp; sessions</span><strong data-no-i18n>@count</strong><small>Included in this period</small></article>
+        </div>
         <div class="afr-money">
-            <div class="afr-collected">
-                <span>Total paid by customers</span>
-                <strong dir="ltr" data-no-i18n>@AdminFinancialPage.Money(collected) <small>JOD</small></strong>
-                <span class="afr-count"><b data-no-i18n>@count</b> paid bookings &amp; sessions</span>
-            </div>
             <div class="afr-split">
                 <h3>Where the money went</h3>
                 @if (showSplit)

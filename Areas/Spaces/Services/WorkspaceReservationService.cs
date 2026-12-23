@@ -10,7 +10,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 
-public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDirectoryService directory, IDataProtectionProvider protection)
+public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDirectoryService directory, IDataProtectionProvider protection, LoyaltyService loyalty)
 {
     private readonly IDataProtector quotes = protection.CreateProtector("Nexus.WorkspaceReservation.v1");
 
@@ -33,12 +33,20 @@ public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDire
         var addons = page.Addons.Where(x => selection.ServiceIds.Contains(x.Id)).ToArray();
         if (addons.Length != selection.ServiceIds.Count) throw new BookingRuleException("One or more add-on services are unavailable.");
         var price = WorkspaceBookingRules.Calculate(space, units, request, addons.Sum(x => x.Price), rates);
+        var offerCode = role=="company" ? selection.OfferCode?.Trim().ToUpperInvariant() : null;
+        if(!string.IsNullOrWhiteSpace(offerCode))
+        {
+            try {
+                var offer=await loyalty.PreviewCompanyAsync(userId,companyId!.Value,offerCode,"space",price.Total,price.Base+price.Addons-price.Commission,space.Id,null,ct);
+                price=price with {Total=offer.PayableAmount,Discount=offer.Discount};
+            } catch(LoyaltyRuleException ex){throw new BookingRuleException(ex.Message);}
+        }
         var review = new WorkspaceReviewPage
         {
-            SpaceId = space.Id, Name = space.Name, Location = space.Area + " · " + space.City, Request = request, Price = price,
+            OfferCode=offerCode, SpaceId = space.Id, Name = space.Name, Location = space.Area + " · " + space.City, Request = request, Price = price,
             Units = units.Select(x => x.Name ?? x.Code).ToArray(), Addons = addons.Select(x => x.Name).ToArray(), Instant = space.InstantApproval, Title = "Review your reservation"
         };
-        review.Token = quotes.Protect(JsonSerializer.Serialize(new Quote(userId, role, stamp, Guid.NewGuid(), request, price, space.InstantApproval, DateTime.UtcNow.AddMinutes(5), WorkspaceHours.Read(space.OpeningHours).Canonical)));
+        review.Token = quotes.Protect(JsonSerializer.Serialize(new Quote(userId, role, stamp, Guid.NewGuid(), request, price, space.InstantApproval, DateTime.UtcNow.AddMinutes(5), WorkspaceHours.Read(space.OpeningHours).Canonical,offerCode)));
         return review;
     }
 
@@ -49,11 +57,11 @@ public sealed class WorkspaceReservationService(NexusDbContext db, WorkspaceDire
             var quote = JsonSerializer.Deserialize<Quote>(quotes.Unprotect(token));
             if (quote is null || quote.UserId != userId || quote.Stamp != stamp || quote.Expires <= DateTime.UtcNow || quote.Role != role || quote.RequestId == Guid.Empty || (role == "user" ? !quote.Request.PersonalBooking || quote.Request.CompanyId is not null : role != "company" || quote.Request.PersonalBooking || !companyId.HasValue || quote.Request.CompanyId != companyId))
                 throw new CryptographicException();
-            return (quote.Request, new WorkspaceBookingReview(quote.RequestId, quote.Price, quote.Instant) { ActorRole = role, ActorStamp = stamp, ExpiresAt = quote.Expires, ExpectedHours=quote.Hours });
+            return (quote.Request, new WorkspaceBookingReview(quote.RequestId, quote.Price, quote.Instant) { ActorRole = role, ActorStamp = stamp, ExpiresAt = quote.Expires, ExpectedHours=quote.Hours, OfferCode=quote.OfferCode });
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException)
         { throw new DbUpdateConcurrencyException("This reservation review expired or changed. Choose your units and review again."); }
     }
 
-    private sealed record Quote(int UserId, string Role, string Stamp, Guid RequestId, CreateBookingRequest Request, WorkspacePrice Price, bool Instant, DateTime Expires, string? Hours=null);
+    private sealed record Quote(int UserId, string Role, string Stamp, Guid RequestId, CreateBookingRequest Request, WorkspacePrice Price, bool Instant, DateTime Expires, string? Hours=null,string? OfferCode=null);
 }

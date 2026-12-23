@@ -183,3 +183,99 @@ body[data-server-page="day-planner"] .dp-panel.dp-prompt textarea{background:tra
 @media(max-width:700px){.dp-ai-stage{width:310px;height:150px;margin-bottom:16px}.dp-ai-tile{width:88px;font-size:11px;padding:14px 6px}.dp-ai-core{width:72px;height:72px;border-radius:23px}.dp-show-results .dp-ai-stage{width:300px;height:140px}.dp-show-results .dp-ai-tile{width:85px}.dp-ai-stage-caption{font-size:11px}.dp-ai-connection{top:65px}.dp-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:16px}.dp-dialog-head{padding:12px 16px}.dp-dialog [data-plan-content]{padding:18px}.dp-detail-layout{grid-template-columns:1fr;gap:18px}.dp-detail-media>.dp-map{height:240px;position:relative;top:auto}.dp-choice-copy{padding:18px}.dp-choice h3{font-size:var(--text-md,1rem)}.dp-live-preview{min-height:180px}}
 @media(prefers-reduced-motion:reduce){.dp-ai-core::before,.dp-ai-connection i{animation:none!important}}
 .dp-dialog{max-width:calc(100vw - 16px)}.dp-detail-facts footer .btn{min-width:0;white-space:normal;text-align:center;line-height:1.6}.dp-dialog .r3d-ctl{max-width:calc(100% - 16px);gap:5px}.dp-dialog .r3d-ctl button{width:30px;height:30px;min-width:30px}.dp-dialog .dp-detail-summary{min-width:0}.dp-dialog .dp-detail-header p{overflow-wrap:anywhere}
+
+/* Member Plan my day: preserve connected AI concept, bring prompt and controls above the fold. */
+html:root body[data-portal="user"][data-server-page="day-planner"] { --dp-accent:var(--violet-t,#6540ac); --dp-width:1080px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .pg-main { padding-block:22px 44px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-intro { max-width:1000px; gap:20px; flex-direction:row; align-items:center; justify-content:space-between; text-align:start; margin:0 auto 18px; padding:20px 26px; border:1px solid var(--nx-ref-border,var(--line)); border-radius:18px; background:radial-gradient(ellipse at 100% 0%,var(--violet-bg),transparent 64%),var(--panel); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-intro .dp-intro-copy { flex:1; min-width:0; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-intro h1 { font-size:clamp(24px,3vw,35px); line-height:1.2; margin:9px 0 8px; letter-spacing:-.028em; text-wrap:balance; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-intro-copy>p { font-size:14px; line-height:1.65; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-stage { order:0; flex:none; width:302px; height:125px; padding:0 6px 16px; margin:0; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-tile { width:80px; padding:10px 5px; font-size:11px; border-radius:13px; gap:5px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-tile .i { color:var(--dp-accent); width:23px; height:23px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core { width:65px; height:65px; border-radius:20px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core::before { border-radius:28px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core .i { width:25px; height:25px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection { top:50px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection i { background:var(--dp-accent); box-shadow:0 0 6px var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-stage-caption { font-size:11px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-request-shell { max-width:1000px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-panel { border-color:var(--nx-ref-border,var(--line)); border-radius:16px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-prompt { padding:18px 20px 15px; box-shadow:0 4px 14px #2a163508; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-panel.dp-prompt textarea { font-size:16px; min-height:117px; border-radius:10px; border:1px solid var(--line); background:var(--fill); padding:13px 14px; line-height:1.65; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-panel.dp-prompt textarea:focus { border-color:var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .btn-primary { background:#6540ac; background-image:none; color:#fff; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .btn-primary:not(:disabled):hover { background:#51338e; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-prompt-footer .btn>.i:first-child { display:block; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-examples { margin-top:14px; padding-top:12px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-examples>button { padding:8px 12px; color:var(--dp-accent); background:var(--violet-bg); border-color:var(--line); font-size:13px; min-height:36px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-caption { font-size:12px; margin-top:11px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-status.ready { color:var(--dp-accent); font-size:12px; font-weight:600; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-fields>summary,html:root body[data-portal="user"][data-server-page="day-planner"] .dp-request-shell.dp-can-refine>summary { justify-content:flex-start; padding:12px 16px; border:1px solid var(--nx-ref-border,var(--line)); background:var(--panel); border-radius:12px; color:var(--dp-accent); font-size:14px; font-weight:600; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-fields>summary::after { margin-inline-start:auto; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-field-grid { gap:14px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-advanced-body { padding:18px 20px; border-color:var(--nx-ref-border,var(--line)); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-toggle { border-top:1px solid var(--line); padding-block:11px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-working { color:var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-spinner { border-top-color:var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-search-context { max-width:1000px; margin-bottom:18px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-empty { max-width:1000px; padding:23px 20px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-empty>.i { color:var(--dp-accent); box-sizing:content-box; padding:12px; background:var(--violet-bg); border-radius:12px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-plan-grid { gap:15px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-plan-total strong { color:var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-best-value { color:var(--dp-accent); }
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-choice-copy { padding:18px; }
+html:root body[data-portal="user"][data-server-page="day-planner"] :is(a,button,input,select,textarea,summary):focus-visible { outline-color:var(--dp-accent); }
+@media(max-width:760px){
+ html:root body[data-portal="user"][data-server-page="day-planner"] .pg-main { padding-block:14px 32px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-intro { flex-direction:column; gap:12px; text-align:center; padding:15px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-stage { width:min(100%,280px); height:110px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-tile { width:73px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection { top:43px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-prompt { padding:13px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-field-grid { grid-template-columns:minmax(0,1fr); }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-prompt-footer .btn { font-size:13px; padding-inline:11px; }
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-examples>button { flex:1 1 125px; }
+}
+@media(prefers-reduced-motion:reduce){
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core::before,html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection i { animation:none!important; }
+}
+
+
+/* AI planner: idle is quiet; motion communicates active AI processing only. */
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core::before {
+ animation:none;
+ opacity:.35;
+ transform:none;
+}
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection {
+ height:2px;
+ background:color-mix(in srgb,var(--dp-accent) 25%,var(--line));
+}
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection i {
+ opacity:0;
+ animation:none;
+}
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core .dp-ai-mark {
+ width:27px;height:27px;
+ color:var(--dp-accent);
+ stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+}
+html:root body[data-portal="user"][data-server-page="day-planner"].dp-ai-thinking .dp-ai-core::before,
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-thinking .dp-ai-core::before {
+ opacity:1;animation:dp-core-pulse 1.8s ease-in-out infinite;
+}
+html:root body[data-portal="user"][data-server-page="day-planner"].dp-ai-thinking .dp-ai-connection i,
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-thinking .dp-ai-connection i {
+ opacity:.9;animation:dp-connect 1.6s linear infinite;
+}
+html:root body[data-portal="user"][data-server-page="day-planner"].dp-ai-thinking .dp-ai-connection i:nth-child(2),
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-thinking .dp-ai-connection i:nth-child(2) { animation-delay:-.53s; }
+html:root body[data-portal="user"][data-server-page="day-planner"].dp-ai-thinking .dp-ai-connection i:nth-child(3),
+html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-thinking .dp-ai-connection i:nth-child(3) { animation-delay:-1.06s; }
+@media(prefers-reduced-motion:reduce){
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-core::before,
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection i{animation:none!important;}
+ html:root body[data-portal="user"][data-server-page="day-planner"] .dp-ai-connection i{opacity:0!important;}
+}

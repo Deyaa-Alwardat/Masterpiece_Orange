@@ -6,6 +6,19 @@ document.addEventListener('DOMContentLoaded', () => {
  const content = document.getElementById('expertFeedbackContent');
  if (!page || !content) return;
  page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('expert-feedback-mounted');
+    // Reuse exactly the application's own keyboard-accessible themed selects.
+    if(!owner){
+      document.body.dataset.themedControls='';
+      page.querySelectorAll('.ef-filters select').forEach(select=>select.dataset.nxSelect='');
+      if(!document.getElementById('nx-review-controls-style')){
+        const css=document.createElement('link');css.id='nx-review-controls-style';css.rel='stylesheet';
+        css.href='/shared/components/form-controls.css?v=20261224-review1';document.head.appendChild(css);
+      }
+      if(NX.FormControls) NX.FormControls.enhance(page);
+      else if(!document.getElementById('nx-review-controls-script')){
+        const script=document.createElement('script');script.id='nx-review-controls-script';script.src='/js/workspace-controls.js?v=20261224-review1';document.head.appendChild(script);
+      }
+    }
  const dialog = document.getElementById('expertFeedbackDialog'), body = document.getElementById('efDialogBody');
  let opener = null, request = null, generation = 0;
  function enhance(root = document) {

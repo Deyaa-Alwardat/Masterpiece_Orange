@@ -21,6 +21,24 @@
  <header class="vq-intro"><span class="vq-kicker">NEXUS · EVENTS</span><h1>@(Model.Owner?"Event requests":"Request venue offers")</h1>
   <p>@(Model.Owner?"See event needs in your city and send an offer from one of your listed spaces.":"Tell spaces what your team needs. Compare real offers and book the one that fits.")</p>
  </header>
+
+ @if(!Model.Owner)
+ {
+   <div class="nx-ref-venue-actions"><div><p>Manage event requests and compare offers in one place.</p><p class="nx-ref-venue-hint">Up to 60 latest requests shown. Offer count is for the selected request.</p></div><a class="btn btn-primary" href="/Companies/VenueQuotes"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg><span>New request</span></a></div>
+   <div class="nx-ref-venue-metrics" aria-label="Listed event requests">
+     <article class="nx-ref-metric" data-nx-icon="briefcase"><span>Open requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Open"))</strong><small>In the displayed requests</small></article>
+     <article class="nx-ref-metric" data-nx-icon="check-c"><span>Booked requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Booked"))</strong><small>In the displayed requests</small></article>
+     <article class="nx-ref-metric" data-nx-icon="clock"><span>Withdrawn requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Withdrawn"))</strong><small>Kept for reference</small></article>
+     <article class="nx-ref-metric" data-nx-icon="chat"><span>Offers for selected request</span><strong data-no-i18n>@Model.Offers.Count</strong><small>Visible offers on this request</small></article>
+   </div>
+   <div class="nx-ref-venue-tools" aria-label="Filter event requests">
+    <label class="nx-ref-venue-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search requests</span><input type="search" placeholder="Search event requests" maxlength="100" /></label>
+    <div class="nx-ref-venue-tabs" aria-label="Request status">
+     <button type="button" data-nx-vq-filter="all" aria-pressed="true">All</button><button type="button" data-nx-vq-filter="open" aria-pressed="false">Open</button><button type="button" data-nx-vq-filter="booked" aria-pressed="false">Booked</button><button type="button" data-nx-vq-filter="withdrawn" aria-pressed="false">Withdrawn</button><button type="button" data-nx-vq-filter="past" aria-pressed="false">Past</button>
+    </div>
+   </div>
+ }
+
  @if(TempData["VenueError"] is string problem){<p class="vq-alert vq-danger" role="alert">@problem</p>}
  @if(TempData["VenueNotice"] is string notice){<p class="vq-alert" role="status">@notice</p>}
  <div class="vq-layout">
@@ -29,11 +47,12 @@
    @if(Model.Requests.Count==0){<p class="vq-muted">@(Model.Owner?"No matching requests for your published spaces yet.":"No requests yet. Start with your event details.")</p>}
    @foreach(var r in Model.Requests)
    {
-    <a class="vq-list-entry @(req?.Id==r.Id?"active":"")" asp-area="@area" asp-action="Index" asp-route-id="@r.Id" aria-current="@(req?.Id==r.Id?"page":null)">
-     <span class="vq-row"><strong dir="auto">@r.Title</strong><span class="vq-badge">@State(r)</span></span>
+    <a data-nx-vq-state="@(State(r).ToLowerInvariant())" class="vq-list-entry @(req?.Id==r.Id?"active":"")" asp-area="@area" asp-action="Index" asp-route-id="@r.Id" aria-current="@(req?.Id==r.Id?"page":null)">
+     <span class="vq-row"><strong dir="auto">@r.Title</strong><span class="vq-badge" data-state="@State(r).ToLowerInvariant()">@State(r)</span></span>
      <small dir="auto">@r.City · @SpanDays(r) · @r.People people</small>
     </a>
    }
+   @if(!Model.Owner){<p class="vq-muted nx-ref-venue-no-results" hidden role="status">No requests match your filters.</p>}
   </aside>
   <main class="vq-main">
    @if(Model.Editor is {} editor && !Model.Owner)
@@ -47,7 +66,7 @@
    else if(req is not null)
    {
     <section class="vq-panel">
-     <div class="vq-row"><div class="vq-section-head"><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge">@State(req)</span></div>
+     <div class="vq-row"><div class="vq-section-head"><span class="vq-kicker">REQUEST #@req.Id</span><h2 dir="auto">@req.Title</h2></div><span class="vq-badge" data-state="@State(req).ToLowerInvariant()">@State(req)</span></div>
      <dl class="vq-facts"><div><dt>Where</dt><dd>@req.City</dd></div><div><dt>When</dt><dd>@SpanDays(req)<small>@Slots(req)@(req.DayCount>1?" each day":"")</small></dd></div><div><dt>Attendees</dt><dd>@req.People</dd></div><div><dt>Room setup</dt><dd>@(req.SingleRoom?"One room for everyone":"Multiple rooms allowed")</dd></div></dl>
      @if(req.Needs.Length>0){<div class="vq-note"><strong>Requested services</strong><p dir="auto">@req.Needs</p></div>}
      @if(!Model.Owner)
@@ -138,7 +157,7 @@
      <div class="vq-offers">
      @foreach(var card in Model.Offers){var o=card.Offer;var picked=req.AcceptedOfferId==o.Id;var expired=o.ExpiresAt<=now;
       <article class="vq-offer @(picked?"selected":"")">
-       <div class="vq-row"><h3 dir="auto">@card.SpaceName</h3><span class="vq-badge">@(picked?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":expired?"Expired":"Active")</span></div>
+       <div class="vq-row"><h3 dir="auto">@card.SpaceName</h3><span class="vq-badge" data-state="@(picked?"accepted":req.WithdrawnAt.HasValue?"withdrawn":req.BookingId.HasValue?"not-selected":expired?"expired":"sent")">@(picked?"Accepted":req.WithdrawnAt.HasValue?"Request withdrawn":req.BookingId.HasValue?"Not selected":expired?"Expired":"Active")</span></div>
        <div class="vq-total" dir="ltr">@J(o.Total*req.DayCount)</div><p class="vq-muted">@if(req.DayCount>1){<span>@J(o.Total) per day × @req.DayCount days · </span>}Final total · room package, add-ons and service fee</p>
        <p class="vq-muted">NEXUS booking fee@(o.ServiceFeeRate.HasValue ? $" ({o.ServiceFeeRate.Value.ToString("0.##", CultureInfo.InvariantCulture)}%)" : ""): <span dir="ltr">@J(o.Fee*req.DayCount)</span></p>
        <dl class="vq-compare"><div><dt>Rooms</dt><dd dir="auto">@o.Rooms</dd></div><div><dt>Capacity</dt><dd>@o.Capacity people</dd></div><div><dt>Opening hours</dt><dd dir="auto">@o.Hours</dd></div>

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="../shared/js/i18n-boot.js?v=20261215-register-story1"></script>
+    <script src="../shared/js/i18n-boot.js?v=20261223-promos1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#060916" />
@@ -12,7 +12,7 @@
     </script>
     <title>Create account | NEXUS</title>
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
-    <link rel="stylesheet" href="../shared/css/base.css?v=20261212-classic-theme1" />
+    <link rel="stylesheet" href="../shared/css/base.css?v=20261223-scale2" />
     <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
     <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
     <link rel="stylesheet" href="../css/login.css?v=20261203-type1" />
@@ -20,23 +20,36 @@
     <link rel="stylesheet" href="../shared/css/system.css?v=verification-portfolio-v1" />
     <link rel="stylesheet" href="../shared/components/form-controls.css?v=20261215-form-controls1" />
     <link rel="stylesheet" href="../css/register-arranged.css?v=20261215-register-light1" />
-    <link rel="stylesheet" href="../css/register-pavilion.css?v=2" />
+    <link rel="stylesheet" href="../css/register-ribbons.css?v=11" />
   </head>
   <body data-root="../" data-page="register" data-auth-page="register" data-role="user">
     <div id="nx-navbar" data-active=""></div>
 
+    <header class="register-header">
+      <a class="register-brand" href="/index.html" aria-label="NEXUS — home"><img src="../assets/favicon.svg" alt="" width="34" height="34" /><span>NEXUS</span></a>
+      <a class="register-home" href="/index.html"><svg class="i" aria-hidden="true"><use href="#i-arrow-l" /></svg><span>Back to home</span></a>
+    </header>
     <main id="main">
       <section class="auth">
         <div class="stage" id="stage">
           <div class="stage-copy" hidden><span id="stEye"></span><span id="stH"></span></div>
           <div class="scene" id="scene">
             <canvas hidden aria-hidden="true"></canvas>
-            <div class="pavilion" aria-hidden="true">
-              <img src="../assets/register-pavilion.png" alt="" width="1536" height="1024"/>
-              <div class="room expert"></div><div class="room company"></div>
-              <div class="room user"></div><div class="room owner"></div>
-              <div class="entry"><i></i><i></i></div>
-              <div class="steps"><i></i><i></i><i></i></div>
+            <div class="ribbon-art">
+              <img class="ribbon-picture" src="../assets/register-ribbons-v2.png" alt="" aria-hidden="true" fetchpriority="high" width="1086" height="1448" />
+              <canvas class="ribbon-light" aria-hidden="true"></canvas>
+              <div class="ribbon-pass-group" aria-hidden="true">
+                <div class="pass-hanger">
+                  <span class="pass-strap"></span>
+                  <div class="ribbon-pass" data-no-i18n>
+                    <span class="pass-brand">NEXUS</span>
+                    <span class="ribbon-emblem"></span>
+                    <div class="pass-holder"><bdi class="pass-name"></bdi><span class="pass-role"></span><bdi class="pass-email"></bdi><span class="pass-location" hidden><span class="pass-pin"></span><bdi></bdi></span></div>
+                  </div>
+                  <span class="pass-clasp"></span>
+                </div>
+                <p class="ribbon-caption" data-no-i18n></p>
+              </div>
             </div>
             <div class="portals" id="orbitNav" role="radiogroup" aria-label="Choose your portal"></div>
           </div>
@@ -67,20 +80,19 @@
 
     <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
     <div id="toasts" aria-live="polite"></div>
-    <script src="../shared/js/paths.js?v=20261212-logo-mail1"></script>
+    <script src="../shared/js/paths.js?v=20261223-promos1"></script>
     <script src="../shared/components/navbar.js?v=20261212-classic-theme1"></script>
     <script src="../shared/components/footer.js?v=20261212-logo-mail1"></script>
     <script src="../shared/js/store.js?v=20261109"></script>
     <script src="../shared/js/data.js?v=20261109"></script>
-    <script src="../shared/js/auth.js?v=20261201a"></script>
+    <script src="../shared/js/auth.js?v=20261223-home-member2"></script>
     <script src="../shared/js/api.js?v=20261109"></script>
-    <script src="../shared/js/ui.js?v=verification-portfolio-v1"></script>
+    <script src="../shared/js/ui.js?v=registration-flow-v2"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/register-portrait-motion.js?v=20261215-register-story1"></script>
-    <script src="../js/register-pavilion.js?v=1"></script>
+    <script src="../js/register-ribbons.js?v=10"></script>
     <script src="../js/login-scene.js?v=20261215-register-story1"></script>
-    <script src="../js/login.js?v=verification-portfolio-v1"></script>
+    <script src="../js/login.js?v=registration-flow-v2"></script>
     <script src="../js/workspace-controls.js?v=20261215-form-controls1"></script>
   </body>
 </html>

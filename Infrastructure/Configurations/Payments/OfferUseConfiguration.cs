@@ -18,6 +18,7 @@ public class OfferUseConfiguration : IEntityTypeConfiguration<OfferUse>
         entity.HasKey(item => item.Id);
         entity.Property(item => item.Id).HasColumnName("id").ValueGeneratedOnAdd();
         entity.Property(item => item.UserId).HasColumnName("user_id").IsRequired();
+        entity.Property(item => item.CompanyId).HasColumnName("company_id");
         entity.Property(item => item.OfferId).HasColumnName("offer_id").IsRequired();
         entity.Property(item => item.CouponId).HasColumnName("coupon_id");
         entity.Property(item => item.BookingId).HasColumnName("booking_id");
@@ -36,5 +37,6 @@ public class OfferUseConfiguration : IEntityTypeConfiguration<OfferUse>
         entity.HasIndex(item => item.ConsultationId).IsUnique().HasFilter("[consultation_id] IS NOT NULL");
         entity.HasIndex(item => new { item.OfferId, item.Status });
         entity.HasIndex(item => new { item.UserId, item.OfferId, item.Status });
+        entity.HasIndex(item => new { item.CompanyId, item.OfferId, item.Status });
     }
 }

@@ -5,7 +5,7 @@
 else{
  <section class="mr-intro"><div><span class="mb-eyebrow">YOUR EXPERIENCE MATTERS</span><h2>Help someone find their next great workday.</h2><p>Review a finished booking or session. Your feedback helps others choose.</p></div><a class="btn btn-ghost" href="/Users/Bookings">My bookings</a></section>
  @if(Model.Error is not null){<p class="mb-notice error" role="alert">@Model.Error</p>}
- <section class="mr-ready"><div><h2>Ready to review</h2><p>Only finished, paid reservations without a review appear here.</p></div><button class="btn btn-primary" type="button" id="reviewOpen" hidden>Write a review</button></section>
+ <section class="mr-ready"><span class="mr-ready-icon" aria-hidden="true"><svg class="i"><use href="#i-star" /></svg></span><div><h2>Ready to review</h2><p>Only finished, paid reservations without a review appear here.</p></div><button class="btn btn-primary" type="button" id="reviewOpen" hidden disabled="@(Model.Targets.Count==0)"><svg class="i" aria-hidden="true"><use href="#i-edit" /></svg><span>Write a review</span></button></section>
  @if(Model.Targets.Count==0){<p class="mr-note">No reservations awaiting your review. Your completed paid bookings will appear here.</p>}
  <h2 class="mr-heading">Your published reviews</h2>
  @if(Model.Reviews.Count==0){<section class="mb-empty"><svg class="i"><use href="#i-star" /></svg><h2>Your story starts here.</h2><p>After your first completed reservation, share what worked well and what could be better.</p></section>}

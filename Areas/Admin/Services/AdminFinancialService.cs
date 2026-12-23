@@ -13,7 +13,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Admin.Services;
 
-public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProvider protection, PayoutService payouts, WalletTopUpService topUps, LoyaltyService loyalty)
+public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProvider protection, PayoutService payouts, WalletTopUpService topUps, LoyaltyService loyalty, PayPalPayoutSettings paypal)
 {
     private readonly IDataProtector tokens = protection.CreateProtector("Nexus.Admin.FinancialReview.v1");
     private sealed record Review(int Actor, string Stamp, int Id, string Kind, string Hash, string? Decision, string? Note, DateTime Expires);
@@ -153,7 +153,18 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         object? source = null, funding = null;
         if (kind == "payouts")
         {
-            source = await db.Payouts.AsNoTracking().SingleAsync(p => p.Id == id, ct);
+            var payout = await db.Payouts.AsNoTracking().SingleAsync(p => p.Id == id, ct);
+            source = payout;
+            if (payout.Method == "PayPal payout")
+            {
+                page.IsPayPalPayout = true;
+                page.Facts.Add(new("PayPal recipient", payout.PayPalRecipient));
+                page.Facts.Add(new("PayPal amount USD", payout.PayPalAmountUsd?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)));
+                page.Facts.Add(new("PayPal status", payout.PayPalState));
+                if (payout.PayPalBatchId is not null) page.Facts.Add(new("PayPal batch reference", payout.PayPalBatchId));
+                if (payout.Status != "requested") { page.CanReview = false; page.Issue = "PayPal status is reconciled automatically; this request cannot be paid or declined again."; }
+                else if (!paypal.Available(db) || payout.PayPalMerchantId != paypal.MerchantId) page.Issue = "PayPal payouts are unavailable; this request cannot be approved.";
+            }
             if (user.Role is "owner" or "expert")
             {
                 var earnings = await payouts.GetMineAsync(user.Id, user.Role, ct);

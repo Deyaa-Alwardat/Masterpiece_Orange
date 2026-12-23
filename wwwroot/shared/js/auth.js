@@ -16,6 +16,30 @@
     } catch (_) { return null; }
   };
   const Auth = {
+    async refreshPublicSession() {
+      try {
+        const res = await fetch("/Home/Session", { credentials: "same-origin", cache: "no-store", headers: {Accept:"application/json"} });
+        let current;
+        if (res.status === 404) {
+          // During a rolling/local update an older running server can still verify
+          // the same HttpOnly cookie via the established server-rendered directory.
+          const legacy = await fetch("/Spaces/Spaces", { credentials:"same-origin", cache:"no-store", headers:{Accept:"text/html"} });
+          if(!legacy.ok) throw Error("Session unavailable");
+          const doc = new DOMParser().parseFromString(await legacy.text(),"text/html");
+          const context = doc.getElementById("nx-server-user");
+          const account = context ? JSON.parse(context.textContent) : null;
+          current = account ? {...account,authenticated:true} : {authenticated:false};
+        } else {
+          if (!res.ok) throw Error("Session unavailable");
+          current = await res.json();
+        }
+        if (!current.authenticated || !NX.ROLES[current.role] || !current.id) { sessionStorage.removeItem("nx_store_session"); return null; }
+        const previous=readSession();
+        const verified={id:current.id,name:current.name,email:current.email,role:current.role,avatar:current.avatar || (previous && String(previous.id)===String(current.id) && previous.role===current.role ? previous.avatar : null)};
+        sessionStorage.setItem("nx_store_session",JSON.stringify(verified));
+        return Auth.user();
+      } catch (_) { try { sessionStorage.removeItem("nx_store_session"); } catch (_) {} return null; }
+    },
     pageRole() {
       if (NX.qs("as") === "company") return "company";
       const match = /^(user|expert|owner|company|admin)-/.exec(file());

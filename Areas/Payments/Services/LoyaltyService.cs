@@ -26,9 +26,9 @@ public class LoyaltyService(NexusDbContext db)
             .OrderByDescending(item => item.CreatedAt)
             .Select(item => new PointsLedgerResponse(item.Id, item.Points, item.Reason, item.Reason, item.CreatedAt))
             .ToListAsync(ct);
-        var offers = await db.Offers.AsNoTracking().OrderBy(item => item.Title).ToListAsync(ct);
+        var offers = await db.Offers.AsNoTracking().Where(item => item.RecipientRole != "company").OrderBy(item => item.Title).ToListAsync(ct);
         var uses = await db.OfferUses.AsNoTracking().Where(item => item.Status == "used").ToListAsync(ct);
-        var memberUses = uses.Where(item => item.UserId == userId).ToArray();
+        var memberUses = uses.Where(item => item.UserId == userId && item.CompanyId == null).ToArray();
         var allCoupons = await db.Coupons.AsNoTracking().Where(item => item.UserId == userId).ToListAsync(ct);
         var completed = await CountCompletedAsync(userId, ct);
         var pointsPerJod = await GetIntSettingAsync("points_per_jod", 10, ct);
@@ -58,18 +58,27 @@ public class LoyaltyService(NexusDbContext db)
         return ToValidationResponse(validated, request.Amount);
     }
 
+    // Preview company offers without reserving a use; final transaction revalidates.
+    public async Task<OfferValidationResponse> PreviewCompanyAsync(int userId, int companyId, string code, string kind, decimal total, decimal providerNet, int? spaceId, int? expertId, CancellationToken ct)
+    {
+        var validated = await ValidateCoreAsync(userId, code, kind, total, spaceId, expertId, ct, companyId);
+        if (validated.Offer.ProviderType != "owner" || validated.Discount > Math.Max(0, providerNet))
+            throw new LoyaltyRuleException("This discount exceeds the provider's available earnings.");
+        return ToValidationResponse(validated, total);
+    }
+
     // Apply and record a workspace discount within the caller's payment transaction.
     public async Task<OfferValidationResponse?> ApplyToBookingAsync(int userId, Booking booking, string? code, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(code)) return null;
         var discountBase = booking.TotalFee;
-        var validated = await ValidateCoreAsync(userId, code, "space", discountBase, booking.SpaceId, null, ct);
+        var validated = await ValidateCoreAsync(userId, code, "space", discountBase, booking.SpaceId, null, ct, booking.CompanyId);
         if (validated.Offer.ProviderType == "owner" && validated.Discount > Math.Max(0, booking.BaseFee + booking.AddonsFee - booking.OwnerCommission))
             throw new LoyaltyRuleException("This owner-funded discount exceeds the workspace's net earnings.");
         booking.DiscountAmount = validated.Discount;
         booking.CouponId = validated.Coupon?.Id;
         booking.TotalFee = decimal.Round(discountBase - validated.Discount, 2);
-        await RecordUseAsync(userId, validated, booking.Id, null, ct);
+        await RecordUseAsync(userId, validated, booking.Id, null, ct, booking.CompanyId);
         return ToValidationResponse(validated, discountBase);
     }
 
@@ -79,13 +88,13 @@ public class LoyaltyService(NexusDbContext db)
         if (string.IsNullOrWhiteSpace(code)) return null;
         var discountBase = consultation.TotalFee;
         var validated = await ValidateCoreAsync(userId, code, "consultation", discountBase, consultation.SpaceId,
-            consultation.ExpertId, ct);
+            consultation.ExpertId, ct, consultation.CompanyId);
         if (validated.Offer.ProviderType == "owner" && validated.Discount > Math.Max(0, consultation.BaseFee - consultation.ExpertCommission))
             throw new LoyaltyRuleException("This expert-funded discount exceeds the expert's net earnings.");
         consultation.DiscountAmount = validated.Discount;
         consultation.CouponId = validated.Coupon?.Id;
         consultation.TotalFee = decimal.Round(discountBase - validated.Discount, 2);
-        await RecordUseAsync(userId, validated, null, consultation.Id, ct);
+        await RecordUseAsync(userId, validated, null, consultation.Id, ct, consultation.CompanyId);
         return ToValidationResponse(validated, discountBase);
     }
 
@@ -112,12 +121,12 @@ public class LoyaltyService(NexusDbContext db)
     // List current offers with member-specific availability when signed in.
     public async Task<IReadOnlyList<OfferResponse>> GetOffersAsync(int? userId, CancellationToken ct)
     {
-        var offers = await db.Offers.AsNoTracking().OrderBy(item => item.Title).ToListAsync(ct);
+        var offers = await db.Offers.AsNoTracking().Where(item => item.RecipientRole != "company").OrderBy(item => item.Title).ToListAsync(ct);
         var uses = await db.OfferUses.AsNoTracking().Where(item => item.Status == "used").ToListAsync(ct);
         var coupons = userId.HasValue
             ? await db.Coupons.AsNoTracking().Where(item => item.UserId == userId).ToListAsync(ct)
             : [];
-        var memberUses = userId.HasValue ? uses.Where(item => item.UserId == userId).ToArray() : [];
+        var memberUses = userId.HasValue ? uses.Where(item => item.UserId == userId && item.CompanyId == null).ToArray() : [];
         var balance = userId.HasValue
             ? await db.PointsLedger.Where(item => item.UserId == userId).SumAsync(item => (int?)item.Points, ct) ?? 0
             : 0;
@@ -156,6 +165,8 @@ public class LoyaltyService(NexusDbContext db)
 
         var offer = id.HasValue ? await db.Offers.SingleOrDefaultAsync(item => item.Id == id, ct) : null;
         if (id.HasValue && offer is null) throw new LoyaltyRuleException("Offer not found.");
+        if (offer?.CreatedByProviderUserId is not null)
+            throw new LoyaltyRuleException("Provider promotions are managed from their provider portal.");
         offer ??= new Offer();
         var code = string.IsNullOrWhiteSpace(request.Code) ? null : request.Code.Trim().ToUpperInvariant();
         if (request.Audience == "reward" && code is not null)
@@ -269,7 +280,7 @@ public class LoyaltyService(NexusDbContext db)
         var reversedConsultations = points.Where(item => item.ConsultationId.HasValue && item.Reason == "adjust")
             .Select(item => item.ConsultationId!.Value).ToHashSet();
 
-        var bookings = await db.Bookings.Where(item => item.UserId == userId).ToListAsync(ct);
+        var bookings = await db.Bookings.Where(item => item.UserId == userId && item.CompanyId == null).ToListAsync(ct);
         foreach (var booking in bookings)
         {
             if (booking.Status == "completed" && booking.PaymentStatus == "paid" && !earnedBookings.Contains(booking.Id))
@@ -284,7 +295,7 @@ public class LoyaltyService(NexusDbContext db)
             }
         }
 
-        var consultations = await db.Consultations.Where(item => item.UserId == userId).ToListAsync(ct);
+        var consultations = await db.Consultations.Where(item => item.UserId == userId && item.CompanyId == null).ToListAsync(ct);
         foreach (var consultation in consultations)
         {
             if (consultation.Status == "completed" && consultation.PaymentStatus == "paid" && !earnedConsultations.Contains(consultation.Id))
@@ -302,17 +313,23 @@ public class LoyaltyService(NexusDbContext db)
     }
 
     private async Task<ValidatedOffer> ValidateCoreAsync(int userId, string rawCode, string kind, decimal amount,
-        int? spaceId, int? expertId, CancellationToken ct)
+        int? spaceId, int? expertId, CancellationToken ct, int? companyId = null)
     {
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(item => item.Id == userId && item.Status == "active", ct)
             ?? throw new LoyaltyRuleException("An active member account is required.");
-        if (user.Role != "user") throw new LoyaltyRuleException("Offer codes are available to member accounts.");
+        if (companyId.HasValue)
+        {
+            if (user.Role != "company" || user.CompanyId != companyId || !await db.Companies.AnyAsync(c => c.Id == companyId && c.Status == "approved", ct))
+                throw new LoyaltyRuleException("An approved company account is required.");
+        }
+        else if (user.Role != "user") throw new LoyaltyRuleException("Offer codes are available to member accounts.");
         var code = rawCode.Trim().ToUpperInvariant();
         if (code.Length is < 3 or > 30) throw new LoyaltyRuleException("Enter a valid offer code.");
         var coupon = await db.Coupons.SingleOrDefaultAsync(item => item.Code == code, ct);
         Offer? offer;
         if (coupon is not null)
         {
+            if (companyId.HasValue) throw new LoyaltyRuleException("Personal reward coupons cannot be used on company invoices.");
             if (coupon.UserId != userId) throw new LoyaltyRuleException("This coupon is not assigned to your account.");
             if (coupon.Status != "unused") throw new LoyaltyRuleException("This coupon has already been used or is unavailable.");
             if (coupon.ExpiresAt.HasValue && coupon.ExpiresAt < JordanToday()) throw new LoyaltyRuleException("This coupon has expired.");
@@ -323,6 +340,12 @@ public class LoyaltyService(NexusDbContext db)
             offer = await db.Offers.SingleOrDefaultAsync(item => item.Code == code, ct);
         }
         if (offer is null || !offer.IsActive) throw new LoyaltyRuleException("This offer is unavailable.");
+        if (companyId.HasValue ? offer.RecipientRole == "user" || offer.Audience != "public" || offer.ProviderType != "owner" : offer.RecipientRole == "company")
+            throw new LoyaltyRuleException("This offer is not available to your account type.");
+        if (offer.CreatedByProviderUserId.HasValue &&
+            (offer.SpaceId.HasValue && !await db.Spaces.AnyAsync(s => s.Id == offer.SpaceId && s.OwnerId == offer.CreatedByProviderUserId && s.Status == "active" && db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active" && u.Role == "owner"), ct) ||
+             offer.ExpertId.HasValue && !await db.Experts.AnyAsync(e => e.Id == offer.ExpertId && e.UserId == offer.CreatedByProviderUserId && e.Status == "approved" && db.Users.Any(u => u.Id == e.UserId && u.Status == "active" && u.Role == "expert"), ct)))
+            throw new LoyaltyRuleException("The provider is no longer available.");
         if (offer.ExpiresAt.HasValue && offer.ExpiresAt < JordanToday()) throw new LoyaltyRuleException("This offer has expired.");
         if (coupon is null && offer.Audience == "reward") throw new LoyaltyRuleException("Redeem this reward first to get its personal coupon.");
         if (offer.AppliesTo != "any" && offer.AppliesTo != kind) throw new LoyaltyRuleException("This code does not apply to this type of booking.");
@@ -332,7 +355,7 @@ public class LoyaltyService(NexusDbContext db)
 
         var used = await db.OfferUses.Where(item => item.OfferId == offer.Id && item.Status == "used").ToListAsync(ct);
         if (offer.TotalLimit > 0 && used.Count >= offer.TotalLimit) throw new LoyaltyRuleException("This offer has reached its use limit.");
-        if (offer.PerUserLimit > 0 && used.Count(item => item.UserId == userId) >= offer.PerUserLimit)
+        if (offer.PerUserLimit > 0 && used.Count(item => companyId.HasValue ? item.CompanyId == companyId : item.CompanyId == null && item.UserId == userId) >= offer.PerUserLimit)
             throw new LoyaltyRuleException("You have already used this offer the maximum number of times.");
         if (offer.Audience == "member" && await CountCompletedAsync(userId, ct) < offer.MinCompletedBookings)
             throw new LoyaltyRuleException("Complete more paid bookings or sessions to unlock this offer.");
@@ -344,12 +367,13 @@ public class LoyaltyService(NexusDbContext db)
         return new ValidatedOffer(offer, coupon, code, discount);
     }
 
-    private async Task RecordUseAsync(int userId, ValidatedOffer offer, int? bookingId, int? consultationId, CancellationToken ct)
+    private async Task RecordUseAsync(int userId, ValidatedOffer offer, int? bookingId, int? consultationId, CancellationToken ct, int? companyId = null)
     {
         db.OfferUses.Add(new OfferUse
         {
             UserId = userId,
             OfferId = offer.Offer.Id,
+            CompanyId = companyId,
             CouponId = offer.Coupon?.Id,
             BookingId = bookingId,
             ConsultationId = consultationId,
@@ -367,8 +391,8 @@ public class LoyaltyService(NexusDbContext db)
     }
 
     private async Task<int> CountCompletedAsync(int userId, CancellationToken ct) =>
-        await db.Bookings.CountAsync(item => item.UserId == userId && item.Status == "completed" && item.PaymentStatus == "paid", ct) +
-        await db.Consultations.CountAsync(item => item.UserId == userId && item.Status == "completed" && item.PaymentStatus == "paid", ct);
+        await db.Bookings.CountAsync(item => item.UserId == userId && item.CompanyId == null && item.Status == "completed" && item.PaymentStatus == "paid", ct) +
+        await db.Consultations.CountAsync(item => item.UserId == userId && item.CompanyId == null && item.Status == "completed" && item.PaymentStatus == "paid", ct);
 
     private async Task<int> GetBalanceAsync(int userId, CancellationToken ct) =>
         await db.PointsLedger.Where(item => item.UserId == userId).SumAsync(item => (int?)item.Points, ct) ?? 0;

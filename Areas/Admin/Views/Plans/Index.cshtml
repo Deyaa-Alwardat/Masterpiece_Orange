@@ -1,6 +1,8 @@
 @model IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SubscriptionPlanResponse>
 @{
-    ViewData["Title"] = "Manage subscription plans";
+    Layout = "~/Views/Shared/_PortalPageLayout.cshtml";
+    ViewData["Title"] = "Subscription plans";
+    ViewData["PortalScreen"] = "admin-plans";
 }
 <section class="content-heading">
     <p class="eyebrow">Site administration</p>
@@ -24,7 +26,7 @@
                 <label>Features (JSON)</label><textarea name="FeaturesJson" rows="3">@plan.FeaturesJson</textarea>
                 <label class="check-row"><input name="IsActive" type="checkbox" value="true" checked="@plan.IsActive" /> Active</label>
                 <input name="IsActive" type="hidden" value="false" />
-                <button class="button" type="submit">Save plan</button>
+                <button class="btn btn-primary" type="submit">Save plan</button>
             </form>
         </article>
     }

@@ -22,7 +22,9 @@
     try { localStorage.setItem(KEY, l); } catch (e) {}
     var u = new URL(location.href);
     u.searchParams.delete("lang");
-    location.href = u.href;
+    // Fragment-only navigation does not reload the document or apply the new locale.
+    if (u.href === location.href) location.reload();
+    else location.href = u.href;
   };
   i18n.toggle = function () { i18n.set(lang === "ar" ? "en" : "ar"); };
   i18n.t = function (s) { return lang === "ar" ? tr(String(s)) : String(s); };
@@ -41,7 +43,7 @@
   [].forEach.call(document.querySelectorAll("link"), fixLink);
   document.write(
     '<link rel="stylesheet" href="' + base + '../css/rtl-extra.css?v=20261212-brand3">' +
-    '<script src="' + base + 'i18n-ar.js?v=20261215-register-campus1"><\/script>'
+    '<script src="' + base + 'i18n-ar.js?v=20261223-calendar6"><\/script>'
   );
 
   /* ---- Intl / dates: Arabic words, Latin digits ---- */

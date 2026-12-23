@@ -72,6 +72,37 @@ public sealed class PayPalGateway(HttpClient client, PayPalOptions options)
         return await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
     }
 
+    // Dedicated Sandbox endpoint; no production payout request can be made by this path.
+    public async Task<string> CreateSandboxPayoutBatchAsync(string senderId, string itemId, string recipient, decimal amount, CancellationToken ct)
+    {
+        if (!options.Sandbox || !options.Ready) throw new PayPalException("Sandbox payouts are unavailable.");
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint + "v1/payments/payouts");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(ct));
+        request.Headers.Add("PayPal-Request-Id", senderId);
+        request.Content = JsonContent.Create(new {
+            sender_batch_header = new { sender_batch_id = senderId, email_subject = "NEXUS Sandbox payout" },
+            items = new[] { new { recipient_type = "EMAIL", recipient_wallet = "PayPal", amount = new { value = amount.ToString("F2", CultureInfo.InvariantCulture), currency = "USD" }, receiver = recipient, sender_item_id = itemId, note = "NEXUS provider payout" } }
+        });
+        using var response = await client.SendAsync(request, ct);
+        using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+        if (response.IsSuccessStatusCode)
+            return json.RootElement.GetProperty("batch_header").GetProperty("payout_batch_id").GetString() ?? throw new PayPalException("Missing payout reference.");
+        // A duplicate sender batch is a recovery path, never an invitation to create a new transfer.
+        if ((json.RootElement.TryGetProperty("name", out var name) && name.GetString() == "DUPLICATE_BATCH_ID" || json.RootElement.TryGetProperty("details", out var details) && details.ValueKind == JsonValueKind.Array && details.EnumerateArray().Any(item => item.TryGetProperty("issue", out var issue) && issue.GetString() == "DUPLICATE_BATCH_ID")) &&
+            json.RootElement.TryGetProperty("links", out var links) && links.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var link in links.EnumerateArray())
+            {
+                if (!link.TryGetProperty("href", out var href) || !Uri.TryCreate(href.GetString(), UriKind.Absolute, out var uri)) continue;
+                const string prefix = "/v1/payments/payouts/";
+                if (uri.Scheme == "https" && (uri.Host == "api-m.sandbox.paypal.com" || uri.Host == "api.sandbox.paypal.com") && uri.IsDefaultPort && uri.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal) &&
+                    System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath[prefix.Length..], "^[A-Z0-9_-]{5,64}$"))
+                    return uri.AbsolutePath[prefix.Length..];
+            }
+        }
+        throw new PayPalException("PayPal has not confirmed payout submission. The amount remains reserved.");
+    }
+
     public async Task<string> CreateAsync(PayPalPayment payment, CancellationToken ct)
     {
         using var json = await SendAsync(HttpMethod.Post, "v2/checkout/orders", new

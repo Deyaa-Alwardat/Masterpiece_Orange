@@ -8,7 +8,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 namespace NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 
 public sealed record WorkspaceRates(decimal UserFee, decimal OwnerCommission, int AdvanceDays, int PaymentHours);
-public sealed record WorkspacePrice(decimal Base, decimal Service, decimal Addons, decimal Commission, decimal Total);
+public sealed record WorkspacePrice(decimal Base, decimal Service, decimal Addons, decimal Commission, decimal Total) { public decimal Discount {get;init;} }
 
 // Both the public review page and the final transaction use these same rules.
 public static class WorkspaceBookingRules
@@ -70,6 +70,7 @@ public sealed record WorkspaceBookingReview(Guid RequestId, WorkspacePrice Price
     public string? ActorRole { get; init; }
     public string? ActorStamp { get; init; }
     public string? ExpectedHours { get; init; }
+    public string? OfferCode {get;init;}
     internal decimal? ApprovedCompanyOfferBase { get; init; }
     internal decimal? ApprovedCompanyOfferFeeRate { get; init; }
     public void Check(WorkspacePrice current, bool instant, string? hours=null)

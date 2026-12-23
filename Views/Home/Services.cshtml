@@ -1,0 +1,72 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/shared/js/i18n-boot.js?v=20261223-promos1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#060916" />
+    <meta
+      name="description"
+      content="Request Wi‑Fi, maintenance, hospitality or printing from your desk."
+    />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <title>Services | NEXUS</title>
+    <link rel="icon" href="/assets/favicon.svg?v=20261127" type="image/svg+xml" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="/shared/components/footer.css?v=20261212-logo-mail1" />
+    <link rel="stylesheet" href="/css/services.css?v=desk-rotation3" />
+    <link rel="stylesheet" href="/shared/css/charts.css?v=20261203-type1" />
+    <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
+  <link rel="stylesheet" href="/css/public-ui-polish.css?v=20261223-public2" />
+  </head>
+  <body data-root="/" data-page="services">
+    <div id="nx-navbar" data-active="services"></div>
+
+    <main id="main">
+      <section class="wrap sv">
+        <div class="page-head sv-head rv">
+          <div class="sv-copy">
+          <span class="eyebrow"><span class="live-dot"></span>At your desk</span>
+          <h1>Support at <span class="grad-t">your desk.</span></h1>
+          <p>
+            Explore workspace services that help you stay focused, from Wi-Fi assistance and maintenance to printing and hospitality.
+          </p>
+          </div>
+          <div class="sv-scene" data-scene="desk" data-label="A desk with Wi-Fi, coffee, printing and support within reach"></div>
+        </div>
+        <div class="svc-public">
+<header class="svc-public-head"><h2>Explore desk services</h2><p>Support that helps you stay focused during a workspace reservation. Availability depends on the workspace.</p></header>
+<div class="svc-public-grid">
+@foreach(var entry in new[]{("wifi","Wi-Fi assistance","Get help connecting to workspace Wi-Fi."),("screen","Display support","Ask for help setting up a presentation."),("tools","Maintenance","Report an issue with your reserved workspace."),("coffee","Hospitality assistance","Ask the workspace about available refreshments."),("printer","Printing assistance","Ask the workspace about printing support.")}){
+<article class="svc-public-card"><span class="svc-public-icon" aria-hidden="true"><svg class="i"><use href="#i-@entry.Item1" /></svg></span><h3>@entry.Item2</h3><p>@entry.Item3</p></article>
+}
+</div><header class="svc-public-head"><h2>How desk services work</h2><p>Service requests are linked to eligible, paid workspace bookings.</p></header>
+<ol class="svc-public-how"><li><span>1</span><div><strong>Choose a workspace</strong><small>Compare available spaces and book a desk.</small></div></li><li><span>2</span><div><strong>Sign in for your booking</strong><small>Manage your reservation and check the available services.</small></div></li><li><span>3</span><div><strong>Request a service</strong><small>Services are associated with the reserved desk.</small></div></li></ol>
+<section class="svc-public-cta"><div><h2>Ready to find your workspace?</h2><p>Sign in or explore a workspace first.</p></div><div class="svc-public-actions"><a class="btn btn-primary" href="/Spaces/Spaces">Browse spaces</a><a class="btn btn-ghost" href="/Users/Services">Desk services</a></div></section>
+</div>
+      </section>
+    </main>
+
+    <div id="nx-footer"></div>
+
+    <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
+    <div id="toasts" aria-live="polite"></div>
+    <script src="/shared/js/paths.js?v=20261223-promos1"></script>
+    <script src="/shared/components/navbar.js?v=20261212-classic-theme1"></script>
+    <script src="/shared/components/footer.js?v=20261212-logo-mail1"></script>
+    <script src="/shared/js/store.js?v=20261109"></script>
+    <script src="/shared/js/data.js?v=20261109"></script>
+    <script src="/shared/js/seed.js?v=20261109"></script>
+    <script src="/shared/js/auth.js?v=20261223-nav-layout5"></script>
+    <script src="/shared/js/api.js?v=20261109"></script>
+    <script src="/shared/js/ui.js?v=20261223-promos1"></script>
+    <script src="/shared/js/format.js?v=20261109"></script>
+    <script src="/shared/js/charts.js?v=20261109"></script>
+    <script src="/shared/js/bots.js?v=20261109"></script>
+  </body>
+</html>

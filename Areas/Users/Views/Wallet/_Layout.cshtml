@@ -7,9 +7,9 @@
     var user = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "user", name = p?.Name ?? User.Identity?.Name ?? "", email = p?.Email ?? "", avatar = p?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Users", v = Convert.ToBase64String(p.RowVersion) }) : null };
 }
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261214-paypal1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
+<meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261223-promos1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="color-scheme" content="dark light" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" />
 <title>@Model.Title | NEXUS</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261212-classic-theme1" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261207-methods1" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" /><link rel="stylesheet" href="/css/member-wallet.css?v=20261207-methods1" />
+<link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" /><link rel="stylesheet" href="~/css/member-wallet.css" asp-append-version="true" />
     <link rel="stylesheet" href="/css/member-experience.css?v=20261204-ui1" />
     <link rel="stylesheet" href="~/css/member-coupon-journey.css" asp-append-version="true" />
 <link rel="stylesheet" href="/css/demo-checkout.css?v=20261208-verify1" /><link rel="stylesheet" href="/css/paypal-checkout.css?v=20261214-1" /></head><body data-root="/" data-page="user-wallet" data-portal="user" data-server-page="wallet" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
@@ -29,5 +29,5 @@
         <button type="button" class="btn btn-primary" data-close-payment-receipt>Done</button>
     </footer>
 </dialog>
-<partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/user-wallet.js?v=20261214-paypal1"></script>
+<partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/user-wallet.js?v=20261223-dates1"></script>
 <script src="/js/demo-checkout.js?v=20261208-verify1"></script><script src="/js/paypal-checkout.js?v=20261214-1"></script></body></html>

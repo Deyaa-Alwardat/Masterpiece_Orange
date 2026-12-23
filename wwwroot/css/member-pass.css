@@ -1,1 +1,154 @@
 .mp-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;padding:32px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(ellipse at top right,#7c5cff30,transparent 70%),var(--panel)}.mp-hero h2{font-size:32px;line-height:1.3;margin:12px 0}.mp-hero p,.mp-help p,.mp-note{color:var(--muted);line-height:1.8}.mp-balance{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding-inline-start:32px;border-inline-start:1px solid var(--line)}.mp-balance strong{font-size:54px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}.mp-balance>span,.mp-balance small{color:var(--muted)}.mp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}.mp-stats>div{display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel);min-width:0}.mp-stats span{font-size:14px;color:var(--muted)}.mp-stats b{font-size:26px;overflow-wrap:anywhere}.mp-help{padding:20px 24px;border:1px solid var(--line);border-radius:18px;margin-bottom:24px}.mp-help summary{cursor:pointer;font-weight:550}.mp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}.mp-tabs a{padding:12px 20px;border-radius:12px;color:var(--muted)}.mp-tabs a[aria-current]{color:var(--text);background:#7c5cff25}.mp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.mp-card{padding:24px;min-width:0;border:1px solid var(--line);border-radius:22px;background:var(--panel);display:flex;flex-direction:column;align-items:flex-start;gap:14px}.mp-card h2{font-size:22px;line-height:1.4;overflow-wrap:anywhere;margin:0}.mp-card>p{font-size:14px;color:var(--muted);line-height:1.8;margin:0;overflow-wrap:anywhere}.mp-discount{font-size:32px;font-weight:700;color:var(--cyan-t)}.mp-discount small{font-size:14px}.mp-card dl{width:100%;font-size:14px;margin:0}.mp-card dl>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.mp-card dt{color:var(--muted);max-width:60%}.mp-card dd{margin:0;text-align:end;overflow-wrap:anywhere;min-width:0}.mp-card dd a{color:var(--cyan-t)}.mp-cost{font-size:15px;margin-top:auto}.mp-cost strong{font-size:24px}.mp-card form{width:100%;margin:0}.mp-card form .btn{width:100%;min-height:46px}.mp-card .mp-state{border:1px solid var(--line);background:var(--fill);padding:12px;border-radius:12px;width:100%;font-size:13px}.mp-code{display:block;max-width:100%;overflow-wrap:anywhere;padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:19px;color:var(--text);background:var(--fill);direction:ltr}.mp-ledger{padding:0 24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.mp-ledger article{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}.mp-ledger article:last-child{border-bottom:0}.mp-ledger article>div{display:flex;flex-direction:column;gap:8px}.mp-ledger time{font-size:13px;color:var(--muted)}.mp-ledger article>b{font-size:24px;overflow-wrap:anywhere}.mp-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--text)}.mp-dialog::backdrop{background:#05091caf;backdrop-filter:blur(5px)}.mp-dialog h2{font-size:26px;margin:0 0 20px}.mp-dialog p{line-height:1.8;overflow-wrap:anywhere}.mp-dialog>div{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}.mp-dialog button{white-space:normal}.mp-note{font-size:13px}#passContent{max-width:1280px;margin:30px auto;padding:20px}.mp-card a:focus-visible,.mp-card button:focus-visible,.mp-dialog button:focus-visible,.mp-tabs a:focus-visible{outline:2px solid var(--cyan-t);outline-offset:3px}.mp-card [hidden]{display:none!important}@media(max-width:1000px){.mp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.mp-hero{grid-template-columns:minmax(0,1fr);padding:24px}.mp-hero h2{font-size:28px}.mp-balance{padding:22px 0 0;border-inline-start:0;border-top:1px solid var(--line)}.mp-grid{grid-template-columns:minmax(0,1fr)}.mp-tabs{gap:4px}.mp-tabs a{padding:11px 13px;font-size:14px}.mp-stats>div{padding:18px}.mp-dialog{padding:22px}.mp-dialog>div{flex-wrap:wrap}}
+
+/* Member Pass: points first, one navigation bar, compact reward cards. */
+html:root body[data-portal="user"][data-server-page="pass"] #pg{--mp-brand:var(--violet-t);--mp-tint:var(--violet-bg);min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-overview{grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr);gap:20px;padding:23px;border:1px solid var(--nx-ref-border,var(--line));border-radius:16px;background:var(--panel)}
+html:root body[data-server-page="pass"] #pg .mp-balance-main{display:flex;align-items:flex-start;gap:14px;min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-hero-icon,html:root body[data-server-page="pass"] #pg .mp-metric-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--mp-tint);color:var(--mp-brand);flex:none}
+html:root body[data-server-page="pass"] #pg .mp-hero-icon .i{width:25px;height:25px}
+html:root body[data-server-page="pass"] #pg .mp-overview .mb-eyebrow{font-size:11px;color:var(--mp-brand);letter-spacing:.06em}
+html:root body[data-server-page="pass"] #pg .mp-overview h2{font-size:16px;margin:6px 0}
+html:root body[data-server-page="pass"] #pg .mp-balance-number strong{font-size:clamp(30px,4vw,42px);line-height:1.15;color:var(--text);font-weight:690}
+html:root body[data-server-page="pass"] #pg .mp-balance-number span{font-size:14px;font-weight:600}
+html:root body[data-server-page="pass"] #pg .mp-overview p{font-size:13px;line-height:1.6;margin:8px 0;max-width:46ch}
+html:root body[data-server-page="pass"] #pg .mp-progress{margin-top:11px;max-width:100%}
+html:root body[data-server-page="pass"] #pg .mp-progress progress{accent-color:#6540ac;border-radius:6px;overflow:hidden}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics{display:grid;align-content:center;gap:10px;min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics>div{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fill);min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics>div>span:nth-child(2){min-width:0;display:grid;gap:3px;flex:1}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics strong{font-size:14px;font-weight:600;color:var(--text)}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics small{font-size:12px;color:var(--muted);line-height:1.4}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics b{font-size:23px;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html:root body[data-server-page="pass"] #pg .mp-metric-icon{width:37px;height:37px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}
+html:root body[data-server-page="pass"] #pg .mp-metric-icon .i{width:19px;height:19px}
+html:root body[data-server-page="pass"] #pg .mp-section-nav{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:16px 0;padding:5px;background:var(--fill);border:1px solid var(--line);border-radius:12px}
+html:root body[data-server-page="pass"] #pg .mp-section-nav a{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:42px;padding:9px 12px;border-radius:8px;font-size:14px;white-space:normal;text-align:center}
+html:root body[data-server-page="pass"] #pg .mp-section-nav a .i{width:17px;height:17px;flex:none}
+html:root body[data-server-page="pass"] #pg .mp-section-nav a[aria-current="page"]{background:#6540ac;color:#fff;font-weight:600}
+html:root body[data-server-page="pass"] #pg .mp-section-head{margin:18px 0 12px;gap:12px;align-items:center}
+html:root body[data-server-page="pass"] #pg .mp-section-head h2{font-size:20px;line-height:1.35}
+html:root body[data-server-page="pass"] #pg .mp-section-head p{font-size:13px;line-height:1.6}
+html:root body[data-server-page="pass"] #pg .mp-section-head>a{color:var(--mp-brand);font-size:13px;min-height:40px;display:flex;align-items:center}
+html:root body[data-server-page="pass"] #pg .mp-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html:root body[data-server-page="pass"] #pg .mp-card{padding:19px;gap:11px;border-radius:15px;border-color:var(--nx-ref-border,var(--line));min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-card .mp-card-top{gap:8px;flex-wrap:wrap}
+html:root body[data-server-page="pass"] #pg .mp-card-top .mp-discount{display:inline-flex;align-items:baseline;gap:5px;padding:8px 11px;border-radius:10px;background:var(--mp-tint);color:var(--mp-brand);font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+html:root body[data-server-page="pass"] #pg .mp-discount small{font-size:12px;font-weight:600}
+html:root body[data-server-page="pass"] #pg .mp-card h3{font-size:17px;line-height:1.4}
+html:root body[data-server-page="pass"] #pg .mp-card>p{font-size:13px;line-height:1.65}
+html:root body[data-server-page="pass"] #pg .mp-card .mp-eligible{display:inline-flex;gap:5px;align-items:center;padding:4px 7px;border:1px solid var(--line);border-radius:7px;color:var(--muted)!important;background:var(--fill)}
+html:root body[data-server-page="pass"] #pg .mp-terms{padding-top:10px;font-size:13px}
+html:root body[data-server-page="pass"] #pg .mp-terms summary{min-height:34px;cursor:pointer;color:var(--mp-brand);font-weight:600}
+html:root body[data-server-page="pass"] #pg .mp-terms dd a{color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-cost{display:flex;gap:5px;align-items:baseline;color:var(--muted);padding-top:5px}
+html:root body[data-server-page="pass"] #pg .mp-cost strong{color:var(--text);font-size:20px;font-variant-numeric:tabular-nums}
+html:root body[data-server-page="pass"] #pg .mp-card .btn-primary{background:#6540ac;color:#fff;min-height:44px;border-radius:9px}
+html:root body[data-server-page="pass"] #pg .mp-card .mp-state{padding:10px;border-radius:9px;line-height:1.6}
+html:root body[data-server-page="pass"] #pg .mp-code{flex:1;min-width:0;border-color:var(--line-2);color:var(--text);font-size:14px;line-height:1.5;padding:10px}
+html:root body[data-server-page="pass"] #pg .mp-copy-row button{min-height:44px;border-radius:8px;flex-shrink:0}
+html:root body[data-server-page="pass"] #pg .mp-history-stats{gap:10px;margin:0 0 13px}
+html:root body[data-server-page="pass"] #pg .mp-history-stats>div{padding:15px;gap:5px;border-radius:13px;border-color:var(--line)}
+html:root body[data-server-page="pass"] #pg .mp-history-stats b{font-size:25px;font-variant-numeric:tabular-nums}
+html:root body[data-server-page="pass"] #pg .mp-ledger{padding:0 18px;border-radius:14px}
+html:root body[data-server-page="pass"] #pg .mp-ledger article{padding:13px 0}
+html:root body[data-server-page="pass"] #pg .mp-ledger article>div{gap:4px}
+html:root body[data-server-page="pass"] #pg .mp-ledger article>b{font-size:20px;font-variant-numeric:tabular-nums}
+html:root body[data-server-page="pass"] #pg .mp-bottom-help{margin:16px 0;padding:16px;border-radius:12px;background:var(--panel)}
+html:root body[data-server-page="pass"] #pg .mp-bottom-help summary{min-height:32px;color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-bottom-help p{font-size:13px;line-height:1.65}
+html:root body[data-server-page="pass"] #pg .mb-empty{padding:24px 16px;min-height:0;border-radius:14px;background:var(--panel)}
+html:root body[data-server-page="pass"] #pg .mb-empty>.i{color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mb-empty h3{font-size:18px;margin:6px 0}
+html:root body[data-server-page="pass"] #pg .mb-empty p{font-size:14px}
+html:root body[data-server-page="pass"] #passConfirm{border-radius:16px;padding:22px}
+html:root body[data-server-page="pass"] #passConfirm h2{font-size:22px;margin:0 0 12px}
+html:root body[data-server-page="pass"] #passConfirm p{font-size:14px;line-height:1.65}
+html:root body[data-server-page="pass"] #passConfirm button{min-height:44px}
+html:root body[data-server-page="pass"] #pg :is(a,button,summary):focus-visible,html:root body[data-server-page="pass"] #passConfirm button:focus-visible{outline:2px solid var(--violet-t);outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:root body[data-server-page="pass"] #pg .mp-card{transition:transform .2s,border-color .2s,box-shadow .2s}
+ html:root body[data-server-page="pass"] #pg .mp-card:hover{transform:translateY(-2px);border-color:var(--mp-brand);box-shadow:0 7px 18px #6540ac14}
+}
+@media(max-width:760px){
+ html:root body[data-server-page="pass"] #pg .mp-overview{grid-template-columns:minmax(0,1fr);gap:14px;padding:17px}
+ html:root body[data-server-page="pass"] #pg .mp-balance-main{gap:10px}
+ html:root body[data-server-page="pass"] #pg .mp-hero-icon{width:41px;height:41px}
+ html:root body[data-server-page="pass"] #pg .mp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html:root body[data-server-page="pass"] #pg .mp-overview-metrics>div{gap:8px;padding:10px;flex-wrap:wrap}
+ html:root body[data-server-page="pass"] #pg .mp-overview-metrics small{display:none}
+ html:root body[data-server-page="pass"] #pg .mp-overview-metrics b{font-size:21px}
+ html:root body[data-server-page="pass"] #pg .mp-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:root body[data-server-page="pass"] #pg .mp-section-nav a{font-size:13px;padding:8px 6px}
+ html:root body[data-server-page="pass"] #pg .mp-cards{grid-template-columns:minmax(0,1fr);gap:11px}
+ html:root body[data-server-page="pass"] #pg .mp-card{padding:16px}
+ html:root body[data-server-page="pass"] #pg .mp-history-stats>div{padding:11px;min-width:0}
+ html:root body[data-server-page="pass"] #pg .mp-history-stats b{font-size:21px}
+}
+@media(max-width:390px){html:root body[data-server-page="pass"] #pg .mp-overview-metrics>div{display:grid;grid-template-columns:32px minmax(0,1fr);gap:5px 7px}html:root body[data-server-page="pass"] #pg .mp-overview-metrics b{grid-column:2}html:root body[data-server-page="pass"] #pg .mp-metric-icon{width:32px;height:32px}html:root body[data-server-page="pass"] #pg .mp-copy-row{flex-wrap:wrap}html:root body[data-server-page="pass"] #pg .mp-copy-row .mp-code{flex:1 1 100%}}
+
+
+/* Savings identity: green for the discount, warm gold for points. */
+html:root body[data-portal="user"][data-server-page="pass"] #pg {--mp-brand:#117454;--mp-tint:#e4f5ed;--mp-gold:#986413;--mp-gold-tint:#fff2d7;--mp-green-border:#b9e3cf;--mp-on-brand:#fff}
+html[data-theme="dark"] body[data-portal="user"][data-server-page="pass"] #pg {--mp-brand:#65d6ac;--mp-tint:#17392e;--mp-gold:#f0c474;--mp-gold-tint:#3d3020;--mp-green-border:#28624e;--mp-on-brand:#101b16}
+html:root body[data-server-page="pass"] #pg .mp-savings-overview {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--mp-tint) 35%,var(--panel)));border-color:var(--mp-green-border);padding:24px}
+html:root body[data-server-page="pass"] #pg .mp-reward-balance{min-width:0;flex:1}
+html:root body[data-server-page="pass"] #pg .mp-hero-icon {background:var(--mp-gold-tint);color:var(--mp-gold)}
+html:root body[data-server-page="pass"] #pg .mp-savings-overview .mb-eyebrow{color:var(--mp-gold)}
+html:root body[data-server-page="pass"] #pg .mp-savings-overview h2{font-size:24px;line-height:1.3;margin:6px 0 12px}
+html:root body[data-server-page="pass"] #pg .mp-balance-number strong{color:var(--mp-gold);font-size:clamp(32px,4vw,46px)}
+html:root body[data-server-page="pass"] #pg .mp-earning-rate {display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:7px 10px;margin-top:7px;background:var(--mp-gold-tint);color:var(--mp-gold);font-size:13px;font-weight:600}
+html:root body[data-server-page="pass"] #pg .mp-earning-rate .i{width:17px;height:17px}
+html:root body[data-server-page="pass"] #pg .mp-overview-metrics .mp-next-savings{display:grid;gap:6px;align-content:start;padding:16px 18px;background:var(--mp-tint);border:1px solid var(--mp-green-border);border-radius:13px;color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-next-savings-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;font-size:13px}
+html:root body[data-server-page="pass"] #pg .mp-next-savings-top .i{width:22px;height:22px}
+html:root body[data-server-page="pass"] #pg .mp-next-savings .mp-savings-value{font:690 clamp(25px,3.2vw,38px)/1.15 var(--f-body);color:var(--mp-brand);letter-spacing:-.02em}
+html:root body[data-server-page="pass"] #pg .mp-next-savings .mp-savings-value small{font-size:15px;font-weight:600;color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-savings-applies{font-size:13px;color:var(--muted)}
+html:root body[data-server-page="pass"] #pg .mp-progress{max-width:100%;margin-top:7px}
+html:root body[data-server-page="pass"] #pg .mp-progress progress{display:block;width:100%;height:9px;accent-color:var(--mp-brand);border:0;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--mp-brand) 15%,var(--panel))}
+html:root body[data-server-page="pass"] #pg .mp-progress progress::-webkit-progress-bar{background:color-mix(in srgb,var(--mp-brand) 16%,var(--panel))}
+html:root body[data-server-page="pass"] #pg .mp-progress progress::-webkit-progress-value{background:var(--mp-brand);border-radius:20px}
+html:root body[data-server-page="pass"] #pg .mp-progress-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;margin-top:6px;color:var(--muted)}
+html:root body[data-server-page="pass"] #pg .mp-progress-line b{font-size:12px;color:var(--mp-brand);font-weight:650}
+html:root body[data-server-page="pass"] #pg .mp-reward-link{display:flex;align-items:center;gap:6px;width:fit-content;min-height:33px;color:var(--mp-brand);font-weight:650;font-size:13px}
+html:root body[data-server-page="pass"] #pg .mp-reward-link .i,html:root body[data-server-page="pass"] #pg .mp-coupons-mini>.i{width:15px;height:15px}
+html:root body[data-server-page="pass"] #pg .mp-coupons-mini{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+html:root body[data-server-page="pass"] #pg .mp-coupons-mini>span:nth-child(2){flex:1;display:grid;gap:2px}
+html:root body[data-server-page="pass"] #pg .mp-reward-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:16px 0 0;list-style:none;border-top:1px solid var(--mp-green-border)}
+html:root body[data-server-page="pass"] #pg .mp-reward-steps li{display:flex;align-items:start;gap:10px;min-width:0}
+html:root body[data-server-page="pass"] #pg .mp-step-number{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:8px;background:var(--mp-tint);color:var(--mp-brand);font-weight:700}
+html:root body[data-server-page="pass"] #pg .mp-reward-steps li>span:last-child{display:grid;gap:2px}
+html:root body[data-server-page="pass"] #pg .mp-reward-steps strong{font-size:14px;color:var(--text);font-weight:650}
+html:root body[data-server-page="pass"] #pg .mp-reward-steps small{font-size:12px;color:var(--muted);line-height:1.5}
+html:root body[data-server-page="pass"] #pg .mp-section-nav a[aria-current="page"],html:root body[data-server-page="pass"] #pg .mp-card .btn-primary{background:var(--mp-brand);color:var(--mp-on-brand)}
+html:root body[data-server-page="pass"] #pg .mp-card-top .mp-discount{background:var(--mp-tint);color:var(--mp-brand);font-size:27px;padding:10px 12px}
+html:root body[data-server-page="pass"] #pg .mp-cost{background:var(--mp-gold-tint);color:var(--mp-gold);padding:8px 11px;border-radius:9px;gap:5px;align-items:center}
+html:root body[data-server-page="pass"] #pg .mp-cost strong{color:var(--mp-gold);font-size:19px}
+html:root body[data-server-page="pass"] #pg .mp-cost .i{width:17px;height:17px}
+html:root body[data-server-page="pass"] #pg .mp-needs-points{background:var(--fill);color:var(--muted)}
+html:root body[data-server-page="pass"] #pg .mp-needs-points strong{color:var(--mp-gold)}
+html:root body[data-server-page="pass"] #pg .mp-card:hover{border-color:var(--mp-brand);box-shadow:0 7px 18px #11745415}
+html:root body[data-server-page="pass"] #pg .mp-card .btn-secondary,html:root body[data-server-page="pass"] #pg .mp-card .btn-ghost{color:var(--mp-brand)}
+@media(max-width:760px){
+ html:root body[data-server-page="pass"] #pg .mp-savings-overview{grid-template-columns:minmax(0,1fr);gap:16px;padding:17px}
+ html:root body[data-server-page="pass"] #pg .mp-savings-overview h2{font-size:21px}
+ html:root body[data-server-page="pass"] #pg .mp-overview-metrics{grid-template-columns:minmax(0,1fr)}
+ html:root body[data-server-page="pass"] #pg .mp-reward-steps{grid-template-columns:minmax(0,1fr);gap:10px}
+ html:root body[data-server-page="pass"] #pg .mp-reward-steps li{align-items:center}
+}
+/* One Emerald accent for savings, with neutral surfaces and readable theme contrast. */
+html:root body[data-server-page="pass"] #pg {
+ --mp-brand:#087F5B;--mp-tint:#E8F5EF;--mp-gold:var(--mp-brand);--mp-gold-tint:var(--mp-tint);--mp-green-border:#B9DFCF;--mp-on-brand:#fff;
+}
+html:root:not([data-theme="light"]) body[data-server-page="pass"] #pg {
+ --mp-brand:#50D4A8;--mp-tint:#14352D;--mp-gold:var(--mp-brand);--mp-gold-tint:var(--mp-tint);--mp-green-border:#285C4C;--mp-on-brand:#092D21;
+}
+html:root body[data-server-page="pass"] #pg .mp-savings-overview{background:var(--panel);border-top:3px solid var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-hero-icon,
+html:root body[data-server-page="pass"] #pg .mp-reward-steps li:nth-child(n) .mp-step-number,
+html:root body[data-server-page="pass"] #pg .mp-cost{background:var(--mp-tint);color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-metric-icon{background:var(--mp-tint);color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-progress progress::-webkit-progress-value{background:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-next-savings{border-inline-start:3px solid var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-section-head>a,html:root body[data-server-page="pass"] #pg .mp-coupons-mini>b{color:var(--mp-brand)}
+html:root body[data-server-page="pass"] #pg .mp-card-top .mp-discount{border:none;background:var(--mp-tint);color:var(--mp-brand)}

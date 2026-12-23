@@ -1,0 +1,42 @@
+/* Member form system follows Owner workspace: neutral surfaces, 48px fields,
+   10px radii, clear labels and the same accessible themed select popover. */
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) .nx-member-native-select[hidden] { display:none!important; }
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],select:not([multiple]),textarea,.wd-control-trigger) {
+ min-width:0;box-sizing:border-box;min-height:48px;background-color:var(--panel);color:var(--text);
+ border:1px solid var(--line-2);border-radius:10px;font-family:"IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;
+ font-size:15px;line-height:1.5;box-shadow:none;
+}
+html[dir=rtl] body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],select:not([multiple]),textarea,.wd-control-trigger) {
+ font-family:"IBM Plex Sans Arabic","IBM Plex Sans",sans-serif;
+}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) label:not(.switch):not(.toggle) {font-size:14px;font-weight:600;line-height:1.5;color:var(--text)}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) .wd-control-trigger {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%;padding:11px 13px;text-align:start;font-weight:400;cursor:pointer;
+}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) .wd-control-trigger>.i {width:15px;height:15px;flex:none;color:var(--violet-t)}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .wd-select-options {
+ background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--violet-t) 28%,var(--line));border-radius:12px;box-shadow:0 16px 42px #20143e25;padding:6px;
+}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .wd-select-options>button {
+ min-height:44px;padding:9px 12px;font:400 15px/1.5 "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;border-radius:8px;
+}
+html[dir=rtl] body:is([data-portal="user"],[data-card-role="user"]) .wd-select-options>button {font-family:"IBM Plex Sans Arabic","IBM Plex Sans",sans-serif}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .wd-select-options>button[aria-selected=true] {background:var(--violet-bg);color:var(--violet-t);font-weight:600}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input,select,textarea,.wd-control-trigger):focus-visible {outline:2px solid var(--violet-t);outline-offset:2px;box-shadow:none}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input,select,textarea,.wd-control-trigger)[aria-invalid=true] {border-color:var(--danger)!important}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input,textarea,select,.wd-control-trigger):disabled {opacity:.62;cursor:not-allowed}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input,textarea)[readonly] {background-color:var(--fill)}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) textarea {min-height:100px;resize:vertical}
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) .btn {min-height:44px;border-radius:10px}
+@media(max-width:700px) {
+ html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],select:not([multiple]),textarea,.wd-control-trigger) {min-height:48px;font-size:16px}
+}
+/* Keep short fields and their themed triggers on one exact baseline. */
+html:root body:is([data-portal="user"],[data-card-role="user"]) :is(form,dialog) :is(input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],select:not([multiple]),.wd-control-trigger) {
+ min-height:48px!important;height:48px!important;box-sizing:border-box;padding-block:10px;
+}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .wd-control-popover {animation:none}
+/* The public workspace budget is a compound field; its outer frame supplies the border. */
+html:root body[data-server-page="workspaces"][data-card-role="user"] .wd-budget-input input[type=number] {
+ min-height:44px!important;height:44px!important;border:0!important;background:transparent;box-shadow:none!important;padding:8px 0;outline:none!important;
+}

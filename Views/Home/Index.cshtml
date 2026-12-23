@@ -1,0 +1,218 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/shared/js/i18n-boot.js?v=20261223-promos1"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#060916" />
+    <meta
+      name="description"
+      content="Book a specific desk, request services from your seat and get matched with local experts — all in one place in Jordan."
+    />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <title>NEXUS — Workspaces, Services & Experts</title>
+    <link rel="icon" href="/assets/favicon.svg?v=20261127" type="image/svg+xml" />
+    <link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" />
+    <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
+    <link rel="stylesheet" href="/shared/components/footer.css?v=20261212-logo-mail1" />
+    <link rel="stylesheet" href="/css/home.css?v=20261223-home-readable2" />
+    <link rel="stylesheet" href="/css/journey.css?v=20261217-home6" />
+    <link rel="stylesheet" href="/shared/css/space-card.css?v=20261207-gallery3" />
+    <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
+    <link rel="stylesheet" href="/shared/components/workspace-deck.css?v=20261217-home6" />
+  </head>
+  <body data-root="/" data-page="home">
+    <div id="nx-navbar" data-active="home"></div>
+
+    <main id="main">
+<section class="hero hero-v2" id="top">
+  <div class="hero-media" aria-hidden="true"><div class="hero-shade"></div><div class="hero-vignette"></div></div>
+
+  <div class="wrap hero-v2-inner">
+    <div class="hero-v2-copy">
+      <p class="hero-eyebrow">Workspaces · Experts · Desk services</p>
+
+      <h1 id="homeHeroTitle">A space to work.<br /><span>Expertise to grow.</span></h1>
+
+      <p class="hero-v2-description">Book a workspace, request desk services or find an expert in Jordan.</p>
+
+      <div class="hero-v2-actions">
+        <a class="hero-primary-btn" href="/Spaces/Spaces">Explore workspaces <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+        <a class="hero-secondary-link" href="/Home/Experts">Find an expert <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+      </div>
+    </div>
+
+    <div class="hero-scene" id="heroScene" role="group" aria-label="Interactive 3D coworking building. Choose a room to zoom in.">
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="hs-chip" data-zone="roof" data-kind="open" aria-pressed="false"><i></i><span>Roof terrace</span></button>
+      <button type="button" class="hs-chip" data-zone="hot" data-kind="solo" aria-pressed="false"><i></i><span>Hot desks</span></button>
+      <button type="button" class="hs-chip" data-zone="lounge" data-kind="open" aria-pressed="false"><i></i><span>Lounge</span></button>
+      <button type="button" class="hs-chip" data-zone="offices" data-kind="solo" aria-pressed="false"><i></i><span>Private offices</span></button>
+      <button type="button" class="hs-chip" data-zone="team" data-kind="team" aria-pressed="false"><i></i><span>Team room</span></button>
+      <button type="button" class="hs-chip" data-zone="experts" data-kind="help" aria-pressed="false"><i></i><span>Expert room</span></button>
+      <button type="button" class="hs-chip" data-zone="lobby" data-kind="open" aria-pressed="false"><i></i><span>Lobby</span></button>
+      <button type="button" class="hs-chip" data-zone="services" data-kind="help" aria-pressed="false"><i></i><span>Desk services</span></button>
+      <div class="hs-info" id="heroInfo" hidden>
+        <b id="heroZone"></b>
+        <p id="heroNote" aria-live="polite"></p>
+        <button type="button" class="hs-back" id="heroBack"><svg class="i"><use href="#i-arrow-back" /></svg><span>Back to building</span></button>
+      </div>
+      <p class="hs-hint" aria-hidden="true">Drag to look around · tap a dot to step inside</p>
+      <p class="hs-fallback">3D preview isn’t available on this device.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section band" id="spaces">
+        <div class="wrap">
+          <div class="featured-intro">
+            <div class="sh rv"><p class="sh-k"><span>01</span> Workspaces</p><h2 class="sh-h">Find your workspace.</h2><p class="sh-p">A place to focus, meet or work together.</p></div>
+            <div class="featured-feedback"><p id="featuredStatus" class="sr" role="status" aria-live="polite">Loading workspaces…</p><button id="featuredRetry" class="btn btn-ghost btn-sm" type="button" hidden>Try again</button></div>
+          </div>
+          <div class="workspace-deck"><button id="spacePrev" class="workspace-deck-arrow workspace-deck-prev" type="button" aria-label="Previous workspace" aria-controls="spGrid"><svg class="i" aria-hidden="true"><use href="#i-arrow-back" /></svg></button><div class="sp-grid workspace-coverflow" id="spGrid" aria-busy="true" role="region" aria-roledescription="carousel" aria-label="Workspace carousel" tabindex="0"></div><button id="spaceNext" class="workspace-deck-arrow workspace-deck-next" type="button" aria-label="Next workspace" aria-controls="spGrid"><svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></button></div>
+          <div class="space-carousel-footer"><div class="space-carousel-controls"><div id="spaceDots" class="space-dots" role="group" aria-label="Choose a workspace"></div><span id="spacePosition" class="sr" data-no-i18n></span></div><a class="space-browse-link" href="/Spaces/Spaces">Browse all spaces <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a></div>
+        </div>
+      </section>
+
+<section class="section section-dark" id="preview" aria-labelledby="previewTitle">
+        <div class="wrap">
+          <div class="sh rv"><p class="sh-k"><span>02</span> Preview a desk</p><h2 class="sh-h" id="previewTitle">Pick your spot in 3D.</h2><p class="sh-p">Explore a workspace. Select an available desk or room to see its details.</p></div>
+          <div class="room-showcase rv" aria-busy="true">
+            <div class="room-map">
+              <div class="room-map-toolbar"><span class="room-map-caption"><svg class="i" aria-hidden="true"><use href="#i-building" /></svg><span class="room-map-name"><strong id="roomSpaceName" data-no-i18n>—</strong><small id="roomLayoutCaption">3D preview</small></span></span><p class="room-legend"><span class="lg-free"><i aria-hidden="true"></i>Available</span><span class="lg-pick"><i aria-hidden="true"></i>Selected</span><span class="lg-busy"><i aria-hidden="true"></i>Unavailable</span></p></div>
+              <div class="r3d-host" id="room3d" role="group" aria-label="3D floor map of a NEXUS workspace"></div>
+            </div>
+            <div class="room-info">
+              <h3 id="roomTitle" aria-live="polite" data-no-i18n>—</h3>
+              <span class="room-zone" id="roomZone" hidden></span>
+              <p id="roomDesc">Select a desk or room on the map.</p>
+              <div class="room-status" id="roomStatus"><span class="status-dot" aria-hidden="true"></span><span id="roomStatusTxt">Loading workspace…</span></div>
+              <div class="room-price-line"><b id="roomPrice">—</b><small>per day</small></div>
+              <div class="room-stats"><div><small>Desks available</small><b id="roomFree">—</b><meter id="roomCapacity" min="0" max="1" value="0" aria-hidden="true"></meter></div><div id="roomRatingStat" hidden><small>Workspace rating</small><b id="roomRate">—</b></div></div>
+              <div class="room-actions"><div id="roomBookingExample" class="room-booking-note" hidden>
+                <div><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><time id="exampleDate" data-no-i18n></time></div>
+                <p>Booking example only. No reservation or payment.</p>
+              </div><button class="btn btn-primary" type="button" id="reserveDesk" disabled>Choose this desk</button><a class="room-details-link" id="roomOpen" href="/Spaces/Spaces">View workspace details <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a></div>
+            </div>
+          </div>
+          <p class="room-preview-fallback" id="roomFallback" role="status" hidden>The 3D preview is temporarily unavailable. <a class="link" href="/Spaces/Spaces">Explore spaces</a></p>
+        </div>
+      </section>
+
+<section class="section band" id="experts" aria-labelledby="expertsTitle">
+        <div class="wrap">
+          <div class="sh rv"><p class="sh-k"><span>03</span> AI expert matching</p><h2 class="sh-h" id="expertsTitle">Describe your need. Find your expert.</h2><p class="sh-p">Describe your goal and compare up to 3 relevant experts. You choose who to book.</p></div>
+
+          <div id="expertRequestPanel" class="expert-request-panel rv" hidden>
+            <form id="homeExpertForm" class="expert-request-form"><div class="expert-form-heading"><span class="expert-form-spark"><svg class="i" aria-hidden="true"><use href="#i-search" /></svg></span><label for="homeExpertPrompt">Start with your request</label></div>          <div id="expertState" class="expert-state" data-state="loading" role="status" aria-live="polite">
+            <span class="expert-state-icon"><svg class="i" aria-hidden="true"><use href="#i-briefcase" /></svg></span>
+            <div><h3 id="expertStateTitle">Loading experts…</h3><p id="expertStateCopy">Checking published expert profiles.</p></div>
+            <div class="expert-state-actions"><button id="expertStateRetry" class="btn btn-ghost btn-sm" type="button" hidden>Try again</button></div>
+          </div>
+<div class="expert-compose-field"><textarea id="homeExpertPrompt" disabled rows="3" minlength="12" maxlength="1200" required placeholder="Example: My SQL queries are slow. I need help improving database performance."></textarea><span id="homeExpertCount" class="expert-character-count" aria-hidden="true" data-no-i18n>0 / 1200</span></div><div class="expert-examples"><span>Try an example</span><div role="group" aria-label="Example requests"><button type="button" data-expert-example="0">Database performance</button><button type="button" data-expert-example="1">Career guidance</button><button type="button" data-expert-example="2">Project review</button></div></div><div class="expert-request-footer"><small id="expertNextStep">Next: review your request, then start AI matching.</small><small id="expertPracticeHint" hidden>You can try writing a request here.</small><button class="btn btn-primary" type="submit" disabled>Continue to matching <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></button></div><p id="homeExpertHint" class="expert-preview-status" role="status" hidden></p></form>
+            <div class="expert-request-explainer"><h3>How it finds your expert</h3><button type="button" class="expert-steps-toggle" aria-controls="matchingSteps" aria-expanded="false">How it finds your expert</button><ol id="matchingSteps"><li><span id="expertDescriptionStep">01</span><div><b>You describe what you need</b><small>A task, a question or a challenge.</small></div></li><li><span>02</span><div><b>AI compares expert profiles</b><small>Specialties, relevant experience and reviews.</small></div></li><li><span>03</span><div><b>You compare and choose</b><small>Up to 3 suggestions. The choice is yours.</small></div></li></ol></div>
+          </div>
+
+        </div>
+      </section>
+
+<section class="section home-services" id="how" aria-labelledby="howTitle"><div class="wrap"><div class="sh"><p class="sh-k"><span>04</span> Beyond your booking</p><h2 class="sh-h" id="howTitle">Keep your workday connected.</h2></div><div class="home-service-links">
+<a href="/Home/Services"><span class="service-link-icon"><svg class="i" aria-hidden="true"><use href="#i-coffee" /></svg></span>Explore desk services <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+<a href="/Users/Bookings"><span class="service-link-icon"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg></span>My bookings <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+<a href="/Users/Account/Register?role=company"><span class="service-link-icon"><svg class="i" aria-hidden="true"><use href="#i-users" /></svg></span>Explore company accounts <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+</div></div></section>
+
+<section class="section about" id="about" aria-labelledby="overviewTitle">
+        <div class="wrap">
+          <div class="overview-heading"><h2 id="overviewTitle">NEXUS at a glance</h2></div>
+          <div class="home-overview" id="homeOverview" aria-label="NEXUS in numbers" aria-busy="true">
+            <a class="overview-card" href="/Spaces/Spaces" style="--accent:124,92,255"><span class="overview-icon"><svg class="i" aria-hidden="true"><use href="#i-building" /></svg></span><span class="overview-count" data-stat="spaces">—</span><h3>Workspaces</h3></a>
+            <a class="overview-card" href="/Spaces/Spaces" style="--accent:41,214,240"><span class="overview-icon"><svg class="i" aria-hidden="true"><use href="#i-desk" /></svg></span><span class="overview-count" data-stat="desks">—</span><h3>Desks</h3></a>
+            <a class="overview-card" href="/Home/Experts" style="--accent:255,94,156"><span class="overview-icon"><svg class="i" aria-hidden="true"><use href="#i-briefcase" /></svg></span><span class="overview-count" data-stat="experts">—</span><h3>Experts</h3></a>
+            <a class="overview-card" href="/Home/Services" style="--accent:255,194,75"><span class="overview-icon"><svg class="i" aria-hidden="true"><use href="#i-coffee" /></svg></span><span class="overview-count" data-stat="services">—</span><h3>Workspace services</h3></a>
+          </div>
+          <div class="overview-status"><p id="overviewStatus" role="status" aria-live="polite">Loading platform totals…</p><button id="overviewRetry" class="btn btn-ghost btn-sm" type="button" hidden>Try again</button></div>
+        </div>
+      </section>
+
+<section class="section faq" id="faq" aria-labelledby="faqTitle">
+        <div class="wrap faq-wrap">
+          <div class="sh rv">
+            <p class="sh-k"><span>05</span> FAQ</p>
+            <h2 class="sh-h" id="faqTitle">A few things, answered.</h2>
+            <p class="sh-p">From choosing a desk to finding an expert. Here’s how NEXUS works.</p><a class="faq-contact" href="/Home/Contact">Still need help? Contact us <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a>
+          </div>
+          <div class="faq-list rv" id="faqList">
+            <details name="home-faq" open>
+              <summary>Do I book a whole space or a specific desk?</summary>
+              <p>
+                NEXUS lets you choose a specific desk from the floor plan, depending on availability
+                and zone.
+              </p>
+            </details>
+            <details name="home-faq">
+              <summary>What if I need a service while I’m inside?</summary>
+              <p>
+                Create a service request linked to your desk — Wi‑Fi, maintenance, hospitality or
+                printing. It appears instantly on the space owner’s dashboard.
+              </p>
+            </details>
+            <details name="home-faq">
+              <summary>How does the AI Expert Matchmaker work?</summary>
+              <p>
+                Describe your problem in your own words. The system detects the relevant needs,
+                compares them with expert specialties and availability, then shows suggestions you
+                can choose from.
+              </p>
+            </details>
+            <details name="home-faq">
+              <summary>Can businesses book multiple desks?</summary>
+              <p>
+                Yes. Business Accounts are designed to manage team bookings, services and expert
+                sessions from one account.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+<section class="section cta-sec" id="start" aria-labelledby="startTitle">
+        <div class="wrap">
+          <div class="cta2 rv">
+            <div class="cta2-copy">
+              <span class="eyebrow">Your next workday</span><div class="start-connection" aria-hidden="true"><span><svg class="i"><use href="#i-building" /></svg></span><i></i><span><svg class="i"><use href="#i-users" /></svg></span><i></i><span><svg class="i"><use href="#i-briefcase" /></svg></span></div>
+              <h2 id="startTitle">Make room for a better workday.</h2>
+              <p>A place to focus. Expertise when you need it. Start with what matters to you.</p>
+              <div class="cta-actions"><a class="btn btn-primary btn-lg" href="/Spaces/Spaces">Find a workspace <svg class="i" aria-hidden="true"><use href="#i-arrow-go" /></svg></a><a class="btn btn-ghost btn-lg" href="/Home/Experts">Find an expert</a></div>
+            </div>
+            </div></div></section>
+</main>
+
+    <div id="nx-footer"></div>
+
+    <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"></dialog>
+    <div id="toasts" aria-live="polite"></div>
+    <script src="/shared/js/paths.js?v=20261223-promos1"></script>
+    <script src="/shared/components/navbar.js?v=20261212-classic-theme1"></script>
+    <script src="/shared/components/footer.js?v=20261212-logo-mail1"></script>
+    <script src="/shared/js/store.js?v=20261143"></script>
+    <script src="/shared/js/data.js?v=20261143"></script>
+    <script src="/shared/js/seed.js?v=20261143"></script>
+    <script src="/shared/js/auth.js?v=20261223-nav-layout5"></script>
+    <script src="/shared/js/api.js?v=20261143"></script>
+    <script src="/shared/js/ui.js?v=20261223-promos1"></script>
+    <script src="/shared/js/format.js?v=20261143"></script>
+    <script src="/shared/js/ai.js?v=20261143"></script>
+    <script src="/shared/js/room3d.js?v=20261206-layout1"></script>
+    <script src="/js/home-demo.js?v=20261221-home-data"></script>
+    <script src="/js/home.js?v=20261217-home14"></script>
+    <script src="/js/home2.js?v=20261221-home-data"></script>
+    <script src="/js/hero-3d.js?v=20261217-home5"></script>
+    <script src="/js/hero.js?v=20261143"></script>
+    <script src="/js/journey.js?v=20261217-home5"></script>
+  </body>
+</html>

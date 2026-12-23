@@ -194,6 +194,20 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
     }
 
     [HttpGet, EnableRateLimiting("member-booking-export")]
+    public async Task<IActionResult> ExportExcel(MemberBookingsQuery query, CancellationToken ct)
+    {
+        try
+        {
+            var rows = await pages.ExportAsync(UserId, query, ct);
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(MemberBookingsWorkbook.Build(rows, query),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"NEXUS-{(query.Tab == "spaces" ? "workspace-bookings" : "expert-sessions")}-{BookingTime.JordanNow:yyyy-MM-dd}.xlsx");
+        }
+        catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
+    }
+
+    [HttpGet, EnableRateLimiting("member-booking-export")]
     public async Task<IActionResult> Export(MemberBookingsQuery query, CancellationToken ct)
     {
         try

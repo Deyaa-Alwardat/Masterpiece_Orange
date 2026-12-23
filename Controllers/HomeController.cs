@@ -9,9 +9,26 @@ namespace NEXUS_Masterpiece_Orange.Controllers;
 
 public class HomeController(WorkspaceDirectoryService directory, NexusDbContext db, ILogger<HomeController> logger) : Controller
 {
-    public IActionResult Index() => Redirect("/");
+    public IActionResult Index() => View();
+    [HttpGet] public IActionResult LegacyReservation() => User.IsInRole("user") ? Redirect("/Users/Bookings") : User.IsInRole("company") ? Redirect("/Companies/Bookings") : Redirect("/Spaces/Spaces");
+    [HttpGet] public IActionResult About() => View();
+    [HttpGet] public IActionResult Contact() => View();
+    [HttpGet] public IActionResult Legal() => View();
+    [HttpGet] public IActionResult Experts() => View();
+    [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)] public IActionResult Services() => User.IsInRole("user") ? RedirectToAction("Index", "Services", new { area = "Users" }) : View();
 
     public IActionResult Error() => View();
+
+    [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Session()
+    {
+        if (User.Identity?.IsAuthenticated != true) return Json(new { authenticated = false });
+        var id = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        if (id is null || role is null) return Json(new { authenticated = false });
+        return Json(new { authenticated = true, id, role, name = User.Identity.Name ?? "", email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "" });
+    }
+
 
     [HttpGet, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> FeaturedWorkspaces(CancellationToken ct, int page = 1, DateOnly? date = null)

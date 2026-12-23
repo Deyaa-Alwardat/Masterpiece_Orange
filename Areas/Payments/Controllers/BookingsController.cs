@@ -12,7 +12,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Payments.Controllers;
 [Area("Payments")]
 public class BookingsController(IBookingWorkflowService bookings, NexusDbContext db) : Controller
 {
-    [Authorize]
+    [Authorize(Roles = "user,company,owner,admin")]
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -24,7 +24,7 @@ public class BookingsController(IBookingWorkflowService bookings, NexusDbContext
         return View(items);
     }
 
-    [Authorize]
+    [Authorize(Roles = "user,company")]
     [HttpGet]
     public async Task<IActionResult> Create(int spaceId, CancellationToken ct)
     {
@@ -34,7 +34,7 @@ public class BookingsController(IBookingWorkflowService bookings, NexusDbContext
         return model is null ? NotFound() : View(model);
     }
 
-    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "user,company"), HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BookingFormViewModel model, CancellationToken ct)
     {
         if (User.IsInRole("company")) return RedirectToAction("Index", "Booking", new { area = "Companies", space = model.SpaceId });
@@ -63,7 +63,7 @@ public class BookingsController(IBookingWorkflowService bookings, NexusDbContext
         }
     }
 
-    [Authorize, HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("member-booking-actions")]
+    [Authorize(Roles = "user"), HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("member-booking-actions")]
     public async Task<IActionResult> Pay(int id, string? couponCode, CancellationToken ct)
     {
         try
@@ -76,7 +76,7 @@ public class BookingsController(IBookingWorkflowService bookings, NexusDbContext
         return RedirectToAction(nameof(Index));
     }
 
-    [Authorize, HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("member-booking-actions")]
+    [Authorize(Roles = "user"), HttpPost, ValidateAntiForgeryToken, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("member-booking-actions")]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
         if (User.IsInRole("admin")) return StatusCode(409, "Review this reservation in /Admin/Management before confirming an action.");

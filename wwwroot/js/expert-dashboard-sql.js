@@ -12,9 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const chartData = document.getElementById('ed-chart-data');
   if (chartData) {
     const data = JSON.parse(chartData.textContent);
-    document.getElementById('edEarnings').innerHTML = NX.area(data.earnings, { label: 'Net earnings per month', fmt: NX.jod, empty: 'Earnings appear after your first completed session.' });
-    document.getElementById('edFormats').innerHTML = NX.donut(data.formats, { label: 'Sessions by format', center: { v: String(data.formats.reduce((n, x) => n + x.value, 0)), l: 'sessions' }, empty: 'No sessions yet.', kind: 'desk' });
-    document.getElementById('edStars').innerHTML = data.reviews ? NX.hbars(data.stars, { label: 'Reviews by star rating', max: data.reviews }) : NX.vizEmpty('Reviews appear after completed sessions.', 'star');
+    const earnings = document.getElementById('edEarnings'); if(earnings) earnings.innerHTML = NX.area(data.earnings, { label: 'Net earnings per month', fmt: NX.jod, empty: 'Earnings appear after your first completed session.' });
+    const formats = document.getElementById('edFormats'); if(formats) formats.innerHTML = NX.donut(data.formats, { label: 'Sessions by format', center: { v: String(data.formats.reduce((n, x) => n + x.value, 0)), l: 'sessions' }, empty: 'No sessions yet.', kind: 'desk' });
+    const stars = document.getElementById('edStars'); if(stars) stars.innerHTML = data.reviews ? NX.hbars(data.stars, { label: 'Reviews by star rating', max: data.reviews }) : NX.vizEmpty('Reviews appear after completed sessions.', 'star');
   }
   const dialog = document.getElementById('expertDecision');
   let activeForm, decision, opener;
@@ -28,7 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('edDecisionCopy').textContent = NX.i18n.t(decision === 'approve'
         ? 'Accept this request? The member will need to pay before the session is confirmed.'
         : 'Decline this request? The member will be notified. No payment is taken for a pending request.');
-      document.getElementById('edConfirm').disabled = false;
+      const confirm = document.getElementById('edConfirm');
+      confirm.disabled = false; confirm.classList.remove('btn-primary','nx-ex-accept','nx-ex-decline');
+      confirm.classList.add(decision === 'approve' ? 'nx-ex-accept' : 'nx-ex-decline');
       dialog.showModal();
     });
   });

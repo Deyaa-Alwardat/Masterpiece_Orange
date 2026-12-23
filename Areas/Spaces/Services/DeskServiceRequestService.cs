@@ -9,21 +9,22 @@ namespace NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 
 public class DeskServiceRequestService(NexusDbContext db)
 {
-    public async Task<IReadOnlyList<ServiceRequestResponse>> GetMineAsync(int userId, CancellationToken ct)
+    public async Task<IReadOnlyList<ServiceRequestResponse>> GetMineAsync(int userId, CancellationToken ct, bool memberOnly = false)
     {
-        return await Query().Where(item => item.Booking.UserId == userId)
+        return await Query().Where(item => item.Booking.UserId == userId && (!memberOnly || item.Booking.CompanyId == null))
             .OrderByDescending(item => item.Request.CreatedAt).Take(100)
             .Select(item => new ServiceRequestResponse(item.Request.Id, item.Request.BookingId,
                 item.Request.UnitId, item.Unit.Name ?? item.Unit.Code, item.Request.ServiceId, item.Service.Name,
                 item.Request.Note, item.Request.Status, item.Request.CreatedAt)).ToListAsync(ct);
     }
 
-    public async Task<ServiceRequestResponse> CreateAsync(int userId, CreateServiceRequest request, CancellationToken ct)
+    public async Task<ServiceRequestResponse> CreateAsync(int userId, CreateServiceRequest request, CancellationToken ct, bool memberActiveOnly = false)
     {
-        var booking = await db.Bookings.SingleOrDefaultAsync(item => item.Id == request.BookingId && item.UserId == userId &&
+        var eligibleBookings = memberActiveOnly ? ActiveMemberBookings(userId) : db.Bookings.AsQueryable();
+        var booking = await eligibleBookings.SingleOrDefaultAsync(item => item.Id == request.BookingId && item.UserId == userId &&
             (item.Status == "confirmed" || item.Status == "completed") && item.PaymentStatus == "paid", ct)
-            ?? throw new InvalidOperationException("A paid, confirmed booking is required for desk services.");
-        var unitIsBooked = await db.BookingUnits.AnyAsync(item => item.BookingId == booking.Id && item.UnitId == request.UnitId, ct);
+            ?? throw new InvalidOperationException(memberActiveOnly ? "An active paid workspace booking is required for desk services." : "A paid, confirmed booking is required for desk services.");
+        var unitIsBooked = await (from link in db.BookingUnits join unit in db.Units on link.UnitId equals unit.Id where link.BookingId == booking.Id && link.UnitId == request.UnitId && unit.SpaceId == booking.SpaceId select link).AnyAsync(ct);
         if (!unitIsBooked) throw new InvalidOperationException("This unit is not part of your booking.");
         var service = await db.Services.SingleOrDefaultAsync(item => item.Id == request.ServiceId && item.Kind == "desk_service", ct)
             ?? throw new InvalidOperationException("This desk service is unavailable.");
@@ -51,6 +52,26 @@ public class DeskServiceRequestService(NexusDbContext db)
         return new ServiceRequestResponse(item.Id, item.BookingId, item.UnitId, unitLabel,
             item.ServiceId, service.Name, item.Note, item.Status, item.CreatedAt);
     }
+
+    private IQueryable<Core.Entities.Payments.Booking> ActiveMemberBookings(int userId)
+    {
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+        var date = DateOnly.FromDateTime(localNow);
+        var time = TimeOnly.FromDateTime(localNow);
+        return db.Bookings.Where(b => b.UserId == userId && b.CompanyId == null && b.Status == "confirmed" && b.PaymentStatus == "paid" && b.BookingDate == date && (b.DurationType != "hourly" || (b.StartTime <= time && b.EndTime > time)));
+    }
+
+    public async Task<IReadOnlyList<MemberDeskChoice>> MemberChoicesAsync(int userId, CancellationToken ct) =>
+        await (from booking in ActiveMemberBookings(userId).AsNoTracking()
+               join link in db.BookingUnits.AsNoTracking() on booking.Id equals link.BookingId
+               join unit in db.Units.AsNoTracking() on link.UnitId equals unit.Id
+               join space in db.Spaces.AsNoTracking() on booking.SpaceId equals space.Id
+               where unit.SpaceId == space.Id
+               orderby booking.BookingDate, booking.Id, unit.Id
+               select new MemberDeskChoice(booking.Id, unit.Id, space.Name, unit.Name ?? unit.Code, booking.BookingDate, booking.StartTime, booking.EndTime)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<DeskCatalogItem>> CatalogAsync(CancellationToken ct) =>
+        await db.Services.AsNoTracking().Where(s => s.Kind == "desk_service").OrderBy(s => s.Id).Select(s => new DeskCatalogItem(s.Id, s.Code, s.Name)).ToListAsync(ct);
 
     public async Task<IReadOnlyList<ServiceRequestResponse>> GetOwnerQueueAsync(int ownerId, bool isAdmin, CancellationToken ct)
     {
@@ -100,12 +121,18 @@ public class DeskServiceRequestService(NexusDbContext db)
         join space in db.Spaces.AsNoTracking() on booking.SpaceId equals space.Id
         join unit in db.Units.AsNoTracking() on request.UnitId equals unit.Id
         join service in db.Services.AsNoTracking() on request.ServiceId equals service.Id
-        select new RequestRow(request, booking, space, unit, service);
+        select new RequestRow { Request = request, Booking = booking, Space = space, Unit = unit, Service = service };
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private record RequestRow(ServiceRequest Request, Core.Entities.Payments.Booking Booking,
-        Core.Entities.Spaces.Space Space, Unit Unit, Service Service);
+    private sealed class RequestRow
+    {
+        public ServiceRequest Request { get; init; } = null!;
+        public Core.Entities.Payments.Booking Booking { get; init; } = null!;
+        public Core.Entities.Spaces.Space Space { get; init; } = null!;
+        public Unit Unit { get; init; } = null!;
+        public Service Service { get; init; } = null!;
+    }
 }
 
 public sealed class DeskServiceRuleException(string message) : InvalidOperationException(message);

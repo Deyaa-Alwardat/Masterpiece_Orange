@@ -37,7 +37,8 @@ public sealed class ProviderFinancialPage
 public sealed class ProviderPayoutDraft
 {
     [Range(typeof(decimal), "1", "1000000")] public decimal Amount { get; set; }
-    [Required, RegularExpression("^(bank|cliq|orange)$")] public string Method { get; set; } = "bank";
+    [Required, RegularExpression("^(bank|cliq|paypal)$")] public string Method { get; set; } = "bank";
+    [EmailAddress, StringLength(254)] public string? PayPalRecipient { get; set; }
     public Guid RequestId { get; set; } = Guid.NewGuid();
 }
 public sealed class ProviderPayoutConfirmation
@@ -47,6 +48,9 @@ public sealed class ProviderPayoutConfirmation
 public sealed class ProviderPayoutFlow
 {
     public ProviderPayoutDraft Draft { get; set; } = new();
+    public bool PayPalAvailable { get; set; }
+    public decimal PayPalRate { get; set; }
+    public decimal? PayPalAmountUsd { get; set; }
     public bool Confirm { get; set; }
     public string Token { get; set; } = "";
     public string? Error { get; set; }
@@ -54,8 +58,14 @@ public sealed class ProviderPayoutFlow
     public decimal Available { get; set; }
     public bool Approved { get; set; }
     public bool CanRequest => Approved && Available >= Minimum;
-    public static string MethodName(string? key) => key switch { "bank" => "Bank transfer", "cliq" => "CliQ", "orange" => "Orange Money", _ => "Recorded payout method" };
-    public static string StoredMethod(string key) => MethodName(key) + " (simulation)";
-    public static string DisplayMethod(string value) => value.StartsWith("Bank transfer", StringComparison.OrdinalIgnoreCase) ? "Bank transfer" : value.StartsWith("CliQ", StringComparison.OrdinalIgnoreCase) ? "CliQ" : value.StartsWith("Orange Money", StringComparison.OrdinalIgnoreCase) ? "Orange Money" : "Recorded payout method";
+    public static string MethodName(string? key) => key switch { "bank" => "Bank transfer", "cliq" => "CliQ", "orange" => "Orange Money", "paypal" => "PayPal", _ => "Recorded payout method" };
+    public static string StoredMethod(string key) => key == "paypal" ? "PayPal payout" : MethodName(key) + " (simulation)";
+    public static string DisplayMethod(string value) => value == "PayPal payout" ? "PayPal" : value.StartsWith("Bank transfer", StringComparison.OrdinalIgnoreCase) ? "Bank transfer" : value.StartsWith("CliQ", StringComparison.OrdinalIgnoreCase) ? "CliQ" : value.StartsWith("Orange Money", StringComparison.OrdinalIgnoreCase) ? "Orange Money" : "Recorded payout method";
 }
-public sealed record ProviderPayoutItem(int Id, decimal Amount, string Method, string Status, DateTime RequestedAt, DateTime? ResolvedAt, string? Note);
+public sealed record ProviderPayoutItem(int Id, decimal Amount, string Method, string Status, DateTime RequestedAt, DateTime? ResolvedAt, string? Note, string? PayPalState = null, string? PayPalBatchId = null, decimal? PayPalAmountUsd = null)
+{
+    public bool IsPayPal => Method == "PayPal";
+    public string StatusLabel => IsPayPal ? Status switch { "approved" => "Awaiting PayPal", "paid" => "PayPal confirmed", "rejected" => "Declined or unsuccessful", _ => "Requested" } :
+        Status switch { "paid" => "Recorded as paid", "approved" => "Approved", "rejected" => "Rejected", _ => "Requested" };
+    public string StatusColor => IsPayPal && Status == "approved" ? "requested" : Status;
+}

@@ -3,6 +3,61 @@
   "use strict";
   const NX = window.NX;
 
+  function animateMatchingIllustration(visual) {
+    const heading = visual.querySelector('.ms-request-copy strong');
+    const phrase = NX.i18n.t('Where do I go next?');
+    const characters = Array.from(phrase);
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer;
+    let observer;
+    let index = 0;
+
+    function finish() {
+      clearTimeout(timer);
+      observer?.disconnect();
+      heading.textContent = phrase;
+      visual.dataset.phase = 'complete';
+    }
+
+    function typeNextCharacter() {
+      if (!visual.isConnected) return;
+      heading.textContent = characters.slice(0, ++index).join('');
+      if (index < characters.length) {
+        timer = setTimeout(typeNextCharacter, 70);
+        return;
+      }
+      timer = setTimeout(() => {
+        visual.dataset.phase = 'searching';
+        timer = setTimeout(finish, 1700);
+      }, 350);
+    }
+
+    function start() {
+      observer?.disconnect();
+      timer = setTimeout(typeNextCharacter, 350);
+    }
+
+    if (reducedMotion.matches) {
+      finish();
+      return;
+    }
+    heading.dataset.noI18n = '';
+    heading.textContent = '';
+    visual.classList.add('ms-sequence');
+    visual.dataset.phase = 'typing';
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches) finish();
+    });
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) start();
+      }, { threshold: 0.25 });
+      observer.observe(visual);
+    } else {
+      start();
+    }
+  }
+
   NX.MatchStudio = {
     async decorate(root) {
       document.body.classList.add("match-studio-public");
@@ -17,6 +72,34 @@
           "afterbegin",
           '<div class="matchmaking-intro"><div class="matchmaking-copy"><span class="matchmaking-kicker">NEXUS · AI match studio <span class="matchmaking-demo">Prototype model</span></span><h2>Meet the mind behind your next breakthrough.</h2><p>Tell us what you’re working through. The match studio connects your challenge to relevant expertise, then gives you the final say.</p><div class="matchmaking-truth"><span class="matchmaking-live-dot"></span>Transparent matching · You stay in control</div></div><div class="matchmaking-radar mm-scene" data-scene="network" data-label="Skills and people connected into one expert network"></div></div>',
         );
+        if (document.body.dataset.page === 'experts') {
+          const visual = panel.querySelector('.matchmaking-radar');
+          visual.removeAttribute('data-scene');
+          visual.removeAttribute('data-label');
+          visual.className = 'ms-match-visual';
+          visual.setAttribute('aria-hidden', 'true');
+          visual.innerHTML = `
+            <div class="ms-request">
+              <span class="ms-symbol">${NX.ic('chat')}</span>
+              <div class="ms-request-copy"><small>Your challenge</small><strong>Where do I go next?</strong></div>
+              <span class="ms-request-dot"></span>
+            </div>
+            <div class="ms-connection"><i></i></div>
+            <div class="ms-match-signals"><span>${NX.ic('briefcase')}</span><span class="ms-matching-node">${NX.ic('search')}</span><span>${NX.ic('users')}</span></div>
+            <div class="ms-connection ms-connection-result"><i></i></div>
+            <div class="ms-expertise">
+              <span class="ms-expert-avatar">${NX.ic('user')}</span>
+              <div class="ms-expert-copy">
+                <strong>Relevant expertise</strong>
+                <span class="ms-expert-detail">${NX.i18n.t("Skills and experience")}</span>
+              </div>
+              <span class="ms-match-check">${NX.ic('check')}</span>
+            </div>
+          `;
+          animateMatchingIllustration(visual);
+          panel.querySelector('.matchmaking-copy>p').textContent =
+            NX.i18n.t('Describe your challenge. Compare relevant experts and choose who to work with.');
+       }
         if (typeof NX.Api.matchExperts === 'function') {
           panel.querySelector('.matchmaking-demo').textContent = 'Local Ollama AI';
         }

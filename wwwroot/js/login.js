@@ -99,6 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let CAN_REGISTER = ROLE !== "admin";
   let mode = PAGE_MODE;
   let registrationDocPicker = null;
+  let registrationEmail = null;
+  const emailStep = () => NEEDS_DOCS ? 4 : 3;
 
   /* stage copy + tabs follow the chosen role */
   function applyRole(flip) {
@@ -242,12 +244,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${nativeForm("register").replace('novalidate>', 'enctype="multipart/form-data" novalidate>')}
       <div><h2 class="form-title">Create your ${COPY.nouns} account</h2><p class="form-sub">${NX.esc(NX.i18n.t("Your account, one step at a time."))}</p>${NX.qs("next") ? `<div class="banner" role="status">Create your account to continue with your booking.</div>` : ""}</div>
       <div class="register-role-slot"></div>
-      <ol class="register-progress" aria-label="${NX.esc(NX.i18n.t("Registration progress"))}">${["Your details", "Password", ...(NEEDS_DOCS ? ["Verification"] : [])].map((label, i) => `<li data-reg-progress="${i + 1}"><span>${i + 1}</span><b>${NX.esc(NX.i18n.t(label))}</b></li>`).join("")}</ol>
+      <ol class="register-progress" aria-label="${NX.esc(NX.i18n.t("Registration progress"))}">${["Your details", "Password", ...(NEEDS_DOCS ? [otpText("Documents", "المستندات")] : []), otpText("Verify email", "تأكيد البريد")].map((label, i) => `<li data-reg-progress="${i + 1}"><span>${i + 1}</span><b>${NX.esc(NX.i18n.t(label))}</b></li>`).join("")}</ol>
       <section class="reg-panel reg-s1" id="regS1" data-register-step="1" aria-label="${NX.esc(NX.i18n.t("Your details"))}">${field("fName", "text", ROLE === "company" ? "Your full name" : "Full name", "name")}${field("fEmail", "email", "Email", "email")}${extra}
-      <button type="button" class="btn btn-ghost" id="sendCode">${otpText("Send verification code", "إرسال رمز التأكيد")}</button>
-      <div class="fl"><input id="fCode" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder=" "><label for="fCode">${otpText("6-digit email code", "رمز البريد المكوّن من 6 أرقام")}</label><div class="err" role="alert"></div></div>
-      <p id="codeStatus" class="registration-email-note" role="status" aria-live="polite">${otpText("We’ll email a 6-digit verification code to the address above.", "سنرسل رسالة إلى البريد الإلكتروني أعلاه تحتوي على رمز تحقق من ٦ أرقام.")}</p>
-      <input type="hidden" name="EmailVerificationTicket"></section>
+      </section>
       <section class="reg-panel reg-security" id="regSecurity" data-register-step="2" hidden aria-label="${NX.esc(NX.i18n.t("Password"))}">${field("fPass", "password", "Password", "new-password")}
       <div class="password-guide"><p>${NX.esc(NX.i18n.t("Password requirements"))}</p>
       <div class="meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
@@ -260,6 +259,23 @@ document.addEventListener("DOMContentLoaded", () => {
       </ul></div>
       ${field("fPass2", "password", "Confirm password", "new-password")}</section>
       ${NEEDS_DOCS ? `<section class="reg-panel reg-s2" id="regS2" data-register-step="3" hidden aria-label="${NX.esc(NX.i18n.t("Verification"))}"><div class="vf-reg"><h3 class="vf-reg-h">${NX.ic("shield")} Verification documents</h3><p class="form-sub">${ROLE === "owner" ? NX.i18n.t("Required: a deed or lease contract, plus a business licence.") : ROLE === "expert" ? NX.i18n.t("Attach a CV or professional certificate, or add your portfolio link. One is enough.") : NX.i18n.t("Attach at least one company document for admin review.")}</p><div id="vfHost"></div></div><input type="hidden" name="VerificationDocumentType" id="fVerificationDocumentType"></section>` : ""}
+      <section class="reg-panel reg-email" data-register-step="${emailStep()}" hidden aria-labelledby="regEmailTitle">
+        <div class="reg-email-icon">${NX.ic("mail")}</div>
+        <h3 id="regEmailTitle" tabindex="-1">${otpText("Verify your email", "أكّد بريدك الإلكتروني")}</h3>
+        <p id="regEmailHelp">${otpText("We’ll send a 6-digit code to", "سنرسل رمزًا من ٦ أرقام إلى")}</p>
+        <bdi id="regEmailAddress" class="reg-email-address"></bdi>
+        <div id="regEmailChallenge" hidden>
+          <label for="fCode">${otpText("Verification code", "رمز التحقق")}</label>
+          <div class="reg-code-entry" dir="ltr">
+            <input id="fCode" type="text" inputmode="numeric" autocomplete="one-time-code" aria-describedby="regEmailHelp">
+            <div class="reg-code-slots" aria-hidden="true">${"<span></span>".repeat(6)}</div>
+          </div>
+          <p class="reg-code-clock"><span id="regCodeTime" dir="ltr"></span> <span id="regCodeExpiry"></span></p>
+          <button type="button" class="reg-back" id="sendCode">${otpText("Resend code", "أعد إرسال الرمز")}</button>
+        </div>
+        <p id="codeStatus" role="status" class="reg-code-status"></p>
+        <input type="hidden" name="EmailVerificationTicket">
+      </section>
       <div class="err banner" id="fErr" role="alert" hidden></div><div class="register-actions"><button class="reg-back" type="button" id="regBack" hidden>${NX.ic("arrow-l")}<span>Back</span></button>${submit("Next")}</div></form>`;
   }
 
@@ -313,17 +329,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const panels = $$("[data-register-step]", root);
     if (!panels.length) return;
     panels.forEach(panel => { panel.hidden = Number(panel.dataset.registerStep) !== n; });
+    document.dispatchEvent(new CustomEvent("nx:registration-step", { detail: { step: n } }));
     $$("[data-reg-progress]", root).forEach(item => {
       const index = Number(item.dataset.regProgress);
       item.classList.toggle("is-done", index < n);
       if (index === n) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
     });
-    $(".go .lbl", root).textContent = NX.i18n.t(n === (NEEDS_DOCS ? 3 : 2) ? "Create account" : "Next");
-    $(".go", root).setAttribute("aria-label", NX.i18n.t(n === (NEEDS_DOCS ? 3 : 2) ? "Create account" : n === 1 ? "Continue to password" : "Continue to verification"));
+    const label = n === emailStep() ? otpText("Send verification code", "إرسال رمز التحقق") : NX.i18n.t("Next");
+    $(".go .lbl", root).textContent = label;
+    $(".go", root).setAttribute("aria-label", label);
+    registrationEmail?.paint();
     $("#regBack", root).hidden = n === 1;
     $(".register-role-slot", root).hidden = n !== 1;
     $("#fErr", root).hidden = true;
-    if (focus) $("[data-register-step]:not([hidden]) input, [data-register-step]:not([hidden]) .vf-drop", root)?.focus({ preventScroll: true });
+    if (focus) {
+      const panel = panels.find(panel => !panel.hidden);
+      const target = n === emailStep() ? $("#regEmailTitle", panel)
+        : $("input:not([hidden]), .reg-doc-attach", panel);
+      target?.focus();
+    }
   }
   function bind() {
     step = 1;
@@ -332,25 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (confirmation) { confirmation.focus({ preventScroll: true }); return; }
     const form = $("form", root);
     if (!form) return;
-    if (mode === "register") {
-      const email = form.elements.Email, code = $("#fCode", form), send = $("#sendCode", form);
-      const status = $("#codeStatus", form), ticket = form.elements.EmailVerificationTicket;
-      email.addEventListener("input", () => { ticket.value = ""; code.value = ""; status.textContent = otpText("We’ll email a 6-digit verification code to the address above.", "سنرسل رسالة إلى البريد الإلكتروني أعلاه تحتوي على رمز تحقق من ٦ أرقام."); });
-      send.addEventListener("click", async () => {
-        if (!email.reportValidity()) return;
-        send.disabled = true;
-        const address = email.value;
-        try {
-          await postCode(form, "SendRegistrationCode");
-          if (email.value !== address) return;
-          ticket.value = ""; code.value = "";
-          status.textContent = otpText(`We’ve sent a verification email to ${address}. Check your inbox or Spam folder and enter the 6-digit code here. The code expires in 2 minutes.`, `أرسلنا رسالة تحقق إلى ${address}. افتح البريد الوارد أو الرسائل غير المرغوبة، ثم أدخل رمز التحقق المكوّن من ٦ أرقام هنا. تنتهي صلاحيته خلال دقيقتين.`);
-          send.textContent = otpText("Resend email code", "إعادة إرسال رمز التحقق");
-          code.focus();
-        } catch (error) { status.textContent = error.message; }
-        finally { send.disabled = false; }
-      });
-    }
+    registrationEmail = mode === "register" ? bindRegistrationEmail(form) : null;
     if (mode === "register" && NEEDS_DOCS) registrationDocPicker = NX.docPicker($("#vfHost", root), ROLE);
     const back = $("#regBack", root);
     if (back) back.addEventListener("click", () => setStep(Math.max(1, step - 1)));
@@ -446,6 +452,112 @@ document.addEventListener("DOMContentLoaded", () => {
     return response;
   }
 
+  function bindRegistrationEmail(form) {
+    const email = form.elements.Email, ticket = form.elements.EmailVerificationTicket;
+    const code = $("#fCode", form), status = $("#codeStatus", form);
+    const challenge = $("#regEmailChallenge", form), resend = $("#sendCode", form);
+    const submitButton = $(".go", form);
+    let expiresAt = 0, resendAt = 0, timer, busy = false;
+    const secondsUntil = deadline => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+    function paint() {
+      if (!form.isConnected) { clearInterval(timer); return; }
+      const issued = expiresAt > 0, remaining = secondsUntil(expiresAt);
+      const wait = secondsUntil(resendAt);
+      $("#regEmailAddress", form).textContent = email.value.trim();
+      challenge.hidden = !issued;
+      $("#regEmailHelp", form).textContent = issued
+        ? otpText("Enter the code we sent to", "أدخل الرمز الذي أرسلناه إلى")
+        : otpText("We’ll send a 6-digit code to", "سنرسل رمزًا من ٦ أرقام إلى");
+      $("#regCodeTime", form).textContent = remaining ? Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0") : "";
+      $("#regCodeExpiry", form).textContent = remaining ? otpText("until the code expires", "حتى انتهاء صلاحية الرمز") : otpText("Code expired. Request a new one.", "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.");
+      const resendLabel = otpText("Resend code", "أعد إرسال الرمز");
+      resend.textContent = wait ? resendLabel + " (" + wait + ")" : resendLabel;
+      resend.disabled = busy || wait > 0;
+      code.disabled = issued && (!remaining || busy);
+      if (step === emailStep()) {
+        const label = issued ? otpText("Verify and create account", "تأكيد البريد وإنشاء الحساب") : otpText("Send verification code", "إرسال رمز التحقق");
+        $(".lbl", submitButton).textContent = label;
+        submitButton.setAttribute("aria-label", label);
+      }
+      submitButton.disabled = busy || (step === emailStep() && issued && !remaining);
+      $("#regBack", form).disabled = busy;
+      if (!remaining && !wait) clearInterval(timer);
+    }
+
+    function paintDigits() {
+      code.value = code.value.replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15)).replace(/\D/g, "").slice(0, 6);
+      $$(".reg-code-slots span", form).forEach((slot, index) => {
+        slot.textContent = code.value[index] || "";
+        slot.classList.toggle("is-current", index === Math.min(code.value.length, 5));
+      });
+    }
+
+    async function send() {
+      if (busy || secondsUntil(resendAt)) return;
+      const address = email.value.trim(), requestedAt = Date.now();
+      status.textContent = "";
+      busy = true;
+      paint();
+      try {
+        await postCode(form, "SendRegistrationCode");
+        if (!form.isConnected || email.value.trim() !== address) return;
+        expiresAt = requestedAt + 120_000;
+        resendAt = requestedAt + 60_000;
+        ticket.value = code.value = "";
+        code.removeAttribute("aria-invalid");
+        paintDigits();
+        status.textContent = otpText("Code sent. Check your inbox or spam folder.", "أُرسل الرمز. تحقّق من البريد الوارد أو الرسائل غير المرغوب فيها.");
+        clearInterval(timer);
+        timer = setInterval(paint, 1000);
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        busy = false;
+        paint();
+        if (step === emailStep() && secondsUntil(expiresAt)) code.focus();
+      }
+    }
+
+    email.addEventListener("input", () => {
+      expiresAt = resendAt = 0;
+      ticket.value = code.value = status.textContent = "";
+      paintDigits();
+      paint();
+    });
+    code.addEventListener("input", () => { paintDigits(); code.removeAttribute("aria-invalid"); status.textContent = ""; });
+    resend.addEventListener("click", send);
+    paintDigits();
+    return {
+      paint,
+      async verify() {
+        if (busy) return false;
+        if (!expiresAt) { await send(); return false; }
+        if (!secondsUntil(expiresAt)) { paint(); return false; }
+        if (!/^\d{6}$/.test(code.value)) {
+          status.textContent = otpText("Enter all 6 digits.", "أدخل الأرقام الستة.");
+          code.setAttribute("aria-invalid", "true");
+          code.focus();
+          return false;
+        }
+        busy = true;
+        paint();
+        const address = email.value.trim();
+        try {
+          const response = await postCode(form, "VerifyRegistrationCode", code.value);
+          const result = await response.json();
+          if (!form.isConnected || email.value.trim() !== address || step !== emailStep()) return false;
+          ticket.value = result.ticket;
+          return true;
+        } catch (error) {
+          status.textContent = error.message;
+          code.setAttribute("aria-invalid", "true");
+          return false;
+        } finally { busy = false; paint(); }
+      }
+    };
+  }
+
   async function onRegisterSubmit(e) {
     const form = e.currentTarget;
     const value = id => $("#" + id, root)?.value || "";
@@ -458,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
       [2, "fPass", value("fPass").length >= 8 && /[A-Za-z]/.test(value("fPass")) && /\d/.test(value("fPass")), "Use 8+ characters with at least one letter and one number."],
       [2, "fPass2", !!value("fPass2") && value("fPass2") === value("fPass"), "Passwords do not match."]
     ];
-    const finalStep = NEEDS_DOCS ? 3 : 2;
+    const finalStep = emailStep();
     const failed = validations.filter(([section, , valid]) => !valid && (section === step || step === finalStep));
     if (failed.length) {
       if (failed[0][0] !== step) setStep(failed[0][0], false);
@@ -469,26 +581,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (trigger) trigger.setAttribute("aria-invalid", "true");
       (trigger || invalid)?.focus(); return;
     }
-    if (step === 1 && !form.elements.EmailVerificationTicket.value) {
-      const code = value("fCode").trim().replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-      if (!/^\d{6}$/.test(code)) {
-        bad("fCode", otpText("Request and enter your 6-digit code.", "اطلب رمز التأكيد وأدخل أرقامه الستة."));
-        $("#fCode", form).focus(); return;
-      }
-      const button = $(".go", form), address = form.elements.Email.value;
-      if (button.disabled) return;
-      button.disabled = true;
-      try {
-        const response = await postCode(form, "VerifyRegistrationCode", code);
-        const result = await response.json();
-        if (form.elements.Email.value !== address || !form.isConnected) return;
-        form.elements.EmailVerificationTicket.value = result.ticket;
-      } catch (error) { bad("fCode", error.message); return; }
-      finally { button.disabled = false; }
+    if (NEEDS_DOCS && step >= 3 && !registrationDocPicker?.check()) {
+      if (step !== 3) { setStep(3, false); registrationDocPicker?.check(); }
+      shake(); return;
     }
     if (step < finalStep) { setStep(step + 1); return; }
+    if (!await registrationEmail.verify()) return;
     if (NEEDS_DOCS) {
-      if (!registrationDocPicker || !registrationDocPicker.check()) { shake(); return; }
       const input = $(".vf-file", root), transfer = new DataTransfer();
       registrationDocPicker.uploadFiles().forEach(file => transfer.items.add(file));
       input.name = "VerificationFiles"; input.files = transfer.files;

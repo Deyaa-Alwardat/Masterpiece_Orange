@@ -19,6 +19,7 @@ public sealed class CompanyOrganisationPage
     public List<CompanyInvoice> Invoices { get; set; } = [];
     public CompanyInvoice? Invoice { get; set; }
     public List<CompanyInvoiceLine> Lines { get; set; } = [];
+    public decimal PromotionDiscount {get;set;}
     public List<InvoiceReferenceRow> Attempts { get; set; } = [];
     public string? Token { get; set; }
     public CompanyContactDraft Contact { get; set; } = new();

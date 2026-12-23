@@ -10,6 +10,8 @@ public class RequestPayoutRequest
 
     [Required, StringLength(60, MinimumLength = 8)]
     public string Method { get; set; } = string.Empty;
+    [EmailAddress, StringLength(254)] public string? PayPalRecipient { get; set; }
+    public decimal? PayPalAmountUsd { get; set; }
 }
 
 public class DecidePayoutRequest

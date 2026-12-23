@@ -121,3 +121,62 @@ body:not(.settings-mounted) #settingsContent { width: min(1200px, calc(100% - 2r
 @media (max-width: 520px) { .settings-card { padding: 22px 16px; border-radius: 18px; } .settings-card-head { gap: 12px; } .settings-card-head h2 { font-size: var(--text-lg); } .settings-support-form { grid-template-columns: minmax(0, 1fr); } .settings-field-wide { grid-column: auto; } .settings-option { gap: 18px; } .settings-option strong { line-height: 1.7; } .settings-unavailable-badge { margin-inline-start: 0; } .settings-save-bar { flex-wrap: wrap; padding: 16px; } .settings-save-bar > div { width: 100%; justify-content: end; } .settings-support-footer { flex-wrap: wrap; gap: 16px; } .settings-support-footer .btn { width: 100%; } .settings-ticket summary { flex-wrap: wrap; gap: 8px; } .settings-ticket-summary { flex-basis: calc(100% - 30px); } .settings-ticket-status { order: 3; } .settings-ticket-meta time { white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .settings-switch > span, .settings-switch > span::after { transition: none; } }
 @media (max-width: 520px) { .settings-save-bar .btn { padding-inline: 1rem; } }
+
+/* Member settings & focused support: same visual language as the Owner portal. */
+html:root body[data-portal="user"][data-server-page="settings"] { --ma-brand:var(--nx-ref-primary,#6540ac); --ma-tint:var(--violet-bg,#ede7f7); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-layout { max-width:none; gap:16px; }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-side { margin-bottom:16px; }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts>a { min-height:64px; padding:12px 14px; border-radius:12px; gap:10px; }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts>a[aria-current="page"] { background:var(--ma-tint); border-color:color-mix(in srgb,var(--violet-t) 40%,var(--line)); color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts>a:hover { border-color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts .nx-ref-setting-copy strong { font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts .nx-ref-setting-copy small { line-height:1.5; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-main,
+html:root body[data-portal="user"][data-server-page="settings"] .settings-preferences { gap:16px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-card { border-color:var(--nx-ref-border,var(--line)); padding:22px; border-radius:16px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-card-head { align-items:center; padding-block-end:14px; margin-block-end:8px; gap:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-card-head h2 { font-size:20px; font-weight:650; line-height:1.35; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-card-head p { font-size:14px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-icon { width:40px; height:40px; border-radius:11px; background:var(--ma-tint); color:var(--violet-t); border-color:transparent; }
+html:root body[data-portal="user"][data-server-page="settings"] :is(.settings-eyebrow,.settings-shortcuts .i,.settings-security-link .i,.settings-info .i,.settings-save-bar>span.is-dirty) { color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-avatar { background:linear-gradient(135deg,#6540ac,#966dc3); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-option { padding-block:15px; gap:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-option strong { font-size:14px; line-height:1.5; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-option>span:first-child>span { font-size:13px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-switch input:checked+span { background:var(--ma-brand); border-color:var(--ma-brand); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-browser-push { background:var(--fill); padding:14px; margin-block:14px 12px; border-radius:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-push-heading { align-items:flex-start; gap:10px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-push-heading p { font-size:13px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-push-state { margin-block-start:10px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-push-actions { margin-block-start:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-push-actions .btn { min-height:42px; border-radius:9px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-info { margin:0; padding:11px 13px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-zone-grid { grid-template-columns:minmax(0,1fr); gap:12px; padding-block-start:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-time-preview { padding:11px 12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-field label { margin-block-end:6px; font-size:14px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-field :is(input,select,textarea) { min-height:45px; padding:10px 12px; border-radius:9px; background:var(--panel); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-field textarea { min-height:118px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-field :is(input,select,textarea):focus { border-color:var(--violet-t); box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 16%,transparent); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-save-bar { padding:12px 16px; border-radius:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] :is(.settings-save-bar,.settings-support-footer,.settings-push-actions) .btn-primary:not(:disabled) { background:var(--ma-brand); border-color:var(--ma-brand); color:#fff; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-support-form { gap:14px; padding-block-start:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-support-footer { gap:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-request-list { padding-block-start:8px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-ticket summary { padding-block:14px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-empty { padding:22px 12px; gap:9px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-empty>.i { box-sizing:content-box; width:26px; height:26px; padding:12px; background:var(--ma-tint); color:var(--violet-t); border-radius:12px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-empty h3 { font-size:17px; }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-reply { border-inline-start-color:var(--ma-brand); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-account-help { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--panel); }
+html:root body[data-portal="user"][data-server-page="settings"] .settings-account-help[hidden] { display:none; }
+html:root body[data-portal="user"][data-server-page="settings"] .ms-intro { padding:18px 20px; border-radius:16px; background:linear-gradient(115deg,var(--panel) 58%,var(--ma-tint)); }
+html:root body[data-portal="user"][data-server-page="settings"] .ms-intro h2 { font-size:clamp(21px,2.2vw,27px); font-weight:650; }
+html:root body[data-portal="user"][data-server-page="settings"] .ms-quick a { position:relative; padding:12px 14px; border-radius:13px; }
+html:root body[data-portal="user"][data-server-page="settings"] .ms-quick a:hover,
+html:root body[data-portal="user"][data-server-page="settings"] .ms-history-filters a[aria-current="page"] { border-color:var(--violet-t); background:var(--ma-tint); color:var(--violet-t); }
+html:root body[data-portal="user"][data-server-page="settings"] .ms-quick a strong { color:var(--violet-t); font-size:20px; }
+html:root body[data-portal="user"][data-server-page="settings"] :is(.settings-layout,.ms-intro,.ms-quick,.ms-support-grid) :is(a,button,summary):focus-visible { outline:2px solid var(--violet-t); outline-offset:3px; }
+@media(max-width:900px){html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-preferences,
+html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-main[data-nx-section="contact-support"] { grid-template-columns:minmax(0,1fr); }}
+@media(max-width:560px){html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts { grid-template-columns:minmax(0,1fr); gap:7px; } html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts>a { min-height:51px; padding:8px 12px; } html:root body[data-portal="user"][data-server-page="settings"] .nx-ref-settings .settings-shortcuts>a .nx-ref-setting-copy small { display:block; font-size:11px; } html:root body[data-portal="user"][data-server-page="settings"] .settings-card { padding:16px; } html:root body[data-portal="user"][data-server-page="settings"] .settings-card-head { gap:10px; } html:root body[data-portal="user"][data-server-page="settings"] .ms-quick { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } html:root body[data-portal="user"][data-server-page="settings"] .ms-quick>a:last-child { grid-column:1/-1; } html:root body[data-portal="user"][data-server-page="settings"] .ms-quick a strong { font-size:17px; } }

@@ -33,6 +33,9 @@ public sealed class CompanyOrganisationService(NexusDbContext db, CompanyBooking
         var model=await LoadAsync(actor,stamp,false,1,ct);if(model?.Account.CanBook!=true)return null;
         model.Invoice=await db.CompanyInvoices.AsNoTracking().SingleOrDefaultAsync(invoice=>invoice.Id==id&&Allowed(actor,stamp).Contains(invoice.CompanyId),ct);if(model.Invoice is null)return null;
         model.Lines=await db.CompanyInvoiceLines.AsNoTracking().Where(line=>line.InvoiceId==id&&Allowed(actor,stamp).Contains(model.Invoice.CompanyId)).OrderBy(line=>line.Id).ToListAsync(ct);
+        var bookIds=model.Lines.Where(l=>l.BookingId.HasValue).Select(l=>l.BookingId).ToArray();
+        var sessionIds=model.Lines.Where(l=>l.ConsultationId.HasValue).Select(l=>l.ConsultationId).ToArray();
+        model.PromotionDiscount=await db.OfferUses.AsNoTracking().Where(u=>u.CompanyId==model.Invoice.CompanyId&&u.Status=="used"&&((u.BookingId.HasValue&&bookIds.Contains(u.BookingId))||(u.ConsultationId.HasValue&&sessionIds.Contains(u.ConsultationId)))).SumAsync(u=>(decimal?)u.DiscountAmount,ct)??0m;
         model.Attempts=await db.PaymentAttempts.AsNoTracking().Where(attempt=>attempt.InvoiceId==id&&Allowed(actor,stamp).Contains(model.Invoice.CompanyId)).OrderByDescending(attempt=>attempt.Id).Take(10).Select(attempt=>new InvoiceReferenceRow(attempt.Id,attempt.ExternalPaymentId??"",attempt.Amount,attempt.Status)).ToListAsync(ct);
         if(model.IsAdmin&&model.Invoice.Currency=="JOD"&&model.Invoice.Total>0&&model.Invoice.Status is "issued" or "overdue"&&!model.Attempts.Any(attempt=>attempt.Status=="pending"))
             model.Token=tokens.Protect(JsonSerializer.Serialize(new Snapshot(actor,stamp,model.Invoice.CompanyId,id,State(model.Invoice,model.Lines),Guid.NewGuid(),DateTime.UtcNow.AddMinutes(5))));

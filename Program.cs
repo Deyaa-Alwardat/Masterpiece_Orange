@@ -112,6 +112,10 @@ builder.Services.AddScoped<IBookingWorkflowService, BookingWorkflowService>();
 builder.Services.AddScoped<WalletTopUpService>();
 builder.Services.AddScoped<SimulatedPaymentService>();
 builder.Services.AddSingleton<PayPalOptions>();
+builder.Services.AddSingleton<PayPalPayoutSettings>();
+builder.Services.AddScoped<PayPalPayoutProcessor>();
+// The payout worker is independently gated to an explicit, named Sandbox QA database.
+builder.Services.AddHostedService<PayPalPayoutWorker>();
 builder.Services.AddHttpClient<PayPalGateway>(client => client.Timeout = TimeSpan.FromSeconds(30)).RedactLoggedHeaders(["Authorization"]);
 builder.Services.AddScoped<PayPalPaymentService>();
 builder.Services.AddScoped<CompanyPayPalSandboxService>();
@@ -130,6 +134,7 @@ builder.Services.AddScoped<AdminSettingsService>();
 builder.Services.AddScoped<CompanyManagementService>();
 builder.Services.AddScoped<PayoutService>();
 builder.Services.AddScoped<LoyaltyService>();
+builder.Services.AddScoped<PromotionService>();
 if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<CompletedBookingsWorker>();
 builder.Services.AddScoped<BookingReviewExpiryService>();
 if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("LocalGuestPreview:DisableWorkers")) builder.Services.AddHostedService<BookingReviewDeadlineWorker>();
@@ -159,13 +164,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;
         options.Events.OnRedirectToLogin = context =>
         {
-            if ((context.Request.Path.StartsWithSegments("/Common/Notifications") || context.Request.Path.StartsWithSegments("/AI/Assistant") || context.Request.Path.StartsWithSegments("/Users/BrowserPush") || context.Request.Path.StartsWithSegments("/Experts/BrowserPush") || context.Request.Path.StartsWithSegments("/Owners/BrowserPush"))) context.Response.StatusCode = 401;
+            if ((context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/Companies/BrowserPush") || context.Request.Path.StartsWithSegments("/Common/Notifications") || context.Request.Path.StartsWithSegments("/AI/Assistant") || context.Request.Path.StartsWithSegments("/Users/BrowserPush") || context.Request.Path.StartsWithSegments("/Experts/BrowserPush") || context.Request.Path.StartsWithSegments("/Owners/BrowserPush"))) context.Response.StatusCode = 401;
             else context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
         options.Events.OnRedirectToAccessDenied = context =>
         {
-            if ((context.Request.Path.StartsWithSegments("/Common/Notifications") || context.Request.Path.StartsWithSegments("/AI/Assistant") || context.Request.Path.StartsWithSegments("/Users/BrowserPush") || context.Request.Path.StartsWithSegments("/Experts/BrowserPush") || context.Request.Path.StartsWithSegments("/Owners/BrowserPush"))) context.Response.StatusCode = 403;
+            if ((context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/Companies/BrowserPush") || context.Request.Path.StartsWithSegments("/Common/Notifications") || context.Request.Path.StartsWithSegments("/AI/Assistant") || context.Request.Path.StartsWithSegments("/Users/BrowserPush") || context.Request.Path.StartsWithSegments("/Experts/BrowserPush") || context.Request.Path.StartsWithSegments("/Owners/BrowserPush"))) context.Response.StatusCode = 403;
             else context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
@@ -502,10 +507,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseDefaultFiles();
+
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value ?? string.Empty;
+    if (new[] { "/pages/booking-summary.html", "/pages/checkout.html" }.Contains(path, StringComparer.OrdinalIgnoreCase)) { context.Response.Redirect("/Home/LegacyReservation"); return; }
+    if (string.Equals(path, "/index.html", StringComparison.OrdinalIgnoreCase)) { context.Response.Redirect("/" + context.Request.QueryString); return; }
+    if (new[] { "/pages/about.html", "/pages/contact.html", "/pages/legal.html", "/pages/experts.html", "/pages/services.html" }.Contains(path, StringComparer.OrdinalIgnoreCase))
+    {
+        var page = Path.GetFileNameWithoutExtension(path);
+        context.Response.Redirect("/Home/" + char.ToUpperInvariant(page[0]) + page[1..] + context.Request.QueryString); return;
+    }
     if (string.Equals(path, "/pages/expert-settings.html", StringComparison.OrdinalIgnoreCase)) { context.Response.Redirect("/Experts/Settings" + context.Request.QueryString); return; }
     if (string.Equals(path, "/pages/expert-wallet.html", StringComparison.OrdinalIgnoreCase)) { context.Response.Redirect("/Experts/Wallet" + context.Request.QueryString); return; }
     if (string.Equals(path, "/pages/expert-feedback.html", StringComparison.OrdinalIgnoreCase)) { context.Response.Redirect("/Experts/Feedback" + context.Request.QueryString); return; }
@@ -590,7 +602,27 @@ app.Use(async (context, next) =>
     }
     await next();
 });
-app.UseStaticFiles();
+// Known legacy pages redirect above; fail closed for any unmapped protected static HTML.
+app.Use(async (context, next) =>
+{
+    var path = System.Text.RegularExpressions.Regex.Replace((context.Request.Path.Value ?? "").Replace('\\', '/'), "/+", "/");
+    if (System.Text.RegularExpressions.Regex.IsMatch(path, @"^/pages/(?:user|expert|owner|company|admin)-.*\.html?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        context.Response.Headers.CacheControl = "no-store";
+        return;
+    }
+    await next();
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // HTML must revalidate so a previous navbar/script URL cannot survive a release.
+        if (string.Equals(Path.GetExtension(context.File.Name), ".html", StringComparison.OrdinalIgnoreCase) || new[]{"paths.js","ui.js","portal-shell.js","i18n-boot.js","i18n-ar.js"}.Contains(context.File.Name,StringComparer.OrdinalIgnoreCase))
+            context.Context.Response.Headers["Cache-Control"] = "no-cache";
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.Use(async (context, next) =>
@@ -618,6 +650,26 @@ app.Use(async (context, next) =>
         Refresh this page in a moment. You don't need to sign in again.</p>
         <p lang="ar" dir="rtl">الاتصال بقاعدة البيانات منقطع مؤقتًا. حدّث الصفحة بعد شوي. ما في داعي تسجّل دخول من جديد.</p></main></html>
         """, context.RequestAborted);
+});
+// Defense in depth for all current and future private portal MVC actions.
+app.Use(async (context, next) =>
+{
+    var action = context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>();
+    if (action != null && action.RouteValues.TryGetValue("area", out var area))
+    {
+        var requiredRole = area?.ToLowerInvariant() switch
+        {
+            "users" when action.ControllerName is not ("Account" or "CompaniesApi") => "user",
+            "experts" => "expert", "owners" => "owner", "companies" => "company", "admin" => "admin",
+            _ => null
+        };
+        if (requiredRole != null)
+        {
+            if (context.User.Identity?.IsAuthenticated != true) { await context.ChallengeAsync(); return; }
+            if (!context.User.IsInRole(requiredRole)) { await context.ForbidAsync(); return; }
+        }
+    }
+    await next();
 });
 app.UseRateLimiter(); // Account-specific settings limits need the authenticated user id.
 app.UseAuthorization();

@@ -1,0 +1,203 @@
+/* A single, calm composition for the four NEXUS registration paths. */
+body[data-auth-page="register"] #nx-navbar,
+body[data-auth-page="register"] #nx-footer {display:none}
+html:root body.register-arranged {background:var(--bg)!important}
+.register-header {display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(calc(100% - 48px),1320px);margin:24px auto}
+.register-brand {display:flex;align-items:center;gap:10px;color:var(--text);font-size:23px;font-weight:750;text-decoration:none}
+.register-brand img {width:34px;height:34px}
+.register-home {display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:14px;text-decoration:none}
+.register-home:hover {color:var(--violet-t)}
+.register-home .i {width:18px;height:18px}
+#main .auth {width:min(calc(100% - 48px),1320px);max-width:1320px;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:0;margin:0 auto 32px;min-height:0;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--panel);box-shadow:0 20px 65px -40px #503b7c50}
+#main #stage {display:block;position:relative;min-height:650px;padding:0;border:0;border-radius:0;background:#e4d8e8;overflow:hidden}
+#main #scene {display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:1;transform:none;background:none;direction:ltr}
+#main #scene>canvas,#main .stage-copy,#main #stage::before,#main #stage::after,#main .auth::before,#main .auth::after,#main #authCard::before,#main #authCard::after,#main .card-glow {display:none!important}
+#main .ribbon-art {position:absolute;inset:0;isolation:isolate}
+#main .ribbon-picture {position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#main .ribbon-light {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#main .ribbon-origin {position:absolute;inset-inline-start:5%;top:var(--origin-y);transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;background:#ffffffe6;color:#685773;border:1px solid #ffffffd0;border-radius:12px;box-shadow:0 4px 14px #3f294715;transition:background-color .4s,color .4s,box-shadow .4s}
+#main .ribbon-origin .i {width:18px;height:18px}
+#main .ribbon-origin.is-selected {background:var(--origin-color);color:white;box-shadow:0 0 0 5px #ffffff40,0 4px 20px #3f294720}
+#main .panel-wrap {padding:0;min-width:0}
+#main #authCard {padding:38px 38px 28px;border:0;border-radius:0;background:var(--panel);box-shadow:none;backdrop-filter:none}
+#main #authRoot>.form-stack {gap:18px}
+#main .form-title {font:650 clamp(24px,2.4vw,31px)/1.25 var(--f-body);letter-spacing:-.025em}
+#main .form-title+.form-sub {display:none}
+#main .register-role-selector .scene-cap {font-size:13px}
+#main .register-role-selector .pt .pt-lbl {font-size:12px;min-height:0}
+#main .register-role-selector .pt {min-height:78px;background:transparent}
+#main .register-role-selector .pt.on {background:rgba(var(--cs),.09)}
+#main .register-progress li {font-size:12px}
+#main .reg-panel .fl input,
+#main .reg-panel .wd-control-trigger {font-size:15px;min-height:50px;height:50px}
+#main .reg-panel label,#main .reg-panel .sel {font-size:14px}
+#main .auth-switch {font-size:14px}
+#main .guest {font-size:12px}
+#main .auth-switch a,#main .guest a {text-decoration:none}
+#main .demo-note {display:none}
+body.register-arranged #nxChatWidget {display:none!important}
+@media(max-width:1020px){
+ #main .auth{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ #main #authCard{padding:28px 24px}
+ #main #stage{min-height:620px}
+}
+@media(max-width:760px){
+ .register-header{width:calc(100% - 32px);margin:14px auto}
+ #main .auth{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);border-radius:20px}
+ #main #stage{min-height:0;height:210px}
+ #main .ribbon-picture{object-fit:fill}
+ #main .ribbon-art{inset:0 0 0 42%}
+ #main .ribbon-origin{width:27px;height:27px;border-radius:9px}
+ #main .ribbon-origin .i{width:14px;height:14px}
+ #main #authCard{padding:26px 20px}
+ #main .register-role-selector .pt{min-height:74px}
+ #main .register-role-selector .pt .pt-lbl{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#main .ribbon-origin{transition:none}}
+
+/* The legacy navbar replaces its host element during initialization. */
+html:root body.register-arranged[data-auth-page="register"] {background:var(--bg)!important;background-image:none!important}
+html:root body.register-arranged>header.nav,html:root body.register-arranged>footer {display:none!important}
+html:root body.register-arranged #main #authCard {background:var(--panel)!important}
+.register-utilities {display:flex;align-items:center;gap:10px}
+.register-utilities .register-home {margin-inline-end:10px}
+.register-utilities :is(.lang-btn,.theme-btn){width:38px;height:38px;border:1px solid var(--line-2);border-radius:11px;background:var(--panel)}
+.register-utilities .i{width:18px;height:18px}
+.register-brand>svg {width:34px;height:34px}
+html:root body.register-arranged #main .register-role-selector .pt:not(.on){background:transparent;color:var(--muted);border-color:var(--line-2);box-shadow:none}
+html:root body.register-arranged #main .register-role-selector .pt:not(.on) .pt-dot{background:transparent;color:var(--muted);box-shadow:none;border:0}
+@media(max-width:760px){.register-utilities{gap:6px}.register-utilities .register-home{font-size:12px;margin-inline-end:0}.register-brand{font-size:19px}}
+
+#main .ribbon-art {inset:0}
+#main .ribbon-caption {margin:0 0 .7rem;color:var(--muted);font:550 clamp(16px,1.25vw,19px)/1.45 var(--f-body);text-align:start}
+#main .ribbon-origin {width:46px;height:46px;border-radius:15px;color:#362d45}
+#main .ribbon-origin .i {width:26px;height:26px}
+#main .ribbon-origin.is-selected {background:color-mix(in srgb,var(--origin-color) 22%,white);color:#33283e;border-color:var(--origin-color)}
+html:root body.register-arranged #main .register-role-selector .pt.on {background:color-mix(in srgb,var(--picker-accent) 12%,var(--panel));color:var(--text);border:1px solid color-mix(in srgb,var(--picker-accent) 65%,var(--text));box-shadow:inset 0 -3px var(--picker-accent)}
+html:root body.register-arranged #main .register-role-selector .pt.on :is(.pt-dot,.pt-lbl) {color:var(--text);background:transparent;border:0;box-shadow:none}
+#main .register-role-selector .pt-dot .i {width:24px;height:24px}
+@media(max-width:760px){
+ #main .ribbon-origin {width:31px;height:31px;border-radius:10px}
+ #main .ribbon-origin .i {width:21px;height:21px}
+}
+
+
+
+#main .ribbon-pass-group {
+  position:absolute;inset-inline:7% 0;top:23%;width:min(49%,246px);margin-inline:auto;
+  --pass-color:var(--role-user,#A9D2D9);pointer-events:none;
+}
+#main .pass-hanger {position:relative;transform:rotate(6deg);transform-origin:50% -20%}
+#main .pass-strap {
+  position:absolute;bottom:calc(100% + 18px);inset-inline:0;margin:auto;width:24%;height:110vh;
+  border-inline:2px solid #aa8ab4;border-radius:0 0 5px 5px;
+  background:repeating-linear-gradient(38deg,transparent 0 2px,#fff3 2px 3px,transparent 3px 5px),
+    repeating-linear-gradient(-38deg,#321c472a 0 2px,transparent 2px 5px),
+    linear-gradient(90deg,#765384 0 14%,#37b9cd 14% 18%,#a47ce0 18% 23%,#edb655 23% 28%,#dc76ab 28% 33%,#a888b6 33%,#805c92 90%,#b899be);
+  box-shadow:5px 3px 8px #45274435;
+}
+#main .pass-clasp {position:absolute;top:-28px;inset-inline:0;margin:auto;width:22%;height:14px;
+  border:4px solid #978a89;border-top-color:#d2c6bc;border-bottom-color:#62545a;border-radius:5px 5px 8px 8px;
+  box-shadow:inset 0 1px 1px #302636,1px 2px 2px #493a4a66;box-sizing:content-box}
+#main .pass-clasp::after {content:"";position:absolute;top:100%;inset-inline:0;margin:auto;width:28%;height:31px;border:1px solid #766b70;border-radius:4px 4px 6px 6px;background:linear-gradient(90deg,#786b70,#e8ded0 36%,#bbaea7 65%,#675b64);box-shadow:2px 2px 3px #1e152780}
+#main .ribbon-pass {
+  box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:stretch;
+  aspect-ratio: .69;padding:17% 10% 9%;color:#080616;border-radius:clamp(12px,1.3vw,20px);
+  border:1px solid color-mix(in srgb,var(--pass-color) 72%,white);border-bottom:3px solid color-mix(in srgb,var(--pass-color) 55%,#170f23);
+  background:repeating-linear-gradient(35deg,transparent 0 2px,#ffffff12 2px 3px),
+    linear-gradient(148deg,color-mix(in srgb,var(--pass-color) 64%,white),var(--pass-color) 67%);
+  box-shadow:0 2px 2px #1d112560, 5px 14px 16px -7px #321a3659, 14px 30px 38px -12px #2d163d4a;
+}
+#main .ribbon-pass::before {content:"";position:absolute;inset-inline:0;top:4%;margin:auto;width:25%;height:3.8%;border-radius:10px;background:#241724;box-shadow:inset 0 2px 2px #120b16,0 1px 0 #ffffff52}
+#main .pass-brand {text-align:center;letter-spacing:.18em;font:720 clamp(14px,1.5vw,22px)/1 var(--f-body);letter-spacing:.17em}
+#main .ribbon-emblem {display:grid;align-items:center;align-self:center;flex:1;width:56%}
+#main .ribbon-emblem svg {width:100%;height:auto;display:block;background:transparent;filter:drop-shadow(0 2px 2px #171b3f38)}
+#main .ribbon-emblem path {stroke:#171b3f}
+#main .ribbon-emblem circle {stroke:#171b3f;stroke-width:.75}
+#main .pass-holder {display:grid;gap:4px;min-width:0;text-align:start}
+#main .pass-holder bdi {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#main .pass-name {font:660 clamp(16px,1.8vw,25px)/1.22 var(--f-body);letter-spacing:-.025em}
+#main .pass-role {display:flex;align-items:center;gap:6px;font:550 14px/1.35 var(--f-body)}
+#main .pass-role .i {width:15px;height:15px}
+#main .pass-location:not([hidden]) {display:flex;align-items:center;gap:6px;min-width:0}
+#main .pass-pin {display:flex;flex:none}
+#main .pass-pin .i {width:13px;height:13px}
+#main .pass-email,#main .pass-location {font:450 13px/1.4 var(--f-body)}
+#main .ribbon-pass-group .ribbon-caption {width:min(138%,310px);margin:29px 0 0;margin-inline-start:-19%;text-align:center;color:#31213c;font:650 clamp(15px,1.45vw,20px)/1.35 var(--f-body);text-wrap:balance}
+@media(max-width:760px){
+ #main #stage{height:335px}
+ #main .ribbon-pass-group{top:15%;width:150px}
+ #main .pass-holder{gap:2px}
+ #main .pass-email,#main .pass-location{font-size:11px}
+ #main .pass-role{font-size:12px}
+ #main .ribbon-pass-group .ribbon-caption{font-size:13px;margin-top:15px}
+}
+
+#main .register-role-selector [data-r="user"] {--picker-accent:var(--role-user)}
+#main .register-role-selector [data-r="expert"] {--picker-accent:var(--role-expert)}
+#main .register-role-selector [data-r="owner"] {--picker-accent:var(--role-owner)}
+#main .register-role-selector [data-r="company"] {--picker-accent:var(--role-company)}
+html:root body.register-arranged #main .register-role-selector .pt:not(.on):focus-visible {
+  background:color-mix(in srgb,var(--picker-accent) 25%,var(--panel));
+  color:var(--text);
+  border-color:var(--picker-accent);
+}
+@media(hover:hover){
+ html:root body.register-arranged #main .register-role-selector .pt:not(.on):hover {
+  background:color-mix(in srgb,var(--picker-accent) 25%,var(--panel));
+  color:var(--text);
+  border-color:var(--picker-accent);
+ }
+}
+
+#main .ribbon-pass-group .ribbon-caption::before {
+  content:"";display:block;width:28px;height:3px;margin:0 auto 8px;
+  border-radius:3px;background:color-mix(in srgb,var(--pass-color) 62%,#37223e);
+}
+#main .register-progress li {min-width:0}
+#main .register-progress li b {overflow-wrap:normal;text-wrap:balance}
+#main [data-register-step][hidden] {display:none}
+#main .reg-s2 .vf-reg .form-sub {margin-block:0 12px;color:var(--muted)}
+#main .reg-doc-row {padding:11px 12px;gap:9px;background:var(--panel)}
+#main .reg-doc-row.is-attached {
+  border-color:color-mix(in srgb,var(--mint-t) 60%,var(--line-2));
+  background:color-mix(in srgb,var(--mint-t) 10%,var(--panel));
+}
+#main .reg-doc-row.is-attached .reg-doc-icon {color:var(--mint-t);background:color-mix(in srgb,var(--mint-t) 16%,var(--panel))}
+#main .reg-doc-detail strong,#main .reg-doc-detail label {font-size:14px}
+#main .reg-doc-detail small,#main .reg-doc-note,#main .reg-doc-error {font-size:12px}
+#main .reg-doc-actions button {min-height:40px;font-size:12px}
+#main .reg-doc-row .reg-doc-actions {grid-column:auto;justify-content:flex-end}
+#main .reg-doc-row:not(.reg-doc-link) {grid-template-columns:auto minmax(0,1fr) auto}
+#main .reg-email {
+  display:grid;justify-items:center;gap:8px;text-align:center;padding:24px 16px;
+  border:1px solid var(--line-2);border-radius:18px;background:color-mix(in srgb,var(--panel) 95%,#bca5ee);
+}
+#main .reg-email-icon {display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--sel-bg);color:var(--violet-t);margin-block-end:4px}
+#main .reg-email-icon svg {width:23px;height:23px}
+#main .reg-email h3 {margin:0;font-size:clamp(20px,3vw,26px)}
+#main .reg-email p {margin:0;color:var(--muted);font-size:14px}
+#main .reg-email-address {overflow-wrap:anywhere;font-size:15px;font-weight:650}
+#main #regEmailChallenge {width:min(100%,360px);margin-block-start:10px}
+#main #regEmailChallenge label {display:block;margin-block-end:8px;font-weight:650}
+#main .reg-code-entry {position:relative}
+#main .reg-code-entry input {position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;font-size:16px;cursor:text}
+#main .reg-code-slots {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1vw,9px)}
+#main .reg-code-slots span {
+  display:grid;place-items:center;height:clamp(42px,7vw,55px);border:1px solid var(--line-2);border-radius:10px;
+  font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--panel);color:var(--text);
+}
+#main .reg-code-entry:focus-within .is-current {outline:2px solid var(--focus);outline-offset:1px}
+#main .reg-code-entry input[aria-invalid="true"] + .reg-code-slots span {border-color:var(--err)}
+#main .reg-code-clock {margin-block:10px 4px}
+#main #regCodeTime {font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+#main #sendCode {margin-inline:auto;min-height:40px}
+#main #sendCode:disabled {opacity:.6;cursor:default}
+#main .reg-code-status:empty {display:none}
+#main .reg-code-status {max-width:38ch}
+@media(max-width:460px){
+ #main .reg-doc-row {padding:9px 8px;gap:6px}
+ #main .reg-doc-icon {width:25px;height:25px}
+ #main .reg-doc-attach {padding-inline:6px}
+ #main .reg-doc-actions {max-width:104px}
+}

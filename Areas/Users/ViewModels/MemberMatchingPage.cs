@@ -18,6 +18,9 @@ public sealed class MemberExpertPreview
  public ExpertResponse Expert {get;set;}=null!;
  public decimal Fee {get;set;}
  public decimal Total {get;set;}
+ public decimal PromotionDiscount {get;set;}
+ public string? PromotionCode {get;set;}
+ public string? PromotionError {get;set;}
  public List<MemberExpertSlot> Slots {get;set;}=[];
 }
 public sealed record MemberExpertSlot(DateOnly Date,TimeOnly Time,string Token);
