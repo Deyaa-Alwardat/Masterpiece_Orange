@@ -25,7 +25,7 @@ public sealed class CompanyOrganisationService(NexusDbContext db, CompanyBooking
         var allowed=Allowed(actor,stamp).Where(id=>id==account.CompanyId);
         model.IsAdmin=await db.CompanyMembers.AnyAsync(member=>allowed.Contains(member.CompanyId)&&member.UserId==actor&&member.IsAdmin,ct);
         if(team){var rows=db.CompanyMembers.AsNoTracking().Where(member=>allowed.Contains(member.CompanyId));model.Total=await rows.CountAsync(ct);model.Page=Math.Min(model.Page,model.Pages);model.Members=await rows.OrderByDescending(member=>member.IsAdmin).ThenBy(member=>member.Name).ThenBy(member=>member.Id).Skip((model.Page-1)*8).Take(8).ToListAsync(ct);}
-        else{var rows=db.CompanyInvoices.AsNoTracking().Where(invoice=>allowed.Contains(invoice.CompanyId));model.Total=await rows.CountAsync(ct);model.Page=Math.Min(model.Page,model.Pages);model.Invoices=await rows.OrderByDescending(invoice=>invoice.Id).Skip((model.Page-1)*8).Take(8).ToListAsync(ct);}
+        else{var rows=db.CompanyInvoices.AsNoTracking().Where(invoice=>allowed.Contains(invoice.CompanyId));model.Total=await rows.CountAsync(ct);model.Page=Math.Min(model.Page,model.Pages);model.Invoices=await rows.OrderByDescending(invoice=>invoice.CreatedAt).ThenByDescending(invoice=>invoice.Id).Skip((model.Page-1)*8).Take(8).ToListAsync(ct);}
         return model;
     }
     public async Task<CompanyOrganisationPage?> InvoiceAsync(int actor,string stamp,int id,CancellationToken ct)
@@ -83,7 +83,7 @@ public sealed class CompanyOrganisationService(NexusDbContext db, CompanyBooking
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.company_invoices WITH (UPDLOCK,HOLDLOCK) WHERE id={form.Id}",ct);
         var invoice=await db.CompanyInvoices.SingleOrDefaultAsync(invoice=>invoice.Id==form.Id&&invoice.CompanyId==company,ct);if(invoice is null)throw new UnauthorizedAccessException();
         var demoMethod = form.DemoMethod;
-        if (demoMethod is not null && (!DemoEnabled || demoMethod is not ("cliq" or "card")))
+        if (demoMethod is not null && (!DemoEnabled || demoMethod != "cliq"))
             throw new InvalidOperationException("Company payment simulation is unavailable.");
         if (demoMethod is null && string.IsNullOrWhiteSpace(form.Reference))
             throw new ValidationException("Enter a payment reference.");

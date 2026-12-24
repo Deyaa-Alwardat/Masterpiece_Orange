@@ -21,11 +21,11 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
                                        join e in db.Experts on c.ExpertId equals e.Id
                                        join person in db.Users on e.UserId equals person.Id
                                        where c.Payer == "company" && allowed.Any(co => co.Id == c.CompanyId)
-                                       select new CompanyReservationItem { Id = c.Id, Kind = "sessions", Name = person.Name, Location = c.Mode == "online" ? "Online session" : "In-person session", BookedBy = c.BookedBy ?? "Company representative", Date = c.SessionDate, Start = c.SessionTime, Duration = "hourly", Mode = c.Mode, Topic = c.Topic, Status = c.Status, PaymentStatus = c.PaymentStatus, Base = c.BaseFee, Fee = c.ServiceFee, Total = c.TotalFee, Discount=c.DiscountAmount, PayBy = c.PayBy, Version = c.RowVersion };
+                                       select new CompanyReservationItem { Id = c.Id, Kind = "sessions", Name = person.Name, Location = c.Mode == "online" ? "Online session" : "In-person session", BookedBy = c.BookedBy ?? "Company representative", CreatedAt = c.CreatedAt, Date = c.SessionDate, Start = c.SessionTime, Duration = "hourly", Mode = c.Mode, Topic = c.Topic, Status = c.Status, PaymentStatus = c.PaymentStatus, Base = c.BaseFee, Fee = c.ServiceFee, Total = c.TotalFee, Discount=c.DiscountAmount, PayBy = c.PayBy, Version = c.RowVersion };
         return from b in db.Bookings.AsNoTracking()
                join s in db.Spaces on b.SpaceId equals s.Id
                where b.Payer == "company" && allowed.Any(co => co.Id == b.CompanyId)
-               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, Discount=b.DiscountAmount, CancelReason=b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, Version = b.RowVersion };
+               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", CreatedAt = b.CreatedAt, Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, Discount=b.DiscountAmount, CancelReason=b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, Version = b.RowVersion };
     }
 
     private IQueryable<CompanyReservationItem> Filter(int actorId, string stamp, MemberBookingsQuery filter)
@@ -49,7 +49,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         page.SpaceCount = await Rows(actorId, stamp, "spaces").CountAsync(ct); page.SessionCount = await Rows(actorId, stamp, "sessions").CountAsync(ct);
         var rows = Filter(actorId, stamp, filter); page.Matches = await rows.CountAsync(ct); filter.Page = Math.Min(filter.Page, page.Pages);
         var ordered = filter.Group == "upcoming" ? rows.OrderBy(r => r.Date).ThenBy(r => r.Start).ThenBy(r => r.Id)
-            : rows.OrderByDescending(r => r.Date).ThenByDescending(r => r.Start).ThenByDescending(r => r.Id);
+            : rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
         page.Items = await ordered.Skip((filter.Page - 1) * 8).Take(8).ToListAsync(ct);
         return page;
     }
@@ -68,6 +68,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         var invoice = await (from line in db.CompanyInvoiceLines join i in db.CompanyInvoices on line.InvoiceId equals i.Id where i.CompanyId == account.CompanyId && (kind == "spaces" ? line.BookingId == id : line.ConsultationId == id) orderby i.Id descending select new { i.Id, i.InvoiceNumber, i.Status }).FirstOrDefaultAsync(ct);
         page.InvoiceId = invoice?.Id;
         page.InvoiceNumber = invoice?.InvoiceNumber;
+        page.InvoiceStatus = invoice?.Status;
         page.TransferPending = invoice != null && await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Status == "pending", ct);
         if (item.CanCancel && !page.TransferPending && invoice?.Status != "paid") page.CancelToken = tokens.Protect(JsonSerializer.Serialize(new Snapshot(actorId, stamp, account.CompanyId!.Value, id, kind, item.Version, item.Total, DateTime.UtcNow.AddMinutes(5))));
         return page;
@@ -84,7 +85,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException) { throw new DbUpdateConcurrencyException("This reservation changed or the confirmation expired. Review its latest details."); }
     }
 
-    public Task<List<CompanyReservationItem>> ExportAsync(int actorId, string stamp, MemberBookingsQuery filter, CancellationToken ct) { filter.Normalize(); return Filter(actorId, stamp, filter).OrderByDescending(r => r.Date).ThenByDescending(r => r.Id).Take(500).ToListAsync(ct); }
+    public Task<List<CompanyReservationItem>> ExportAsync(int actorId, string stamp, MemberBookingsQuery filter, CancellationToken ct) { filter.Normalize(); return Filter(actorId, stamp, filter).OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Take(500).ToListAsync(ct); }
     private sealed record Snapshot(int ActorId, string Stamp, int CompanyId, int Id, string Kind, byte[] Version, decimal Total, DateTime Expires);
 }
 

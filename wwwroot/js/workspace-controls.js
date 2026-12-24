@@ -5,7 +5,7 @@ function initWorkspaceControls() {
   const root = document.querySelector('body[data-page="spaces"][data-server-page="workspaces"],body[data-page="contact"],body[data-page="register"],body[data-themed-controls],body[data-portal="user"],body[data-card-role="user"]');
   if (!root) return;
   if (window.NX?.FormControls) { window.NX.FormControls.enhance(root); return; }
-  const memberScope = root.dataset.portal === "user" || root.dataset.cardRole === "user"; let generatedId=0;
+  const memberScope = root.dataset.portal === "user" || root.dataset.cardRole === "user" || root.dataset.serverPage === "company-profile"; let generatedId=0;
   const t = value => window.NX.i18n.t(value);
   const locale = document.documentElement.lang.startsWith('ar') ? 'ar-JO-u-nu-latn' : 'en-GB';
   const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}" /></svg>`;
@@ -15,13 +15,13 @@ function initWorkspaceControls() {
     const previous = active;
     active = null;
     previous.panel.remove();
-    previous.trigger.setAttribute('aria-expanded', 'false');
+    previous.trigger.setAttribute('aria-expanded', 'false'); if(previous.trigger.classList.contains('wd-combo-input'))previous.trigger.dispatchEvent(new Event('nx-control-close'));
     if (restore) previous.trigger.focus({ preventScroll: true });
   }
   function position() {
     if (!active) return;
     const { trigger, panel } = active, rect = trigger.getBoundingClientRect();
-    const width = Math.min(innerWidth - 24, Math.max(rect.width, panel.classList.contains('wd-calendar') ? 300 : 230));
+    const width = Math.min(innerWidth - 24, panel.classList.contains('np-offer-calendar') ? 306 : Math.max(rect.width, panel.classList.contains('wd-calendar') ? 300 : 230));
     panel.style.width = `${width}px`;
     panel.style.maxHeight = `${Math.min(innerHeight - 24, panel.classList.contains('wd-select-options') ? 320 : innerHeight - 24)}px`;
     const height = panel.getBoundingClientRect().height;
@@ -44,7 +44,7 @@ function initWorkspaceControls() {
     if(active && event.target.contains(active.trigger))close();
   },true);
   document.addEventListener('pointerdown', event => {
-    if (active && !active.panel.contains(event.target) && !active.trigger.contains(event.target)) close();
+    if (active && !active.panel.contains(event.target) && !active.trigger.contains(event.target) && !active.trigger.closest('.wd-combo-wrap')?.contains(event.target)) close();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && active) { event.preventDefault(); close(true); }
@@ -61,7 +61,7 @@ function initWorkspaceControls() {
   document.querySelectorAll('.wd-filter-group').forEach(group => group.addEventListener('toggle', () => close()));
 
   function triggerFor(field, kind) {
-    const label = document.querySelector(`label[for="${field.id}"]`) || (memberScope ? field.closest(".field,.settings-field,.dp-field-grid>div,.br-field,.mb-studio-field,.mm-field,.contact-field")?.querySelector("label") : null);
+    const label = document.querySelector(`label[for="${field.id}"]`) || (field.closest('#promotionForm') ? field.closest('label') : null) || (memberScope ? field.closest(".field,.settings-field,.dp-field-grid>div,.br-field,.mb-studio-field,.mm-field,.contact-field")?.querySelector("label") : null);
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.id = field.id + 'Trigger';
@@ -75,8 +75,76 @@ function initWorkspaceControls() {
 
   const enhanced = new WeakSet();
   const selectSelector = '.wd-search select,.wd-group-body select,.contact-field select,body.register-arranged #authRoot select,select[data-nx-select]';
+
+  // Searchable selects use an editable combobox, not a second search field.
+  function enhanceCombo(select){
+    const name=select.dataset.nxSearchSelect,ar=document.documentElement.dir==='rtl';
+    const label=document.querySelector('label[for="'+select.id+'"]');
+    const wrap=document.createElement('div'),input=document.createElement('input'),arrow=document.createElement('button');
+    wrap.className='wd-combo-wrap';input.id=select.id+'Trigger';input.type='search';input.className='wd-combo-input';
+    input.placeholder=name;input.autocomplete='off';input.spellcheck=false;
+    input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-haspopup','listbox');
+    input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls',select.id+'Options');
+    input.setAttribute('aria-label',label?.textContent.trim()||name);
+    arrow.type='button';arrow.className='wd-combo-arrow';arrow.tabIndex=-1;arrow.setAttribute('aria-label',ar?'فتح القائمة':'Open options');arrow.innerHTML=icon('chev-d');
+    wrap.append(input,arrow);select.insertAdjacentElement('afterend',wrap);if(label)label.htmlFor=input.id;
+    select.hidden=true;
+    const norm=v=>String(v??'').normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLowerCase().replace(/[’']/g,'').replace(/[\s_-]+/g,' ').trim();
+    let items=[],index=-1,empty=null;
+    const update=()=>{input.value=t(select.selectedOptions[0]?.textContent||'');input.disabled=select.disabled;input.removeAttribute('aria-activedescendant');};
+    update();select.addEventListener('change',update);select.addEventListener('input',update);
+    select.form?.addEventListener('reset',()=>queueMicrotask(update));
+    input.addEventListener('nx-control-close',()=>{update();items=[];index=-1;empty=null;});
+    const visible=()=>items.filter(i=>!i.button.hidden&&!i.button.disabled);
+    function highlight(i,scroll=false){
+      const options=visible();index=options.length?Math.max(0,Math.min(options.length-1,i)):-1;
+      for(const item of items)item.button.classList.toggle('is-current',index>=0&&item===options[index]);
+      if(index<0)input.removeAttribute('aria-activedescendant');
+      else{input.setAttribute('aria-activedescendant',options[index].button.id);if(scroll)options[index].button.scrollIntoView({block:'nearest'});}
+    }
+    function filter(query){
+      const words=norm(query).split(' ').filter(Boolean);
+      for(const item of items)item.button.hidden=!words.every(word=>item.query.includes(word));
+      if(empty)empty.hidden=visible().length!==0;
+      highlight(0);position();
+    }
+    function choose(item){
+      if(!item||item.button.disabled)return;
+      select.value=item.option.value;
+      select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));close(true);
+    }
+    function show(query='',selectText=false){
+      if(input.disabled)return;
+      if(active?.trigger===input){filter(query);return;}
+      close();
+      const panel=document.createElement('div');panel.className='wd-control-popover wd-select-options wd-combo-options';
+      panel.id=select.id+'Options';panel.setAttribute('role','listbox');panel.setAttribute('aria-label',input.getAttribute('aria-label'));
+      items=[...select.options].map((option,i)=>{
+        const b=document.createElement('button');b.type='button';b.id=panel.id+'-'+i;b.tabIndex=-1;b.setAttribute('role','option');b.setAttribute('aria-selected',String(option.selected));
+        b.disabled=option.disabled||option.parentElement?.disabled===true;
+        const text=document.createElement('span');text.textContent=t(option.textContent);b.append(text);b.insertAdjacentHTML('beforeend',icon('check'));
+        const item={option,button:b,query:norm([option.value,option.textContent,text.textContent,option.dataset.searchText].filter(Boolean).join(' '))};
+        b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>choose(item));panel.append(b);return item;
+      });
+      empty=document.createElement('p');empty.className='wd-option-empty';empty.textContent=ar?'لا توجد نتائج مطابقة':'No matching options';empty.setAttribute('role','status');empty.hidden=true;panel.append(empty);
+      open(input,panel);input.focus({preventScroll:true});filter(query);
+      if(selectText)input.select();
+    }
+    input.addEventListener('click',()=>{if(active?.trigger!==input)show('',true);});
+    input.addEventListener('input',()=>{const query=input.value;if(active?.trigger!==input)show(query);else filter(query);});
+    input.addEventListener('keydown',event=>{
+      if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+        event.preventDefault();if(active?.trigger!==input){show('',true);if(event.key==='ArrowUp')highlight(visible().length-1,true);}else{const n=visible().length;if(n)highlight((index+(event.key==='ArrowDown'?1:-1)+n)%n,true);}return;
+      }
+      if(event.key==='Enter'&&active?.trigger===input){event.preventDefault();choose(visible()[index]);return;}
+      if(event.key==='Escape'&&active?.trigger===input){event.preventDefault();event.stopPropagation();close(true);}
+    });
+    arrow.addEventListener('pointerdown',e=>e.preventDefault());
+    arrow.addEventListener('click',()=>{if(active?.trigger===input)close(true);else show('',true);});
+  }
+
   function enhanceSelect(select) {
-    if (enhanced.has(select) || select.multiple || select.size>1) return;
+    if (enhanced.has(select) || select.multiple || select.size>1) return; if(select.dataset.nxSearchSelect){enhanced.add(select);enhanceCombo(select);return;}
     if(memberScope && !select.id) { do { select.id="memberSelect"+(++generatedId); } while(document.getElementById(select.id)!==select); }
     enhanced.add(select);
     const trigger = triggerFor(select, 'wd-select-trigger');
@@ -84,7 +152,7 @@ function initWorkspaceControls() {
     value.dataset.noI18n = '';
     trigger.append(value);
     trigger.insertAdjacentHTML('beforeend', icon('chev-d'));
-    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-haspopup', select.dataset.nxSearchSelect?'dialog':'listbox');
     const label = trigger.getAttribute('aria-label');
     const update = () => { value.textContent = t(select.selectedOptions[0]?.textContent || '');trigger.setAttribute('aria-label', label + ': ' + value.textContent); if(memberScope){trigger.disabled=select.disabled; const invalid=select.getAttribute("aria-invalid");if(invalid)trigger.setAttribute("aria-invalid",invalid);else trigger.removeAttribute("aria-invalid");} };
     update();
@@ -95,7 +163,9 @@ function initWorkspaceControls() {
     select.addEventListener('change', update);
     select.form?.addEventListener('reset', () => queueMicrotask(update));
     if(memberScope){const observer=new MutationObserver(update);observer.observe(select,{attributes:true,attributeFilter:["disabled","aria-invalid"],childList:true,subtree:true});}
+
     function show(direction = 0) {
+
       const panel = document.createElement('div');
       panel.className = 'wd-control-popover wd-select-options';
       panel.id = select.id + 'Options';
@@ -155,7 +225,8 @@ function initWorkspaceControls() {
     }).observe(document.getElementById('authRoot'), { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] });
   }
 
-  const date = document.getElementById('visitDate');
+  const date=document.getElementById('visitDate')||document.querySelector('[data-nx-offer-date]');
+  const offerDate=!!date?.hasAttribute('data-nx-offer-date');
   if (!date) return;
   const trigger = triggerFor(date, 'wd-date-trigger'), text = document.createElement('span');
   text.dataset.noI18n = '';trigger.append(text);trigger.insertAdjacentHTML('beforeend', icon('chev-d'));
@@ -167,14 +238,14 @@ function initWorkspaceControls() {
   const update = () => {
     const format = innerWidth < 540 ? { dateStyle: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
     text.textContent = date.value ? new Intl.DateTimeFormat(locale, format).format(parse(date.value)) : t('Choose a date');
-    trigger.setAttribute('aria-label', t('Visit date') + ': ' + text.textContent);
+    trigger.setAttribute('aria-label', t(offerDate?'Expires on':'Visit date') + ': ' + text.textContent);if(offerDate&&date.validity.valid)trigger.removeAttribute('aria-invalid');
   };
-  update();date.type = 'hidden';date.addEventListener('change', update);
+  update();if(offerDate){date.hidden=true;date.addEventListener('invalid',event=>{event.preventDefault();trigger.setAttribute('aria-invalid','true');trigger.focus();if(active?.trigger!==trigger)trigger.click();});}else date.type='hidden';date.addEventListener('change',update);
   date.form?.addEventListener('reset', () => queueMicrotask(update));
   trigger.addEventListener('click', () => {
     if (active?.trigger === trigger) { close(true);return; }
-    const panel = document.createElement('section');panel.className = 'wd-control-popover wd-calendar';
-    panel.id = 'visitCalendar';panel.setAttribute('role', 'dialog');panel.setAttribute('aria-label', t('Choose visit date'));
+    const panel = document.createElement('section');panel.className = 'wd-control-popover wd-calendar'+(offerDate?' np-offer-calendar':'');
+    panel.id = 'visitCalendar';panel.setAttribute('role', 'dialog');panel.setAttribute('aria-label', t(offerDate?'Expires on':'Choose visit date'));
     trigger.setAttribute('aria-controls', panel.id);
     let focused = date.value || min || iso(new Date()), month = parse(focused);month.setDate(1);
     function choose(value) {

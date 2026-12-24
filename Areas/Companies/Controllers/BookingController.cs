@@ -74,7 +74,7 @@ public sealed class BookingController(CompanyBookingService pages, WorkspaceRese
     [HttpGet]
     public async Task<IActionResult> Receipt(int id, CancellationToken ct)
     {
-        try { var page = await pages.ReceiptAsync(UserId, Stamp, id, ct); return page is null ? NotFound() : View(page); }
+        try { var page = await pages.ReceiptAsync(UserId, Stamp, id, ct); return page is null ? NotFound() : RedirectToAction("Details","Bookings",new { id,kind="spaces" }); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
     }
     private async Task<IActionResult> SelectionErrorAsync(WorkspaceSelection selection, string error, CancellationToken ct)

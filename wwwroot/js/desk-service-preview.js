@@ -95,4 +95,43 @@
     schedule();
   }
   renderDeskServicePreview(host);
+
+  // One clear path to the service catalogue, booking and support flow.
+  const main=document.querySelector('.svc-public'),copyBlock=document.querySelector('.sv-copy');
+  if(main&&copyBlock){
+    const heads=[...main.querySelectorAll('.svc-public-head')],grid=main.querySelector('.svc-public-grid'),steps=main.querySelector('.svc-public-how'),cta=main.querySelector('.svc-public-cta'),actions=cta?.querySelector('.svc-public-actions');
+    const ar=document.documentElement.lang.startsWith('ar')||document.documentElement.dir==='rtl';
+    const tr=(en,arabic)=>ar?arabic:en;
+    const safeText=(node,value)=>{if(node){node.textContent=value;node.setAttribute('data-no-i18n','');}};
+    const heroDescription=copyBlock.querySelector('p');
+    safeText(heroDescription,tr('Request help from the workspace team during an eligible, paid reservation.','\u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629 \u0645\u0646 \u0641\u0631\u064a\u0642 \u0627\u0644\u0645\u0633\u0627\u062d\u0629 \u062e\u0644\u0627\u0644 \u062d\u062c\u0632 \u0645\u0624\u0647\u0644 \u0648\u0645\u062f\u0641\u0648\u0639.'));
+    if(actions){
+      copyBlock.append(actions);actions.classList.add('svc-hero-actions');cta.remove();
+      const [browse,secondary]=actions.querySelectorAll('a');
+      if(browse){browse.classList.add('svc-browse');const i=document.createElement('span');i.setAttribute('aria-hidden','true');i.innerHTML=NX.ic('arrow-r');browse.append(i);}
+      if(secondary){
+        const showLink=(href,label)=>{secondary.href=href;safeText(secondary,label);};
+        showLink('#desk-service-how',tr('How it works','\u0643\u064a\u0641 \u062a\u0639\u0645\u0644'));
+        // The member-only request endpoint must not be linked for a Company account.
+        NX.Auth?.refreshPublicSession?.().then(account=>{
+          if(account?.role==='user')showLink('/Users/Services',tr('My desk services','\u062e\u062f\u0645\u0627\u062a \u0645\u0643\u062a\u0628\u064a'));
+          else if(account?.role==='company')showLink('/Companies/Bookings',tr('Team bookings','\u062d\u062c\u0648\u0632\u0627\u062a \u0627\u0644\u0641\u0631\u064a\u0642'));
+        }).catch(()=>{});
+      }
+    }
+    if(heads[0]&&grid){
+      const catalogue=document.createElement('section');catalogue.className='svc-catalogue';
+      safeText(heads[0].querySelector('h2'),tr('Services at your workspace','\u0627\u0644\u062e\u062f\u0645\u0627\u062a \u0641\u064a \u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644\u0643'));
+      safeText(heads[0].querySelector('p'),tr('Availability depends on the workspace.','\u062a\u062e\u062a\u0644\u0641 \u0627\u0644\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u062d\u0633\u0628 \u0627\u0644\u0645\u0633\u0627\u062d\u0629.'));
+      heads[0].before(catalogue);catalogue.append(heads[0],grid);
+    }
+    if(heads[1]&&steps){
+      const how=document.createElement('section');how.id='desk-service-how';how.className='svc-how-panel';
+      safeText(heads[1].querySelector('h2'),tr('How it works','\u0643\u064a\u0641 \u062a\u0639\u0645\u0644 \u0627\u0644\u062e\u062f\u0645\u0627\u062a'));
+      heads[1].querySelector('p')?.remove();
+      heads[1].before(how);how.append(heads[1],steps);
+    }
+    document.body.classList.add('sv-editorial');
+  }
+
 })();

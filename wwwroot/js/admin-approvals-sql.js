@@ -5,6 +5,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = document.getElementById('adminApprovalsContent');
     if (!page || !content) return;
     page.replaceChildren(...Array.from(content.childNodes)); content.remove();
+
+    const t=v=>NX.i18n.t(v), make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+    page.querySelectorAll('.am-tabs a').forEach((link,i)=>{const label=link.querySelector('span'),count=link.querySelector('b');if(!label||!count)return;const icon=make('span','aa-queue-icon');icon.innerHTML='<svg class="i" aria-hidden="true"><use href="#'+(i===0?'i-clock':'i-check-c')+'"></use></svg>';const text=make('span','aa-queue-label');text.append(label,make('small','',t(i===0?'Waiting for a decision':'Decisions already recorded')));link.replaceChildren(icon,text,count);});
+    const filters=page.querySelector('.am-filters');
+    if(filters){document.body.dataset.themedControls='';filters.querySelectorAll('select').forEach(el=>el.dataset.nxSelect='');const search=filters.querySelector('#approvalSearch');if(search){const wrap=make('span','aa-searchwrap');wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';search.before(wrap);wrap.append(search);search.placeholder=t('Search applications');}
+      if(!document.getElementById('nx-aa-controls-style')){const css=document.createElement('link');css.id='nx-aa-controls-style';css.rel='stylesheet';css.href='/shared/components/form-controls.css?v=20261224-approvals';document.head.append(css);}
+      if(NX.FormControls)NX.FormControls.enhance(page);else if(!document.getElementById('nx-aa-controls-script')){const script=document.createElement('script');script.id='nx-aa-controls-script';script.src='/js/workspace-controls.js?v=20261224-approvals';document.head.append(script);}
+    }
+    page.querySelectorAll('.am-records>.am-card').forEach(row=>{const head=row.querySelector('header'),reference=head?.querySelector('.am-reference'),badge=head?.querySelector('.am-badge'),title=row.querySelector('h3'),email=row.querySelector('.am-email'),time=row.querySelector('time'),footer=row.querySelector('footer'),paras=[...row.querySelectorAll(':scope>p:not(.am-email)')];if(!reference||!badge||!title||!email||!footer)return;
+      const identity=make('div','aa-identity'),type=make('div','aa-type');identity.append(title);if(paras[1]&&paras[1].textContent.trim()!==title.textContent.trim())identity.append(paras[1]);identity.append(email);if(paras[0])type.append(paras[0]);if(time)type.append(time);row.classList.add('aa-row');row.replaceChildren(reference,identity,type,badge,footer);
+    });
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
     const dialog = document.getElementById('adminApprovalsDialog'), body = document.getElementById('aaDialogBody');
     let request = null, opener = null;
@@ -17,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const date = new Date(element.dateTime);
             if (!Number.isNaN(date.getTime())) element.textContent = new Intl.DateTimeFormat(NX.i18n.rtl?'ar-JO-u-nu-latn':'en-GB',{timeZone:'Asia/Amman',dateStyle:'medium',timeStyle:'short'}).format(date);
         });
+
+        document.querySelectorAll('[data-aa-record] .am-confirm').forEach(confirm=>{const h=confirm.querySelector('h3'),btn=confirm.querySelector('button[type=submit]');if(h&&btn){const key=h.textContent.trim().toLowerCase();if(key.includes('approval')||key.includes('الموافقة'))btn.classList.add('aa-confirm-approve');else if(key.includes('rejection')||key.includes('الرفض'))btn.classList.add('aa-confirm-decline');}});
         NX.i18n.walk?.(page);
         document.querySelectorAll('[data-aa-layout]').forEach(host => {
             if (layouts.has(host) || !NX.Room3D) return;

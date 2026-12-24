@@ -1,11 +1,12 @@
+
 @model CompanyOrganisationPage
 @{
     Layout = "_Layout";
+    ViewData["CompanyInvoiceCheckout"] = true;
     var methods = new[]
     {
-        (Provider: "paypal", Name: "PayPal", Description: "Continue securely to PayPal Sandbox"),
-        (Provider: "card", Name: "Visa / Mastercard", Description: "Simulated card payment"),
-        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Simulated bank payment")
+        (Provider: "paypal", Name: "PayPal", Description: "PayPal Sandbox"),
+        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Bank transfer simulation")
     };
 }
 <partial name="_Header" model="Model" />
@@ -15,137 +16,109 @@
     var paid = invoice.Status == "paid";
     var total = invoice.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
     var selected = methods.FirstOrDefault(method => method.Provider == ViewData["ReviewMethod"] as string);
-    var reviewing = selected.Provider is not null && Model.Token is not null && (selected.Provider == "paypal" ? Model.PayPalSandboxReady : Model.DemoPaymentsEnabled);
+    var reviewing = !Model.PayPalInProgress && !pending && !paid && selected.Provider is not null && Model.Token is not null && (selected.Provider == "paypal" ? Model.PayPalSandboxReady : Model.DemoPaymentsEnabled);
     var reviewingPayPal = reviewing && selected.Provider == "paypal";
-    <ol class="mw-steps" aria-label="Company checkout steps">
-        <li aria-current="@(!pending && !paid && !reviewing ? "step" : null)"><span data-no-i18n>01</span><b>Choose a method</b></li>
-        <li aria-current="@(reviewing ? "step" : null)"><span data-no-i18n>02</span><b>Review payment</b></li>
-        <li aria-current="@(pending ? "step" : null)"><span data-no-i18n>03</span><b>Administrator review</b></li>
-        <li aria-current="@(paid ? "step" : null)"><span data-no-i18n>04</span><b>Payment result</b></li>
-    </ol>
+    var canSelect = !Model.PayPalInProgress && !pending && !paid && Model.Token is not null && (Model.DemoPaymentsEnabled || Model.PayPalSandboxReady);
+    var manualOnly = Model.Token is not null && !Model.DemoPaymentsEnabled && !Model.PayPalSandboxReady && !Model.PayPalInProgress && !pending && !paid;
+    <partial name="_CompanyPaymentProgress" model="Model" />
 
-    <div class="mw-checkout-grid company-invoice-checkout">
-        <section class="mw-intro">
-            <span class="mw-test-badge">@(Model.DemoPaymentsEnabled ? "TEST CHECKOUT · No real money" : "COMPANY INVOICE")</span>
-            <h2>Company payment.<br /><span>Your way.</span></h2>
-            <p>Review your company invoice and choose how to continue.</p>
-
-            <div class="mw-order-card">
-                <span class="mw-order-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg></span>
-                <span class="mb-eyebrow">PAYMENT SUMMARY</span>
-                <h3 data-no-i18n>@invoice.InvoiceNumber</h3>
-                <span class="cb-badge">@CompanyDashboardPage.StatusLabel(invoice.Status)</span>
-                @if (Model.Lines.Count > 0)
-                {
-                    <dl class="mb-price-lines">
+    <div class="mw-checkout-grid company-invoice-checkout cic-grid cic-compact" data-payment-reservation="@(Model.Lines.Count==1&&(Model.Lines[0].BookingId.HasValue||Model.Lines[0].ConsultationId.HasValue)?"true":"false")">
+        <section class="cic-summary" aria-labelledby="company-invoice-summary">
+            <header class="cic-card-heading">
+                <div><span class="cic-kicker">PAYMENT SUMMARY</span><h2 id="company-invoice-summary" data-no-i18n>@invoice.InvoiceNumber</h2></div>
+                <span class="cic-status" data-status="@invoice.Status">@(paid?"Paid":pending||Model.PayPalInProgress?"Awaiting review":invoice.Status is "issued" or "overdue"?"Unpaid":CompanyDashboardPage.StatusLabel(invoice.Status))</span>
+            </header>
+            <div class="cic-amount">
+                <span>@(paid?"Amount paid":"Invoice total")</span>
+                <strong dir="ltr" data-no-i18n>@total <small>@invoice.Currency</small></strong>
+            </div>
+            @if (Model.Lines.Count > 0)
+            {
+                <details class="cic-history cic-cost-details">
+                    <summary>Invoice details</summary>
+                    <dl class="cic-lines">
                         @foreach (var line in Model.Lines)
                         {
                             <div><dt dir="auto" data-no-i18n>@line.Description</dt><dd dir="ltr" data-no-i18n>@line.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @invoice.Currency</dd></div>
                         }
                     </dl>
-                }
-                @if(Model.PromotionDiscount>0){<dl class="mb-price-lines"><div><dt>Before discount</dt><dd data-no-i18n>@((invoice.Total+Model.PromotionDiscount).ToString("0.00")) @invoice.Currency</dd></div><div><dt>Promotion discount</dt><dd data-no-i18n>−@Model.PromotionDiscount.ToString("0.00") @invoice.Currency</dd></div></dl>}
-                <div class="mw-order-total"><span>@(Model.PromotionDiscount>0?"After discount":"Invoice total")</span><strong dir="ltr" data-no-i18n>@total <small>@invoice.Currency</small></strong></div>
-            </div>
-
+                    @if(Model.PromotionDiscount>0){<dl class="cic-lines cic-discount"><div><dt>Before discount</dt><dd data-no-i18n>@((invoice.Total+Model.PromotionDiscount).ToString("0.00")) @invoice.Currency</dd></div><div><dt>Promotion discount</dt><dd data-no-i18n>-@Model.PromotionDiscount.ToString("0.00") @invoice.Currency</dd></div></dl>}
+                </details>
+            }
             @if (Model.Attempts.Count > 0)
             {
-                <details class="cb-panel">
+                <details class="cic-history">
                     <summary>Payment reference history</summary>
                     @foreach (var attempt in Model.Attempts)
                     {
-                        <div class="cb-recent"><bdi data-no-i18n>@attempt.Reference</bdi><span>@attempt.Status</span><span dir="ltr" data-no-i18n>@attempt.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @invoice.Currency</span></div>
+                        <div class="cic-attempt"><bdi data-no-i18n>@attempt.Reference</bdi><span>@attempt.Status</span><span dir="ltr" data-no-i18n>@attempt.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) @invoice.Currency</span></div>
                     }
                 </details>
             }
         </section>
 
-        <section class="mb-panel mw-payment-panel" aria-labelledby="company-payment-title">
+        <section class="mb-panel mw-payment-panel cic-payment" aria-labelledby="company-payment-title">
             <div class="mw-panel-heading">
-                <span class="mb-eyebrow">PAYMENT METHOD</span>
-                <h2 id="company-payment-title">@(Model.PayPalInProgress ? "PayPal checkout in progress" : pending ? "Awaiting review" : paid ? "Invoice paid" : reviewing ? "Review test payment" : "Choose how to pay")</h2>
-                <p>@(Model.PayPalInProgress ? "Resume or check this PayPal payment instead of starting another." : pending ? "Your reference was submitted. Do not pay again." : paid ? "This invoice has been settled." : reviewing ? "Check the method and amount before sending." : "Select one option to continue.")</p>
+                <h2 id="company-payment-title">@(Model.PayPalInProgress ? "PayPal checkout in progress" : pending ? "Awaiting review" : paid ? "Invoice paid" : reviewing ? "Review payment" : manualOnly ? "Submit a payment reference" : Model.Token is null ? "Payment unavailable" : "Choose how to pay")</h2>
+                @if(!manualOnly){<p>@(Model.PayPalInProgress ? "Resume or check this payment. Do not start another." : pending ? "Your reference is under review. Do not pay again." : paid ? "This invoice has been settled." : reviewing ? "Confirm the selected payment method." : Model.Token is null ? "Payment is unavailable for this invoice." : "Select a method to continue.")</p>}
             </div>
-
             @if (Model.OpenPayPalCheckoutId is Guid checkoutId)
             {
-                <a class="btn btn-primary" asp-controller="PayPal" asp-action="Checkout" asp-route-id="@checkoutId">Resume or check PayPal</a>
+                <a class="btn btn-primary" asp-controller="PayPal" asp-action="Checkout" asp-route-id="@checkoutId">Resume PayPal</a>
             }
             @if (reviewingPayPal)
             {
                 <form method="post" asp-controller="PayPal" asp-action="Start" class="mw-form">
                     <input type="hidden" name="id" value="@invoice.Id" />
-                    <dl class="mb-price-lines"><div><dt>Payment method</dt><dd>PayPal Sandbox</dd></div>
-                    <div class="total"><dt>Invoice total</dt><dd dir="ltr" data-no-i18n>@total @invoice.Currency</dd></div></dl>
-                    <p class="mb-footnote mw-simulation-note">PayPal opens its secure Sandbox window and displays the USD total before you pay. No real money is transferred.</p>
+                    <div class="cic-picked-method"><span class="nx-paypal-wordmark" data-no-i18n>PayPal</span><strong>PayPal Sandbox</strong></div>
+
                     <button type="submit" class="btn btn-primary">Continue to PayPal Sandbox</button>
-                    <a class="btn btn-ghost" asp-action="Invoice" asp-route-id="@invoice.Id">Change payment method</a>
                 </form>
             }
             else if (reviewing)
             {
-                <form method="post" asp-action="Transfer" class="mw-form" aria-describedby="company-payment-test-note">
+                <form method="post" asp-action="Transfer" class="mw-form">
                     <input type="hidden" name="Id" value="@invoice.Id" />
                     <input type="hidden" name="Token" value="@Model.Token" />
                     <input type="hidden" name="DemoMethod" value="@selected.Provider" />
-                    <dl class="mb-price-lines">
-                        <div><dt>Payment method</dt><dd>@selected.Name</dd></div>
-                        <div class="total"><dt>Invoice total</dt><dd dir="ltr" data-no-i18n>@total @invoice.Currency</dd></div>
-                    </dl>
-                    <p id="company-payment-test-note" class="mb-footnote mw-simulation-note">Demo only. This sends a test reference for administrator review. No money is transferred.</p>
-                    <button type="submit" class="btn btn-primary">Submit test payment for review</button>
-                    <a class="btn btn-ghost" asp-action="Invoice" asp-route-id="@invoice.Id">Change payment method</a>
+                    <div class="cic-picked-method"><partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="selected.Provider" /><span><strong>@selected.Name</strong><small class="cic-selected-mode">Simulation</small></span></div>
+
+                    <button type="submit" class="btn btn-primary">Submit reference for review</button>
                 </form>
             }
-            else if (Model.Token is not null && (Model.DemoPaymentsEnabled || Model.PayPalSandboxReady))
+            else if (canSelect)
             {
-                <form method="get" asp-action="Invoice" class="mw-form" aria-describedby="company-payment-test-note">
+                <form method="get" asp-action="Invoice" class="mw-form" data-cic-method-select>
                     <input type="hidden" name="id" value="@invoice.Id" />
                     <fieldset class="mw-methods">
                         <legend class="sr">Payment method</legend>
-                        @foreach (var method in methods.Where(x => x.Provider == "paypal" ? Model.PayPalSandboxReady : Model.DemoPaymentsEnabled))
+                        @foreach (var method in methods)
                         {
-                            <label class="mw-method mw-method-@method.Provider">
-                                <input type="radio" name="method" value="@method.Provider" required checked="@(method.Provider == (Model.DemoPaymentsEnabled ? "cliq" : "paypal"))" />
-                                @if (method.Provider == "paypal")
-                                {
-                                    <span class="nx-paypal-wordmark" data-no-i18n>PayPal</span>
-                                }
-                                else
-                                {
-                                    <partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="method.Provider" />
-                                }
-                                <span class="mw-method-copy"><strong>@method.Name</strong><small>@method.Description</small></span>
+                            var available = method.Provider == "paypal" ? Model.PayPalSandboxReady : Model.DemoPaymentsEnabled;
+                            <label class="mw-method mw-method-@method.Provider @(!available?"mw-method-unavailable":"")">
+                                <input type="radio" name="method" value="@method.Provider" required disabled="@(!available)" />
+                                @if (method.Provider == "paypal") { <span class="nx-paypal-wordmark" data-no-i18n>PayPal</span> }
+                                else { <partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="method.Provider" /> }
+                                <span class="mw-method-copy"><strong>@method.Name</strong><small>@(available?method.Description:"Unavailable for this invoice")</small></span>
                             </label>
                         }
                     </fieldset>
-                    <dl class="mb-price-lines">
-                        <div class="total"><dt>Invoice total</dt><dd dir="ltr" data-no-i18n>@total @invoice.Currency</dd></div>
-                    </dl>
-                    <button class="btn btn-primary" type="submit"><span>Continue to review</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></button>
-                    <p id="company-payment-test-note" class="mb-footnote mw-simulation-note">CliQ and card are local simulations. PayPal uses its own Sandbox sign-in. An administrator reviews the test reference.</p>
-                </form>
-            }
 
-            @if (Model.Token is not null && !reviewing)
-            {
-                <details class="cb-panel" open="@(!Model.DemoPaymentsEnabled)">
-                    <summary>Submit a payment reference</summary>
-                    <p class="cb-note">This form does not transfer money. An administrator reviews the reference before marking the invoice paid.</p>
-                    <form method="post" asp-action="Transfer" class="mw-form">
-                        <input type="hidden" name="Id" value="@invoice.Id" />
-                        <input type="hidden" name="Token" value="@Model.Token" />
-                        <div class="cb-field">
-                            <label for="bankReference">Payment reference</label>
-                            <input id="bankReference" name="Reference" minlength="3" maxlength="100" pattern="[A-Za-z0-9][A-Za-z0-9 ._/-]{2,99}" required autocomplete="off" />
-                        </div>
-                        <button class="btn btn-secondary" type="submit">Submit for review</button>
-                    </form>
-                </details>
+                    <button class="btn btn-primary" type="submit"><span data-cic-continue>Continue</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></button>
+                </form>
+                @if(Model.PayPalSandboxReady){<form method="post" asp-controller="PayPal" asp-action="Start" id="cicPayPalStart" hidden><input type="hidden" name="id" value="@invoice.Id"/></form>}
+                @if(Model.DemoPaymentsEnabled){<form method="post" asp-action="Transfer" id="cicTransferStart" hidden><input type="hidden" name="Id" value="@invoice.Id"/><input type="hidden" name="Token" value="@Model.Token"/><input type="hidden" name="DemoMethod" value=""/></form>}
             }
-            else if (Model.Token is null && !pending && !paid)
+            @if (!Model.PayPalInProgress && !pending && !paid && Model.Token is not null && !reviewing)
             {
-                <p class="mb-footnote">Payment reference submission is unavailable for this invoice.</p>
+                @if(manualOnly){<partial name="_CompanyPaymentReference" model="Model" />}
+                else
+                {
+                    <details class="cic-reference-alt">
+                        <summary>Already transferred? Add reference</summary>
+                        <partial name="_CompanyPaymentReference" model="Model" />
+                    </details>
+                }
             }
         </section>
     </div>

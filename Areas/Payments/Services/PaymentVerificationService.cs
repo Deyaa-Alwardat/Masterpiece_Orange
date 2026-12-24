@@ -21,7 +21,7 @@ public sealed class PaymentVerificationService(NexusDbContext db, SimulatedPayme
     private void Enabled() { if (!payments.Enabled) throw new PaymentSimulationException("Payment simulation is available only in Development."); }
     private async Task<User> Actor(int id, string stamp, CancellationToken ct) => await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id && u.Role == "user" && u.Status == "active" && u.SecurityStamp == stamp, ct) ?? throw new PaymentSimulationException("Sign in again before continuing.");
     private async Task<SimulatedPayment> Locked(int user, int id, string stamp, CancellationToken ct) => await db.SimulatedPayments.FromSqlInterpolated($"SELECT * FROM dbo.simulated_payments WITH (UPDLOCK,HOLDLOCK) WHERE id={id} AND user_id={user} AND security_stamp={stamp}").SingleOrDefaultAsync(ct) ?? throw new PaymentSimulationException("This checkout is unavailable.");
-    private static void Pending(SimulatedPayment p) { if (p.Status != "pending" || p.ExpiresAt <= DateTime.UtcNow) throw new PaymentSimulationException("This checkout expired or was already completed. Start a new payment."); }
+    private static void Pending(SimulatedPayment p) { if(p.Provider=="card")throw new PaymentSimulationException("Card payment is no longer available. Choose another method."); if (p.Status != "pending" || p.ExpiresAt <= DateTime.UtcNow) throw new PaymentSimulationException("This checkout expired or was already completed. Start a new payment."); }
     public async Task<DemoVerificationView?> ViewAsync(int user, string stamp, SimulatedPayment payment, CancellationToken ct)
     {
         Enabled(); await Actor(user, stamp, ct);
@@ -69,6 +69,7 @@ public sealed class PaymentVerificationService(NexusDbContext db, SimulatedPayme
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var actor = await Actor(user, stamp, ct); var payment = await Locked(user, form.Id, stamp, ct);
         if (payment.Status != "pending") { await tx.CommitAsync(ct); return null; } // Idempotent response after success/cancel.
+        if(payment.Provider=="card")throw new PaymentSimulationException("Card payment is no longer available. Choose another method.");
         if (payment.ExpiresAt <= DateTime.UtcNow) { payment.Status = "expired"; payment.CompletedAt = DateTime.UtcNow; await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return "Checkout expired. Start a new payment."; }
         var v = await db.SimulatedPaymentVerifications.SingleOrDefaultAsync(v => v.PaymentId == payment.Id, ct) ?? throw new PaymentSimulationException("Payment verification is required.");
         Match(v, form.Nonce);

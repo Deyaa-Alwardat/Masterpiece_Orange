@@ -31,6 +31,7 @@ internal static partial class CompanyChat
         var insight=InsightsIntent(q,prior);
         if(insight==Private) return Private;
         if (AssistantRecordFollowup.BuyerReference("company", text) is not null) return VerifiedReferenceRequest(text)?null:Unknown;
+        if (prior?.Intent is (Invoices or Pay) && Has(q,@"^(?:و|طيب\s*)?(?:قديش|قدش|اديش|كم|شو|ايش|how much)\s*(?:المبلغ المطلوب|المبلغ المستحق|المبلغ|علينا|المجموع|الاجمالي|total|do we owe|is due)?$")) return Pay;
         if(insight is not null) return insight;
         if (Has(q,@"حساب شركه ثاني|حجوزات شركه ثاني|رصيد شركه ثاني|another compan|other compan|credit card number|باسورد|كلمه السر")) return null;
         if (Has(q,@"\bcompany assistant\b|\bhow can you help (?:my|our) company\b|\bwhat can (?:you|nexus) do for (?:my|our) company\b|مساعد الشركه|شو.{0,16}(?:بتساعد|بتقدم|بقدر اعمل|بتقدر تساعد).{0,16}(?:الشركه|شركتي|الفريق)|شو بتقدر تساعدني|شو بتقدم هاي المنصه")) return Menu;
@@ -43,7 +44,7 @@ internal static partial class CompanyChat
         }
         if (Has(q,@"كم.{0,12}(?:صرفنا|دفعنا)|مصروف(?:نا|ات الشركه)|مدفوعات الشركه|قديش.{0,12}(?:صرفنا|دفعنا)|(?:our|company|team)\s+(?:spending|expenses)|how much (?:have|did) we (?:spend|pay)|monthly spending") ||
             prior?.Intent == Spend && Has(q,@"^(?:و|طيب\s*)?(?:قديش|كم|شو)?\s*(?:للخبراء|للجلسات|للمساحات|للغرف|تفصيل|breakdown|experts|spaces|sessions)$")) return Spend;
-        if (Has(q,@"بده دفع|بدها دفع|يحتاج دفع|تحتاج دفع|لازم ندفع|ضال.{0,9}دفع|دفعات علينا|فواتير علينا|غير مدفوع|دفعات مستحقه|دفعات مستحقه للشركه|\b(?:payments due|awaiting payment|unpaid invoices|what (?:do we|needs to) pay|outstanding payments)\b")) return Pay;
+        if (Has(q,@"بده دفع|بدها دفع|يحتاج دفع|تحتاج دفع|لازم ندفع|ضال.{0,9}دفع|دفعات علينا|فواتير علينا|غير مدفوع|دفعات مستحقه|دفعات مستحقه للشركه|المبلغ المطلوب|المبلغ المستحق|كم علينا|قديش علينا|\b(?:payments due|awaiting payment|unpaid invoices|what (?:do we|needs to) pay|outstanding payments)\b")) return Pay;
         if (Has(q,@"\b(?:how (?:do|can) we book|company booking process|how to book for our team)\b|كيف.{0,12}(?:احجز|نحجز|الحجز).{0,14}(?:للشركه|للفريق|تيم)")) return Guide;
         if (Has(q,@"حجوزات الفريق|حجوزات الشركه|احجزنا|حجوزاتنا|الحجز الجاي للشركه|شو عنا.{0,12}(?:حجز|مواعيد)|مين مستني موافقه|شو.{0,14}(?:بانتظار|بده|بدها).{0,10}موافقه|\b(?:team bookings|company bookings|next team booking|upcoming team bookings|team reservations|pending approval|awaiting approval)\b") &&
             !Has(q,@"نحجز|احجزلي|ابحث|find us|look for")) return Work;
@@ -270,11 +271,12 @@ internal static partial class CompanyChat
             var sum=await due.SumAsync(x=>(decimal?)x.Total,ct)??0m;
             var openInvoices=db.CompanyInvoices.AsNoTracking().Where(i=>own.Any(c=>c.Id==i.CompanyId) && (i.Status=="issued"||i.Status=="overdue"));
             var invoices=await openInvoices.CountAsync(ct);
+            var invoicesTotal=await openInvoices.SumAsync(i=>(decimal?)i.Total,ct)??0m;
             var pending=await openInvoices.CountAsync(i=>db.PaymentAttempts.Any(p=>p.InvoiceId==i.Id&&p.Status=="pending"),ct);
             reply.Message=count==0 && invoices==0?T("There are no company bookings ready for payment and no open company invoices.",
                 "ما في حجوزات شركة جاهزة للدفع حاليًا، ولا فواتير مفتوحة.")
-                : T($"Bookings ready for payment: {count}, {Money(sum)}. Open invoices: {invoices}; {pending} already have a payment attempt pending review.",
-                    $"الحجوزات الجاهزة للدفع: {count}، مجموعها **{Money(sum)}**. الفواتير المفتوحة: {invoices}، منها {pending} عليها محاولة دفع قيد المراجعة.");
+                : T($"Bookings ready for payment: {count}, {Money(sum)}. Open invoices: {invoices}, totalling {Money(invoicesTotal)}; {pending} already have a payment attempt pending review.",
+                    $"الحجوزات الجاهزة للدفع: {count}، مجموعها **{Money(sum)}**. الفواتير المفتوحة: {invoices} بقيمة **{Money(invoicesTotal)}**، منها {pending} عليها محاولة دفع قيد المراجعة.");
             foreach(var row in await due.OrderBy(x=>x.PayBy).Take(4).ToListAsync(ct))
                 reply.Cards.Add(Card(row, T("Payment deadline ","آخر موعد للدفع ")+LocalTime(row.PayBy!.Value)));
             if(count==0&&invoices==0) reply.Suggestions=ar?["حجوزات الفريق","مصروف الشركة"]:["Team bookings","Company spending"];

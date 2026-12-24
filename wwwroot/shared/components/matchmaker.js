@@ -194,15 +194,35 @@
         fw = $("#eWhere"),
         fc = $("#eCity"),
         fo = $("#eOpen");
-      /* city filter: experts in the member's own city come first, and "Near me" is the starting choice */
-      const myCity = (user && user.city) || "";
-      const cityCount = {};
-      experts.forEach((e) => { if (e.city) cityCount[e.city] = (cityCount[e.city] || 0) + 1; });
+      /* Directory filters use published profile data, including all Jordanian governorates. */
+      const publicDirectory=opts.publicDirectory===true;
+      const ar=NX.i18n.rtl;
+      const normSearch=v=>String(v??"").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").toLowerCase().replace(/[’'`]/g,"").replace(/[\s_\-]+/g," ").trim();
+      const governorates=[
+        ["Amman","عمّان","عمان"],["Irbid","إربد","اربد"],["Zarqa","الزرقاء","زرقاء"],
+        ["Balqa","البلقاء","السلط","Salt","بلقاء"],["Madaba","مادبا"],["Karak","الكرك","كرك"],
+        ["Tafilah","الطفيلة","Tafila","طفيلة"],["Ma'an","معان","Maan","Ma-an"],
+        ["Aqaba","العقبة","عقبة"],["Mafraq","المفرق","مفرق"],["Jerash","جرش","Jarash"],["Ajloun","عجلون"]
+      ];
+      const govOf=city=>governorates.find(g=>g.some(alias=>normSearch(alias)===normSearch(city)));
+      const cityKey=city=>publicDirectory?(govOf(city)?.[0]||city):city;
+      const myCity=cityKey((user&&user.city)||"");
+      const cityCount={};
+      experts.forEach(e=>{const key=cityKey(e.city);if(key)cityCount[key]=(cityCount[key]||0)+1;});
       const nearN = myCity ? cityCount[myCity] || 0 : 0;
-      fc.innerHTML = '<option value="">All cities</option>' + (nearN ? `<option value="near">Near me · ${esc(myCity)} (${nearN})</option>` : "") +
-        Object.keys(cityCount).sort().map((c) => `<option value="${esc(c)}">${esc(c)} (${cityCount[c]})</option>`).join("");
-      if (nearN) fc.value = "near";
-      const sameCity = (e) => !!myCity && e.city === myCity;
+      if(publicDirectory){
+        const ordered=[...governorates.map(g=>g[0]),...Object.keys(cityCount).filter(c=>!govOf(c)).sort()];
+        const display=c=>ar?(govOf(c)?.[1]||c):c;
+        fc.replaceChildren(new Option(ar?"كل المحافظات":"All governorates",""));
+        if(myCity)fc.append(new Option((ar?"محافظتي":"My governorate")+" · "+display(myCity)+" ("+nearN+")","near"));
+        for(const c of ordered)fc.append(new Option(display(c)+" ("+(cityCount[c]||0)+")",c));
+        for(const option of fc.options){const g=govOf(option.value==="near"?myCity:option.value);if(g)option.dataset.searchText=g.join(" ");} fc.value="";
+      }else{
+        fc.innerHTML='<option value="">All cities</option>'+(nearN?`<option value="near">Near me · ${esc(myCity)} (${nearN})</option>`:"")+Object.keys(cityCount).sort().map(c=>`<option value="${esc(c)}">${esc(c)} (${cityCount[c]})</option>`).join("");
+        if(nearN)fc.value="near";
+      }
+      const sameCity=e=>!!myCity&&cityKey(e.city)===myCity;
+
       const cityChip = (e) => (e.city ? `<span class="ex-city${sameCity(e) ? " near" : ""}">${ic("pin")}${esc(e.city)}${sameCity(e) ? " · near you" : ""}</span>` : "");
       const places = [...new Map(experts.filter((e) => e.modes.includes("space") && e.spaceName).map((e) => [e.spaceId, e.spaceName])).entries()];
       fw.innerHTML =
@@ -213,6 +233,35 @@
         Object.entries(NEEDS)
           .map(([k, n]) => `<option value="${k}">${n.en}</option>`)
           .join("");
+      if(publicDirectory){
+        const actualSkills=[...new Set(experts.flatMap(e=>Array.isArray(e.skills)?e.skills:[]))].filter(s=>typeof s==="string"&&s.trim()&&!NEEDS[s]).sort((a,b)=>a.localeCompare(b));
+        for(const skill of actualSkills)fn.append(new Option(skill,"skill:"+skill));
+      }
+      const arabicSpecialty={
+        marketing:"تسويق مبيعات اعلانات",strategy:"ادارة الاعمال استراتيجية الاعمال ريادة الاعمال",
+        ecommerce:"تجارة الكترونية متجر الكتروني",software:"هندسة البرمجيات برمجة تطوير الويب مطور برمجيات تطبيقات",
+        database:"قواعد البيانات قواعد بيانات اس كيو ال",design:"تصميم واجهات تجربة المستخدم تصميم الهوية",
+        legal:"استشارات قانونية قانون",finance:"مالية محاسبة تمويل",data:"تحليل البيانات تحليلات بيانات",
+        cloud:"حوسبة سحابية ديف اوبس",content:"صناعة المحتوى كتابة المحتوى"
+      };
+      if(publicDirectory)for(const option of fn.options){if(NEEDS[option.value])option.dataset.searchText=[NEEDS[option.value].en,arabicSpecialty[option.value]||""].join(" ");}
+      function searchText(e){
+        const g=govOf(e.city);
+        const profileSkills=Array.isArray(e.skills)?e.skills:[];
+        const terms=profileSkills.flatMap(s=>NEEDS[s]?[s,NEEDS[s].en,arabicSpecialty[s]||"",NX.i18n.t(NEEDS[s].en)]:[s]);
+        return normSearch([e.name,e.title,e.city,...(g||[]),...(g?["محافظة","governorate"]:[]),...terms].join(" "));
+      }
+      function searchMatches(e,value){
+        if(!publicDirectory)return !value||NX.norm(e.name+" "+e.title).includes(value);
+        return !value||value.split(" ").every(word=>searchText(e).includes(word));
+      }
+      function specialtyMatches(e,value){
+        if(!value)return true;
+        const skills=Array.isArray(e.skills)?e.skills:[];
+        if(publicDirectory&&value.startsWith("skill:"))return skills.some(s=>normSearch(s)===normSearch(value.slice(6)));
+        return skills.includes(value);
+      }
+
       const card = (
         e,
       ) => `<article class="card ex-card no-tilt" data-spot><div class="ex-head">${NX.userAvatar ? NX.userAvatar(e) : NX.avatar(e.name)}<div><h3>${esc(e.name)}</h3><span class="tag acc">${esc(needLabel(e.skills && e.skills[0]))}</span>${cityChip(e)}</div>${user?.role === "company" ? "" : heart(e)}</div>
@@ -220,13 +269,13 @@
         ${availRow(e)}
         <div class="ex-foot"><div><b>${NX.jod(e.rate)}</b><span>/ session</span></div><button class="btn btn-ghost btn-sm" data-consult="${e.id}" type="button">Book session</button></div></article>`;
       function renderList() {
-        const t = NX.norm(fq.value.trim());
+        const t = publicDirectory?normSearch(fq.value):NX.norm(fq.value.trim());
         const l = experts
           .filter(
             (e) =>
-              (!t || NX.norm(e.name + " " + e.title).includes(t)) &&
-              (!fn.value || e.skills.includes(fn.value)) &&
-              (!fc.value || (fc.value === "near" ? sameCity(e) : e.city === fc.value)) &&
+              searchMatches(e,t) &&
+              specialtyMatches(e,fn.value) &&
+              (!fc.value || (fc.value === "near" ? sameCity(e) : cityKey(e.city) === fc.value)) &&
               (!fw.value || (fw.value.indexOf("space:") === 0 ? e.modes.includes("space") && String(e.spaceId) === fw.value.slice(6) : e.modes.includes(fw.value))) &&
               (!fo.checked || e.slotCount > 0),
           )
@@ -262,14 +311,26 @@
           : "";
       }
 
-      /* favourites */
+      /* favourites: reflect the confirmed SQL result, including after re-render or filtering. */
+      const favoritePending=new Set();
       root.addEventListener("click", async (ev) => {
-        const f = ev.target.closest("[data-fav]");
-        if (!f) return;
-        const on = await NX.Api.toggleFavorite("expert", f.dataset.fav);
-        f.classList.toggle("on", on);
-        f.setAttribute("aria-pressed", on);
-        NX.toast(on ? "Saved to favourites." : "Removed from favourites.");
+        const f=ev.target.closest("[data-fav]");
+        if(!f)return;ev.preventDefault();
+        const id=Number(f.dataset.fav);if(!id||favoritePending.has(id))return;
+        favoritePending.add(id);
+        const before=f.getAttribute('aria-pressed')==='true';
+        const controls=()=>[...root.querySelectorAll('[data-fav]')].filter(b=>Number(b.dataset.fav)===id);
+        controls().forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');});
+        try{
+          const on=await NX.Api.toggleFavorite("expert",id,!before);
+          favs.experts=favs.experts.filter(x=>Number(x)!==id);if(on)favs.experts.push(id);
+          controls().forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+          NX.toast(on?"Saved to favourites.":"Removed from favourites.");
+        }catch(error){
+          NX.toast(error?.message||"Could not save this expert. Please try again.",true);
+        }finally{
+          favoritePending.delete(id);controls().forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});
+        }
       });
 
       /* ---------- booking dialog ---------- */
@@ -291,11 +352,114 @@
           return;
         }
         if (user.role === "company") {
-          location.assign("/Companies/Experts/Expert?" + new URLSearchParams({id:String(e.id),full:"true"}));
+          if(publicDirectory)openCompanyBooking(e,b).catch(error=>NX.toast(error.message,true)); else location.assign("/Companies/Experts/Expert?" + new URLSearchParams({id:String(e.id),full:"true"}));
           return;
         }
         openBooking(e, b).catch(error => NX.toast(error.message || 'Could not load available times.', true));
       });
+
+
+      // Company bookings stay on the shared public directory. The server-rendered
+      // company request form supplies its own signed quote/slot and antiforgery token.
+      async function openCompanyBooking(e,trigger,firstOffer=""){
+        if(bookingOpening)return;
+        bookingOpening=true;
+        const t=v=>NX.i18n.t(v), ar=NX.i18n.rtl;
+        const tr=(en,a)=>ar?a:en;
+
+        const baseUrl=new URL(location.href);
+        baseUrl.searchParams.delete("expert");baseUrl.searchParams.delete("offer");
+        const previous=history.state||{};
+        if(String(previous.nxExpertBooking?.id||"")!==String(e.id)){
+          history.replaceState({...previous,nxExpertBooking:null},"",baseUrl.pathname+baseUrl.search+baseUrl.hash);
+          const bookingUrl=new URL(baseUrl);bookingUrl.searchParams.set("expert",String(e.id));
+          if(firstOffer)bookingUrl.searchParams.set("offer",firstOffer);
+          history.pushState({...previous,nxExpertBooking:{id:e.id,offer:firstOffer}},"",bookingUrl.pathname+bookingUrl.search+bookingUrl.hash);
+        }
+
+        const dlg=NX.dlg.el(), previousOverflow=document.body.style.overflow;
+        let pending=null, active=true;
+        NX.dlg.open(NX.dlg.head(t("Book a consultation"),esc(e.name))+'<div class="dlg-b ce-public-body" aria-live="polite"></div>');
+        dlg.classList.add("consult-dialog","ce-public-dialog");document.body.style.overflow="hidden";
+
+        const back=dlg.querySelector(".dlg-h [data-close]");
+        if(back){back.className="btn btn-ghost ce-back-experts";back.setAttribute("aria-label",tr("Back to experts","الرجوع للخبراء"));back.innerHTML=ic("arrow-back")+'<span>'+esc(tr("Back to experts","الرجوع للخبراء"))+'</span>';}
+
+        const body=dlg.querySelector(".ce-public-body");
+        const clean=()=>{
+          active=false;pending?.abort();bookingOpening=false;dlg.classList.remove("ce-public-dialog","consult-dialog");
+          document.body.style.overflow=previousOverflow;trigger?.focus({preventScroll:true});
+
+          const marker=history.state?.nxExpertBooking;
+          if(String(marker?.id||"")===String(e.id))history.back();
+          if(!trigger)requestAnimationFrame(()=>root.querySelector(".ex-market")?.scrollIntoView({block:"start",behavior:"instant"}));
+
+        };
+        dlg.addEventListener("close",clean,{once:true});
+        const make=cls=>{const n=document.createElement("div");n.className=cls;return n;};
+        function layout(expert){
+          const children=[...expert.children],price=expert.querySelector(":scope > dl"),heads=children.filter(n=>n.tagName==="H3"),promo=expert.querySelector("#companyExpertOffer")?.form;
+          if(!price||heads.length<2||!promo)return null;
+          const save=children.find(n=>n.tagName==="FORM"&&n.querySelector('input[name="kind"][value="experts"]'));
+          const header=make("ce-modal-profile"),info=make("ce-modal-info"),actions=make("ce-modal-actions"),grid=make("ce-modal-grid"),summary=make("ce-modal-price"),booking=make("ce-modal-booking");
+          const title=document.createElement("h3");title.textContent=tr("Price summary","ملخص السعر");title.setAttribute("data-no-i18n","");
+          const rows=price.querySelectorAll(":scope > div");if(rows.length>3)rows[rows.length-2].classList.add("ce-modal-discount");
+          for(const n of children.slice(0,children.indexOf(price)))info.append(n);
+          if(save)actions.append(save);header.append(info,actions);
+          summary.append(title,price,promo);promo.classList.add("ce-modal-promo");
+          const error=children.find(n=>n.getAttribute("role")==="alert"&&n.classList.contains("mb-notice"));if(error)summary.append(error);
+          const requestTitle=heads[1];for(const n of children.slice(children.indexOf(requestTitle)))booking.append(n);
+          const note=booking.querySelector(":scope > p");if(note)note.textContent=tr("One-hour online session · Amman time. After expert approval, your company receives an invoice.","جلسة أونلاين لمدة ساعة بتوقيت عمّان. تُصدر فاتورة الشركة بعد موافقة الخبير.");
+          grid.append(summary,booking);expert.replaceChildren(header,grid);
+          return {promo,save,request:booking.querySelector("form")};
+        }
+        async function load(code="",draft=null){
+          pending?.abort();const controller=new AbortController();pending=controller;
+          body.setAttribute("aria-busy","true");body.textContent=tr("Loading available times…","جاري تحميل المواعيد…");
+          try{
+            const params=new URLSearchParams({id:String(e.id)});if(code.trim())params.set("offer",code.trim());
+            const response=await fetch("/Companies/Experts/Expert?"+params,{credentials:"same-origin",cache:"no-store",signal:controller.signal});
+            if(response.redirected||!response.ok)throw Error(response.status===403?tr("Your company must be approved before booking.","يجب اعتماد الشركة قبل الحجز."):tr("This expert or session is unavailable. Please try again.","لا يمكن تحميل الخبير أو المواعيد الآن. حاول مجدداً."));
+            const expert=new DOMParser().parseFromString(await response.text(),"text/html").querySelector(".mt-expert");
+            if(!active||pending!==controller)return;
+            if(!expert)throw Error(tr("Expert details unavailable.","تفاصيل الخبير غير متاحة."));
+            const controls=layout(expert);if(!controls)throw Error(tr("Booking details unavailable.","تفاصيل الحجز غير متاحة."));
+            body.replaceChildren(expert);NX.i18n.walk?.(body);
+            const topic=expert.querySelector("#expertTopic"),slot=expert.querySelector("#expertSlot");
+            if(topic)topic.value=draft?.topic??(problem||ta.value.trim()).slice(0,300);
+            if(slot&&draft?.slotLabel){const option=[...slot.options].find(o=>o.textContent.trim()===draft.slotLabel);if(option)slot.value=option.value;}
+            const currentDraft=()=>({topic:topic?.value||"",slotLabel:slot?.selectedOptions[0]?.textContent.trim()||""});
+            const refreshPromo=(value)=>load(value,currentDraft());
+            controls.promo.addEventListener("submit",ev=>{ev.preventDefault();refreshPromo(controls.promo.querySelector("[name=offer]").value);});
+            controls.promo.querySelector("a")?.addEventListener("click",ev=>{ev.preventDefault();refreshPromo("");});
+            if(controls.save)controls.save.addEventListener("submit",async ev=>{
+              ev.preventDefault();const b=controls.save.querySelector("button");if(b.disabled)return;b.disabled=true;
+              try{
+                const result=await fetch(controls.save.action,{method:"POST",credentials:"same-origin",headers:{"X-Nexus-Partial":"company-saved"},body:new FormData(controls.save)});
+                const data=await result.json().catch(()=>null);
+                if(!result.ok||!data?.saved)throw Error(data?.error||tr("Could not save this expert.","تعذر حفظ الخبير."));
+                b.textContent=tr("Saved","تم الحفظ");NX.toast(tr("Added to your saved experts.","تمت الإضافة للخبراء المحفوظين."));
+              }catch(error){b.disabled=false;NX.toast(error.message,true);}
+            });
+            if(controls.request)controls.request.addEventListener("submit",ev=>{
+              const b=controls.request.querySelector("button[type=submit]");if(b.disabled){ev.preventDefault();return;}
+              if(!controls.request.checkValidity()){ev.preventDefault();controls.request.reportValidity();return;}b.disabled=true;b.textContent=tr("Sending…","جاري الإرسال…");
+            });
+          }catch(error){
+            if(active&&pending===controller&&error.name!=="AbortError"){const notice=document.createElement("p");notice.className="ce-modal-error";notice.setAttribute("role","alert");notice.textContent=error.message;body.replaceChildren(notice);}
+          }finally{if(active&&pending===controller)body.removeAttribute("aria-busy");}
+        }
+        try{await load(firstOffer);}finally{bookingOpening=false;}
+      }
+
+
+      if(publicDirectory&&user?.role==="company"){
+        window.addEventListener("popstate",event=>{
+          const marker=event.state?.nxExpertBooking,dlg=NX.dlg.el();
+          if(!marker){if(dlg?.open&&dlg.classList.contains("ce-public-dialog"))NX.dlg.close();return;}
+          if(!dlg?.open){const expert=experts.find(x=>String(x.id)===String(marker.id));if(expert)openCompanyBooking(expert,null,marker.offer||"").catch(error=>NX.toast(error.message,true));}
+        });
+      }
 
       async function openBooking(e, trigger) {
         if (bookingOpening) return;
@@ -503,7 +667,7 @@
       const pre = NX.qs("expert");
       if (pre && canBook) {
         const e = experts.find((x) => String(x.id) === pre);
-        if (e) openBooking(e).catch(error => NX.toast(error.message || "Could not load available times.", true));
+        if(e){const request=user.role==="company"&&publicDirectory?openCompanyBooking(e,null,NX.qs("offer")||""):openBooking(e);request.catch(error=>NX.toast(error.message||"Could not load available times.",true));}
       }
     },
   };

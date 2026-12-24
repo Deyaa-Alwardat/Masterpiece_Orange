@@ -2,6 +2,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  const nx=window.NX, source=document.getElementById('adminSupportContent');
  const target=nx?.Portal?.init({role:'admin',page:'admin-support',title:'Support inbox',sub:'Review support requests and reply in NEXUS.'});
  if(!source||!target)return;
- target.replaceChildren(...Array.from(source.childNodes));source.remove();nx.i18n?.walk?.(target);
+ target.replaceChildren(...Array.from(source.childNodes));source.remove();
+ const t=v=>nx.i18n.t(v),make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+ const icons=['i-clock','i-send','i-check-c','i-mail'],help=['Needs a reply','Response recorded','Resolved requests','Every support request'];
+ target.querySelectorAll('.am-tabs a').forEach((link,i)=>{const count=link.querySelector('bdi');if(!count)return;const label=link.textContent.replace(count.textContent,'').trim();const icon=make('span','ax-tab-icon');icon.innerHTML=i===1?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="m8 11 2 2 5-5"/></svg>':'<svg class="i" aria-hidden="true"><use href="#'+icons[i]+'"></use></svg>';link.replaceChildren(make('span','ax-tab-label',label),count,icon,make('small','ax-tab-help',t(help[i])));});
+ const list=target.querySelector('.ax-list'),detail=target.querySelector('.ax-detail'),rows=[...list?.querySelectorAll(':scope>a')||[]];
+ if(list){const head=make('div','ax-list-head');head.append(make('h2','',t('Requests')),make('small','',String(rows.length)+' '+t('on this page')));list.prepend(head);}
+ if(list&&rows.length){const wrap=make('label','ax-search');wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';const input=make('input');input.type='search';input.placeholder=t('Search requests on this page');input.setAttribute('aria-label',input.placeholder);wrap.append(input);list.querySelector('.ax-list-head').after(wrap);const empty=make('p','ax-no-match',t('No matching requests'));empty.hidden=true;list.append(empty);for(const row of rows){const name=row.querySelector(':scope>span>bdi')?.textContent.trim()||'';const initial=make('span','ax-list-avatar',name.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]||'').join('').toUpperCase()||'•');initial.setAttribute('aria-hidden','true');row.prepend(initial);}
+ input.addEventListener('input',()=>{const search=input.value.trim().toLocaleLowerCase();let visible=0;for(const row of rows){const match=row.textContent.toLocaleLowerCase().includes(search);row.hidden=!match;if(match)visible++;}empty.hidden=visible>0;});
+ }
+ if(detail&&!detail.querySelector('.ax-message')){detail.classList.add('ax-empty');const icon=make('span','ax-empty-icon');icon.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-mail"></use></svg>';detail.prepend(icon);const first=rows.find(row=>row.querySelector('.ax-status.open'))||rows[0];if(first){const open=make('a','btn ax-open-first',t('Open support request'));open.href=first.getAttribute('href');detail.append(open);}}
+ else if(detail){const clear=make('a','ax-close-detail','×');const url=new URL(location.href);url.searchParams.delete('request');url.hash='';clear.href=url.pathname+url.search;clear.setAttribute('aria-label',t('Close request details'));detail.prepend(clear);}
+ nx.i18n?.walk?.(target);
  if(location.hash==='#support-detail')document.getElementById('support-detail')?.scrollIntoView({block:'start'});
 });

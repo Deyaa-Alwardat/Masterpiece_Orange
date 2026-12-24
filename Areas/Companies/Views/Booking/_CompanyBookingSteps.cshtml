@@ -1,0 +1,5 @@
+@model int
+@{var steps=new[]{"Choose a workspace","Select time and units","Review and request"};}
+<ol class="cb-steps cb-booking-progress" aria-label="Reservation steps">
+    @for(var i=0;i<steps.Length;i++){var n=i+1;var state=n<Model?"complete":n==Model?"current":"upcoming";<li data-state="@state" aria-current="@(n==Model?"step":null)"><b data-no-i18n aria-hidden="true">@(n<Model?"✓":n.ToString("00"))</b><span>@steps[i]<small>@(n<Model?"Completed":n==Model?"Current step":"Not started")</small></span></li>}
+</ol>

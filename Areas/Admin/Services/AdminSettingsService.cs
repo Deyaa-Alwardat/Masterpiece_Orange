@@ -53,7 +53,7 @@ public sealed class AdminSettingsService(NexusDbContext db, IDataProtectionProvi
         }
         page.EditToken = Protect(actor, stamp, group, rows, null);
         // Show action names and times only, never arbitrary audit details.
-        page.History = await db.AuditLog.AsNoTracking().Where(a => a.Action == "platform_settings_updated").OrderByDescending(a => a.Id).Take(6)
+        page.History = await db.AuditLog.AsNoTracking().Where(a => a.Action == "platform_settings_updated").OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id).Take(6)
             .Select(a => new AdminAuditResponse(a.Id, a.Action,
                 a.Detail != null && a.Detail.StartsWith("Updated fees:") ? "Fees & commissions" :
                 a.Detail != null && a.Detail.StartsWith("Updated bookings:") ? "Booking rules" :

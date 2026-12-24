@@ -19,7 +19,7 @@ public sealed class WalletController(ProviderFinancialService wallet, ILogger<Wa
     [HttpGet]
     public async Task<IActionResult> Index(string? tab, string? status, string? q, int page = 1, CancellationToken ct = default)
     {
-        try { var model = await wallet.LoadAsync(UserId, tab, status, q, page, ct); return model is null ? Forbid() : View("~/Views/Shared/ProviderFinancials/Index.cshtml", model); }
+        try { if(Request.Query["download"]=="pdf"){var reference=Request.Query["reference"].ToString();var bytes=await wallet.EarningPdfAsync(UserId,Stamp,reference,ct,"expert");return bytes is null?NotFound():File(bytes,"application/pdf","NEXUS-Earnings.pdf");} var model = await wallet.LoadAsync(UserId, tab, status, q, page, ct); return model is null ? Forbid() : View("~/Views/Shared/ProviderFinancials/Index.cshtml", model); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
     }
     [HttpGet, ActionName("Request")]
@@ -63,7 +63,7 @@ public sealed class WalletController(ProviderFinancialService wallet, ILogger<Wa
     [HttpGet]
     public async Task<IActionResult> Details(int id, bool partial = false, CancellationToken ct = default)
     {
-        try { var model = await wallet.DetailsAsync(UserId, id, ct); if (model is null) return NotFound(); return partial ? PartialView("~/Views/Shared/ProviderFinancials/_Details.cshtml", model) : View("~/Views/Shared/ProviderFinancials/Details.cshtml", model); }
+        try { var model = await wallet.DetailsAsync(UserId, id, ct); if (model is null) return NotFound(); if(Request.Query["download"]=="pdf"){if(model.Selected is null)return NotFound();return File(ProviderFinancialService.PayoutPdf(model),"application/pdf",$"NEXUS-Payout-{model.Selected.Id}.pdf");} return partial ? PartialView("~/Views/Shared/ProviderFinancials/_Details.cshtml", model) : View("~/Views/Shared/ProviderFinancials/Details.cshtml", model); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex, partial); }
     }
     private async Task<IActionResult> EditErrorAsync(ProviderPayoutDraft form, string error, CancellationToken ct)

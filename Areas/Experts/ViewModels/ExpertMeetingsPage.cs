@@ -39,6 +39,7 @@ public sealed class ExpertMeetingItem
     public string Name { get; set; } = "";
     public string Topic { get; set; } = "";
     public DateOnly Date { get; set; }
+    public DateTime CreatedAt { get; set; }
     public TimeOnly Time { get; set; }
     public string Mode { get; set; } = "";
     public string? Location { get; set; }

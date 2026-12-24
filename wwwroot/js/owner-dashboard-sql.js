@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('owner-dashboard-mounted');
   const chartData = document.getElementById('od-chart-data');
   if (chartData) document.getElementById('odEarnings').innerHTML = NX.area(JSON.parse(chartData.textContent), { label: 'Net earnings per month', fmt: NX.jod, empty: 'Earnings appear after your first completed booking.' });
+  page.querySelectorAll('.od-booking .od-actions button').forEach(btn=>{if(btn.value==='approve')btn.classList.add('od-accept');});
+  const close=document.getElementById('ownerDecision');if(close){const x=document.createElement('button');x.type='button';x.className='od-dialog-x';x.setAttribute('aria-label',NX.i18n.t('Close'));x.textContent='×';x.addEventListener('click',()=>close.close());close.prepend(x);}
+
   const dialog = document.getElementById('ownerDecision');
   let activeForm, decision, opener;
   document.querySelectorAll('[data-owner-decision]').forEach(form => {

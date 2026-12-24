@@ -200,3 +200,104 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 }
+
+/* Consistent empty-state visuals, role-specific copy and original permissions. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const role=document.body.dataset.serverPage;
+ if(!['messages','expert-messages','owner-messages','company-messages'].includes(role))return;
+ const ar=window.NX.i18n.rtl,t=(en,a)=>ar?a:en,page=document.getElementById('pg');
+ const copyByRole={
+  'messages':['Use New conversation to message a contact from your bookings.','\u0627\u0628\u062f\u0623 \u0645\u062d\u0627\u062f\u062b\u0629 \u062c\u062f\u064a\u062f\u0629 \u0645\u0639 \u0623\u062d\u062f \u062c\u0647\u0627\u062a \u0627\u062a\u0635\u0627\u0644 \u062d\u062c\u0648\u0632\u0627\u062a\u0643.'],
+  'expert-messages':['Use New conversation to message a client from your sessions.','\u0627\u0628\u062f\u0623 \u0645\u062d\u0627\u062f\u062b\u0629 \u0645\u0639 \u0623\u062d\u062f \u0639\u0645\u0644\u0627\u0621 \u062c\u0644\u0633\u0627\u062a\u0643.'],
+  'owner-messages':['Use New conversation to message a guest from your workspace bookings.','\u0627\u0628\u062f\u0623 \u0645\u062d\u0627\u062f\u062b\u0629 \u0645\u0639 \u0623\u062d\u062f \u0636\u064a\u0648\u0641 \u0645\u0633\u0627\u062d\u062a\u0643.'],
+  'company-messages':['Use New conversation to message a workspace owner or expert from a team booking.','\u0627\u0628\u062f\u0623 \u0645\u062d\u0627\u062f\u062b\u0629 \u0645\u0639 \u0635\u0627\u062d\u0628 \u0645\u0633\u0627\u062d\u0629 \u0623\u0648 \u062e\u0628\u064a\u0631 \u0645\u0646 \u062d\u062c\u0648\u0632\u0627\u062a \u0641\u0631\u064a\u0642\u0643.']
+ };
+ function refine(){
+    const inbox=document.getElementById('mmInbox');if(!inbox||inbox.dataset.unifiedInbox)return;
+    inbox.dataset.unifiedInbox='true';if(role==='company-messages')inbox.dataset.companyRefined='true';
+    const newButton=inbox.querySelector('.mm-toolbar [data-mm-new]'),canSend=!!newButton&&!newButton.disabled;
+    const toolbar=inbox.querySelector('.mm-toolbar p>span:last-child');
+    if(toolbar){toolbar.textContent=t('Your booking conversations','\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u062d\u062c\u0648\u0632\u0627\u062a\u0643');toolbar.setAttribute('data-no-i18n','');}
+    const empty=inbox.querySelector('.mm-empty-pane');
+    if(empty){
+      const hasThreads=!!inbox.querySelector('.mm-thread'),filtered=!!inbox.querySelector('#mmSearch')?.value.trim()||inbox.querySelector('.mm-filters a[aria-current=page]')?.href.includes('unread=true');
+      const title=empty.querySelector('h2'),copy=empty.querySelector('p'),link=empty.querySelector('.mm-text-link');
+      if(title){title.textContent=hasThreads||filtered||!canSend?t('Select a conversation','\u0627\u062e\u062a\u0631 \u0645\u062d\u0627\u062f\u062b\u0629'):t('Start your first conversation','\u0627\u0628\u062f\u0623 \u0623\u0648\u0644 \u0645\u062d\u0627\u062f\u062b\u0629');title.setAttribute('data-no-i18n','');}
+      if(copy&&canSend){copy.textContent=hasThreads||filtered?t('Open a conversation from your inbox, or start a new one with a booking contact.','\u0627\u0641\u062a\u062d \u0645\u062d\u0627\u062f\u062b\u0629 \u0645\u0646 \u0635\u0646\u062f\u0648\u0642\u0643 \u0623\u0648 \u0627\u0628\u062f\u0623 \u0648\u0627\u062d\u062f\u0629 \u062c\u062f\u064a\u062f\u0629.'):t(...copyByRole[role]);copy.setAttribute('data-no-i18n','');}
+      if(link&&role==='company-messages'){link.textContent=t('View team bookings','\u062d\u062c\u0648\u0632\u0627\u062a \u0627\u0644\u0641\u0631\u064a\u0642');link.setAttribute('data-no-i18n','');}
+    }
+ }
+ refine();if(page)new MutationObserver(refine).observe(page,{childList:true,subtree:true});
+ const close=document.querySelector('#mmStartDialog>header [data-mm-close]');if(close){close.textContent='\u00d7';close.setAttribute('aria-label',t('Close new conversation','\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629'));}
+});
+ /* Keep the active chat fitted to the viewport. No data or send logic changes. */
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!['messages','expert-messages','owner-messages','company-messages'].includes(document.body.dataset.serverPage))return;
+ const page=document.getElementById('pg'), ar=window.NX.i18n.rtl;
+ let current=null,currentList=null,scheduled=0;
+ function fit(){
+   scheduled=0;
+   const thread=document.getElementById('mmThread'), workspace=thread?.closest('.mm-workspace');
+   if(!workspace)return;
+   const viewport=window.visualViewport;
+   const top=workspace.getBoundingClientRect().top;
+   const bottom=viewport ? viewport.offsetTop+viewport.height : window.innerHeight;
+   const maximum=thread.querySelectorAll('.mm-message').length<=4?(window.innerWidth<=760?550:520):680;
+   // Use the visible viewport when a phone keyboard opens. Document scrollY
+   // is not a viewport coordinate and previously pushed Send below the screen.
+   const available=Math.max(220,Math.min(maximum,Math.floor(bottom-Math.max(top,viewport?.offsetTop||0)-12)));
+   workspace.style.setProperty('--mm-chat-height',available+'px');
+ }
+ function schedule(){if(!scheduled)scheduled=requestAnimationFrame(fit);}
+ function refineThread(){
+   const thread=document.getElementById('mmThread');
+   if(!thread){current=null;currentList=null;return;} if(currentList!==thread.querySelector('#mmMessageList')){currentList=thread.querySelector('#mmMessageList');schedule();}
+   if(thread!==current){
+     current=thread;
+     const heading=thread.querySelector('.mm-conversation-header>div'),context=thread.querySelector('.mm-conversation-context'),back=thread.querySelector('.mm-back');
+     if(heading&&context)heading.append(context);
+     if(back){const title=ar?'\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629':'Close conversation';back.textContent='\u00d7';back.setAttribute('aria-label',title);back.title=title;}
+     const refresh=thread.querySelector('.mm-refresh');if(refresh)refresh.title=ar?'\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629':'Refresh conversation';
+     thread.dataset.focusedChat='true';schedule();
+   }
+ }
+ refineThread();
+ if(page)new MutationObserver(refineThread).observe(page,{childList:true,subtree:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ document.fonts?.ready.then(schedule);
+ window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+ window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+});
+/* Dates and compact layout are derived from the original server-rendered conversation. */
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!['messages','expert-messages','owner-messages','company-messages'].includes(document.body.dataset.serverPage))return;
+ const ar=window.NX.i18n.rtl,locale=ar?'ar-JO-u-nu-latn':'en-GB',page=document.getElementById('pg');
+ const dateFormat=new Intl.DateTimeFormat(locale,{timeZone:'Asia/Amman',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ const keyFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit',day:'2-digit'});
+ const timeFormat=new Intl.DateTimeFormat(locale,{timeZone:'Asia/Amman',hour:'2-digit',minute:'2-digit',hour12:false});
+ function enhanceChat(){
+   const inbox=document.getElementById('mmInbox'),thread=inbox?.querySelector('#mmThread');
+   if(!thread)return;
+   const heading=thread.querySelector('.mm-conversation-header>div');if(heading)heading.classList.add('mm-identity');
+   const side=inbox.querySelector('.mm-sidebar'),button=inbox.querySelector('.mm-toolbar .mm-new-button');
+   if(side&&!side.querySelector('.mm-inbox-top')&&button){
+     const top=document.createElement('div');top.className='mm-inbox-top';
+     const label=document.createElement('strong');label.textContent=ar?'\u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a':'Inbox';label.setAttribute('data-no-i18n','');
+     const copy=button.cloneNode(true);copy.hidden=false;
+     top.append(label,copy);side.prepend(top);
+   }
+   const search=side?.querySelector('#mmSearch');if(search&&!search.dataset.mmShort){search.dataset.mmShort='true';search.placeholder=ar?'\u0627\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0631\u0633\u0627\u0626\u0644':'Search messages';}
+   const list=thread.querySelector('#mmMessageList');if(!list||list.dataset.mmGrouped)return;list.dataset.mmGrouped='true';
+   let last='';
+   for(const message of [...list.querySelectorAll('.mm-message')]){
+     const when=message.querySelector('time[datetime]'),sender=message.querySelector('.mm-sender');
+     if(sender&&message.classList.contains('mm-mine')){sender.title=sender.textContent;sender.textContent=ar?'\u0623\u0646\u062a':'You';}
+     const date=new Date(when?.dateTime);if(!when||Number.isNaN(+date))continue;
+     const key=keyFormat.format(date);
+     if(key!==last){const divider=document.createElement('div');divider.className='mm-day-divider';divider.textContent=dateFormat.format(date);divider.setAttribute('data-no-i18n','');message.before(divider);last=key;}
+     when.title=dateFormat.format(date)+' '+timeFormat.format(date);when.textContent=timeFormat.format(date);when.setAttribute('data-no-i18n','');
+   }
+ }
+ enhanceChat();
+ if(page)new MutationObserver(enhanceChat).observe(page,{childList:true,subtree:true});
+});

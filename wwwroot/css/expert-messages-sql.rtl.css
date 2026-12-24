@@ -69,3 +69,14 @@ html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-mobil
 html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-list-empty{padding:12px 5px}
 }
 html:root body.nx-unified[data-server-page="expert-messages"] #mmInbox .mm-search input:focus-visible{outline:none!important;box-shadow:none!important}
+
+/* Same shared Company inbox, with expert-specific sidebar spacing and actions. */
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-sidebar{padding:0;min-width:0}
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-search{background:var(--panel);border:1px solid var(--line-2)}
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-search:focus-within{border-color:var(--violet-t)}
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-thread-list{padding-inline:8px}
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-thread{border-radius:10px;min-height:78px}
+html:root body.messages-mounted[data-server-page="expert-messages"] .pg-main #pg #mmInbox .mm-thread:hover{background:var(--fill);color:var(--text)}
+html:root body[data-server-page="expert-messages"] #mmStartDialog{border-radius:16px;padding:0;max-width:min(540px,calc(100vw - 24px));background:var(--panel)}
+html:root body[data-server-page="expert-messages"] #mmStartDialog>header{padding:14px 16px;border-bottom:1px solid var(--line);margin:0}
+html:root body[data-server-page="expert-messages"] #mmStartDialog .mm-dialog-body{padding:15px 16px}

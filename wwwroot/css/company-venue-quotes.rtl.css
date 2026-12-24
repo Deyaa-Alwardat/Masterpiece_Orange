@@ -1,2 +1,146 @@
 /* Venue styles use logical layout properties. The Arabic loader requests this RTL entry point. */
 @import url("./company-venue-quotes.css");
+
+
+/* Company venue requests: one focused queue and one workspace, without duplicate dashboard cards. */
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-page{
+ width:100%;max-width:1250px;padding:0;margin:0 auto 24px;min-width:0;
+}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-company-caption{
+ display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 16px;padding:2px 0 4px;min-width:0;
+}
+.vq-company-caption>.i{width:19px;height:19px;color:var(--violet-t);flex:none}
+.vq-company-caption>span{flex:1;font-size:14px;line-height:1.5;color:var(--muted);min-width:0}
+.vq-company-caption .btn{flex:none;min-height:44px;gap:8px}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-layout{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-main{gap:16px;min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-panel{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:none;min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-index{max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-header{margin:0 0 13px;gap:10px}
+.vq-queue-header h2{font-size:19px!important;line-height:1.35}
+.vq-queue-count{display:grid;place-items:center;min-width:27px;height:27px;border-radius:7px;padding:0 6px;font-size:12px;font-weight:700;color:var(--violet-t);background:var(--violet-bg)}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0 0 14px;padding:0;background:none;border:0;border-radius:0;
+}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools .nx-ref-venue-search{width:100%;min-width:0;gap:8px;padding-inline:10px;background:var(--fill);border:1px solid var(--line)}
+.vq-queue-tools .nx-ref-venue-search .i{width:17px;height:17px;flex:none;color:var(--muted)}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools input{min-height:40px;font-size:13px;min-width:0;padding:8px 0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools .nx-ref-venue-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:0;background:none}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools .nx-ref-venue-tabs button{display:flex;flex:0 0 auto;justify-content:center;align-items:center;gap:4px;min-height:32px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600}
+.vq-queue-tools .nx-ref-venue-tabs button b{font-size:11px;font-weight:650;color:inherit;opacity:.8}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-queue-tools .nx-ref-venue-tabs button[aria-pressed=true]{background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t)}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-list-entry{padding:13px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-list-entry:hover,
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-list-entry.active{border-color:var(--violet-t);background:var(--violet-bg)}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-list-entry .vq-row{display:flex;flex-wrap:wrap;align-items:start;gap:6px;margin:0 0 6px}
+.vq-list-entry .vq-row strong{font-size:14px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.vq-list-entry small{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+body[data-server-page="company-venue-quotes"] .vq-badge{padding:4px 7px;border-radius:6px;font-size:11px;line-height:1.4;white-space:normal;background:var(--fill);color:var(--muted);border:1px solid var(--line)}
+body[data-server-page="company-venue-quotes"] .vq-badge:is([data-state=booked],[data-state=accepted]){color:var(--mint-t);background:color-mix(in srgb,var(--mint-t) 10%,var(--panel))}
+body[data-server-page="company-venue-quotes"] .vq-badge:is([data-state=withdrawn],[data-state=expired]){color:var(--err);background:color-mix(in srgb,var(--err) 9%,var(--panel))}
+body[data-server-page="company-venue-quotes"] .vq-badge:is([data-state=open],[data-state=sent]){color:var(--violet-t);background:var(--violet-bg)}
+.vq-event-editor>.vq-section-head{display:flex;align-items:start;justify-content:space-between;gap:12px;margin:0 0 16px}
+.vq-event-editor .vq-section-head h2{font-size:22px!important;line-height:1.35}
+.vq-event-editor .vq-section-head p{font-size:13px;line-height:1.5;margin:4px 0 0}
+.vq-editor-badge{font-size:11px;font-weight:650;padding:6px 9px;border:1px solid var(--line);background:var(--violet-bg);color:var(--violet-t);border-radius:7px;flex:none}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor .vq-form{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-form .vq-form-section{margin:0;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;min-width:0}
+.vq-form-section legend{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:14px;font-weight:650;padding:0 9px 0 0}
+:root[dir=rtl] .vq-form-section legend{padding:0 0 0 9px}
+.vq-form-section legend>span{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:var(--violet-bg);color:var(--violet-t);font-size:11px;font-weight:700;flex:none}
+.vq-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 13px;align-items:end}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor .vq-field-grid>label{position:relative;display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--text);min-width:0}
+.vq-optional{font-size:11px!important;font-weight:500;position:absolute;inset-inline-end:0;top:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor input:not([type=radio],[type=checkbox],[type=hidden]),
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor select,
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor textarea{
+ min-height:44px;padding:10px 12px;border:1px solid var(--line-2);background:var(--fill);color:var(--text);border-radius:9px;font-size:14px;box-sizing:border-box;width:100%
+}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor textarea{min-height:84px}
+.vq-help{font-size:12px!important;line-height:1.45;color:var(--muted);margin:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-time-select label{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--fill)}
+.vq-time-select input[type=checkbox],.vq-room-setup input{width:18px;height:18px;accent-color:var(--nx-ref-primary,#6840ad);flex:none}
+.vq-time-select label>span{display:grid;gap:3px;font-size:13px}
+.vq-time-select small{font-weight:400;font-size:12px;color:var(--muted);line-height:1.5}
+.vq-room-setup>strong{display:block;margin:0 0 7px;font-size:13px;font-weight:650}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-room-setup .vq-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-room-setup .vq-options label{padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);min-height:45px;gap:8px;font-size:13px;color:var(--text)}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-room-setup .vq-options label:has(input:checked){border-color:var(--violet-t);background:var(--violet-bg)}
+.vq-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block-start:13px;border-block-start:1px solid var(--line)}
+.vq-editor-footer>div{color:var(--muted);font-size:12px}.vq-editor-footer .btn{gap:8px}
+@supports (appearance:base-select) and selector(::picker(select)){
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor select,
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-event-editor select::picker(select){appearance:base-select}
+ .vq-event-editor select{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+ .vq-event-editor select::picker-icon{color:var(--violet-t)}
+ .vq-event-editor select::picker(select){padding:6px;margin-block:5px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);box-shadow:0 10px 28px #1a122d26;max-block-size:300px;overflow:auto;min-inline-size:anchor-size(width)}
+ .vq-event-editor select option{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:7px;min-height:36px;background:transparent;color:var(--text)}
+ .vq-event-editor select option:is(:checked,:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-facts>div{padding:12px;border-radius:9px;background:var(--fill);border:1px solid var(--line)}
+.vq-facts dt{font-size:12px}.vq-facts dd{font-size:14px;line-height:1.4}
+body[data-server-page="company-venue-quotes"] .vq-payment-summary{background:var(--panel);padding:14px;border-radius:11px}
+body[data-server-page="company-venue-quotes"] .vq-payment-days li{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:11px 0;border-block-end:1px solid var(--line);border-top:0}
+body[data-server-page="company-venue-quotes"] .vq-payment-days .vq-actions{grid-column:1/-1;gap:7px;justify-content:flex-end}
+body[data-server-page="company-venue-quotes"] .vq-payment-days .vq-actions .btn{font-size:12px;min-height:38px;white-space:normal;padding:7px 10px}
+body[data-server-page="company-venue-quotes"] .vq-payment-days .vq-actions .nx-invoice-file{margin:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-offers{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.vq-offer .vq-total{font-size:23px;line-height:1.3;color:var(--text)}
+.vq-offer .vq-compare{gap:7px 12px}
+body[data-server-page="company-venue-quotes"] .vq-offer .vq-compare>div{padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--fill)}
+body[data-server-page="company-venue-quotes"] .vq-offer.selected{border-color:var(--mint-t)}
+@media(max-width:970px){html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-layout{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}}
+@media(max-width:760px){
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-layout{grid-template-columns:minmax(0,1fr)}
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-index{max-height:none;overflow:visible}
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-company-caption{align-items:flex-start;flex-wrap:wrap}
+ .vq-company-caption>span{flex:1 1 85%;font-size:13px}
+ .vq-company-caption .btn{margin-inline-start:auto;min-height:42px}
+ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-panel{padding:14px}
+}
+@media(max-width:480px){.vq-field-grid{grid-template-columns:1fr}.vq-editor-footer{align-items:stretch;flex-direction:column}.vq-editor-footer>.btn{width:100%}html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-room-setup .vq-options{grid-template-columns:1fr}.vq-event-editor>.vq-section-head{gap:8px}.vq-editor-badge{display:none!important}}
+
+/* Venue calendar uses the same branded palette as Company booking. */
+html:root body[data-server-page="company-venue-quotes"] .vq-date-field{display:grid;gap:5px;position:relative;min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .vq-date-field>label{display:block;position:relative;font-weight:600;color:var(--text);font-size:13px;min-width:0}
+.vq-date-wrap{display:flex;align-items:center;position:relative;min-width:0}
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-date-wrap input[type=date]{padding-inline-end:48px;cursor:pointer;min-width:0}
+.vq-date-wrap input[type=date]::-webkit-calendar-picker-indicator{display:none}
+.vq-cal-trigger{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:35px;height:35px;padding:0;border:1px solid transparent;border-radius:8px;background:var(--violet-bg);color:var(--violet-t);cursor:pointer}
+.vq-cal-trigger:hover,.vq-cal-trigger[aria-expanded=true]{border-color:var(--violet-t)}
+.vq-cal-menu{position:fixed;inset:auto;margin:0;padding:12px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 12px 36px #130c2b30;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box}
+.vq-cal-head{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:5px;align-items:center;margin-block-end:9px}
+.vq-cal-month{text-align:center;font-size:14px;font-weight:650;line-height:1.35}
+.vq-cal-nav{display:grid;place-items:center;width:38px;height:36px;border:1px solid var(--line);border-radius:8px;color:var(--violet-t);background:var(--panel);font-size:24px;line-height:1;padding:0}
+.vq-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.vq-cal-weekday{text-align:center;padding:4px 0;font-size:11px;font-weight:600;color:var(--muted)}
+.vq-cal-day{display:grid;place-items:center;aspect-ratio:1;min-height:34px;font-size:13px;font-weight:550;border:1px solid transparent;border-radius:8px;color:var(--text);background:transparent;padding:0}
+.vq-cal-day:disabled,.vq-cal-nav:disabled,.vq-cal-clear:disabled{opacity:.35;cursor:default}
+.vq-cal-day[data-other=true]{visibility:hidden}
+.vq-cal-day[data-today=true]:not(:disabled){border-color:var(--violet-t)}
+.vq-cal-day:not(:disabled):hover,.vq-cal-nav:not(:disabled):hover{background:var(--violet-bg);color:var(--violet-t)}
+.vq-cal-day[aria-pressed=true]:not(:disabled){background:var(--nx-ref-primary,#6840ad);color:#fff;font-weight:700}
+.vq-cal-trigger:focus-visible,.vq-cal-menu button:focus-visible{outline:2px solid var(--violet-t);outline-offset:1px}
+.vq-cal-footer{display:flex;justify-content:flex-end;border-block-start:1px solid var(--line);padding-block-start:8px;margin-block-start:8px}
+.vq-cal-clear{padding:5px 8px;border:0;border-radius:6px;color:var(--violet-t);background:var(--violet-bg);font-size:12px;font-weight:600}
+
+/* Time popover shares the calendar surface, with spacious 24h choices. */
+html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-time-wrap input[type=time]{padding-inline-end:48px;cursor:pointer;min-width:0}
+.vq-time-wrap input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.vq-time-field[hidden]{display:none!important}
+.vq-time-trigger:disabled{opacity:.4;cursor:default}
+.vq-time-menu{padding:14px}
+.vq-time-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.vq-time-title{font-size:14px;font-weight:650;color:var(--text)}
+.vq-time-value{font-size:19px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;background:var(--violet-bg);color:var(--violet-t);padding:4px 8px;border-radius:7px}
+.vq-time-caption{font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 5px}
+.vq-time-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.vq-time-minutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.vq-time-option{min-height:34px;padding:4px 3px;border:1px solid var(--line);border-radius:7px;background:var(--fill);color:var(--text);font-size:13px;font-weight:600}
+.vq-time-option:not(:disabled):hover{border-color:var(--violet-t);background:var(--violet-bg);color:var(--violet-t)}
+.vq-time-option[aria-pressed=true]:not(:disabled){border-color:var(--nx-ref-primary,#6840ad);background:var(--nx-ref-primary,#6840ad);color:white}
+.vq-time-option:disabled,.vq-time-apply:disabled{opacity:.35;cursor:default}
+.vq-time-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.vq-time-note{font-size:11px;color:var(--muted)}
+.vq-time-apply{min-height:36px;padding:7px 10px;border:none;border-radius:8px;background:var(--nx-ref-primary,#6840ad);color:#fff;font-size:12px;font-weight:650;cursor:pointer}

@@ -52,3 +52,137 @@ html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs 
 html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a.active b{background:#ffffff25;color:#fff}
 html:root body.nx-unified[data-server-page="expert-meetings"] .pg-main .em-tabs a:not(.active):hover{background:var(--fill);color:var(--text)}
 body[data-server-page="expert-meetings"] .em-empty{background:var(--panel)}
+
+/* Expert session workbench, aligned with Company reservations. */
+html:root body[data-server-page="expert-meetings"] .pg-main .pg-head{margin-block-end:18px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-layout{gap:15px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-requests-stats{margin:0;gap:12px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card{
+  display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-areas:"label icon" "value icon";
+  align-items:center;min-height:105px;padding:15px 16px;gap:6px 10px;border-radius:14px;box-shadow:0 3px 12px #10172e06;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-meta{display:contents}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-lbl{grid-area:label;text-align:start;font-size:13px!important;font-weight:600;color:var(--muted);line-height:1.35}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-val{grid-area:value;text-align:start;font-size:clamp(22px,2.1vw,29px)!important;line-height:1.18;color:var(--text);font-weight:650}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-icon{grid-area:icon;width:40px;height:40px;border-radius:10px;align-self:start}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(1) .stat-icon{background:var(--mint-bg);color:var(--mint-t)}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(2) .stat-icon{background:var(--amber-bg);color:var(--amber-t)}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(3) .stat-icon{background:var(--mint-bg);color:var(--mint-t)}
+@keyframes nx-ex-session-stat{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card{animation:nx-ex-session-stat .3s ease-out both}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(2){animation-delay:.04s}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(3){animation-delay:.08s}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card:nth-child(4){animation-delay:.12s}
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-panel{padding:17px!important;border-radius:15px;min-width:0}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-heading{margin-bottom:9px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-heading h2{font-size:20px!important;line-height:1.3}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .em-tabs{display:flex;gap:5px;padding-block-end:10px;margin-block-end:9px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .em-tabs a{min-height:38px;padding:7px 10px;gap:6px;border-radius:8px;font-size:13px!important}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .em-tabs a.active{background:#6540ac;border-color:#6540ac;color:#fff}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar{
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:8px;
+  padding:9px 10px!important;margin:0 0 10px!important;background:var(--fill);border:1px solid var(--line);border-radius:10px;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box{flex:0 1 390px;max-width:390px;min-width:0}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box input{min-height:42px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);font-size:14px!important;width:100%}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar .btn{min-height:42px;border-radius:9px;padding:8px 12px;font-size:13px!important}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar .hint{margin-inline-start:auto;font-size:12px!important}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-list{gap:9px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row{
+  padding:13px!important;gap:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);box-shadow:none;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row:hover{border-color:color-mix(in srgb,var(--violet-t) 34%,var(--line))}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-person{gap:9px}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-person h3{font-size:16px!important;margin:3px 0}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-topic{font-size:12px!important;line-height:1.4}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-cell .detail-label{font-size:11px!important;line-height:1.3}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-cell .nx-ex-date b,html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-cell strong{font-size:14px!important}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-view{min-height:40px!important;border-radius:8px;gap:6px;padding:8px 12px;font-size:13px!important}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .em-note{margin-block:10px 0;font-size:12px!important;line-height:1.5}
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog{width:min(760px,calc(100vw - 26px));padding:0;border-radius:16px;max-height:88dvh}
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog>header{padding:13px 17px;margin:0;background:var(--panel);border-bottom:1px solid var(--line)}
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog>header h2{font-size:21px!important;margin:0}
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog [data-em-close]{width:36px;height:36px;border-radius:9px;background:var(--fill);color:var(--violet-t);font-size:23px;border:1px solid var(--line)}
+html:root body[data-server-page="expert-meetings"] #emDialogBody{padding:16px 18px}
+html:root body[data-server-page="expert-meetings"] .em-details>h2{font-size:22px!important;margin:8px 0 5px}
+html:root body[data-server-page="expert-meetings"] .em-details>.em-topic{font-size:14px!important;margin:0 0 12px}
+html:root body[data-server-page="expert-meetings"] .em-details .em-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 13px;padding:0}
+html:root body[data-server-page="expert-meetings"] .em-details .em-facts>div{display:grid;gap:5px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--fill);align-content:start}
+html:root body[data-server-page="expert-meetings"] .em-details .em-facts dt{font-size:12px!important;color:var(--muted);line-height:1.4}
+html:root body[data-server-page="expert-meetings"] .em-details .em-facts dd{font-size:14px!important;text-align:start;line-height:1.4;margin:0;overflow-wrap:anywhere;font-weight:600}
+html:root body[data-server-page="expert-meetings"] .em-details .meeting-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-block:12px}
+html:root body[data-server-page="expert-meetings"] .em-details .em-note{font-size:12px!important;line-height:1.55;margin-top:10px}
+@media(max-width:650px){
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card{padding:11px;grid-template-columns:minmax(0,1fr) 28px;min-height:90px;gap:5px}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-icon{width:28px;height:28px}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-icon .i{width:16px;height:16px}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-val{font-size:20px!important}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-stat-card .stat-lbl{font-size:12px!important}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-panel{padding:12px!important}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box{flex:1 1 100%;max-width:none}
+ html:root body[data-server-page="expert-meetings"] #emDialogBody{padding:13px}
+ html:root body[data-server-page="expert-meetings"] .em-details .em-facts{grid-template-columns:minmax(0,1fr)}
+}
+
+
+/* Search field has a native text cursor and a correctly inset search icon. */
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar{
+  background:transparent;border:0;padding:0 0 5px!important;gap:8px;margin-block:0 11px!important;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box{
+  position:relative;flex:0 1 410px;max-width:410px;min-width:0;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box>svg{
+  position:absolute;inset:auto;inset-inline-start:12px;inset-block-start:50%;transform:translateY(-50%);
+  width:18px!important;height:18px!important;pointer-events:none;color:var(--violet-t);z-index:2;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box input{
+  display:block;width:100%;min-height:41px;padding:9px 12px;padding-inline-start:39px!important;
+  background:var(--panel);border:1px solid var(--line-2);border-radius:9px;font-size:14px!important;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar button[type=submit]{
+  min-height:41px;background:#6540ac;color:#fff;border-color:#6540ac;font-weight:650;border-radius:9px;padding:8px 15px;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar button[type=submit]:hover{background:#51338e;border-color:#51338e}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar .hint{
+  color:var(--muted);padding:6px 9px;background:var(--fill);border-radius:7px;white-space:nowrap;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row{
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) auto;
+}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row .nx-request-cell{min-width:0;overflow-wrap:anywhere}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row .meeting-actions{justify-content:flex-end}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row .nx-request-topic{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row .nx-request-view{color:var(--violet-t);background:var(--panel);border:1px solid var(--line-2)}
+html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row .nx-request-view:hover{background:var(--violet-bg)}
+@media(max-width:1200px){html:root body[data-server-page="expert-meetings"] .pg-main #pg .nx-request-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-search-box{flex:1 1 100%;max-width:none}
+ html:root body[data-server-page="expert-meetings"] .pg-main #pg .meetings-filter-bar .hint{margin-inline-start:auto}
+}
+
+
+/* Cancel remains a calm semantic destructive action, never fluorescent pink. */
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog .em-details .btn-danger,
+html:root body[data-server-page="expert-meetings"] .pg-main .em-details .btn-danger{
+  color:var(--err)!important;background:var(--pink-bg)!important;
+  border:1px solid color-mix(in srgb,var(--err) 35%,var(--line))!important;box-shadow:none!important;
+}
+html:root body[data-server-page="expert-meetings"] #expertMeetingDialog .em-details .btn-danger:hover,
+html:root body[data-server-page="expert-meetings"] .pg-main .em-details .btn-danger:hover{
+  background:color-mix(in srgb,var(--err) 13%,var(--pink-bg))!important;color:var(--err)!important;
+  border-color:var(--err)!important;transform:none!important;
+}
+/* No-show recovery: a real paid booking, not an unpaid request. */
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-recovery{margin-block:16px;padding:21px;border:1px solid color-mix(in srgb,var(--amber-t) 35%,var(--line));border-radius:14px;background:var(--panel)}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-recovery h2{font-size:21px!important;margin:9px 0 7px!important}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-recovery p{font-size:14px!important;line-height:1.6;max-width:760px}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;align-items:center;max-width:600px;margin-block:16px}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form label{font-size:14px;font-weight:650;color:var(--text)}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form input:is([type=date],[type=time]){width:100%;min-width:0;min-height:45px;padding:10px;border:1px solid var(--line-2);border-radius:9px;font:inherit;font-size:15px;background:var(--fill);color:var(--text);color-scheme:inherit}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form :is(p,button){grid-column:1/-1}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form button{width:fit-content;min-height:43px}
+html:root body[data-server-page="bookings"] .pg-main #pg .mb-badge[data-status=no_show_grace],html:root body[data-server-page="owner-bookings"] .ob-status[data-state=no_show_grace]{background:var(--amber-bg)!important;color:var(--amber-t)!important;border-color:color-mix(in srgb,var(--amber-t) 25%,var(--line))!important}
+@media(max-width:560px){html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-recovery{padding:14px}html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form{grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="bookings"] .pg-main #pg .mb-no-show-form button{width:100%}}

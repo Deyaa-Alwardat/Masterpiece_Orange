@@ -44,6 +44,7 @@ public sealed class CompanyMeetingCard
     public string Title { get; set; } = "";
     public string? Agenda { get; set; }
     public DateOnly Date { get; set; }
+    public DateTime CreatedAt { get; set; }
     public TimeOnly Time { get; set; }
     public int Duration { get; set; }
     public string Status { get; set; } = "";

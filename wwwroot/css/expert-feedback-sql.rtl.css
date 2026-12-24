@@ -182,3 +182,40 @@ html:root body.nx-unified[data-server-page="expert-feedback"] #pg :is(a,button,i
 @media(max-width:1180px){html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-workspace{grid-template-columns:220px minmax(0,1fr)}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-filters{grid-template-columns:repeat(2,minmax(0,1fr)) auto}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-search{grid-column:1/-1}}
 @media(max-width:900px){html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-workspace{display:flex;flex-direction:column;gap:13px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-summary{order:2;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-results{width:100%}}
 @media(max-width:760px){html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stats{gap:8px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stat{padding:10px;display:grid;gap:5px;align-items:start}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stat-icon{display:grid;width:30px;height:30px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stat-icon .i{width:17px;height:17px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stat p{min-height:0;font-size:11px;line-height:1.35}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-stat strong{font-size:21px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-filters>.btn{grid-column:1/-1}html:root body.nx-unified[data-server-page="expert-feedback"] #pg .ef-summary{grid-template-columns:1fr}}
+
+/* Equal review metrics and clear filter/empty states, matching Company reports. */
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stats{gap:12px;margin-block-end:15px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat{
+  display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:auto auto minmax(20px,1fr);gap:5px 9px;min-height:120px;padding:15px!important;border-radius:14px;
+}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat>div{display:contents}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat>div>p{grid-area:1/1;font-size:13px!important;font-weight:600;color:var(--muted);margin:0}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat>div>strong{grid-area:2/1;font-size:29px!important;line-height:1.2;margin:0}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat>div>span{grid-area:3/1/4/3;align-self:end;font-size:12px!important;line-height:1.4}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat-icon{grid-area:1/2/3/3;width:40px;height:40px;border-radius:10px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat-icon .i{width:20px;height:20px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-workspace{gap:14px;grid-template-columns:minmax(210px,.8fr) minmax(0,2.2fr)}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-summary{gap:12px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-panel{padding:15px;border-radius:13px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-panel h2,html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-results-heading h2{font-size:19px!important;line-height:1.35;margin:0 0 4px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-panel header p{font-size:12px!important;margin-block-end:10px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-distribution{gap:4px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-rating-row{padding:5px 6px;gap:9px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-bar{height:6px;background:var(--fill-2,var(--fill))}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-bar i{background:var(--violet-t)}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-filters{padding:11px 12px;gap:8px;border-radius:11px;margin-block-end:10px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-field{gap:5px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-field label{font-size:12px!important}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-field :is(input,select){min-height:42px;padding:8px 10px;border-radius:8px;font-size:14px!important;background:var(--panel)}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-filters>.btn{min-height:42px;font-size:13px!important;border-radius:8px;gap:6px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-empty{padding:16px!important;border-radius:13px}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-empty h3{font-size:16px!important}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-empty p{font-size:13px!important}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-trust h2{font-size:17px!important}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-trust p{font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-review-card{padding:15px;border-radius:13px}
+html:root body[data-server-page="expert-feedback"] #expertFeedbackDialog{width:min(680px,calc(100vw - 24px));border-radius:15px;padding:0}
+html:root body[data-server-page="expert-feedback"] #expertFeedbackDialog>header{padding:13px 16px;margin:0;border-bottom:1px solid var(--line);background:var(--panel)}
+html:root body[data-server-page="expert-feedback"] #efDialogBody{padding:15px 16px}
+@media(max-width:900px){html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-workspace{grid-template-columns:1fr}}
+@media(max-width:640px){html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stats{grid-template-columns:1fr;gap:8px}html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat{min-height:84px;padding:12px!important;grid-template-rows:auto auto;grid-template-columns:minmax(0,1fr) 40px}html:root body[data-server-page="expert-feedback"] .pg-main #pg .ef-stat>div>span{grid-area:3/1/4/3}}

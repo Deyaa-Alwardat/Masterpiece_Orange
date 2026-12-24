@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function markActiveSpace(index) {
     if(!grid)return;
     const cards=[...grid.children],count=cards.length;
-    activeSpace=Math.max(0,Math.min(count-1,index));grid.dataset.count=String(count);
+    activeSpace=Math.max(0,Math.min(count-1,index));grid.dataset.workspaceCount=String(count);
     grid.closest('.workspace-deck')?.classList.toggle('is-empty',!count);
     const width=grid.clientWidth,cardWidth=Math.min(380,Math.max(250,width*.8));
     grid.style.setProperty('--featured-width',cardWidth+'px');
@@ -313,7 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
   featuredRetry?.addEventListener('click',loadSpaces);
   loadSpaces();
 
-  // Public counts come from SQL. A zero can show an explicitly labeled home-only example.
+  // The overview always reflects published catalogue totals, including zero.
   const overview = $('#homeOverview'), status = $('#overviewStatus'), retry = $('#overviewRetry');
   let statValues=null,statsSeen=false,statsAnimated=false;
   const statFrames=new Map();
@@ -348,23 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const key of ['spaces','desks','experts','services']) {
         if (!Number.isSafeInteger(data[key]) || data[key] < 0) throw Error('Invalid overview');
       }
-      const sampleKeys=demo ? ['spaces','desks','experts','services'].filter(key=>data[key]===0) : [];
       statValues={...data,previewDemo:data.desks===0};
-      $$('[data-stat]').forEach(el=>{
-        const key=el.dataset.stat, sample=sampleKeys.includes(key);
-        if(sample) statValues[key]=demo.overview[key];
-        const card=el.closest('.overview-card'), title=card?.querySelector('h3');
-        if(title){
-          title.querySelector('[data-sample-label]')?.remove();
-          if(sample){
-            const label=document.createElement('small');
-            label.dataset.sampleLabel='';
-            label.dataset.noI18n='';
-            label.textContent=demo.label(' (example)',' (مثال)');
-            title.append(label);
-          }
-        }
-      });
       $('#about').hidden = false;
       $('#preview').hidden = false;
 
@@ -372,9 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const avg = $('[data-avg]');
       if (avg) avg.textContent = data.averageRating == null ? '—' : Number(data.averageRating).toFixed(1);
       setExpertAvailability(data.experts > 0 ? 'ready' : 'empty');
-      if (status) status.textContent = sampleKeys.length
-        ? demo.label('Example figures are for preview only.','الأرقام المعلّمة كمثال للمعاينة فقط.')
-        : T('Based on published listings. Availability depends on your date and time.');
+      if (status) status.textContent = T('Based on published listings. Availability depends on your date and time.');
     } catch (_) {
       setExpertAvailability('error');
       statValues=null;statFrames.forEach(cancelAnimationFrame);statFrames.clear();
@@ -405,33 +387,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a === map[e.target.id])); }), { rootMargin: "-45% 0px -50% 0px" });
     links.forEach((a) => { const t = document.getElementById(a.dataset.s); if (t) io.observe(t); });
   }
-  // Fine-pointer enhancement only; native text selection, 3D dragging and touch remain available.
-  const pointerMedia=matchMedia('(hover:hover) and (pointer:fine)'),pointerMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  if(pointerMedia.matches&&!reduced){
-    const pointer=document.createElement('div');pointer.className='nx-home-pointer';pointer.setAttribute('aria-hidden','true');pointer.hidden=true;document.body.append(pointer);
-    let pointerFrame=0,x=0,y=0,travel=0,lastPoint=null;
-    const hidePointer=()=>{pointer.hidden=true;lastPoint=null;document.body.classList.remove('nx-pointer-on');};
-    const move=event=>{
-      if(event.pointerType!=='mouse'||!pointerMedia.matches||pointerMotion.matches){hidePointer();return;}
-      const target=event.target instanceof Element?event.target:null;
-      if(!target||target.closest('input,textarea,select,[contenteditable],canvas,dialog,.pa-chat,h1,h2,h3,p:not(:has(a))')){hidePointer();return;}
-      x=event.clientX;y=event.clientY;
-      if(lastPoint)travel+=Math.min(60,Math.hypot(x-lastPoint.x,y-lastPoint.y));
-      lastPoint={x,y};pointer.hidden=false;document.body.classList.add('nx-pointer-on');
-      pointer.classList.toggle('is-interactive',Boolean(target.closest('a,button,summary,label')));
-      if(!pointerFrame)pointerFrame=requestAnimationFrame(()=>{pointer.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
-        const palette=['#7c5cff','#29d6f0','#ff5e9c'],phase=Math.floor(travel/110)%palette.length;
-        pointer.style.setProperty('--nx-pointer-a',palette[phase]);
-        pointer.style.setProperty('--nx-pointer-b',palette[(phase+1)%palette.length]);
-        pointer.style.setProperty('--nx-pointer-angle',(travel*1.2%360)+'deg');pointerFrame=0;});
-    };
-    document.addEventListener('pointermove',move,{passive:true});
-    document.addEventListener('pointerdown',()=>pointer.classList.add('is-pressed'));
-    addEventListener('pointerup',()=>pointer.classList.remove('is-pressed'));
-    document.documentElement.addEventListener('pointerleave',hidePointer);
-    addEventListener('blur',hidePointer);document.addEventListener('visibilitychange',hidePointer);
-    document.addEventListener('keydown',hidePointer);pointerMedia.addEventListener('change',hidePointer);pointerMotion.addEventListener('change',hidePointer);
-    addEventListener('pagehide',()=>{cancelAnimationFrame(pointerFrame);document.removeEventListener('pointermove',move);pointer.remove();},{once:true});
-  }
+  // Keep the system cursor and native interactive states.
 
 });

@@ -103,6 +103,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             BookedBy = isCompanyBooking ? user.Name : null,
             Payer = isCompanyBooking ? "company" : "user",
             SpaceId = space.Id,
+            NoShowRecoveryEligible = !isCompanyBooking,
             BookingDate = request.BookingDate,
             DurationType = request.DurationType,
             StartTime = request.DurationType=="daily"?hours.Opens:request.StartTime,
@@ -293,6 +294,8 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             (companyId.HasValue ? item.CompanyId == companyId && item.Payer == "company" : isAdmin || item.UserId == userId || isOwner && dbContext.Spaces.Any(space => space.Id == item.SpaceId && space.OwnerId == userId)), cancellationToken);
         if (booking is null || booking.Status is not ("pending" or "approved" or "confirmed")) return false;
         var providerCancellation = isOwner && await dbContext.Spaces.AnyAsync(space => space.Id == booking.SpaceId && space.OwnerId == userId, cancellationToken);
+        if (booking.NoShowRecoveredAt.HasValue && !isAdmin && !providerCancellation)
+            throw new BookingRuleException("A recovered paid reservation cannot be cancelled again from your account. Contact support.");
         var startsAt = BookingTime.StartUtc(booking.BookingDate, booking.StartTime);
         if (providerCancellation && booking.PaymentStatus == "paid" && BookingTime.HasEnded(booking))
             throw new BookingRuleException("This paid booking has ended. Contact support if a refund needs review.");
@@ -364,51 +367,211 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         return true;
     }
 
-    // Record a no-show after a paid workspace booking has ended.
+    // Attendance is reported explicitly by the assigned owner or administrator.
+    // No debit/refund is made on report; a member receives exactly 24 hours to move the paid booking.
     public async Task<bool> MarkNoShowAsync(int bookingId, int actorId, bool isAdmin, CancellationToken ct, BookingActionReview? review = null, string? expectedActorStamp = null)
     {
         await using var tx = dbContext.Database.CurrentTransaction is null
             ? await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct) : null;
         await RequireOwnerActorAsync(actorId, isAdmin, expectedActorStamp, ct);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.bookings WITH (UPDLOCK,HOLDLOCK) WHERE id={bookingId}", ct);
         var booking = await dbContext.Bookings.SingleOrDefaultAsync(item => item.Id == bookingId &&
             (isAdmin || dbContext.Spaces.Any(space => space.Id == item.SpaceId && space.OwnerId == actorId)), ct);
-        if (booking is null || booking.Status is not ("confirmed" or "completed")) return false;
-        if (booking.CompanyId.HasValue || booking.PaymentStatus != "paid" || booking.PaymentMethod != "wallet")
-            throw new BookingRuleException("No-show fees can only be applied to paid member wallet bookings.");
-
-        if (!BookingTime.HasEnded(booking)) throw new BookingRuleException("The booking must finish before it can be marked as a no-show.");
-        if (!isAdmin && (BookingTime.JordanNow > BookingTime.EndLocal(booking).AddHours(24) ||
-            await dbContext.Reviews.AnyAsync(r => r.BookingId == booking.Id && r.AuthorId == booking.UserId, ct)))
-            throw new BookingRuleException("No-show changes require support review after 24 hours or once the guest has reviewed the booking.");
-        var retained = Math.Round(booking.TotalFee * 0.5m, 2);
-        review?.Check(booking.RowVersion, booking.TotalFee, retained);
-        var previousStatus = booking.Status;
-        booking.Status = "cancelled";
-        AddStatusAudit(booking.Id, actorId, previousStatus, booking.Status);
-        booking.PaymentStatus = "paid";
-        booking.CancelPenalty = retained;
-        booking.CancellationReason = "noshow";
-        dbContext.WalletTransactions.Add(new WalletTransaction
-        {
-            UserId = booking.UserId,
-            BookingId = booking.Id,
-            Type = "refund",
-            Amount = booking.TotalFee - retained,
-            Method = "wallet",
-            Description = "Partial refund for workspace no-show"
-        });
-        await loyalty.ReleaseUseAsync(booking.Id, null, fullyRefunded: false, ct);
+        if (booking is null || booking.Status != "confirmed") return false;
+        if (review is null || expectedActorStamp is null) throw new BookingRuleException("Review and confirm attendance in the protected reservation page.");
+        if (!booking.NoShowRecoveryEligible || booking.NoShowRecoveredAt.HasValue || booking.NoShowDeadline.HasValue)
+            throw new BookingRuleException("This booking needs support review; automatic recovery is available once per eligible payment.");
+        if (booking.CompanyId.HasValue || booking.Payer != "user" || booking.PaymentStatus != "paid" || booking.PaymentMethod != "wallet" || booking.TotalFee <= 0)
+            throw new BookingRuleException("No-show recovery is only available to paid personal wallet bookings.");
+        var now = DateTime.UtcNow;
+        var ended = BookingTime.EndLocal(booking);
+        if (ended > BookingTime.JordanNow || BookingTime.JordanNow >= ended.AddHours(24))
+            throw new BookingRuleException("Record attendance after the booking ends and within 24 hours; later changes require support review.");
+        if (await dbContext.Reviews.AnyAsync(r => r.BookingId == booking.Id, ct) ||
+            await dbContext.PointsLedger.AnyAsync(r => r.BookingId == booking.Id && r.Reason == "earn", ct) ||
+            await dbContext.ServiceRequests.AnyAsync(r => r.BookingId == booking.Id, ct))
+            throw new BookingRuleException("The booking has evidence of activity and needs support review before a no-show can be recorded.");
+        await RequireVerifiedWalletPaymentAsync(booking, ct);
+        var retained = Math.Round(booking.TotalFee * .5m, 2);
+        review.Check(booking.RowVersion, booking.TotalFee, retained);
+        booking.NoShowDeadline = now.AddHours(24);
+        booking.Status = "no_show_grace";
+        AddStatusAudit(booking.Id, actorId, "confirmed", booking.Status);
+        dbContext.AuditLog.Add(new AuditLog { ActorId = actorId, Action = "Workspace no-show recovery opened",
+            Detail = $"Booking {booking.Id}: explicit no-show report; recovery deadline {booking.NoShowDeadline:O}; no wallet change." });
+        var deadline = TimeZoneInfo.ConvertTimeFromUtc(booking.NoShowDeadline.Value, BookingTime.Jordan);
         dbContext.Notifications.Add(new Notification
         {
-            UserId = booking.UserId,
-            BookingId = booking.Id,
-            Type = "cancelled",
-            Title = "Workspace booking marked as no-show",
-            Body = "Half of the booking fee was returned to your wallet; the no-show fee was retained."
+            UserId = booking.UserId, BookingId = booking.Id, Type = "request",
+            Title = "Missed workspace booking: choose a new time",
+            Body = $"Choose a replacement slot by {deadline:yyyy-MM-dd HH:mm} (Amman) at no additional charge. If no replacement is confirmed, half the paid amount is retained and the rest returns to your wallet.",
+            Href = $"/Users/Bookings/Details/{booking.Id}?kind=spaces"
         });
         await dbContext.SaveChangesAsync(ct);
         if (tx is not null) await tx.CommitAsync(ct);
         return true;
+    }
+
+    public async Task<bool> RecoverNoShowAsync(int bookingId, int userId, string stamp, DateOnly date, TimeOnly? start, CancellationToken ct)
+    {
+        await using var tx = await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={userId}", ct);
+        if (!await dbContext.Users.AnyAsync(u => u.Id == userId && u.Role == "user" && u.Status == "active" && u.SecurityStamp == stamp, ct))
+            throw new BookingRuleException("Sign in again as the member who paid for this reservation.");
+        var spaceId = await dbContext.Bookings.AsNoTracking().Where(b => b.Id == bookingId && b.UserId == userId && b.CompanyId == null)
+            .Select(b => (int?)b.SpaceId).SingleOrDefaultAsync(ct);
+        if (!spaceId.HasValue) return false;
+        // Same workspace lock as ordinary booking creation; concurrent slot reservations cannot both succeed.
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.spaces WITH (UPDLOCK,HOLDLOCK) WHERE id={spaceId.Value}", ct);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.bookings WITH (UPDLOCK,HOLDLOCK) WHERE id={bookingId}", ct);
+        var booking = await dbContext.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId && b.UserId == userId && b.CompanyId == null, ct);
+        if (booking is null) return false;
+        if (booking.Status != "no_show_grace" || !booking.NoShowDeadline.HasValue || booking.NoShowRecoveredAt.HasValue ||
+            !booking.NoShowRecoveryEligible || booking.NoShowDeadline <= DateTime.UtcNow)
+            throw new BookingRuleException("The recovery window has ended or this booking has already been renewed.");
+        if (booking.PaymentMethod != "wallet" || booking.PaymentStatus != "paid" || booking.Payer != "user")
+            throw new BookingRuleException("The original payment needs finance review.");
+        await RequireVerifiedWalletPaymentAsync(booking, ct);
+        if (await NEXUS_Masterpiece_Orange.Areas.Common.Services.PlatformAvailability.ReservationsPausedAsync(dbContext, ct))
+            throw new BookingRuleException("Reservations are temporarily paused. Contact support before the recovery deadline.");
+        var space = await dbContext.Spaces.SingleOrDefaultAsync(x => x.Id == booking.SpaceId && x.Status == "active" &&
+            dbContext.Users.Any(u => u.Id == x.OwnerId && (u.Role == "owner" || u.Role == "admin") && u.Status == "active"), ct)
+            ?? throw new BookingRuleException("The original workspace is unavailable. Contact support before the recovery deadline.");
+        var units = await dbContext.BookingUnits.Where(x => x.BookingId == bookingId).Select(x => x.UnitId).ToArrayAsync(ct);
+        if (units.Length == 0 || await dbContext.Units.CountAsync(u => u.SpaceId == space.Id && units.Contains(u.Id) && !u.IsBlocked, ct) != units.Length)
+            throw new BookingRuleException("The original reserved units are unavailable. Contact support before the deadline.");
+        var availableCapacity = await dbContext.Units.Where(u => units.Contains(u.Id)).SumAsync(u => u.Capacity, ct);
+        if (booking.People > availableCapacity) throw new BookingRuleException("The original rooms no longer have enough capacity.");
+        var request = new CreateBookingRequest { SpaceId = booking.SpaceId, PersonalBooking = true, UnitIds = units.ToList(),
+            BookingDate = date, DurationType = booking.DurationType, People = booking.People };
+        var hours = WorkspaceHours.Read(space.OpeningHours);
+        if (booking.DurationType == "hourly")
+        {
+            if (!booking.StartTime.HasValue || !booking.EndTime.HasValue || !start.HasValue) throw new BookingRuleException("Choose a replacement start time.");
+            var duration = booking.EndTime.Value - booking.StartTime.Value;
+            if (duration <= TimeSpan.Zero || start.Value.ToTimeSpan()+duration >= TimeSpan.FromDays(1))
+                throw new BookingRuleException("Choose a start that fits the original duration within one day.");
+            request.StartTime = start;
+            request.EndTime = TimeOnly.FromTimeSpan(start.Value.ToTimeSpan()+duration);
+        }
+        else if (start.HasValue) throw new BookingRuleException("Choose only a date for the full-day reservation.");
+        var rates = await WorkspaceBookingRules.RatesAsync(dbContext, ct);
+        WorkspaceBookingRules.ValidateSchedule(request, space, rates.AdvanceDays);
+        await EnsureUnitsAreFreeAsync(units, request, ct);
+        // Keep the originally paid add-ons and price, but never promise a removed service.
+        var paidServices = await (from link in dbContext.BookingServices
+            join service in dbContext.Services on link.ServiceId equals service.Id
+            where link.BookingId == bookingId && service.Code != WorkspaceBookingRules.ComplimentaryWaterCode
+            select link.ServiceId).ToArrayAsync(ct);
+        if (await dbContext.SpaceServices.CountAsync(x => x.SpaceId == space.Id && paidServices.Contains(x.ServiceId), ct) != paidServices.Length)
+            throw new BookingRuleException("An original add-on is unavailable. Contact support before the deadline.");
+        var accepted = DateTime.UtcNow;
+        if (booking.NoShowDeadline <= accepted) throw new BookingRuleException("The recovery deadline has passed; refresh before trying another action.");
+        var original = $"{booking.BookingDate:yyyy-MM-dd} {booking.StartTime:HH:mm}-{booking.EndTime:HH:mm}";
+        booking.BookingDate = date;
+        booking.StartTime = booking.DurationType == "daily" ? hours.Opens : request.StartTime;
+        booking.EndTime = booking.DurationType == "daily" ? hours.DailyEnd : request.EndTime;
+        booking.NoShowRecoveredAt = accepted;
+        booking.Status = "confirmed";
+        // The original payment, paid timestamp, units, add-ons, coupon and pricing stay intact.
+        AddStatusAudit(booking.Id, userId, "no_show_grace", "confirmed");
+        dbContext.AuditLog.Add(new AuditLog { ActorId = userId, Action = "Workspace no-show reservation renewed",
+            Detail = $"Booking {booking.Id}: {original} changed to {date:yyyy-MM-dd} {booking.StartTime:HH:mm}-{booking.EndTime:HH:mm}; original wallet payment retained." });
+        dbContext.Notifications.AddRange(
+            new Notification { UserId = userId, BookingId = bookingId, Type = "approved", Title = "Replacement booking confirmed",
+                Body = "Your original wallet payment covers the replacement reservation. No additional payment was taken.", Href = $"/Users/Bookings/Details/{bookingId}?kind=spaces" },
+            new Notification { UserId = space.OwnerId, BookingId = bookingId, Type = "request", Title = "Missed booking renewed",
+                Body = $"Reservation B-{bookingId} was renewed for {date:yyyy-MM-dd}. The original wallet payment is unchanged.", Href = $"/Owners/Bookings/Details/{bookingId}" });
+        await dbContext.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return true;
+    }
+
+    public async Task ExpireNoShowRecoveriesAsync(CancellationToken ct)
+    {
+        var cutoff = DateTime.UtcNow;
+        DateTime? lastDeadline = null;
+        var lastId = 0;
+        // Walk a stable (deadline, id) cursor even if a finance-review row remains unchanged.
+        // Otherwise a permanently unresolved first page can starve eligible bookings behind it.
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            var query = dbContext.Bookings.AsNoTracking().Where(b => b.Status == "no_show_grace" && b.NoShowDeadline <= cutoff);
+            if (lastDeadline.HasValue)
+            {
+                var after = lastDeadline.Value;
+                var afterId = lastId;
+                query = query.Where(b => b.NoShowDeadline > after || b.NoShowDeadline == after && b.Id > afterId);
+            }
+            var due = await query.OrderBy(b => b.NoShowDeadline).ThenBy(b => b.Id).Take(100)
+                .Select(b => new { b.Id, b.UserId, Deadline = b.NoShowDeadline!.Value }).ToListAsync(ct);
+            if (due.Count == 0) break;
+            foreach (var item in due)
+            {
+                // Always advance before any continued/skipped item; no status update is required to progress.
+                lastDeadline = item.Deadline;
+                lastId = item.Id;
+                await using var tx = await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+                await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={item.UserId}", ct);
+                await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.bookings WITH (UPDLOCK,HOLDLOCK) WHERE id={item.Id}", ct);
+                var booking = await dbContext.Bookings.SingleOrDefaultAsync(b => b.Id == item.Id && b.Status == "no_show_grace" && b.NoShowDeadline <= DateTime.UtcNow, ct);
+                if (booking is null) { await tx.CommitAsync(ct); continue; }
+                try
+                {
+                    if (!booking.NoShowRecoveryEligible || booking.NoShowRecoveredAt.HasValue || booking.CompanyId.HasValue || booking.Payer != "user" ||
+                        booking.PaymentMethod != "wallet" || booking.PaymentStatus != "paid" || booking.TotalFee <= 0)
+                        throw new BookingRuleException("The paid personal wallet booking cannot be verified.");
+                    await RequireVerifiedWalletPaymentAsync(booking, ct);
+                }
+                catch (BookingRuleException)
+                {
+                    // Never credit questionable money; surface the record once, without blocking later valid recoveries.
+                    const string action = "Workspace no-show finance review needed";
+                    var detail = $"Booking {booking.Id}: expired recovery requires finance review; no automatic wallet change.";
+                    if (!await dbContext.AuditLog.AnyAsync(x => x.Action == action && x.Detail == detail, ct))
+                    {
+                        dbContext.AuditLog.Add(new AuditLog { Action = action, Detail = detail });
+                        var admins = await dbContext.Users.Where(u => u.Role == "admin" && u.Status == "active").Select(u => u.Id).ToListAsync(ct);
+                        foreach (var admin in admins)
+                            dbContext.Notifications.Add(new Notification { UserId = admin, BookingId = booking.Id, Type = "request",
+                                Title = "No-show recovery needs finance review", Body = $"Review booking B-{booking.Id}; the payment could not be verified. No automatic refund was made.",
+                                Href = $"/Admin/Management/Details/{booking.Id}?kind=bookings" });
+                        await dbContext.SaveChangesAsync(ct);
+                    }
+                    await tx.CommitAsync(ct);
+                    dbContext.ChangeTracker.Clear();
+                    continue;
+                }
+                var retained = Math.Round(booking.TotalFee * .5m, 2);
+                booking.Status = "cancelled";
+                booking.CancelPenalty = retained;
+                booking.CancellationReason = "noshow";
+                booking.PaymentStatus = retained > 0 ? "paid" : "refunded";
+                AddStatusAudit(booking.Id, null, "no_show_grace", "cancelled");
+                if (booking.TotalFee - retained > 0)
+                    dbContext.WalletTransactions.Add(new WalletTransaction { UserId = booking.UserId, BookingId = booking.Id, Type = "refund",
+                        Amount = booking.TotalFee - retained, Method = "wallet", Description = "No-show recovery deadline expired: partial refund" });
+                await loyalty.ReleaseUseAsync(booking.Id, null, fullyRefunded: retained == 0, ct);
+                dbContext.AuditLog.Add(new AuditLog { Action = "Workspace no-show recovery expired",
+                    Detail = $"Booking {booking.Id}: {retained:0.00} JOD retained, {booking.TotalFee-retained:0.00} JOD credited to original wallet." });
+                dbContext.Notifications.Add(new Notification { UserId = booking.UserId, BookingId = booking.Id, Type = "expired",
+                    Title = "No-show recovery window expired", Body = $"{retained:0.00} JOD was retained and {booking.TotalFee-retained:0.00} JOD returned to your wallet because no replacement booking was confirmed.",
+                    Href = $"/Users/Bookings/Details/{booking.Id}?kind=spaces" });
+                await dbContext.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+                dbContext.ChangeTracker.Clear();
+            }
+            if (due.Count < 100) break;
+        }
+    }
+
+    private async Task RequireVerifiedWalletPaymentAsync(Booking booking, CancellationToken ct)
+    {
+        var ledger = dbContext.WalletTransactions.Where(w => w.UserId == booking.UserId && w.BookingId == booking.Id);
+        var paid = await ledger.Where(w => w.Type == "booking" && w.Method == "wallet").SumAsync(w => (decimal?)w.Amount, ct) ?? 0m;
+        if (paid != -booking.TotalFee || await ledger.AnyAsync(w => w.Type == "refund", ct))
+            throw new BookingRuleException("The payment history needs finance review; no wallet adjustment was made.");
     }
 
     private async Task RequireOwnerActorAsync(int actorId, bool isAdmin, string? stamp, CancellationToken ct)
@@ -427,7 +590,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
             join booking in dbContext.Bookings.AsNoTracking() on bookingUnit.BookingId equals booking.Id
             where unitIds.Contains(bookingUnit.UnitId)
                 && booking.BookingDate == request.BookingDate
-                && booking.Status != "cancelled"
+                && booking.Status != "cancelled" && booking.Status != "no_show_grace"
                 && !(booking.Status=="pending"&&booking.ReviewBy!=null&&booking.ReviewBy<=now)
                 && !(booking.Status == "approved" && booking.PayBy.HasValue && booking.PayBy.Value <= now)
             select new { booking.DurationType, booking.StartTime, booking.EndTime })

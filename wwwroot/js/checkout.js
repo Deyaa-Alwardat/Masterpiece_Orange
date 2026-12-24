@@ -57,7 +57,6 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="panel card"><div class="panel-h"><h3>Payment method</h3></div><div class="pay-opts">
             ${isCo ? `<label class="pay"><input type="radio" name="pm" value="invoice" checked><span><b>Company invoice · month-end billing</b><small>Added to your company's open invoices</small></span></label>` : ""}
             ${!isCo ? `<label class="pay"><input type="radio" name="pm" value="wallet" checked><span><b>NEXUS wallet</b><small>Available ${NX.jod(wallet.balance)}</small></span></label>` : ""}
-            <label class="pay payment-unavailable"><input type="radio" name="pm" value="card" disabled><span><b>Bank card · hosted checkout</b><small>Provider integration required · unavailable</small></span></label>
           </div>${!isCo ? `<div class="banner" id="lowBal" role="status" hidden><span>Your wallet balance is ${NX.jod(wallet.balance)}. <a href="${NX.page("user-wallet", { topup: 1 })}">Add funds</a></span></div>` : ""}
           ${over ? `<div class="banner" role="status">${NX.ic("alert")}<span>Paying takes this month's spend to ${NX.jod(billing.monthSpend + b.fee)}, above your monthly budget of ${NX.jod(billing.budget)}.</span></div>` : ""}
           <p class="hint">${isCo ? "Company accounts have no wallet. Confirmed bookings are added to your month-end invoice." : "Wallet activity is simulated sample data. No real funds are transferred."}</p></div>

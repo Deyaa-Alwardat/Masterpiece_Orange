@@ -22,3 +22,84 @@ body[data-server-page="owner-bookings"] :is(a,button,input,select):focus-visible
 @media(max-width:1200px) { .ob-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }.ob-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .ob-cards { grid-template-columns:minmax(0,1fr); }.ob-intro { flex-direction:column; align-items:start; padding:22px; }.ob-panel,.ob-card,.ob-detail { padding:20px; }.ob-stats { gap:12px; }.ob-stats>a { padding:16px; font-size:.9rem; }.ob-detail-grid { grid-template-columns:minmax(0,1fr); }.ob-actions>.btn { flex:1 1 140px; }.ob-dialog { padding:20px; }.ob-review { padding:18px; }.ob-filters>div { flex:1 1 100%; } }
 @media(prefers-reduced-motion:no-preference) { .ob-card { animation:ob-reveal .3s ease both; } @keyframes ob-reveal { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
+/* Owner reservations: Company-aligned action summaries and an efficient row ledger. */
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats{gap:14px!important;margin:0 0 20px!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats>a{padding:14px 16px!important;min-height:119px!important;gap:6px 10px!important;border-radius:14px;align-content:start}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats>a>span:not(.ob-metric-icon,.ob-metric-arrow){font-size:14px!important;line-height:1.35!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats>a strong{font-size:28px!important;line-height:1.2!important;margin:0!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats>a small{font-size:12px!important;line-height:1.4!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-metric-icon{width:37px!important;height:37px!important;border-radius:10px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-metric-icon .i{width:19px;height:19px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-tabs{gap:5px!important;padding:5px!important;margin:0 0 17px!important;border-radius:12px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-tabs a{font-size:14px!important;min-height:42px!important;padding:8px 14px!important;border-radius:9px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-filters{padding:15px 17px!important;gap:13px!important;border-radius:13px;margin-block-end:21px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-filters label{font-size:13px!important;line-height:1.4!important;margin-bottom:6px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-filters :is(input,.wd-control-trigger,button[type=submit]){font-size:14px!important;min-height:44px!important;border-radius:9px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-list-heading{margin:0 0 13px!important;gap:10px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-list-heading h2{font-size:22px!important;line-height:1.3!important;margin:0!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-list-heading .ob-help{font-size:12px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-list-heading>.btn{margin-inline-start:auto;font-size:13px!important;min-height:40px!important;border-radius:9px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-cards.ob-row-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;overflow:hidden;border:1px solid var(--line-2);border-radius:14px;background:var(--panel)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-header,html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{display:grid!important;grid-template-columns:minmax(116px,.85fr) minmax(180px,1.45fr) minmax(124px,.9fr) minmax(120px,.8fr) minmax(106px,auto);gap:11px;align-items:center;padding:12px 15px!important;min-width:0}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-header{background:var(--fill);color:var(--muted);font-size:12px!important;font-weight:650}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{border:0!important;border-block-start:1px solid var(--line)!important;border-radius:0!important;min-height:85px;box-shadow:none!important;transform:none!important;animation:none!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card[data-nx-page-hidden],html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card[hidden]{display:none!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card:hover{background:var(--fill)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-key{display:grid;gap:6px;justify-items:start;min-width:0}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-ref{font-size:12px!important;font-weight:700;color:var(--violet-t)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-status{font-size:11px!important;line-height:1.4!important;padding:5px 7px!important;border-radius:7px;max-width:100%;white-space:normal}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-status[data-state=no_show_grace]{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-person{display:grid;grid-template-columns:33px minmax(0,1fr);gap:8px;align-items:center}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-icon{display:grid;place-items:center;width:33px;height:33px;border-radius:8px;color:var(--violet-t);background:var(--violet-bg)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-icon .i{width:17px;height:17px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-copy{min-width:0}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-copy h3{font-size:15px!important;line-height:1.35!important;margin:0 0 3px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-copy .ob-space{font-size:12px!important;line-height:1.4!important;margin:0!important;min-width:0;overflow-wrap:anywhere}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dl{display:grid!important;gap:4px!important;margin:0!important;min-width:0;padding:0!important;border:0!important;background:none!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:7px;border:0!important;padding:0!important;margin:0!important;min-width:0}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dt{font-size:11px!important;line-height:1.35!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dd{font-size:12px!important;line-height:1.4!important;font-weight:650;text-align:end}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer{display:grid;gap:5px!important;align-items:center;padding:0!important;margin:0!important;border:0!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer .btn{min-height:38px!important;padding:8px 10px!important;display:flex;gap:6px;justify-content:center;align-items:center;white-space:normal;border-radius:8px;font-size:12px!important;background:var(--panel);color:var(--violet-t)}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer .btn .i{width:15px;height:15px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer .ob-tag{font-size:10px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] #ownerBookingDialog{width:min(740px,calc(100% - 28px));border-radius:16px}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] #ownerBookingDialogBody{padding:18px 21px!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-heading h2{font-size:21px!important;line-height:1.35!important;margin:4px 0!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-heading p{font-size:14px!important;margin:0!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;padding:0!important;margin:15px 0!important;background:transparent!important;border:0!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-grid>div{padding:10px 13px!important;border-radius:9px;border:1px solid var(--line);background:var(--fill)}
+html:root body[data-server-page="owner-bookings"] .ob-detail-grid dt{font-size:12px!important;margin:0 0 4px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-grid dd{font-size:14px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-section{padding-top:13px!important;margin-top:15px!important}
+html:root body[data-server-page="owner-bookings"] .ob-detail-section h3{font-size:17px!important;margin-bottom:10px!important}
+html:root body[data-server-page="owner-bookings"] .ob-unit-tags{gap:7px!important}
+html:root body[data-server-page="owner-bookings"] .ob-unit-tags li{font-size:13px!important;padding:7px 10px!important;border-radius:8px}
+html:root body[data-server-page="owner-bookings"] .ob-price{padding:12px!important;margin:10px 0!important;border:1px solid var(--line);border-radius:10px;background:var(--fill)}
+html:root body[data-server-page="owner-bookings"] .ob-price>div{padding:7px 0!important;font-size:13px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-bookings"] .ob-price .total{font-size:16px!important;color:var(--text)}
+html:root body[data-server-page="owner-bookings"] .ob-actions{gap:8px!important;margin-block:13px 0!important}
+html:root body[data-server-page="owner-bookings"] .ob-actions .btn{min-height:42px!important;font-size:14px!important;padding:9px 13px!important;border-radius:9px}
+html:root body[data-server-page="owner-bookings"] .ob-actions a[href*="intent=decline"],html:root body[data-server-page="owner-bookings"] .ob-actions a[href*="intent=cancel"],html:root body[data-server-page="owner-bookings"] .ob-actions .btn-danger{color:var(--err)!important;background:var(--pink-bg)!important;border-color:color-mix(in srgb,var(--err) 25%,var(--line))}
+html:root body[data-server-page="owner-bookings"] .ob-actions :is(a[href*="intent=approve"],button.btn-primary){background:#08785a;color:white;border-color:#08785a}
+html:root body[data-server-page="owner-bookings"] .ob-review{padding:15px!important;margin-top:15px!important;border-radius:12px}
+html:root body[data-server-page="owner-bookings"] .ob-review :is(p,.ob-attest,.ob-footnote),html:root body[data-server-page="owner-bookings"] .ob-detail .ob-help{font-size:12px!important;line-height:1.5!important}
+@media(max-width:1150px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-stats{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-header,html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{grid-template-columns:minmax(102px,.75fr) minmax(140px,1.25fr) minmax(100px,.75fr) minmax(100px,.7fr) auto;gap:8px;padding:11px!important}}
+@media(max-width:810px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-header{display:none!important}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px!important}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-key{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-person{grid-column:1/-1}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-payment{grid-column:2}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card footer{grid-column:1/-1;justify-self:end}}
+@media(max-width:480px){html:root body[data-server-page="owner-bookings"] .ob-detail-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Comfortable reservation records with independent surfaces and consistent actions. */
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-cards.ob-row-list{gap:13px!important;overflow:visible!important;border:0!important;background:transparent!important;border-radius:0}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-header{background:transparent!important;padding:7px 20px!important;font-size:13px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{border:1px solid var(--line-2)!important;border-radius:14px!important;background:var(--panel)!important;min-height:103px;gap:17px;padding:17px 20px!important;box-shadow:0 2px 8px #120c2810!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card:hover{border-color:var(--violet-t)!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dl{gap:7px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dt{font-size:12px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card dd{font-size:13px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-copy h3{font-size:16px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-copy .ob-space{font-size:13px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer .btn{min-height:42px!important;font-size:13px!important}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg :is(.ob-pagination,.nx-local-pages){margin:22px 0!important;padding:14px!important;gap:16px!important;background:var(--panel);border:1px solid var(--line-2);border-radius:12px}
+@media(max-width:1150px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{gap:11px;padding:14px!important}}
+@media(max-width:810px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{gap:13px;padding:15px!important}.ob-row-list .ob-card dl>div{flex-wrap:wrap}}

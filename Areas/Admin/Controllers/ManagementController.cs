@@ -63,7 +63,7 @@ public sealed class ManagementController(AdminOperationsService operations, ILog
         if (!ModelState.IsValid) return BadRequest();
         try
         {
-            TempData["AdminManagementNotice"] = await operations.ConfirmAsync(Actor, Stamp, form.Token, ct);
+            TempData["AdminManagementNotice"] = await operations.ConfirmAsync(Actor, Stamp, form.Token, ct, form.AttestNoShow);
             return RedirectToAction(nameof(Index));
         }
         catch (UnauthorizedAccessException) { return Forbid(); }

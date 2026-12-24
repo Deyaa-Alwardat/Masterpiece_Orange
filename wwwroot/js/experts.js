@@ -4,20 +4,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   const root = NX.$("#mmRoot");
   try {
     await NX.expertsReady;
-    await NX.Matchmaker.mount(root, { showUpcomingSessions: false });
+    await NX.Matchmaker.mount(root, { showUpcomingSessions: false, publicDirectory: true });
     await NX.MatchStudio.decorate(root);
     // All public visitors get the same accessible directory controls.
     const tr = value => NX.i18n.rtl ? ({'Search experts':'البحث عن الخبراء','Keyboard shortcut':'اختصار لوحة المفاتيح'}[value] || NX.i18n.t(value)) : NX.i18n.t(value);
     const row = root.querySelector('.ex-market .tools-row');
     if(row){
-      const names={eQ:'Search experts',eNeed:'Specialty',eCity:'City',eWhere:'Location'};
+      const names={eQ:'Search experts',eNeed:'Specialty',eCity:NX.i18n.rtl?'المحافظة':'Governorate',eWhere:'Location'};
       for(const [id,label] of Object.entries(names)){
         const tag=row.querySelector('label[for="'+id+'"]');
         if(tag){tag.classList.remove('sr');tag.textContent=tr(label);}
       }
-      const selects=[...row.querySelectorAll('select')];selects.forEach(select=>select.dataset.nxSelect='');
+      const selects=[...row.querySelectorAll('select')];selects.forEach(select=>{select.dataset.nxSelect='';if(select.id==='eCity')select.dataset.nxSearchSelect=NX.i18n.rtl?'ابحث عن محافظة':'Search governorates';if(select.id==='eNeed')select.dataset.nxSearchSelect=NX.i18n.rtl?'ابحث عن تخصص':'Search specialties';});
       const search=row.querySelector('#eQ'),open=row.querySelector('#eOpen'),count=row.querySelector('#exCount');
-      if(search)search.autocomplete='off';
+      if(search){search.autocomplete='off';search.placeholder=NX.i18n.rtl?'الاسم، التخصص أو المحافظة':'Name, specialty or governorate';} const description=root.querySelector('.ex-market .section-head p');if(description){description.textContent=NX.i18n.rtl?'ابحث بالاسم أو التخصص أو المحافظة واحجز الموعد المناسب.':'Search by name, specialty or governorate and book an available session.';description.setAttribute('data-no-i18n','');}
       if(count){
         count.setAttribute('role','status');count.setAttribute('aria-live','polite');
         const end=document.createElement('div');end.className='nx-filter-end';
@@ -34,11 +34,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       document.body.dataset.themedControls='';
       if(!document.getElementById('nx-public-expert-controls-style')){
-        const css=document.createElement('link');css.id='nx-public-expert-controls-style';css.rel='stylesheet';css.href='/shared/components/form-controls.css?v=20261224-public-expert1';document.head.appendChild(css);
+        const css=document.createElement('link');css.id='nx-public-expert-controls-style';css.rel='stylesheet';css.href=NX.versionedAsset('/shared/components/form-controls.css?v=20261224-public-expert-combo3');document.head.appendChild(css);
       }
       if(NX.FormControls)NX.FormControls.enhance(row);
       else if(!document.getElementById('nx-public-expert-controls-script')){
-        const script=document.createElement('script');script.id='nx-public-expert-controls-script';script.src='/js/workspace-controls.js?v=20261224-public-expert1';document.head.appendChild(script);
+        const script=document.createElement('script');script.id='nx-public-expert-controls-script';script.src=NX.versionedAsset('/js/workspace-controls.js?v=20261224-public-expert-combo3');document.head.appendChild(script);
       }
     }
     const button=root.querySelector('#mtGo'),shortcut=button?.querySelector('kbd');

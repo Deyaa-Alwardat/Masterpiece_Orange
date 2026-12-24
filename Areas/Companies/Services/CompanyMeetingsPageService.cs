@@ -28,7 +28,7 @@ public sealed class CompanyMeetingsPageService(NexusDbContext db, CompanyBooking
             Kind = "team",
             Title = m.Title,
             Agenda = m.Agenda,
-            Date = m.MeetingDate,
+            CreatedAt = m.CreatedAt, Date = m.MeetingDate,
             Time = m.MeetingTime,
             Duration = m.DurationMinutes,
             Status = m.Status,
@@ -47,7 +47,7 @@ public sealed class CompanyMeetingsPageService(NexusDbContext db, CompanyBooking
                          Kind = "expert",
                          Title = u.Name,
                          Agenda = c.Topic,
-                         Date = c.SessionDate,
+                         CreatedAt = c.CreatedAt, Date = c.SessionDate,
                          Time = c.SessionTime,
                          Duration = 60,
                          Status = c.Status,
@@ -86,7 +86,7 @@ public sealed class CompanyMeetingsPageService(NexusDbContext db, CompanyBooking
         }
         page.Matches = await rows.CountAsync(ct);
         filter.Page = Math.Min(filter.Page, page.Pages);
-        var ordered = filter.Group == "upcoming" ? rows.OrderBy(r => r.Date).ThenBy(r => r.Time).ThenBy(r => r.Kind).ThenBy(r => r.Id) : rows.OrderByDescending(r => r.Date).ThenByDescending(r => r.Time).ThenBy(r => r.Kind).ThenByDescending(r => r.Id);
+        var ordered = filter.Group == "upcoming" ? rows.OrderBy(r => r.Date).ThenBy(r => r.Time).ThenBy(r => r.Kind).ThenBy(r => r.Id) : rows.OrderByDescending(r => r.CreatedAt).ThenBy(r => r.Kind).ThenByDescending(r => r.Id);
         page.Items = await ordered.Skip((filter.Page - 1) * 8).Take(8).ToListAsync(ct);
         return page;
     }

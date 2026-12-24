@@ -33,5 +33,8 @@ public class Booking
     public DateTime? ReviewReminderSentAt { get; set; }
     public DateTime? PayBy { get; set; }
     public DateTime? PaidAt { get; set; }
+    public bool NoShowRecoveryEligible { get; set; }
+    public DateTime? NoShowDeadline { get; set; }
+    public DateTime? NoShowRecoveredAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }

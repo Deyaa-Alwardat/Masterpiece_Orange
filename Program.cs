@@ -619,7 +619,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = context =>
     {
         // HTML must revalidate so a previous navbar/script URL cannot survive a release.
-        if (string.Equals(Path.GetExtension(context.File.Name), ".html", StringComparison.OrdinalIgnoreCase) || new[]{"paths.js","ui.js","portal-shell.js","i18n-boot.js","i18n-ar.js"}.Contains(context.File.Name,StringComparer.OrdinalIgnoreCase))
+        if ((app.Environment.IsDevelopment() && (string.Equals(Path.GetExtension(context.File.Name), ".css", StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetExtension(context.File.Name), ".js", StringComparison.OrdinalIgnoreCase))) || string.Equals(Path.GetExtension(context.File.Name), ".html", StringComparison.OrdinalIgnoreCase) || new[]{"paths.js","ui.js","portal-shell.js","i18n-boot.js","i18n-ar.js"}.Contains(context.File.Name,StringComparer.OrdinalIgnoreCase))
             context.Context.Response.Headers["Cache-Control"] = "no-cache";
     }
 });

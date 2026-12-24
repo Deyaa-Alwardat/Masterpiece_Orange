@@ -689,6 +689,20 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasColumnType("time")
                         .HasColumnName("end_time");
 
+                    b.Property<DateTime?>("NoShowDeadline")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("no_show_deadline");
+
+                    b.Property<DateTime?>("NoShowRecoveredAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("no_show_recovered_at");
+
+                    b.Property<bool>("NoShowRecoveryEligible")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("no_show_recovery_eligible");
+
                     b.Property<decimal>("OwnerCommission")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(10, 2)
@@ -790,6 +804,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
 
                     b.HasIndex("CouponId");
 
+                    b.HasIndex("NoShowDeadline")
+                        .HasDatabaseName("IX_bookings_no_show_deadline")
+                        .HasFilter("[status] = 'no_show_grace'");
+
                     b.HasIndex("PayBy")
                         .HasDatabaseName("IX_bookings_payby")
                         .HasFilter("[status] = 'approved'");
@@ -835,7 +853,7 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_bookings_service_fee_rule", "service_fee >= 0");
 
-                            t.HasCheckConstraint("CK_bookings_status", "status IN ('pending', 'approved', 'confirmed', 'completed', 'cancelled')");
+                            t.HasCheckConstraint("CK_bookings_status", "status IN ('pending', 'approved', 'confirmed', 'completed', 'cancelled', 'no_show_grace')");
 
                             t.HasCheckConstraint("CK_bookings_total_fee_rule", "total_fee >= 0");
                         });

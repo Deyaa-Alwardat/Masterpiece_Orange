@@ -1,4 +1,7 @@
 @import url("./portal-unified.css?v=20261223-owner-avatar2");
+/* A portal mounts its server content into a role shell. Do not replay a snapshot
+   of the previous page during that mount. Public hero animation is unaffected. */
+@view-transition { navigation: none; }
 /* NEXUS — portal (dashboard) design system. Builds on base.css tokens.
    The accent colour changes per role through body[data-portal]. */
 body[data-portal] {

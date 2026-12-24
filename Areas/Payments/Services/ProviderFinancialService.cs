@@ -49,6 +49,28 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         return model;
     }
 
+    public async Task<byte[]?> EarningPdfAsync(int userId,string stamp,string reference,CancellationToken ct,string role="expert")
+    {
+        if(role is not ("owner" or "expert") || string.IsNullOrWhiteSpace(reference) || reference.Length>40 ||
+            !await db.Users.AnyAsync(u=>u.Id==userId&&u.Role==role&&u.Status=="active"&&u.SecurityStamp==stamp,ct)) return null;
+        var data=await payouts.GetMineAsync(userId,role,ct);
+        var earning=data.Items.SingleOrDefault(e=>e.Id==reference);
+        if(earning is null)return null;
+        var profile=await profiles.GetProfileAsync(userId,ct);
+        var key=(role=="owner"?"B-":"S-")+earning.Id.Replace("booking-","").Replace("consultation-","");
+        var facts=new List<(string Label,string Value)>{("Reservation",key),("Service",earning.Label),("Date",earning.Date),("Role",role=="owner"?"Space owner":"Expert"),("Earnings status",earning.Status=="completed"?"Earned":"Upcoming")};
+        var charges=new List<(string Label,decimal Amount)>{("Gross earnings",earning.Gross),("Platform deductions",-earning.Cut)};
+        return NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Earnings statement",key,profile?.Name??"NEXUS provider",earning.Status=="completed"?"Earned":"Upcoming",facts,charges,earning.Net,"JOD","Net provider earnings in the account ledger. This is not a payout transfer receipt.");
+    }
+    public static byte[] PayoutPdf(ProviderFinancialPage page)
+    {
+        var p=page.Selected!;
+        var facts=new List<(string Label,string Value)>{("Payout reference","P-"+p.Id),("Method",p.Method),("Requested",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(p.RequestedAt))};
+        if(p.ResolvedAt.HasValue)facts.Add(("Reviewed",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(p.ResolvedAt)));
+        if(p.IsPayPal){facts.Add(("PayPal status",p.PayPalState??"Not recorded"));if(p.PayPalAmountUsd.HasValue)facts.Add(("PayPal amount",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(p.PayPalAmountUsd.Value,"USD")));}
+        return NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Payout statement","P-"+p.Id,page.Profile?.Name??"NEXUS provider",p.StatusLabel,facts,new List<(string Label,decimal Amount)>{("Requested payout",p.Amount)},p.Amount,"JOD",p.IsPayPal?"PayPal Sandbox payout record.":"This statement records payout request status, not independent proof of a bank transfer.");
+    }
+
     public async Task<ProviderFinancialPage?> ReviewAsync(int userId, string stamp, ProviderPayoutDraft draft, CancellationToken ct, string role = "expert")
     {
         var model = await LoadAsync(userId, null, null, null, 1, ct, role);

@@ -5,8 +5,9 @@
   if(!panel||panel.dataset.assistant)return;
   panel.dataset.assistant='true';panel.classList.add('pa-chat','pa-chat-v2');
   const ar=document.documentElement.lang==='ar',L=(en,arabic)=>ar?arabic:en;
-  const css=document.createElement('link');css.rel='stylesheet';css.href='/css/platform-assistant'+(ar?'.rtl':'')+'.css?v=20261221-finance-card';document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=NX.versionedAsset('/css/platform-assistant'+(ar?'.rtl':'')+'.css?v=20261221-finance-card');document.head.append(css);
   const body=panel.querySelector('.nx-chat-body'),head=panel.querySelector('.nx-chat-head'),close=document.getElementById('nxChatClose'),launcher=document.getElementById('nxChatOpen');
+  panel.setAttribute('role','dialog');
   const human=body.querySelector('#nxChatForm')||body.querySelector('a[href*="contact"]');
   head.querySelector('h2').textContent='NEXUS AI';head.querySelector('p').textContent=L('A clear answer. A helpful next step.','جواب واضح، وخطوة بتفيدك.');
   const controls=document.createElement('div');controls.className='pa-head-actions';
@@ -32,6 +33,50 @@
   expand.addEventListener('click',()=>setExpanded(!expanded));backdrop.addEventListener('click',()=>{setExpanded(false);expand.focus();});
   document.addEventListener('keydown',event=>{if(!expanded)return;if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();setExpanded(false);expand.focus();}else if(event.key==='Tab'){const focusable=[...panel.querySelectorAll('button:not(:disabled),a[href],textarea:not(:disabled),summary')].filter(n=>n.getClientRects().length);const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}},true);
   new MutationObserver(()=>{if(panel.hidden)setExpanded(false);}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  // Keep the assistant behind task dialogs, and fit the composer above a phone keyboard.
+  const widget=document.getElementById('nxChatWidget');
+  // Keep the launcher out of controls, including when a page scrolls under it.
+  let collisionFrame=0;
+  function checkControls(){
+    collisionFrame=0;
+    if(!panel.hidden)return;
+    const box=launcher.getBoundingClientRect();
+    const targets='input,textarea,select,button,a[href],[role=combobox],summary';
+    const overlaps=[.2,.5,.8].some(x=>[.2,.5,.8].some(y=>
+      document.elementsFromPoint(box.left+box.width*x,box.top+box.height*y)
+        .some(el=>!widget.contains(el)&&el.closest(targets))));
+    widget.toggleAttribute('data-control-overlap',overlaps);
+  }
+  function scheduleCheck(){if(!collisionFrame)collisionFrame=requestAnimationFrame(checkControls);}
+  addEventListener('scroll',scheduleCheck,{passive:true,capture:true});
+  addEventListener('resize',scheduleCheck,{passive:true});
+  new ResizeObserver(scheduleCheck).observe(launcher);
+  new ResizeObserver(scheduleCheck).observe(document.body);
+  new MutationObserver(scheduleCheck).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  scheduleCheck();
+  let viewportFrame=0;
+  function fitViewport(){
+    viewportFrame=0;
+    const viewport=window.visualViewport;
+    if(!viewport)return;
+    panel.style.setProperty('--pa-visible-height',Math.floor(viewport.height)+'px');
+    panel.style.setProperty('--pa-keyboard-inset',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');
+  }
+  function scheduleViewport(){if(!viewportFrame)viewportFrame=requestAnimationFrame(fitViewport);}
+  window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});
+  window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
+  fitViewport();
+  function syncTaskDialog(){
+    const blocked=!!document.querySelector('dialog[open]');
+    if(widget.inert===blocked)return;
+    widget.inert=blocked;
+    if(blocked){panel.hidden=true;launcher.setAttribute('aria-expanded','false');setExpanded(false);}
+  }
+  new MutationObserver(records=>{
+    const dialog=node=>node.nodeType===1&&(node.matches("dialog")||node.querySelector("dialog"));
+    if(records.some(r=>r.type==="attributes"?r.target.matches("dialog"):[...r.addedNodes,...r.removedNodes].some(dialog)))syncTaskDialog();
+  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open'],childList:true});
+  syncTaskDialog();
   function safeLink(action){if(!action?.url)return null;try{const url=new URL(action.url,location.origin);if(url.origin!==location.origin||!url.pathname.startsWith('/'))return null;const a=node('a','pa-action',NX.i18n?.t(action.label)||action.label);a.href=url.pathname+url.search+url.hash;return a;}catch{return null;}}
   function quick(text,parent=chips){const b=node('button','pa-prompt',text);b.type='button';b.addEventListener('click',()=>{field.value=text;resizeField();form.requestSubmit();});parent.append(b);}
   function hints(role){return role==='guest'?[L('What does NEXUS offer?','شو بتقدّم هاي المنصة؟'),L('Find a space in Irbid','بدي مساحة بإربد'),L('Find an SQL expert','خبير SQL')]:role==='expert'?[L('When is my next session?','متى أقرب جلسة عندي؟'),L('What requests need review?','شو الطلبات اللي بدها موافقتي؟'),L('How much can I withdraw?','قديش المتاح للسحب؟'),L('How much does NEXUS take?','كم عمولة المنصة؟')]:role==='owner'?[L('My workspace summary today','اعطيني ملخص اليوم'),L('Bookings this week','كم حجز عندي هالأسبوع؟'),L('Available earnings','قديش متاح أسحب؟'),L('Add a meeting room','كيف أضيف غرفة اجتماع؟')]:role==='company'?[L('Company assistant','مساعد الشركة'),L('Payments due','دفعات مستحقة'),L('Next team booking','متى أقرب حجز للفريق؟'),L('Monthly spending','كم تكاليف حجوزات الشهر؟'),L('Recommend an SQL expert','مين أفضل خبير SQL؟')]:role==='admin'?[L('What needs attention now?','شو بده متابعة هسا؟'),L('Review company transfers','راجع حوالات الشركات'),L('Check booking B-1','وين وصل الحجز B-1؟'),L('Where did NEXUS revenue come from this week?','من وين إجت حصة NEXUS هالأسبوع؟'),L('Pending applications','كم طلب بانتظار الموافقة؟'),L('Platform overview','اعطيني ملخص المنصة'),L('Explain the review process','كيف أراجع طلب مساحة؟')]:role==='user'?[L('What does NEXUS offer?','شو بتقدّم هاي المنصة؟'),L('Plan my day','خطط يومي'),L('My next booking','أقرب حجز إلي'),L('Find a nearby space','دلّني على مساحة قريبة')]:[L('My next booking','بدي أقرب حجز'),L('Find a nearby space','شو أقرب مساحة مني؟'),L('How do I pay?','كيف أدفع؟')];}
@@ -60,5 +105,5 @@
   reset.addEventListener('click',()=>{if(busy)return;conversation=null;thread.replaceChildren();welcome.hidden=false;field.value='';state.textContent='';resizeField();field.focus();body.scrollTop=0;});
   field.addEventListener('input',resizeField);field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
 
-  load();const companion=document.createElement('script');companion.src='/js/nexus-companion.js?v='+(document.body.dataset.page==='register'?'20261215-register-steps1':document.body.dataset.page==='register'?'20261215-register-steps1':document.body.dataset.page==='register'?'20261215-register-steps1':document.body.dataset.page==='login'?'20261215-login1':'20261214-home-polish1');document.head.append(companion);
+  load();const companion=document.createElement('script');companion.src=NX.versionedAsset('/js/nexus-companion.js?v=20261214-home-polish1');document.head.append(companion);
 })();

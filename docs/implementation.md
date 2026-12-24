@@ -65,8 +65,8 @@ On a fresh database, configure the first admin without putting a password in the
 The password-reset flow sends a single-use link that expires after two minutes. SMTP is configured once by the project owner; NEXUS users do not configure email settings. The MailKit sender supports implicit TLS on port 465 and requires STARTTLS on other SMTP ports. The development defaults point to Gmail on port 587; User Secrets override these defaults. Store the sender mailbox address and its Google App Password in .NET User Secrets (never in `appsettings*.json` or source control):
 
 ```powershell
-dotnet user-secrets set --project NEXUS_Masterpiece_Orange.csproj "Smtp:UserName" "your-sender@gmail.com"
-dotnet user-secrets set --project NEXUS_Masterpiece_Orange.csproj "Smtp:FromAddress" "your-sender@gmail.com"
+dotnet user-secrets set --project NEXUS_Masterpiece_Orange.csproj "Smtp:UserName" "your-email@example.com"
+dotnet user-secrets set --project NEXUS_Masterpiece_Orange.csproj "Smtp:FromAddress" "your-email@example.com"
 dotnet user-secrets set --project NEXUS_Masterpiece_Orange.csproj "Smtp:Password" "YOUR_GOOGLE_APP_PASSWORD"
 ```
 

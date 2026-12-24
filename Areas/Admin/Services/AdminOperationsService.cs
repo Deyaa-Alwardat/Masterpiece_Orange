@@ -35,7 +35,7 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
             select new AdminManagementRecord { Id = b.Id, UserId = u.Id, Kind = "bookings", Name = b.BookedBy ?? u.Name,
                 Email = u.Email, Status = b.Status, Provider = s.Name, Payment = b.PaymentStatus, Method = b.PaymentMethod,
                 CompanyId = b.CompanyId, Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType,
-                Total = b.TotalFee, CreatedAt = b.CreatedAt, Version = b.RowVersion };
+                Total = b.TotalFee, CreatedAt = b.CreatedAt, Version = b.RowVersion, NoShowRecoveryEligible=b.NoShowRecoveryEligible, NoShowDeadline=b.NoShowDeadline, NoShowRecoveredAt=b.NoShowRecoveredAt };
         return from s in db.Consultations.AsNoTracking() join e in db.Experts on s.ExpertId equals e.Id
             join expert in db.Users on e.UserId equals expert.Id join u in db.Users on s.UserId equals u.Id
             select new AdminManagementRecord { Id = s.Id, UserId = u.Id, Kind = "sessions", Name = s.BookedBy ?? u.Name,
@@ -59,7 +59,7 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
         if (query.Tab == "accounts" && !string.IsNullOrEmpty(query.Role)) rows = rows.Where(r => r.Role == query.Role);
         page.Total = await rows.CountAsync(ct);
         query.Page = Math.Clamp(query.Page, 1, page.Pages);
-        page.Records = await rows.OrderByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct);
+        page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct);
         return page;
     }
 
@@ -78,12 +78,13 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
         if (string.IsNullOrEmpty(action)) return page;
         if (!page.Actions.Contains(action)) throw new AdminOperationException("This action is not available for the current reservation state.");
         page.Action = action; page.ConfirmToken = Protect(actor, stamp, item, action);
-        page.Refund = action == "noshow" ? item.Total - Math.Round(item.Total * .5m, 2) : action == "cancel" && item.Payment == "paid" ? item.Total : 0;
+        page.Refund = action == "noshow" && kind != "bookings" ? item.Total - Math.Round(item.Total * .5m, 2) : action == "cancel" && item.Payment == "paid" ? item.Total : 0;
         page.Explanation = action switch
         {
             "approve" => "Approve this request using its current details. Company reservations are added to the company invoice; personal reservations still need payment.",
             "reject" => "Decline this unpaid request. No payment will be taken.",
             "cancel" => "Cancel this reservation. Verified personal wallet payments are refunded in full. Unpaid company invoice lines are removed only when no transfer is pending.",
+            "noshow" when kind == "bookings" => "Confirm the member did not attend. They have 24 hours to renew the paid reservation at no extra charge; only if the deadline expires will half the verified wallet payment be retained and the remainder returned.",
             "noshow" => "Record that the customer did not attend. Half the verified wallet payment is retained and the remainder is returned to the same customer's wallet.",
             _ => "Complete this paid reservation after its end time. Loyalty points are synchronized once."
         };
@@ -102,8 +103,11 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
              item.Payment == "paid" && !item.CompanyId.HasValue && item.Method == "wallet")) actions.Add("cancel");
         if (item.Status == "confirmed" && item.Payment == "paid" && item.HasEnded)
         {
-            actions.Add("complete");
-            if (!item.CompanyId.HasValue && item.Method == "wallet") actions.Add("noshow");
+            var withinReportWindow = item.Kind == "bookings" && item.NoShowRecoveryEligible && item.Date.HasValue &&
+                !item.CompanyId.HasValue && item.Method == "wallet" && BookingTime.JordanNow < item.BookingEnd.AddHours(24);
+            if (!withinReportWindow) actions.Add("complete");
+            if (!item.CompanyId.HasValue && item.Method == "wallet" &&
+                (item.Kind != "bookings" || withinReportWindow && item.NoShowDeadline == null && item.NoShowRecoveredAt == null)) actions.Add("noshow");
         }
         return actions;
     }
@@ -154,9 +158,11 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
             throw new AdminOperationException("A company role requires an approved primary company link.");
     }
 
-    public async Task<string> ConfirmAsync(int actor, string stamp, string token, CancellationToken ct)
+    public async Task<string> ConfirmAsync(int actor, string stamp, string token, CancellationToken ct, bool attestNoShow = false)
     {
         var review = Unprotect(actor, stamp, token);
+        if (review.Kind == "bookings" && review.Action == "noshow" && !attestNoShow)
+            throw new AdminOperationException("Confirm that the reservation ended and the member did not attend.");
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (review.Kind == "accounts")
         {
@@ -179,7 +185,7 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
             Detail = $"{review.Kind} {review.Id}: reviewed administration action completed." });
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return "The reviewed change was saved. Refresh the record to see its latest state.";
+        return review.Kind == "bookings" && review.Action == "noshow" ? "No-show recovery opened. The member has 24 hours; no refund was made yet." : "The reviewed change was saved. Refresh the record to see its latest state.";
     }
 
     private async Task ChangeAccountAsync(int actor, Review review, AdminManagementRecord item, CancellationToken ct)

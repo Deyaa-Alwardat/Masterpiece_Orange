@@ -46,7 +46,9 @@ public sealed class CompletedBookingsWorker(IServiceScopeFactory scopeFactory, I
         var time = TimeOnly.FromDateTime(now);
 
         var bookings = (await db.Bookings.Where(item => item.Status == "confirmed" && item.PaymentStatus == "paid" && item.BookingDate <= today)
-            .ToListAsync(ct)).Where(item => item.BookingDate < today || item.EndTime.HasValue && item.EndTime.Value <= time).ToList();
+            .ToListAsync(ct)).Where(item => (item.BookingDate < today || item.EndTime.HasValue && item.EndTime.Value <= time) &&
+            (!item.NoShowRecoveryEligible || item.PaymentMethod != "wallet" || item.CompanyId != null ||
+             BookingTime.EndLocal(item).AddHours(24) <= now)).ToList();
         var consultations = (await db.Consultations.Where(item => item.Status == "confirmed" && item.PaymentStatus == "paid" && item.SessionDate <= today)
             .ToListAsync(ct)).Where(item => item.SessionDate.ToDateTime(item.SessionTime).AddHours(1) <= now).ToList();
         foreach (var booking in bookings)

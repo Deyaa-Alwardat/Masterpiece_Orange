@@ -20,7 +20,10 @@ public sealed class PayPalReconciliationWorker(IServiceScopeFactory scopes, PayP
                 {
                     using var scope = scopes.CreateScope();
                     var db = scope.ServiceProvider.GetRequiredService<NexusDbContext>();
-                    var payments = await db.Set<PayPalPayment>().AsNoTracking().Where(p => p.Status == "pending" && (p.OrderId != null || p.CompanyInvoiceId != null) &&
+                    // Only unresolved company reviews need further GETs. Captured reviews stay with finance.
+                    var payments = await db.Set<PayPalPayment>().AsNoTracking().Where(p =>
+                        ((p.Status == "pending" && (p.OrderId != null || p.CompanyInvoiceId != null)) ||
+                         (p.Status == "review" && p.CompanyInvoiceId != null && p.OrderId != null && p.CaptureId == null)) &&
                         p.Environment == options.Mode && p.MerchantId == options.MerchantId && p.NextCheckAt <= DateTime.UtcNow && p.CreatedAt >= DateTime.UtcNow.AddDays(-29))
                         .OrderBy(p => p.NextCheckAt).Take(20).ToListAsync(stoppingToken);
                     foreach (var payment in payments)

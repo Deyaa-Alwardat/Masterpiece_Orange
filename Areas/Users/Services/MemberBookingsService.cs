@@ -29,7 +29,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
                 CompanyBooking = c.CompanyId != null, Date = c.SessionDate, StartTime = c.SessionTime, Duration = "hourly",
                 Mode = c.Mode, Topic = c.Topic, Status = c.Status, PaymentStatus = c.PaymentStatus, PaymentMethod = c.PaymentMethod,
                 BaseFee = c.BaseFee, ServiceFee = c.ServiceFee, Total = c.TotalFee, Discount = c.DiscountAmount,
-                Penalty = c.CancelPenalty, CancelReason = c.CancellationReason, PayBy = c.PayBy, PaidAt = c.PaidAt, CreatedAt = c.CreatedAt, RowVersion = c.RowVersion
+                Penalty = c.CancelPenalty, RecordedWalletRefund = c.Status == "cancelled" && c.CompanyId == null ? (db.WalletTransactions.Where(w => w.UserId == userId && w.ConsultationId == c.Id && w.Type == "refund" && w.Method == "wallet" && w.Amount > 0).Sum(w => (decimal?)w.Amount) ?? 0m) : 0m, CancelReason = c.CancellationReason, PayBy = c.PayBy, PaidAt = c.PaidAt, CreatedAt = c.CreatedAt, RowVersion = c.RowVersion
             };
         return from b in db.Bookings.AsNoTracking()
             join s in db.Spaces on b.SpaceId equals s.Id
@@ -40,7 +40,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
                 CompanyBooking = b.CompanyId != null, Date = b.BookingDate, StartTime = b.StartTime, EndTime = b.EndTime, Duration = b.DurationType,
                 Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, PaymentMethod = b.PaymentMethod, BaseFee = b.BaseFee,
                 ServiceFee = b.ServiceFee, AddonsFee = b.AddonsFee, Commission = b.OwnerCommission, Total = b.TotalFee, Discount = b.DiscountAmount,
-                Penalty = b.CancelPenalty, CancelReason = b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, PaidAt = b.PaidAt, CreatedAt = b.CreatedAt, RowVersion = b.RowVersion
+                Penalty = b.CancelPenalty, RecordedWalletRefund = b.Status == "cancelled" && b.CompanyId == null ? (db.WalletTransactions.Where(w => w.UserId == userId && w.BookingId == b.Id && w.Type == "refund" && w.Method == "wallet" && w.Amount > 0).Sum(w => (decimal?)w.Amount) ?? 0m) : 0m, CancelReason = b.CancellationReason, ReviewBy=b.ReviewBy, NoShowDeadline=b.NoShowDeadline, NoShowRecoveredAt=b.NoShowRecoveredAt, PayBy = b.PayBy, PaidAt = b.PaidAt, CreatedAt = b.CreatedAt, RowVersion = b.RowVersion
             };
     }
 
@@ -83,6 +83,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         result.SessionCount = await Query(userId, "sessions").CountAsync(ct);
         result.UpcomingCount = await Filter(userId, new() { Tab = filter.Tab }).CountAsync(ct);
         var utc = DateTime.UtcNow;
+        result.RecoveryCount = await Query(userId, "spaces").CountAsync(x => x.Status == "no_show_grace" && x.NoShowDeadline > utc, ct);
         var today = DateOnly.FromDateTime(BookingTime.JordanNow);
         var time = TimeOnly.FromDateTime(BookingTime.JordanNow);
         result.PaymentCount = await Query(userId, filter.Tab).CountAsync(x => x.Status == "approved" && x.PaymentStatus == "unpaid" && !x.CompanyBooking &&
@@ -91,7 +92,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         result.MatchCount = await rows.CountAsync(ct);
         filter.Page = Math.Min(filter.Page, result.Pages);
         var ordered = filter.Group == "upcoming" ? rows.OrderBy(x => x.Date).ThenBy(x => x.StartTime).ThenBy(x => x.Id)
-            : rows.OrderByDescending(x => x.Date).ThenByDescending(x => x.StartTime).ThenByDescending(x => x.Id);
+            : rows.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id);
         result.Items = await ordered.Skip((filter.Page - 1) * 8).Take(8).ToListAsync(ct);
         return result;
     }
@@ -99,7 +100,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
     public Task<List<MemberBookingItem>> ExportAsync(int userId, MemberBookingsQuery filter, CancellationToken ct)
     {
         filter.Normalize();
-        return Filter(userId, filter).OrderByDescending(x => x.Date).ThenByDescending(x => x.Id).Take(500).ToListAsync(ct);
+        return Filter(userId, filter).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(500).ToListAsync(ct);
     }
 
     public async Task<MemberBookingDetails?> DetailsAsync(int userId, string stamp, int id, string kind, string? intent, CancellationToken ct)

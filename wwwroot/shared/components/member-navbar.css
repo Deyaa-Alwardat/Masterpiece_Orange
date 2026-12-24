@@ -143,3 +143,18 @@ html[data-theme="dark"] body[data-portal="user"][data-server-page="settings"] .m
 @media(max-width:540px) {
  html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .member-account-menu .mbar-link {min-height:44px;padding:8px 10px}
 }
+
+/* Five primary journeys; secondary actions stay in Account. */
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-in{gap:clamp(12px,2vw,28px)}
+@media(min-width:1181px){
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-nav{justify-content:center;gap:9px}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-nav .mbar-link{font-size:15px!important;min-height:42px;padding:8px 10px;gap:7px}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-nav .mbar-link .i{width:17px;height:17px}
+}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .member-account-menu{max-height:min(78dvh,620px)}
+
+/* Keep the primary journeys close to the wordmark, utilities stay on the far side. */
+@media(min-width:1181px){
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-nav{justify-content:flex-start;gap:9px}
+html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-in{gap:24px}
+}

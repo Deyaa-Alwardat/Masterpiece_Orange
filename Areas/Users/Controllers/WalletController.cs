@@ -46,7 +46,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
         if (!payments.Enabled && !paypalOptions.Enabled) return NotFound();
         try
         {
-            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : "card" } };
+            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : "cliq" } };
             if (reservationId.HasValue)
             {
                 if (kind is not ("spaces" or "sessions")) return NotFound();
@@ -86,12 +86,22 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     [HttpGet]
     public async Task<IActionResult> Checkout(int id, CancellationToken ct)
     {
-        if (!payments.Enabled) return NotFound();
+        if (!payments.Enabled && Request.Query["download"]!="pdf") return NotFound();
         try
         {
             var result = await payments.ReadAsync(UserId, id, ct);
             if (result is null) return NotFound();
-            return await PageAsync("Checkout", new MemberWalletPage { Title = result.Status == "pending" ? "Confirm your payment" : "Payment result", Subtitle = result.Status == "pending" ? "Review your method and amount before confirming." : "Your payment status and receipt in one place.", Payment = result, Verification = await verification.ViewAsync(UserId, Stamp, result, ct) }, ct);
+            if(Request.Query["download"]=="pdf")
+            {
+                if(result.Status=="pending")return NotFound();
+                var profile=await profiles.GetProfileAsync(UserId,ct);
+                var purpose=result.BookingId.HasValue?"Workspace reservation B-"+result.BookingId:result.ConsultationId.HasValue?"Expert session S-"+result.ConsultationId:"Wallet top-up";
+                var facts=new List<(string Label,string Value)>{("Payment record","PAY-"+result.Id),("Method",MemberWalletPage.ProviderName(result.Provider)),("Purpose",purpose),("Created",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(result.CreatedAt))};
+                if(result.CompletedAt.HasValue)facts.Add(("Completed",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(result.CompletedAt)));
+                var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Payment record","PAY-"+result.Id,profile?.Name??"NEXUS member",result.Status,facts,new List<(string Label,decimal Amount)>{(purpose,result.Amount)},result.Amount,"JOD","Recorded simulation payment. This document is not evidence of an external transfer.");
+                return File(bytes,"application/pdf",$"NEXUS-Payment-{result.Id}.pdf");
+            }
+            return await PageAsync("Checkout", new MemberWalletPage { Title = result.Status == "pending" ? "Confirm your payment" : "Payment result", Subtitle = result.Status == "pending" ? "Review your method and amount before confirming." : "Your payment status and receipt in one place.", Payment = result, Verification = result.Provider=="card" && result.Status=="pending" ? null : await verification.ViewAsync(UserId, Stamp, result, ct) }, ct);
         }
         catch (PaymentSimulationException) { return NotFound(); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }

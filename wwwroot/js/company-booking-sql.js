@@ -1,7 +1,8 @@
 /* Server-rendered company reservations. Selection drafts stay in memory only. */
 document.addEventListener('DOMContentLoaded',()=>{
  const NX=window.NX,t=text=>NX.i18n.t(text),content=document.getElementById('companyBookingContent');
- const page=NX.Portal.init({role:'company',page:'company-booking',title:'Book for the team',sub:'Choose a workspace, review the price and request your reservation.'});if(!page||!content)return;
+ const isReceipt=!!content?.querySelector('.cb-receipt-page');
+ const page=NX.Portal.init({role:'company',page:'company-booking',title:isReceipt?'Reservation details':'Book for the team',sub:isReceipt?'Review your reservation and its next step.':'Choose a workspace, review the price and request your reservation.'});if(!page||!content)return;
  page.replaceChildren(...Array.from(content.childNodes));content.remove();
  const selection=page.querySelector('#cbSelection'),schedule=page.querySelector('#cbSchedule'),dialog=document.getElementById('companyBookingDialog'),body=document.getElementById('cbDialogBody');
  let loading=false,confirming=false,lastFocus,map,visual;
@@ -98,4 +99,47 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('[data-cb-confirm]'))return;if(confirming){event.preventDefault();return;}confirming=true;form.setAttribute('aria-busy','true');form.querySelector('button[type=submit]').disabled=true});
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});update();NX.i18n.walk?.(page);
  if(location.hash==='#availability')page.querySelector('#availability')?.scrollIntoView({block:'start'});
+});
+
+
+/* Theme-aware date chooser. The real date input retains its value, validation and form submission. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const input=document.getElementById('cbDate');
+ if(!input||!HTMLElement.prototype.showPopover)return;
+ const ar=document.documentElement.lang==='ar',locale=ar?'ar-JO-u-nu-latn':'en-GB',tr=(en,arabic)=>ar?arabic:en;
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const p=Object.fromEntries(parts.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+ const today=p.year+'-'+p.month+'-'+p.day, min=input.min||today,max=input.max||'9999-12-31';
+ const date=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),first=d=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1,12)),shift=(d,n)=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+n,12));
+ const monthShift=(d,n)=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1,12));
+ const field=input.closest('.cb-field'),wrap=document.createElement('div'),button=document.createElement('button'),popup=document.createElement('div');
+ wrap.className='cb-date-wrap';button.type='button';button.className='cb-calendar-trigger';button.setAttribute('aria-label',tr('Choose date','اختر التاريخ'));button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','cbDateMenu');
+ button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M8 14h2m4 0h2m-8 3h2"/></svg>';
+ popup.id='cbDateMenu';popup.className='cb-date-menu';popup.setAttribute('popover','auto');popup.setAttribute('role','dialog');popup.setAttribute('aria-label',tr('Choose booking date','اختر تاريخ الحجز'));popup.setAttribute('data-no-i18n','');
+ field.insertBefore(wrap,input);wrap.append(input,button,popup);field.classList.add('cb-enhanced-date');
+ let current=first(date(input.value||today)),active=input.value||today;
+ const monthFormat=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}),weekdayFormat=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}),fullFormat=new Intl.DateTimeFormat(locale,{dateStyle:'full',timeZone:'UTC'});
+ const make=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
+ const allowed=d=>iso(d)>=min&&iso(d)<=max;
+ function position(){
+  const r=wrap.getBoundingClientRect(),w=Math.min(326,window.innerWidth-20),h=popup.offsetHeight;
+  popup.style.width=w+'px';popup.style.left=Math.max(10,Math.min(window.innerWidth-w-10,ar?r.right-w:r.left))+'px';
+  popup.style.top=Math.max(10,Math.min(window.innerHeight-h-10,r.bottom+h+8<=window.innerHeight?r.bottom+6:r.top-h-6))+'px';
+ }
+ function render(focus=false){
+  popup.replaceChildren();const head=make('div','cb-date-head'),prev=make('button','cb-date-nav',ar?'›':'‹'),next=make('button','cb-date-nav',ar?'‹':'›'),title=make('strong','cb-date-month',monthFormat.format(current));
+  for(const [b,label,delta] of [[prev,tr('Previous month','الشهر السابق'),-1],[next,tr('Next month','الشهر التالي'),1]]){b.type='button';b.setAttribute('aria-label',label);const target=monthShift(current,delta),end=shift(monthShift(target,1),-1);b.disabled=iso(end)<min||iso(target)>max;b.addEventListener('click',()=>{current=target;active=iso(target);render();popup.querySelector(delta<0?'[data-prev]':'[data-next]')?.focus()});b.setAttribute(delta<0?'data-prev':'data-next','')}
+  head.append(prev,title,next);popup.append(head);
+  const grid=make('div','cb-date-grid'),start=ar?6:0;
+  for(let i=0;i<7;i++){const day=new Date(Date.UTC(2024,0,7+(start+i)%7,12));grid.append(make('span','cb-date-weekday',weekdayFormat.format(day)))}
+  const offset=(current.getUTCDay()-start+7)%7, days=shift(monthShift(current,1),-1).getUTCDate(),total=Math.ceil((offset+days)/7)*7;let tabs=[];
+  for(let i=0;i<total;i++){const d=shift(current,i-offset),v=iso(d),inMonth=d.getUTCMonth()===current.getUTCMonth(),b=make('button','cb-date-day',String(d.getUTCDate()));b.type='button';b.dataset.date=v;b.disabled=!inMonth||!allowed(d);b.setAttribute('aria-label',fullFormat.format(d));b.setAttribute('aria-pressed',String(v===input.value));b.tabIndex=-1;if(v===today)b.dataset.today='true';if(!inMonth)b.dataset.other='true';
+   if(!b.disabled){tabs.push(b);b.addEventListener('click',()=>{input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));popup.hidePopover();button.focus()})}grid.append(b)}
+  popup.append(grid);const selected=tabs.find(b=>b.dataset.date===active)||tabs.find(b=>b.dataset.date===input.value)||tabs[0];if(selected){selected.tabIndex=0;if(focus)selected.focus()}
+  if(popup.matches(':popover-open'))position();
+ }
+ button.addEventListener('click',()=>{if(popup.matches(':popover-open')){popup.hidePopover();return}active=input.value||today;current=first(date(active));render();popup.showPopover();position();render(true)});
+ popup.addEventListener('toggle',()=>{button.setAttribute('aria-expanded',String(popup.matches(':popover-open')))});
+ popup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();popup.hidePopover();button.focus();return}const b=e.target.closest('[data-date]');if(!b)return;const deltas={ArrowLeft:ar?1:-1,ArrowRight:ar?-1:1,ArrowUp:-7,ArrowDown:7};if(!(e.key in deltas))return;e.preventDefault();const d=shift(date(b.dataset.date),deltas[e.key]);if(!allowed(d))return;current=first(d);active=iso(d);render(true)});
+ window.addEventListener('resize',()=>{if(popup.matches(':popover-open'))position()});document.addEventListener('scroll',()=>{if(popup.matches(':popover-open'))position()},{passive:true,capture:true});
 });

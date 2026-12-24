@@ -63,6 +63,8 @@ internal static class OwnerOperationsAssistant
         if (Has(@"حجز|حجوز|reservations?|bookings?") && count &&
             Has(@"ربحت|ربحي|ارباح|دخلي|net earnings|how much.*earn|revenue|profit"))
             return new("owner_combined", "recent", null);
+        if (!procedure && Has(@"حجز|حجوز|reservations?|bookings?") && Has(@"مدفوع|paid") && !Has(@"غير مدفوع|مش مدفوع|unpaid|not paid"))
+            return new("owner_booking_totals", "recent", null, "paid");
         if (Has(@"حجز|حجوز|reservations?|bookings?") && count)
             return new("owner_booking_totals", "recent", null);
         if (Has(@"(?:مساح|مكاتب|غرف|وحدات|workspaces?|rooms?|units?|desks?)") && count)
@@ -195,11 +197,22 @@ internal static class OwnerOperationsAssistant
         {
             var text = OwnerWorkspaceAssistant.Clean(request.Prompt);
             var tomorrow = Regex.IsMatch(text, @"بكرا|بكره|غدا|tomorrow");
-            var allTime = Regex.IsMatch(text, @"كل (?:الوقت|الفترات)|من اول|من البداية|all time");
+            var paidOnly = intent.Query == "paid" || Regex.IsMatch(text, @"مدفوع|paid", RegexOptions.IgnoreCase) && !Regex.IsMatch(text, @"غير مدفوع|مش مدفوع|unpaid|not paid", RegexOptions.IgnoreCase);
+            var allTime = Regex.IsMatch(text, @"كل (?:الوقت|الفترات)|من اول|من البداية|all time") ||
+                paidOnly && !Regex.IsMatch(text, @"اليوم|امس|مبارح|بكرا|بكره|غدا|اسبوع|شهر|ايام|this|last|today|yesterday|tomorrow|week|month|days?|[0-9]{4}-[0-9]{2}");
             var upcoming = Regex.IsMatch(text, @"الجاي[ةه]?|القادم|upcoming") && !Regex.IsMatch(text, @"اسبوع|شهر|week|month");
             if (tomorrow) from = through = DateOnly.FromDateTime(today.AddDays(1));
             var source = allTime ? bookings : upcoming ? bookings.Where(b => b.BookingDate >= DateOnly.FromDateTime(today))
                 : bookings.Where(b => b.BookingDate >= from && b.BookingDate <= through);
+            if (paidOnly)
+            {
+                var paid = source.Where(b => b.PaymentStatus == "paid" && b.Status != "cancelled" && b.Status != "expired" && b.Status != "declined");
+                var paidCount = await paid.CountAsync(ct);
+                await AssistantBookingCounts.AddDatesAsync(reply, paid.Select(b => new AssistantBookingCounts.Item { Id=b.Id, Session=false, Date=b.BookingDate, Time=b.StartTime, Status=b.Status, Payment=b.PaymentStatus }), account.Role, ar, ct);
+                reply.Message = T($"Your workspaces have {paidCount} paid bookings in the requested period.", $"لمساحاتك {paidCount} حجز مدفوع بالفترة المطلوبة.") + (paidCount > 8 ? T(" Showing the first eight."," بعرض أول ثمانية.") : "");
+                reply.Actions.Add(new(T("View bookings","عرض الحجوزات"),"/Owners/Bookings"));
+                return reply;
+            }
             if (request.CountDates)
             {
                 await AssistantBookingCounts.AddDatesAsync(reply, source.Where(b=>b.Status!="cancelled" && b.Status!="expired" && b.Status!="declined")

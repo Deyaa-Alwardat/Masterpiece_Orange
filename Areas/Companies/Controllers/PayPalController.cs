@@ -62,7 +62,15 @@ public sealed class PayPalController(CompanyPayPalSandboxService payment, Compan
     public async Task<IActionResult> Check(Guid id, CancellationToken ct)
     {
         if (!ModelState.IsValid) return BadRequest();
-        try { await payment.ConfirmAsync(Actor, Stamp, id, false, ct); }
+        try
+        {
+            if(Request.Form["abandon"]=="true")
+            {
+                var invoiceId=await payment.AbandonUnstartedAsync(Actor,Stamp,id,ct);
+                return RedirectToAction("Invoice","Organisation",new {id=invoiceId});
+            }
+            await payment.ConfirmAsync(Actor, Stamp, id, false, ct);
+        }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (PayPalException ex) { TempData["OrganisationError"] = ex.Message; }
         catch (Exception ex) when (Unavailable(ex)) { Log(ex); TempData["OrganisationError"] = "Status could not be checked. Do not start another checkout yet."; }

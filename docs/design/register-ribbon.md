@@ -2,7 +2,6 @@
 
 - Mode: built-in `image_gen` image generation/editing; transparent PNG.
 - Final asset: `wwwroot/assets/nexus-register-ribbon-20261215.png`.
-- Original output: `C:/Users/user/.codex/generated_images/01a1ff40-12fa-71c3-9412-8d8ea4b8fdd1/exec-95a255da-e03b-44c7-9cda-ddf0b0f13ae0.png`.
 - Reference: the middle concept in `exec-a78f2d47-02f3-40cf-a241-c19d458d2a28.png`, selected by the user.
 - Runtime motion: CSS float (12 seconds), masked highlight (18 seconds), three phased labels (18 seconds). Reduced-motion users see a stationary illustration. Offscreen animation pauses.
 - The image is illustrative. It does not depict actual availability, create bookings, or perform expert matching.

@@ -1,6 +1,7 @@
 @using NEXUS_Masterpiece_Orange.Areas.Payments.Services
 @model MemberBookingDetails
 @{ Layout = "_Layout"; var item = Model.Item!; ViewData["HideWorkspacePay"] = Model.Intent.Length > 0; }
+<div class="mb-detail-top"><a class="mb-back" asp-action="Index" asp-route-tab="@item.Kind"><span aria-hidden="true">←</span> <span>Back to My bookings</span></a>@if(!item.CompanyBooking){<a class="btn btn-ghost nx-invoice-file" asp-action="Details" asp-route-id="@item.Id" asp-route-kind="@item.Kind" asp-route-download="pdf" aria-label="@(item.PaymentStatus is "paid" or "refunded"?"Download invoice PDF":item.CanPay?"Download payment summary PDF":"Download reservation details PDF")"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>@(item.PaymentStatus is "paid" or "refunded"?"Invoice PDF":item.CanPay?"Summary PDF":"Details PDF")</span></a>}<button class="btn btn-ghost mb-print" type="button"><svg class="i"><use href="#i-file" /></svg><span>Print details</span></button></div>
 @if (item.Kind == "spaces" && !item.CompanyBooking && Model.Intent != "cancel")
 {
     var waiting = (item.Status is "pending" or "requested") && !(item.ReviewBy <= DateTime.UtcNow);
@@ -12,13 +13,39 @@
         <div class="mb-notice" role="status">
             <strong>@item.StatusLabel</strong>
             @if (waiting) { <p>Check My bookings for the owner's decision. You can pay after approval.</p> }
-            else if (confirmed) { <p>Keep your reservation number for check-in. You can print your visit details below.</p> }
+            else if (confirmed) { <p>Keep your reservation number for check-in. You can download your invoice.</p> }
             else { <p>Complete payment to confirm your visit.</p> }
         </div>
     }
 }
 @if(item.Status=="pending"&&item.ReviewBy.HasValue){<div class="mb-notice" role="status"><strong>Owner review deadline:</strong> <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.ReviewBy.Value,DateTimeKind.Utc),BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm") (Amman)</time><p>The request expires without payment if it is not approved in time.</p></div>}
-<div class="mb-detail-top"><a class="mb-back" asp-action="Index" asp-route-tab="@item.Kind"><span aria-hidden="true">←</span> <span>Back to My bookings</span></a><button class="btn btn-ghost mb-print" type="button"><svg class="i"><use href="#i-file" /></svg><span>Print details</span></button></div>
+
+@if (item.Status == "no_show_grace" && item.NoShowDeadline.HasValue)
+{
+    <section class="mb-panel mb-no-show-recovery" aria-label="Missed booking recovery">
+        <span class="mb-badge amber">Awaiting rebooking</span>
+        <h2>Choose a replacement booking</h2>
+        <p>Your workspace was marked as missed. The original payment is reserved. You can choose a new available slot once, with the same workspace, rooms, duration and paid add-ons.</p>
+        <p><strong>Deadline (Amman):</strong> <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.NoShowDeadline.Value,DateTimeKind.Utc),BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</time></p>
+        <dl class="mb-price-lines"><div><dt>Additional payment on renewal</dt><dd data-no-i18n>0.00 JOD</dd></div><div><dt>Retained if the deadline expires</dt><dd data-no-i18n>@MemberBookingItem.Money(Math.Round(item.Total*.5m,2)) JOD</dd></div><div><dt>Returned to wallet if the deadline expires</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total-Math.Round(item.Total*.5m,2)) JOD</dd></div></dl>
+        @if(item.CanRecover)
+        {
+            <form asp-action="RecoverNoShow" method="post" class="mb-action-form mb-no-show-form">
+                <input type="hidden" name="id" value="@item.Id" />
+                <label for="replacementDate">New booking date</label><input type="date" id="replacementDate" name="date" min="@BookingTime.JordanNow.ToString("yyyy-MM-dd")" required />
+                @if(item.Duration=="hourly" && item.StartTime.HasValue && item.EndTime.HasValue)
+                {
+                    <label for="replacementStart">New start time</label><input type="time" id="replacementStart" name="start" step="1800" required />
+                    <p>Duration stays the same: <span data-no-i18n>@((item.EndTime.Value-item.StartTime.Value).TotalMinutes) min</span></p>
+                }
+                <button type="submit" class="btn btn-primary">Confirm replacement</button>
+            </form>
+            <p class="mb-policy">Availability is checked before confirmation. If your original workspace is unavailable, contact support before the deadline.</p>
+        }
+        else { <p>The recovery deadline has passed. The wallet outcome is being processed. Refresh the reservation to see the latest status.</p> }
+    </section>
+}
+@if(item.NoShowRecoveredAt.HasValue && item.Status=="confirmed"){<div class="mb-notice" role="status"><strong>Replacement booked</strong><p>The original payment was retained for this new date. No additional payment was taken.</p></div>}
 @if (item.Duration == "daily") { <p class="mb-policy">@if(item.StartTime.HasValue){<span data-no-i18n>@item.StartTime.Value.ToString("HH:mm") – @item.EndTime?.ToString("HH:mm") (Amman). </span>}Daily reservations use the opening time saved with your booking; older reservations keep their original 09:00 start.</p> }
 @if (Model.ActionError is not null) { <div class="mb-notice error" role="alert">@Model.ActionError</div> }
 <div class="mb-detail-grid"><div class="mb-detail-main"><partial name="_Card" model="item" />
@@ -32,8 +59,8 @@
 <section class="mb-panel"><header><span class="mb-eyebrow">KNOW BEFORE YOU CANCEL</span><h2>Cancellation policy</h2></header><p class="mb-policy"><span>Paid reservations receive a full wallet refund when cancelled at least</span> <strong data-no-i18n>@Model.CancellationHours</strong> <span>hours before the start. Later cancellations before the start retain 50% of the paid total. Reservations cannot be cancelled after they start.</span></p><p class="mb-policy">Unpaid requests can be cancelled before the start without a wallet charge. Company bookings are managed by the company.</p><a class="mb-text-link" href="/Users/Settings?section=support"><span>Need help? Contact support</span><svg class="i"><use href="#i-arrow-r" /></svg></a></section>
 </div><aside class="mb-detail-side"><section class="mb-panel mb-price-panel"><header><span class="mb-eyebrow">PAYMENT SUMMARY</span><h2>A clear breakdown.</h2></header><dl class="mb-price-lines"><div><dt>Base price</dt><dd data-no-i18n>@MemberBookingItem.Money(item.BaseFee) JOD</dd></div><div><dt>Service fee</dt><dd data-no-i18n>@MemberBookingItem.Money(item.ServiceFee) JOD</dd></div>@if (item.Kind == "spaces") { <div><dt>Add-ons</dt><dd data-no-i18n>@MemberBookingItem.Money(item.AddonsFee) JOD</dd></div> }@if (item.Discount > 0) { <div><dt>Discount</dt><dd data-no-i18n>−@MemberBookingItem.Money(item.Discount) JOD</dd></div> }<div class="total"><dt>Total</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total) JOD</dd></div></dl><span class="mb-badge @(item.PaymentStatus == "paid" ? "mint" : "muted")">@item.PaymentLabel</span>
 @if (item.PaidAt.HasValue) { <p class="mb-policy"><span>Paid on</span> <time class="mb-timestamp" datetime="@item.PaidAt.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PaidAt.Value, DateTimeKind.Utc), BookingTime.Jordan).ToString("dd MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture)</time></p> }
-@if (item.Status == "cancelled" && item.PaymentStatus is "paid" or "refunded") { <dl class="mb-price-lines mb-refund-summary"><div><dt>Cancellation fee</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Penalty) JOD</dd></div><div><dt>Returned to wallet</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total - item.Penalty) JOD</dd></div></dl> }
-@if (item.Kind != "spaces" && item.CanPay && Context.RequestServices.GetRequiredService<NEXUS_Masterpiece_Orange.Areas.Payments.Services.SimulatedPaymentService>().Enabled) { <a class="btn btn-secondary" href="/Users/Wallet/AddFunds?reservationId=@item.Id&kind=@item.Kind" style="margin-top:16px">Pay with card, Orange Money or CliQ (test)</a> }
+@if (item.HasRefundOutcome) { <dl class="mb-price-lines mb-refund-summary"><div><dt>Original paid total</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total) JOD</dd></div><div><dt>Retained fee</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Penalty) JOD</dd></div><div><dt>Returned to wallet</dt><dd data-no-i18n>@MemberBookingItem.Money(item.RecordedWalletRefund) JOD</dd></div></dl> @if (!item.RefundMatchesRecord) { <p class="mb-policy">The recorded wallet refund does not match the saved cancellation amount. Contact support.</p> } }
+@if (item.Kind != "spaces" && item.CanPay && Context.RequestServices.GetRequiredService<NEXUS_Masterpiece_Orange.Areas.Payments.Services.SimulatedPaymentService>().Enabled) { <a class="btn btn-secondary" href="/Users/Wallet/AddFunds?reservationId=@item.Id&kind=@item.Kind" style="margin-top:16px">Choose PayPal or CliQ</a> }
 @if (item.CanPay && Model.Intent.Length == 0) { <a class="mb-wallet-code" asp-action="Details" asp-route-id="@item.Id" asp-route-kind="@item.Kind" asp-route-intent="pay" asp-route-wallet="true">Use wallet or discount code</a> }
 </section>
 @if (Model.Intent.Length > 0) { <section class="mb-panel mb-confirm" id="confirm-action" aria-labelledby="confirmationHeading"><span class="mb-confirm-icon @(Model.Intent == "cancel" ? "danger" : "")"><svg class="i"><use href="@(Model.Intent == "cancel" ? "#i-alert" : "#i-shield")" /></svg></span><h2 id="confirmationHeading">@(Model.Intent == "cancel" ? "Cancel this reservation?" : "Confirm wallet payment")</h2>

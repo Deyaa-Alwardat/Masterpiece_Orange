@@ -17,16 +17,15 @@
     };
 }
 
-@if (payment.BookingId.HasValue)
-{
-    <a class="mb-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@payment.BookingId" asp-route-kind="spaces">Back to reservation</a>
-    @await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", succeeded ? 5 : 4)
-
+<nav class="company-payment-back member-document-nav">
+ @if(hasReservation){<a class="btn btn-ghost nx-pay-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@(payment.BookingId??payment.ConsultationId)" asp-route-kind="@(payment.BookingId.HasValue?"spaces":"sessions")">← <span>Back</span></a>}
+ else{<a class="btn btn-ghost nx-pay-back" asp-action="Index">← <span>Back</span></a>}
+ @if(!pending){<a class="btn btn-ghost nx-invoice-file" asp-action="Checkout" asp-route-id="@payment.Id" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Receipt PDF</span></a>}
+</nav>
+@if(pending && payment.Provider=="card"){
+ <section class="dpay-panel"><h2>Card payment is no longer available</h2><a class="btn btn-primary" asp-action="AddFunds" asp-route-reservationId="@(payment.BookingId??payment.ConsultationId)" asp-route-kind="@(payment.BookingId.HasValue?"spaces":"sessions")">Choose another method</a><form asp-action="Cancel" method="post"><input type="hidden" name="Id" value="@payment.Id"/><button type="submit" class="btn btn-ghost">Cancel checkout</button></form></section>
 }
-else {
-<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>
-}
-@if (pending)
+else if (pending)
 {
     var v = Model.Verification;
     var checking = v is not null;
@@ -36,7 +35,7 @@ else {
         <span class="mw-test-badge">DEMO CHECKOUT · No real money</span>
         @if (!checking)
         {
-            <h2>Enter demo payment details</h2>
+            <h2>Enter payment details</h2>
             <p>Use the supplied demo accounts only. Real card numbers and wallet PINs are not accepted.</p>
             <div class="dpay-demo">
                 <strong>Try a demo account</strong>
@@ -78,7 +77,7 @@ else {
         else
         {
             var expired = v!.ExpiresAt <= DateTime.UtcNow;
-            <h2>Verify your demo payment</h2>
+            <h2>Verify your payment</h2>
             <p>Enter the six-digit demo code for <strong data-no-i18n>@v.MaskedAccount</strong>.</p>
             <div class="dpay-demo"><strong>Local verification simulation</strong><p>No SMS or email is sent. Reveal the demo code below to complete this educational checkout.</p>
             @if (v.DemoCode is not null)

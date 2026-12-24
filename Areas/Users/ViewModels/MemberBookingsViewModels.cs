@@ -15,7 +15,7 @@ public sealed class MemberBookingsQuery
     {
         Tab = Tab == "sessions" ? "sessions" : "spaces";
         Group = new[] { "upcoming", "past", "cancelled", "all" }.Contains(Group) ? Group : "upcoming";
-        Status = new[] { "pending", "requested", "approved", "confirmed", "completed", "cancelled", "declined", "expired" }.Contains(Status) ? Status : "";
+        Status = new[] { "pending", "requested", "approved", "confirmed", "no_show_grace", "completed", "cancelled", "declined", "expired" }.Contains(Status) ? Status : "";
         Q = (Q ?? "").Trim();
         if (Q.Length > 80) Q = Q[..80];
         Page = Math.Max(1, Page);
@@ -38,6 +38,7 @@ public sealed class MemberBookingsIndex : MemberBookingsPage
     public int SessionCount { get; set; }
     public int UpcomingCount { get; set; }
     public int PaymentCount { get; set; }
+    public int RecoveryCount { get; set; }
     public int MatchCount { get; set; }
     public int Pages => Math.Max(1, (MatchCount + 7) / 8);
 }
@@ -70,8 +71,11 @@ public sealed class MemberBookingItem
     public decimal Discount { get; set; }
     public decimal Total { get; set; }
     public decimal Penalty { get; set; }
+    public decimal RecordedWalletRefund { get; set; }
     public string? CancelReason { get; set; }
     public DateTime? ReviewBy { get; set; }
+    public DateTime? NoShowDeadline { get; set; }
+    public DateTime? NoShowRecoveredAt { get; set; }
     public DateTime? PayBy { get; set; }
     public DateTime? PaidAt { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -80,16 +84,24 @@ public sealed class MemberBookingItem
     public bool Started => StartsAt <= DateTime.UtcNow;
     public bool Expired => Status == "approved" && PayBy.HasValue && PayBy <= DateTime.UtcNow;
     public bool Active => Status is "pending" or "requested" or "approved" or "confirmed";
-    public bool CanCancel => Active && !(Status=="pending"&&ReviewBy<=DateTime.UtcNow) && !Started && !CompanyBooking;
+    public bool CanRecover => Kind == "spaces" && Status == "no_show_grace" && !CompanyBooking && NoShowDeadline > DateTime.UtcNow && NoShowRecoveredAt == null;
+    public bool CanCancel => Active && NoShowRecoveredAt == null && !(Status=="pending"&&ReviewBy<=DateTime.UtcNow) && !Started && !CompanyBooking;
     public bool CanPay => Status == "approved" && PaymentStatus == "unpaid" && !Expired && !Started && !CompanyBooking;
     public bool CanJoin => Kind == "sessions" && Mode == "online" && Status == "confirmed" && PaymentStatus == "paid" &&
         DateTime.UtcNow >= StartsAt.AddMinutes(-15) && DateTime.UtcNow < StartsAt.AddHours(1);
     public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Expired ? "Payment expired" : Status switch
     {
         "pending" or "requested" => "Awaiting approval", "approved" => "Awaiting payment", "confirmed" => "Confirmed",
-        "completed" => "Completed", "cancelled" => "Cancelled", "declined" => "Declined", _ => "Unavailable"
+        "completed" => "Completed", "no_show_grace" => "Awaiting rebooking", "cancelled" => "Cancelled", "declined" => "Declined", _ => "Unavailable"
     };
-    public string PaymentLabel => CompanyBooking ? "Company invoice" : Status == "cancelled" && PaymentStatus == "unpaid" ? "Not charged" : PaymentStatus switch
+    public bool HasRefundOutcome => !CompanyBooking && Status == "cancelled" && PaymentStatus is "paid" or "refunded";
+    public bool RefundMatchesRecord => HasRefundOutcome && Penalty >= 0 && Penalty <= Total && RecordedWalletRefund == Total - Penalty;
+    public decimal NetRecordedPayment => Total - RecordedWalletRefund;
+    public string PaymentLabel => CompanyBooking ? "Company invoice" :
+        HasRefundOutcome && !RefundMatchesRecord ? "Refund needs review" :
+        HasRefundOutcome && RecordedWalletRefund > 0 && Penalty > 0 ? "Partially refunded to wallet" :
+        HasRefundOutcome && (PaymentStatus == "refunded" || Total > 0 && RecordedWalletRefund == Total) ? "Refunded to wallet" :
+        Status == "cancelled" && PaymentStatus == "unpaid" ? "Not charged" : PaymentStatus switch
     { "paid" => "Paid", "refunded" => "Refunded to wallet", "invoiced" => "Company invoice", _ => "Not paid yet" };
     public string Tone => Expired ? "muted" : Status is "confirmed" or "completed" ? "mint" : Status is "cancelled" or "declined" ? "muted" : Status == "approved" ? "violet" : "amber";
     public static string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture);

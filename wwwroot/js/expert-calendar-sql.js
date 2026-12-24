@@ -5,6 +5,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!page || !content) return;
   page.replaceChildren(...Array.from(content.childNodes)); content.remove();
   document.body.classList.add('expert-calendar-mounted');
+  const icons=['calendar','check-c','inbox'];
+  page.querySelectorAll('.calendar-summary>.calendar-stat').forEach((card,index)=>{
+    if(card.querySelector('.ec-stat-icon'))return;
+    const icon=document.createElement('span');
+    icon.className='ec-stat-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.innerHTML=NX.ic(icons[index]||'calendar');
+    card.append(icon);
+  });
   if(document.documentElement.lang==='ar'){
     const month=page.querySelector('.ec-month'), selected=page.querySelector('.ec-day-panel time');
     if(month) month.textContent=new Intl.DateTimeFormat('ar-JO-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month.dateTime+'-01T00:00:00Z'));

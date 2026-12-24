@@ -14,3 +14,88 @@ body[data-server-page="admin-approvals"] .am-dialog{width:min(1120px,96vw);max-w
 .aa-unit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:18px}.aa-unit-summary>span{display:grid;gap:5px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--fill);font-size:var(--text-sm);color:var(--muted)}.aa-unit-summary b{font-size:var(--text-xl);color:var(--text)}[data-aa-record]>.am-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}[data-aa-record]>.am-facts>div{display:block;padding:10px 0}[data-aa-record]>.am-facts dd{margin:4px 0 0;overflow-wrap:anywhere;text-align:start}@media(max-width:700px){[data-aa-record]>.am-facts{grid-template-columns:1fr}.aa-unit-summary>span{padding:10px}}
 /* Card actions ask only for the selected decision, not the full review again. */
 body[data-server-page="admin-approvals"] .am-dialog.aa-decision-mode{width:min(580px,94vw);max-width:580px}.aa-decision-mode [data-aa-record]>:not(.am-confirm):not(.aa-decision):not(.am-error){display:none}.aa-decision-mode .am-confirm,.aa-decision-mode .aa-decision{margin:0;padding:0;border:0;background:transparent}.aa-decision-mode .am-confirm h3,.aa-decision-mode .aa-decision h3{font-size:var(--text-xl);margin-block:8px 12px}.aa-decision-context{color:var(--muted);font-size:var(--text-sm);overflow-wrap:anywhere}.aa-decline-mode .aa-decision>.am-note,.aa-decline-mode button[value="approved"]{display:none}.aa-decision-mode .am-confirm form{display:flex;gap:12px;flex-wrap:wrap}.aa-decision-mode .am-confirm form>.btn{flex:1;min-width:140px}.aa-decision-mode #aaDialogBody{padding:24px}.aa-decision-mode .am-confirm>p{line-height:1.7}
+
+
+/* Review workbench: pending and reviewed queues, compact rows and deliberate decisions. */
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-intro{display:none!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main .pg-head{margin-bottom:16px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;padding:0!important;background:transparent;border:0;width:100%;margin:0 0 15px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn{display:grid!important;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:12px!important;padding:14px 16px!important;min-height:80px!important;border:1px solid var(--line-2);border-radius:13px;background:var(--panel);color:var(--text);text-align:start;box-shadow:none}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn[aria-current="page"]{border-color:var(--violet-t);background:var(--violet-bg);color:var(--text)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:10px;background:var(--violet-bg);color:var(--violet-t);flex:none}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn:first-child .aa-queue-icon{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn:last-child .aa-queue-icon{background:var(--mint-bg);color:var(--mint-t)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-icon svg{width:21px;height:21px;stroke:currentColor!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-label{display:grid;gap:3px;min-width:0}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-label>span{font-size:15px!important;font-weight:650;line-height:1.4!important;color:var(--text)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-label small{color:var(--muted);font-size:12px!important;line-height:1.35!important;font-weight:400}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs b{font-size:28px!important;line-height:1.2;color:var(--text);font-weight:700}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters{display:flex;align-items:end;gap:12px!important;padding:13px 15px!important;margin:0 0 15px!important;border-radius:13px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters>div{flex:1;min-width:140px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters>div:first-of-type{flex:1.7;min-width:200px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters label{font-size:13px!important;line-height:1.35!important;margin:0 0 5px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters :is(input:not([type=hidden]),select,.wd-control-trigger){min-height:44px!important;padding:9px 12px!important;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font-size:14px!important;line-height:1.4!important;width:100%}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-searchwrap{position:relative;display:block;min-width:0}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-searchwrap #approvalSearch{padding-inline-start:40px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-searchwrap svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--violet-t);pointer-events:none}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters>.btn{min-height:44px!important;padding:9px 13px!important;font-size:14px!important;border-radius:9px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-heading{margin:0 0 10px!important;gap:8px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-heading h2{font-size:20px!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-heading>span{font-size:13px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-records{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row{display:grid!important;grid-template-columns:80px minmax(0,1.4fr) minmax(145px,.8fr) minmax(100px,.65fr) minmax(220px,1fr);gap:11px 15px;padding:14px 16px!important;align-items:center;border-radius:13px!important;min-height:90px;animation:none}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card[data-nx-page-hidden]{display:none!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-row .am-reference{font-size:12px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-identity{min-width:0;overflow-wrap:anywhere}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-identity h3{font-size:16px!important;line-height:1.35!important;margin:0 0 3px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-identity p{font-size:12px!important;line-height:1.35!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-type{display:grid;gap:4px;min-width:0}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-type p{font-size:13px!important;color:var(--text);font-weight:600;line-height:1.35!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-time{font-size:12px!important;line-height:1.4!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-row .am-badge{font-size:12px!important;line-height:1.3!important;justify-self:start}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer{display:flex!important;flex-direction:column;gap:6px!important;padding:0!important;margin:0!important;min-width:0}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer .btn{min-height:36px!important;padding:7px 9px!important;border-radius:8px!important;font-size:13px!important;line-height:1.25!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-details{color:var(--violet-t);border:1px solid var(--line-2);background:var(--panel)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-details:hover{background:var(--violet-bg)}
+html:root body.nx-unified[data-server-page="admin-approvals"] :is(.aa-approve,.aa-decision-actions button[value=approved],.am-confirm .aa-confirm-approve){background:#08785a!important;color:#fff!important;border-color:#08785a!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] :is(.aa-decline,.aa-decision-actions button[value=rejected],.am-confirm .aa-confirm-decline){background:var(--pink-bg)!important;color:var(--err)!important;border:1px solid color-mix(in srgb,var(--err) 40%,var(--line))!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] :is(.aa-decline,.aa-decision-actions button[value=rejected],.am-confirm .aa-confirm-decline):hover{background:color-mix(in srgb,var(--err) 15%,var(--panel))!important;color:var(--err)!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog{width:min(880px,calc(100vw - 24px));max-width:880px;border-radius:15px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog>header{padding:12px 17px!important;background:var(--panel);border-bottom:1px solid var(--line)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog>header h2{font-size:20px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog #aaDialogBody{padding:16px 18px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog [data-aa-record]>h3{font-size:21px!important;line-height:1.3!important;margin:3px 0 5px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog [data-aa-record]>.am-facts{padding:11px 13px;background:var(--fill);border:1px solid var(--line);border-radius:11px;gap:8px 16px;margin:13px 0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-facts>div{padding:7px 0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-facts dt{font-size:12px!important;line-height:1.35!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-facts dd{font-size:14px!important;line-height:1.4!important;max-width:none}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-application-content,html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-group{margin:12px 0!important;border-radius:11px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog :is(.aa-application-content,.aa-group)>summary{padding:12px 13px!important;font-size:15px!important;color:var(--text)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-application-body,html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-group-body{padding:13px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-decision{padding:14px!important;border-radius:12px;margin:13px 0!important;background:var(--panel)}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .aa-decision h3,html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-confirm h3{font-size:19px!important;line-height:1.35!important;margin:5px 0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-edit{gap:11px;margin:12px 0 0}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-edit textarea{min-height:86px;font-size:14px!important;background:var(--panel);border-radius:10px;padding:10px 12px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog p{font-size:13px!important;line-height:1.5!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog .am-confirm{border-radius:12px;padding:14px!important;margin:12px 0!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .am-dialog.aa-decision-mode{width:min(540px,calc(100vw - 24px));max-width:540px}
+@media(max-width:1050px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row{grid-template-columns:67px minmax(0,1fr) minmax(110px,.65fr) 96px minmax(170px,.8fr);gap:8px;padding:11px!important}}
+@media(max-width:760px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn{grid-template-columns:32px minmax(0,1fr) auto;gap:7px!important;padding:11px!important}.aa-queue-icon{width:32px!important;height:32px!important}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs b{font-size:22px!important}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters>div,html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-filters>div:first-of-type{min-width:100%}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 10px}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-row .am-badge{grid-column:3;grid-row:1}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-type{grid-column:2;grid-row:2}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer{grid-column:1/-1;grid-row:3}}
+@media(max-width:420px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn{grid-template-columns:minmax(0,1fr) auto}.aa-queue-icon{display:none!important}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-row .aa-identity{grid-column:1/-1;grid-row:2}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-type{grid-column:1/-1;grid-row:3}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer{grid-row:4}}
+
+
+
+/* Compact queue cards and three aligned row actions. */
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs{width:min(690px,100%)!important;gap:10px!important;max-width:100%}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn{min-height:70px!important;padding:12px 14px!important;grid-template-columns:36px minmax(0,1fr) auto;gap:9px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-queue-icon{width:36px;height:36px;border-radius:9px}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs b{font-size:24px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row:has(.aa-card-actions){grid-template-columns:68px minmax(0,1.25fr) minmax(115px,.85fr) minmax(83px,.47fr) minmax(260px,1fr);gap:10px 13px;min-height:80px!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions){display:grid!important;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,1fr);gap:6px!important;align-items:center}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer .aa-card-actions{display:contents!important}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions) .btn{min-width:0;width:100%;min-height:40px!important;white-space:normal;font-size:12px!important;padding:7px 6px!important;line-height:1.2!important;text-align:center}
+html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-row .aa-card-footer:not(:has(.aa-card-actions)) .btn{max-width:145px;margin-inline-start:auto}
+@media(max-width:1050px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row:has(.aa-card-actions){grid-template-columns:62px minmax(0,1fr) minmax(115px,.7fr) 86px;gap:8px 10px}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions){grid-column:1/-1;justify-self:end;width:min(350px,100%)}}
+@media(max-width:760px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-card.aa-row:has(.aa-card-actions){grid-template-columns:67px minmax(0,1fr) auto}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions){justify-self:stretch;width:100%;grid-row:3}}
+@media(max-width:420px){html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .am-tabs>.btn{grid-template-columns:minmax(0,1fr) auto;gap:6px!important}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions){grid-row:4}html:root body.nx-unified[data-server-page="admin-approvals"] .pg-main #pg .aa-card-footer:has(.aa-card-actions) .btn{font-size:11px!important}}

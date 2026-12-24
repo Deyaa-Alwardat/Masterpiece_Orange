@@ -8,6 +8,7 @@ public sealed class AdminFinancialQuery
     [StringLength(100)] public string? Search { get; set; }
     [Required, RegularExpression("^(all|pending|resolved)$")] public string State { get; set; } = "all";
     [Range(1, 1000000)] public int Page { get; set; } = 1;
+    [Range(1, 1000000)] public int InvoicePage { get; set; } = 1;
 }
 public sealed class AdminRevenueItem
 {
@@ -49,6 +50,7 @@ public sealed class AdminFinancialRecord
     public string DisplayReference => (Kind == "payouts" ? "PAY-" : Kind == "topups" ? "TOP-" : "INVREF-") + Id;
 }
 public sealed record FinanceFact(string Label, string? Value);
+public sealed record AdminInvoiceDocumentItem(int Id,string Number,string Company,string Status,decimal Total,string Currency,DateTime? IssuedAt);
 public sealed class AdminFinancialPage
 {
     public string Name { get; set; } = "";
@@ -65,6 +67,9 @@ public sealed class AdminFinancialPage
     public int Total { get; set; }
     public int Pages => Math.Max(1, (int)Math.Ceiling(Total / 12.0));
     public List<AdminFinancialRecord> Records { get; set; } = [];
+    public List<AdminInvoiceDocumentItem> InvoiceDocuments { get; set; } = [];
+    public int InvoiceDocumentCount { get; set; }
+    public int InvoiceDocumentPages => Math.Max(1,(InvoiceDocumentCount+9)/10);
     public List<AdminRevenueItem> Ledger { get; set; } = [];
     public AdminFinancialRecord? Record { get; set; }
     public List<FinanceFact> Facts { get; set; } = [];

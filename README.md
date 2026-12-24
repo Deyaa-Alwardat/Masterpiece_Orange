@@ -1,6 +1,6 @@
 # NEXUS
 
-A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal Sandbox checkout and provider payout workflows.
+A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal checkout integration and provider payout workflows.
 
 ## Project structure
 
@@ -34,9 +34,15 @@ Public asset URLs such as `/css/...` and `/assets/...` map to files inside `wwwr
 
 EF Core entities and migrations define the active database schema. `docs/database/NEXUS_Database.sql` is an original design reference. Read-only SQL helpers under `scripts/sql` inspect application data; choose the database used by the running profile.
 
-The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 38 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance. New Venue Offers include a 12% NEXUS fee paid by the company on the room package and paid add-ons. Standard company and member bookings keep their regular 6% default; owner commission remains separate.
+The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 39 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance. New Venue Offers include a 12% NEXUS fee paid by the company on the room package and paid add-ons. Standard company and member bookings keep their regular 6% default; owner commission remains separate.
 
-PayPal Sandbox checkout and payout integration use test funds only; live payouts require separate production activation, merchant approval and verified funding. PayPal is off in the checked-in settings. Keep provider credentials and configuration local. See [PayPal payout integration](docs/PayPal-Payouts.md).
+PayPal supports sandbox and live configuration. Sandbox checkout and simulated payment flows do not move real funds. Live checkout requires valid merchant configuration, and live payouts require separate production activation, merchant approval and verified funding. PayPal is disabled by default in the checked-in base settings. Keep provider credentials and environment-specific configuration local. See [PayPal payout integration](docs/PayPal-Payouts.md).
+
+## Submission documents
+
+- [NEXUS Technical Documentation (PDF)](docs/submission/NEXUS-Documentation.pdf)
+- [NEXUS Presentation (interactive HTML)](docs/submission/NEXUS-Presentation.html)
+- [Release addendum](docs/submission/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
 
 ## Source control
 

@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const hero=content.querySelector('.afr-hero');
   const period=content.querySelector('.afr-period');
   const exportLink=content.querySelector('.afr-export');
-  if(exportLink)document.getElementById('pgActions').append(exportLink);
+  if(exportLink){document.getElementById('pgActions').append(exportLink);[...exportLink.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());const label=document.createElement('span');label.textContent=t('Report');exportLink.append(label);exportLink.title=t('Download Excel');exportLink.setAttribute('aria-label',t('Download Excel'));}
+  const select=content.querySelector('#orSpace');
+  if(select){document.body.dataset.themedControls='';select.dataset.nxSelect='';const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css?v=20261224-owner-reports';document.head.append(css);if(NX.FormControls)NX.FormControls.enhance(content);else{const script=document.createElement('script');script.src='/js/workspace-controls.js?v=20261224-owner-reports';document.head.append(script);}}
   if(period){
     const label=document.createElement('span');
     label.className='or-period-label';
@@ -47,6 +49,19 @@ document.addEventListener('DOMContentLoaded', () => {
       metrics.append(tile);
     });
     content.querySelector('.afr-money').replaceWith(metrics);
+    const amount=el=>Number(el.textContent.replace(/JOD|,/g,'').trim()),c=amount(completed),u=amount(upcoming),total=c+u;
+    if([c,u].every(n=>Number.isFinite(n)&&n>=0)){
+      const section=document.createElement('section');section.className='or-earnings-visual';
+      const h=document.createElement('h3');h.textContent=t('Completed vs upcoming earnings');
+      const ring=document.createElement('div');ring.className='or-earnings-ring'+(total===0?' is-empty':'');const completedPct=total>0?100*c/total:0;ring.style.setProperty('--or-complete',completedPct+'%');const label=document.createElement('strong');label.textContent=total>0?Math.round(completedPct)+'%':'-';const center=document.createElement('div');center.className='or-ring-center';const caption=document.createElement('small');caption.textContent=t('Completed');center.append(label,caption);ring.append(center);ring.setAttribute('aria-label',t('Completed share')+' '+(total?Math.round(completedPct)+'%':'-'));ring.setAttribute('role','img');
+      const group=document.createElement('div');group.className='or-earnings-copy';group.append(h);
+      const legend=document.createElement('div');legend.className='or-earnings-legend';
+      for(const [text,value,kind] of [['Completed share',c,'completed'],['Upcoming share',u,'upcoming']]){const item=document.createElement('div');item.dataset.kind=kind;const span=document.createElement('span');span.textContent=t(text);const b=document.createElement('strong');b.textContent=value.toFixed(2)+' JOD';b.dir='ltr';item.append(span,b);legend.append(item);}
+      group.append(legend);const note=document.createElement('small');note.textContent=t('Upcoming share becomes earned after completion.');group.append(note);section.append(ring,group);metrics.after(section);
+    }
+    const visual=content.querySelector('.or-earnings-visual'),follow=content.querySelector('.afr-followup');if(visual&&follow){const grid=document.createElement('div');grid.className='or-review-grid';hero.after(grid);grid.append(visual,follow);}
+    content.querySelectorAll('.afr-actions a').forEach((link,i)=>{const icon=document.createElement('span');icon.className='or-follow-icon';icon.innerHTML=NX.ic(['inbox','wallet','coffee'][i]||'clock');link.prepend(icon);link.dataset.count=link.querySelector('strong')?.textContent.trim()||'0';});
+
   }
   const empty=content.querySelector('.or-empty');
   if(empty){

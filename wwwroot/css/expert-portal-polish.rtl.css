@@ -125,3 +125,78 @@ body[data-portal="expert"] .ed-rating-counts b{text-align:end;font-size:13px}
 @media(max-width:480px){body[data-portal="expert"] .ed-zero-months{gap:4px}body[data-portal="expert"] .ed-zero-months b{font-size:12px}body[data-portal="expert"] .ed-zero-months small{font-size:10px!important}}
 
 html:root body[data-portal="expert"]{--ex-green:var(--mint-t);--ex-green-bg:var(--mint-bg);--ex-red:var(--err);--ex-red-bg:var(--pink-bg);--ex-amber:var(--amber-t);--ex-amber-bg:var(--amber-bg)}
+
+/* Expert dashboard: compact Company-style metrics, same source data and actions. */
+html:root body[data-server-page="expert-dashboard"] .pg-main .pg-head{margin-block-end:18px}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-dashboard-context{
+  margin-block-end:10px;gap:8px;color:var(--muted);
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block-end:16px;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:auto auto minmax(20px,1fr);
+  gap:7px 8px!important;align-items:start;min-height:126px;padding:16px!important;border-radius:14px;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat .ed-stat-label{
+  display:contents;white-space:normal;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat .ed-stat-label>span{
+  grid-area:1/1/2/2;font-size:14px!important;line-height:1.35;color:var(--muted);font-weight:600;min-width:0;overflow-wrap:anywhere;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat .ed-stat-label>.i{
+  position:static!important;inset:auto!important;grid-area:1/2/3/3;justify-self:end;align-self:start;width:38px!important;height:38px!important;padding:9px!important;border-radius:10px;
+  background:var(--violet-bg);color:var(--violet-t);flex:none;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat>strong{
+  grid-area:2/1/3/2;min-width:0;font-size:clamp(22px,2.25vw,29px)!important;line-height:1.2;overflow-wrap:anywhere;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat>small{
+  grid-area:3/1/4/3;align-self:end;font-size:12px!important;line-height:1.45;min-width:0;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main{gap:16px;margin-block-start:0}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .stack{gap:16px}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .panel{
+  padding:17px!important;border-radius:15px;box-shadow:0 3px 12px #10172e06;min-width:0;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .panel-h{gap:10px;margin-block-end:12px;align-items:center}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .panel-h h2{font-size:20px!important;line-height:1.35;margin:0}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .panel-h .link{
+  display:inline-flex;align-items:center;min-height:34px;gap:5px;font-size:13px!important;font-weight:650;white-space:nowrap;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-compact-empty{padding:9px 0;gap:11px}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-compact-empty h3{font-size:16px!important}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-compact-empty p{font-size:13px!important}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-session{
+  gap:11px;padding-block:12px;border-block-end:1px solid var(--line);
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-session:last-of-type{border-block-end:0}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-date{min-width:66px;padding:8px;border-radius:10px;gap:2px}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-session h3{font-size:16px!important;margin:0 0 3px;line-height:1.35}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-session p{font-size:13px!important;line-height:1.5;margin-block:3px 0}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-note{margin-block-start:10px;padding-block-start:10px;font-size:12px!important}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn{
+  grid-template-columns:128px minmax(0,1fr);align-items:center;gap:15px;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn svg{
+  width:128px;max-width:100%;filter:none;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn-c{
+  width:128px;max-width:100%;inset-inline-start:0;inset-inline-end:auto;margin:0;
+}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn-c b{font-size:24px}
+html:root body[data-server-page="expert-dashboard"] .pg-main #pg .ed-insight-counts{padding:3px 0}
+@media(max-width:1200px){
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4{gap:8px}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat{min-height:112px;padding:11px!important;grid-template-columns:minmax(0,1fr) 28px;gap:5px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat .ed-stat-label>.i{width:28px!important;height:28px!important;padding:6px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat .ed-stat-label>span{font-size:12px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat>strong{font-size:20px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g4>.stat>small{font-size:11px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg .g-main .panel{padding:14px!important}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn{grid-template-columns:112px minmax(0,1fr);gap:12px;justify-items:stretch}
+  html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn svg,html:root body[data-server-page="expert-dashboard"] .pg-main #pg #edFormats .dn-c{width:112px}
+}

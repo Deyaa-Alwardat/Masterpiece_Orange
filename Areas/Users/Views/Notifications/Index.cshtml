@@ -3,13 +3,16 @@
     Layout = "~/Views/Shared/_PortalPageLayout.cshtml";
     ViewData["Title"] = "Notifications";
     var zone = (TimeZoneInfo)ViewData["TimeZone"]!;
-    var unreadCount = Model.Count(item => !item.IsRead);
+    var unreadCount = ViewData["TotalUnread"] is int unread ? unread : Model.Count(item => !item.IsRead);
+    var total = ViewData["TotalNotifications"] is int count ? count : Model.Count;
+    var page = ViewData["Page"] is int current ? current : 1;
+    var pages = ViewData["Pages"] is int last ? last : 1;
 }
 <section class="mn-notifications" aria-label="Notifications">
     <header class="mn-toolbar">
         <div class="mn-heading">
             <span class="mn-icon" aria-hidden="true"><svg class="i"><use href="#i-bell" /></svg></span>
-            <div><h2>Your updates</h2><p><strong data-no-i18n>@Model.Count</strong> <span>Notifications</span></p></div>
+            <div><h2>Your updates</h2><p><strong data-no-i18n>@total</strong> <span>Notifications</span></p></div>
         </div>
         <span class="mn-unread-counter"><strong data-no-i18n>@unreadCount</strong> <span>Unread</span></span>
         <a class="btn btn-secondary" href="/Users/Settings#preferences"><svg class="i" aria-hidden="true"><use href="#i-settings" /></svg><span>Notification preferences</span></a>
@@ -37,13 +40,14 @@
                 @if (!item.IsRead)
                 {
                     <form asp-area="Users" asp-controller="Notifications" asp-action="MarkRead" method="post" class="inline-form">
-                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="id" value="@item.Id" /><input type="hidden" name="page" value="@(page)" />
                         <button class="btn btn-secondary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check" /></svg><span>Mark as read</span></button>
                     </form>
                 }
             </article>
         }
         </div>
+        @if(pages>1){<nav class="mb-pagination" aria-label="Notification pages">@if(page>1){<a asp-action="Index" asp-route-page="@(page-1)">Previous</a>}<span>Page <b data-no-i18n>@(page)</b> / <b data-no-i18n>@(pages)</b></span>@if(page<pages){<a asp-action="Index" asp-route-page="@(page+1)">Next</a>}</nav>}
     }
 </section>
 @section Scripts {

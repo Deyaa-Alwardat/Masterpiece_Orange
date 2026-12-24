@@ -63,7 +63,7 @@ public sealed class MatchingController(NexusDbContext db,IAiMatchingService matc
   catch(Exception ex)when(DatabaseError(ex)){logger.LogWarning(ex,"Session request could not be confirmed.");TempData["MatchError"]="We couldn't confirm the request. Check My bookings before trying again.";}
   return RedirectToAction(nameof(Index));
  }
- private async Task<MemberMatchingPage> LoadAsync(CancellationToken ct)=>new(){Profile=await profiles.GetProfileAsync(UserId,ct),History=await db.AiQueries.AsNoTracking().Where(q=>q.UserId==UserId&&(q.Purpose=="experts"||q.Purpose=="expert_ai")&&q.Status=="completed").OrderByDescending(q=>q.Id).Take(10).Select(q=>new MemberMatchHistory(q.Id,q.Prompt,q.CreatedAt)).ToListAsync(ct)};
+ private async Task<MemberMatchingPage> LoadAsync(CancellationToken ct)=>new(){Profile=await profiles.GetProfileAsync(UserId,ct),History=await db.AiQueries.AsNoTracking().Where(q=>q.UserId==UserId&&(q.Purpose=="experts"||q.Purpose=="expert_ai")&&q.Status=="completed").OrderByDescending(q=>q.CreatedAt).ThenByDescending(q=>q.Id).Take(10).Select(q=>new MemberMatchHistory(q.Id,q.Prompt,q.CreatedAt)).ToListAsync(ct)};
  private IActionResult Unavailable(Exception ex){logger.LogWarning(ex,"Member matching unavailable.");Response.StatusCode=503;return View("Index",new MemberMatchingPage{LoadError="Expert matching is temporarily unavailable. Please try again."});}
  private int UserId=>int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
  private string Stamp=>User.FindFirstValue("nexus_security_stamp")??"";

@@ -58,3 +58,106 @@ body[data-page="spaces"] .wd-collection a{display:flex;align-items:center;gap:10
 body[data-page="spaces"] .wd-collection a .i{width:18px;height:18px;flex:none;color:var(--violet-t)}
 body[data-page="spaces"] .wd-collection a:is(:hover,[aria-current="true"]){color:var(--violet-t);border-color:var(--violet-t);background:color-mix(in srgb,var(--violet) 8%,var(--panel))}
 @media(max-width:540px){body[data-page="spaces"] .wd-collection{gap:7px}body[data-page="spaces"] .wd-collection a{padding:8px 6px;gap:5px;font-size:.82rem;min-height:44px}body[data-page="spaces"] .wd-collection a .i{width:15px;height:15px}}
+
+/* Compact directory and services opening sections: keep the existing interactive artwork. */
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero{
+ padding-block:14px 14px!important;gap:clamp(18px,3vw,42px);min-height:0;align-items:center
+}
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{
+ width:min(100%,245px)!important;margin:0;justify-self:center
+}
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map-art{margin-block-start:0!important}
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map-caption{
+ margin-block-start:4px;line-height:1.4;font-size:.78rem
+}
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-intro h1{margin-block:7px 10px!important}
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-search{margin-block-start:0;padding-block:15px!important}
+html:root body[data-page="services"] #main .sv-head{
+ padding-block:16px 18px!important;margin-block:0!important;gap:clamp(20px,3vw,40px);min-height:0;align-items:center
+}
+html:root body[data-page="services"] #main .sv-copy h1{margin-block:7px 11px!important}
+html:root body[data-page="services"] #main .sv-preview-stage{
+ min-height:clamp(218px,18vw,272px)!important;padding:14px
+}
+html:root body[data-page="services"] #main .sv-preview-story{width:min(100%,305px)}
+html:root body[data-page="services"] #main .sv-preview-card{padding:10px 12px;border-radius:13px}
+html:root body[data-page="services"] #main .sv-preview-route{margin-block-start:9px;padding-block-start:8px}
+html:root body[data-page="services"] #main .sv-preview-controls{padding:7px;gap:4px}
+html:root body[data-page="services"] #main .sv-preview-controls button{min-height:49px;padding:4px 2px}
+html:root body[data-page="services"] #main .sv-preview-playback{width:36px;height:36px;inset-block-start:10px;inset-inline-end:10px}
+html:root body[data-page="services"] #main .svc-public{gap:18px}
+@media(max-width:850px){
+ html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero{padding-block:13px 12px!important;gap:16px}
+ html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{width:min(100%,220px)!important}
+ html:root body[data-page="services"] #main .sv-head{padding-block:16px 14px!important;gap:16px}
+}
+@media(max-width:540px){
+ html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero{gap:9px;padding-block:12px!important}
+ html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{width:min(100%,190px)!important}
+ html:root body[data-page="services"] #main .sv-preview-stage{min-height:225px!important;padding:11px}
+ html:root body[data-page="services"] #main .sv-preview-controls button{min-height:48px}
+}
+
+/* Desk services: fewer separate cards, clearer booking action and a quiet process strip. */
+html:root body[data-page="services"].sv-editorial #main .sv-head{padding-block:18px 20px!important;gap:36px;grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}
+html:root body[data-page="services"].sv-editorial #main .sv-copy h1{font-size:clamp(2rem,3.2vw,3rem)!important;line-height:1.15;margin:8px 0 12px!important}
+html:root body[data-page="services"].sv-editorial #main .sv-copy p{max-width:45ch;font-size:1rem;line-height:1.65;margin:0}
+html:root body[data-page="services"].sv-editorial #main .svc-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+html:root body[data-page="services"].sv-editorial #main .svc-hero-actions .btn{min-height:44px;padding:10px 16px;border-radius:10px;font-size:.9rem;gap:8px}
+html:root body[data-page="services"].sv-editorial #main .svc-hero-actions .btn-ghost{border-color:var(--line-2);background:var(--panel);color:var(--violet-t)}
+html:root body[data-page="services"].sv-editorial #main .sv-preview-controls button[aria-pressed="true"]{border-color:var(--violet-t);background:color-mix(in srgb,var(--violet) 12%,var(--panel));color:var(--violet-t)}
+html:root body[data-page="services"].sv-editorial #main .sv-preview-controls button:not([aria-pressed="true"]):hover{background:var(--fill);color:var(--text)}
+html:root body[data-page="services"].sv-editorial #main .svc-public{gap:16px}
+html:root body[data-page="services"].sv-editorial #main :is(.svc-catalogue,.svc-how-panel){padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin:0 0 15px}
+html:root body[data-page="services"].sv-editorial #main .svc-public-head h2{font-size:clamp(1.2rem,1.7vw,1.55rem)!important;line-height:1.35;font-weight:650;margin:0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-head p{font-size:.88rem!important;color:var(--muted);margin:0;line-height:1.45}
+html:root body[data-page="services"].sv-editorial #main .svc-public-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;align-content:start;gap:6px 9px;padding:15px 13px 2px;background:transparent;border:0;border-radius:0;min-width:0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card:not(:first-child){border-inline-start:1px solid var(--line)}
+html:root body[data-page="services"].sv-editorial #main .svc-public-icon{width:32px;height:32px;border-radius:9px;grid-row:1/3;align-self:start;margin:0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-icon .i{width:18px;height:18px}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card h3{font-size:14px!important;margin:0;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card p{font-size:12px!important;margin:0;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+html:root body[data-page="services"].sv-editorial #main .svc-how-panel{scroll-margin-block-start:88px}
+html:root body[data-page="services"].sv-editorial #main .svc-public-how{gap:12px;padding:0;margin:0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li{position:relative;display:flex;gap:10px;align-items:start;background:transparent;border:0;border-radius:0;padding:0 10px 0 0}
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li>span:first-child{width:30px;height:30px;border-radius:50%;font-weight:700;background:var(--violet-bg,#ede7f7)}
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li strong{font-size:14px!important;line-height:1.4}
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li small{font-size:12px!important;line-height:1.5;margin-top:3px}
+@media(max-width:1100px){
+ html:root body[data-page="services"].sv-editorial #main .svc-public-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-card:nth-child(4){border-inline-start:0}
+}
+@media(max-width:850px){
+ html:root body[data-page="services"].sv-editorial #main .sv-head{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:16px!important}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-card:nth-child(4){border-inline-start:1px solid var(--line)}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-card:nth-child(odd){border-inline-start:0}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-how{grid-template-columns:minmax(0,1fr);gap:13px}
+}
+@media(max-width:540px){
+ html:root body[data-page="services"].sv-editorial #main .svc-hero-actions{margin-top:14px}
+ html:root body[data-page="services"].sv-editorial #main .svc-hero-actions .btn{flex:1;min-width:0}
+ html:root body[data-page="services"].sv-editorial #main :is(.svc-catalogue,.svc-how-panel){padding:15px}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-card{border-inline-start:0!important;padding:10px 0;border-bottom:1px solid var(--line)}
+ html:root body[data-page="services"].sv-editorial #main .svc-public-card:last-child{border-bottom:0;padding-bottom:0}
+}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card h3,
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li strong{font-size:15px!important}
+html:root body[data-page="services"].sv-editorial #main .svc-public-card p,
+html:root body[data-page="services"].sv-editorial #main .svc-public-how li small{font-size:13px!important;line-height:1.55}
+html[dir="rtl"]:root body[data-page="services"].sv-editorial #main .svc-browse>.i,
+html[dir="rtl"]:root body[data-page="services"].sv-editorial #main .svc-browse>span[aria-hidden="true"]{transform:rotate(180deg)}/* Visual breathing room between distinct services sections, not oversized content. */
+html:root body[data-page="services"].sv-editorial #main .sv-head{padding-block-end:32px!important}
+html:root body[data-page="services"].sv-editorial #main .svc-public{gap:28px}
+html:root body[data-page="services"].sv-editorial #main .svc-how-panel{margin-block-end:16px}
+@media(max-width:850px){
+ html:root body[data-page="services"].sv-editorial #main .sv-head{padding-block-end:22px!important}
+ html:root body[data-page="services"].sv-editorial #main .svc-public{gap:20px}
+ html:root body[data-page="services"].sv-editorial #main .svc-how-panel{margin-block-end:10px}
+}/* Keep the interactive Jordan map comfortable and readable at every viewport. */
+html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{width:min(100%,300px)!important}
+@media(max-width:850px){html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{width:min(100%,255px)!important}}
+@media(max-width:540px){html:root body[data-page="spaces"][data-server-page="workspaces"] main .wd-hero .gov-map{width:min(100%,215px)!important}}

@@ -14,6 +14,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const content = document.getElementById('settingsContent');
   page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('settings-mounted');
   const t = text => NX.i18n.t(text);
+  // Real icons replace textual disclosure arrows; details and forms keep their native behavior.
+  for(const arrow of page.querySelectorAll('.settings-chevron')){
+    arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  }
+  for(const badge of page.querySelectorAll('.settings-ticket .settings-ticket-status')){
+    const symbol=badge.classList.contains('answered')?'check-c':badge.classList.contains('closed')?'lock':'clock';
+    const icon=document.createElement('span');icon.className='settings-status-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=NX.ic(symbol);badge.prepend(icon);
+  }
+  const send=page.querySelector('#supportForm .settings-support-footer button[type="submit"]');
+  if(send){const icon=send.querySelector('[aria-hidden="true"]');if(icon){icon.innerHTML=NX.ic('send');icon.classList.add('settings-send-icon');}}
+
   const notice = document.getElementById('settingsNotice');
   if (notice) notice.focus({ preventScroll: true });
   const form = document.getElementById('preferencesForm');
@@ -61,6 +72,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const zone = document.getElementById('settingsTimeZone');
   const subject = document.getElementById('supportSubject');
   const message = document.getElementById('supportMessage');
+
+  // Member uses the same three purposeful cards as Company; move nodes, not data.
+  if (!provider && !supportOnly) {
+    const notification=form.querySelector('#preferences'),zoneCard=form.querySelector('#time-zone'),push=form.querySelector('#browser-notifications');
+    if(notification&&zoneCard&&push){const side=document.createElement('div');side.className='ms-preference-side';zoneCard.before(side);side.append(zoneCard,push);push.classList.add('settings-card','ms-push-card');form.classList.add('ms-preference-grid');}
+  }
+  if (expert) {
+    const notification=form.querySelector('#preferences'),zoneCard=form.querySelector('#time-zone'),push=form.querySelector('#browser-notifications');
+    if(notification&&zoneCard&&push){const side=document.createElement('div');side.className='ex-preference-side';zoneCard.before(side);side.append(zoneCard,push);push.classList.add('settings-card','ex-push-card');form.classList.add('ex-preference-grid');}
+  }
+  // Company-only presentation: preserve the existing form, permission and support handlers.
+  if (company) {
+    const notification = form.querySelector('#preferences'), zoneCard = form.querySelector('#time-zone'), push = form.querySelector('#browser-notifications');
+    if (notification && zoneCard && push) {
+      const side = document.createElement('div'); side.className = 'cs-preference-side';
+      zoneCard.before(side); side.append(zoneCard,push); push.classList.add('settings-card','cs-push-card');
+      form.classList.add('cs-preference-grid');
+    }
+    const quick = page.querySelector('a[href="/Companies/Organisation/Team"]')?.closest('nav');
+    if (quick) {
+      quick.classList.add('cs-company-links');quick.removeAttribute('style');
+      const icons=['building','receipt','user'];
+      [...quick.querySelectorAll('a')].forEach((a,i)=>{const span=document.createElement('span');span.className='cs-quick-icon';span.setAttribute('aria-hidden','true');span.innerHTML=NX.ic(icons[i]);a.prepend(span);});
+    }
+    for (const ticket of page.querySelectorAll('#account-updates .settings-ticket-status')) {
+      const status=ticket.textContent.trim();ticket.classList.add(status==='Unread'||status===t('Unread')?'cs-unread':'cs-read');
+    }
+    page.dataset.companySettingsRefined='true';
+  }
+
+  if(expert){
+    for(const select of page.querySelectorAll('select'))select.dataset.nxSelect='';
+    document.body.dataset.themedControls='';
+    const link=document.createElement('link');link.rel='stylesheet';link.href=NX.versionedAsset?.('/shared/components/form-controls.css')||'/shared/components/form-controls.css';document.head.append(link);
+    if(NX.FormControls)NX.FormControls.enhance(page);
+    else{const script=document.createElement('script');script.src=NX.versionedAsset?.('/js/workspace-controls.js')||'/js/workspace-controls.js';document.head.append(script);}
+  }
   const original = snapshot();
   const passwordForm = document.getElementById('expertPasswordForm');
   let dirty = false, submitting = false;

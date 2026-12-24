@@ -26,7 +26,47 @@ document.addEventListener('DOMContentLoaded', () => {
   function showError(container, message) {
     const p = document.createElement('p'); p.className='dp-notice dp-error';p.setAttribute('role','alert');p.textContent=t(message);container.replaceChildren(p);
   }
+  function enhancePlannerLayout(){
+    const layout=page.querySelector('.dp-chat-layout'), panel=layout?.querySelector('.dp-prompt');
+    if(!layout||!panel||layout.querySelector('.dp-guide'))return;
+    const ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en;
+    const header=panel.querySelector('header');if(header){header.classList.remove('sr');header.className='dp-composer-heading';const title=header.querySelector('h2');if(title)title.textContent=tr('Tell us what you need','\u0627\u062d\u0643\u0650 \u0644\u0646\u0627 \u0645\u0627 \u062a\u062d\u062a\u0627\u062c');const hint=document.createElement('p');hint.textContent=tr('Include the city, date, group size, budget and expertise if needed.','\u062d\u062f\u062f \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629 \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0648\u0639\u062f\u062f \u0627\u0644\u0623\u0634\u062e\u0627\u0635 \u0648\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629 \u0648\u0627\u0644\u062e\u0628\u0631\u0629 \u0625\u0646 \u0644\u0632\u0645.');header.append(hint);}
+    const examples=panel.querySelector('.dp-examples');if(examples){const label=examples.querySelector('.sr');if(label){label.className='dp-example-label';label.textContent=tr('Try an example','\u062c\u0631\u0628 \u0645\u062b\u0627\u0644\u0627');}}
+    const guide=document.createElement('aside');guide.className='dp-panel dp-guide';
+    guide.setAttribute('aria-labelledby','dpGuideTitle');
+    const heading=document.createElement('h2');heading.id='dpGuideTitle';heading.textContent=tr('How it works','\u0643\u064a\u0641 \u064a\u0639\u0645\u0644');
+    const ol=document.createElement('ol');
+    const steps=[
+      [tr('Describe your day','\u0635\u0641 \u064a\u0648\u0645\u0643'),tr('One message with your needs.','\u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0648\u0636\u062d \u0627\u062d\u062a\u064a\u0627\u062c\u0627\u062a\u0643.')],
+      [tr('Compare your options','\u0642\u0627\u0631\u0646 \u0627\u0644\u062e\u064a\u0627\u0631\u0627\u062a'),tr('Available workspaces, expert times and total cost.','\u0627\u0644\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0648\u0645\u0648\u0627\u0639\u064a\u062f \u0627\u0644\u062e\u0628\u0631\u0627\u0621 \u0648\u0627\u0644\u062a\u0643\u0644\u0641\u0629.')],
+      [tr('Choose your plan','\u0627\u062e\u062a\u0631 \u062e\u0637\u062a\u0643'),tr('Review the details and book only when ready.','\u0631\u0627\u062c\u0639 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0648\u0627\u062d\u062c\u0632 \u0639\u0646\u062f\u0645\u0627 \u062a\u0643\u0648\u0646 \u062c\u0627\u0647\u0632\u0627.')]
+    ];
+    steps.forEach(([title,sub],i)=>{const li=document.createElement('li'),num=document.createElement('span');num.className='dp-guide-number';num.textContent=String(i+1);num.setAttribute('aria-hidden','true');const copy=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('small');name.textContent=title;desc.textContent=sub;copy.append(name,desc);li.append(num,copy);ol.append(li);});
+    guide.append(heading,ol);
+    const fields=layout.querySelector('.dp-fields');
+    const sidebar=document.createElement('div');sidebar.className='dp-side-controls';panel.after(sidebar);sidebar.append(guide);
+    function disclosureCopy(summary,title,description){
+      const copy=document.createElement('span');copy.className='dp-disclosure-copy';
+      const b=document.createElement('strong');b.textContent=title;const small=document.createElement('small');small.textContent=description;copy.append(b,small);summary.append(copy);
+    }
+    if(fields){
+      sidebar.append(fields);const summary=fields.querySelector('summary');
+      summary.querySelector('span')?.remove();
+      disclosureCopy(summary,tr('Set preferences manually','\u0636\u0628\u0637 \u062a\u0641\u0636\u064a\u0644\u0627\u062a \u0627\u0644\u062e\u0637\u0629 \u064a\u062f\u0648\u064a\u0627'),tr('Choose date, group size, budget and workspace filters. Works without AI.','\u062d\u062f\u062f \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0648\u0639\u062f\u062f \u0627\u0644\u0623\u0634\u062e\u0627\u0635 \u0648\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629 \u0648\u0646\u0648\u0639 \u0627\u0644\u0645\u0633\u0627\u062d\u0629. \u064a\u0639\u0645\u0644 \u0628\u062f\u0648\u0646 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a.'));
+    }
+    const history=page.querySelector('.dp-history');
+    if(history){
+      const summary=history.querySelector('summary'),links=[...history.querySelectorAll(':scope > div > a')];
+      summary.replaceChildren();const icon=document.createElement('span');icon.className='dp-disclosure-icon';icon.innerHTML=NX.ic('clock');summary.append(icon);
+      disclosureCopy(summary,tr('Your recent plans','\u062e\u0637\u0637\u0643 \u0627\u0644\u0623\u062e\u064a\u0631\u0629'),tr('Reopen a previous request and check updated availability and prices.','\u0627\u0641\u062a\u062d \u0637\u0644\u0628\u0627 \u0633\u0627\u0628\u0642\u0627 \u0648\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u062a\u0648\u0641\u0631 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u062d\u062f\u062b\u0629.'));
+      const count=document.createElement('b');count.className='dp-history-count';count.textContent=String(links.length);count.setAttribute('data-no-i18n','');summary.append(count);
+      links.forEach(link=>{const arrow=document.createElement('span');arrow.className='dp-history-arrow';arrow.innerHTML=NX.ic('arrow-r');arrow.setAttribute('aria-hidden','true');link.append(arrow);});
+      if(!page.querySelector('#plannerResults'))history.open=true;
+    }
+
+  }
   function wire() {
+    enhancePlannerLayout();
     const prompt=page.querySelector('#plannerPrompt'),count=page.querySelector('#promptCount');
     prompt?.addEventListener('input',()=>{
       count.textContent=prompt.value.length;

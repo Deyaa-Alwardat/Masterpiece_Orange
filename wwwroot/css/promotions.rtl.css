@@ -79,3 +79,457 @@
 .nx-promotion:has(.np-create>.np-empty) .np-create{padding:16px 20px}
 .nx-promotion:has(.np-create>.np-empty) .np-create .np-section-head{margin-bottom:10px}
 .nx-promotion:has(.np-create>.np-empty) .np-create .np-section-head .np-eyebrow{display:none}
+/* Company offers: compact discovery, direct filters, and one emerald discount accent. */
+html:root body[data-server-page="company-promotions"] .nx-promotion{max-width:1250px;margin:0 auto 24px;gap:15px;--np-discount:var(--mint-t,#167654);--np-discount-bg:color-mix(in srgb,var(--np-discount) 9%,var(--panel))}
+html:root body[data-server-page="company-promotions"] .nx-promotion .np-hero{padding:2px 0 4px;border:0;background:transparent;border-radius:0;gap:14px}
+html:root body[data-server-page="company-promotions"] .np-hero>div:first-child>.np-eyebrow,
+html:root body[data-server-page="company-promotions"] .np-hero>div:first-child>h2{display:none}
+body[data-server-page="company-promotions"] .np-hero p{font-size:14px;line-height:1.5;max-width:72ch}
+body[data-server-page="company-promotions"] .np-hero-count{padding:7px 10px;border:1px solid var(--line);border-radius:8px;gap:7px;background:var(--panel)}
+body[data-server-page="company-promotions"] .np-hero-count .np-hero-symbol{width:25px;height:25px;font-size:15px;border-radius:6px;color:var(--np-discount);background:var(--np-discount-bg)}
+body[data-server-page="company-promotions"] .np-hero-count strong{font-size:18px;color:var(--np-ink)}
+body[data-server-page="company-promotions"] .np-hero-count>span:last-child{font-size:12px}
+html:root body[data-server-page="company-promotions"] .nx-promotion>section:last-child{padding:16px 18px;border-radius:14px;box-shadow:none}
+body[data-server-page="company-promotions"] .np-section-head{margin-bottom:16px;align-items:center;gap:14px}
+body[data-server-page="company-promotions"] .np-section-head .np-eyebrow{display:none}
+body[data-server-page="company-promotions"] .np-section-head h2{font-size:20px;margin:0 0 4px}
+body[data-server-page="company-promotions"] .np-section-head p{font-size:13px;line-height:1.45}
+.np-company-filter{display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex:none;max-width:100%}
+.np-filter-chip{min-height:38px;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.np-filter-chip:hover{border-color:var(--violet-t);color:var(--violet-t)}
+.np-filter-chip[aria-pressed=true]{background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t)}
+.np-chip-count{background:var(--fill);padding:2px 5px;border-radius:5px;font-size:11px;color:inherit;line-height:1.3}
+.np-filter-chip[aria-pressed=true] .np-chip-count{background:var(--panel)}
+html:root body[data-server-page="company-promotions"] .np-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:15px;align-items:stretch}
+body[data-server-page="company-promotions"] .np-card{border:1px solid var(--line);border-radius:12px;box-shadow:none;transition:border-color .16s ease}
+body[data-server-page="company-promotions"] .np-card:hover{border-color:var(--line-2)}
+html:root body[data-server-page="company-promotions"] .np-ticket{padding:12px 15px;background:var(--np-discount-bg);color:var(--np-discount);border-color:color-mix(in srgb,var(--np-discount) 15%,var(--line));gap:8px}
+body[data-server-page="company-promotions"] .np-ticket strong{font-size:27px;font-weight:700}
+body[data-server-page="company-promotions"] .np-ticket div>span{font-size:13px;font-weight:600}
+body[data-server-page="company-promotions"] .np-status{border-radius:7px;font-size:11px;padding:5px 8px}
+body[data-server-page="company-promotions"] .np-status.is-live{background:var(--panel);color:var(--np-discount);border-color:color-mix(in srgb,var(--np-discount) 25%,var(--line))}
+body[data-server-page="company-promotions"] .np-card-body{padding:16px;gap:9px}
+body[data-server-page="company-promotions"] .np-card-body>.np-eyebrow{font-size:11px;color:var(--muted);letter-spacing:.035em}
+body[data-server-page="company-promotions"] .np-card-body h3{font-size:18px;line-height:1.4}
+body[data-server-page="company-promotions"] .np-card-body .np-provider{font-weight:600;font-size:13px;color:var(--muted)}
+body[data-server-page="company-promotions"] .np-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:3px}
+body[data-server-page="company-promotions"] .np-facts>span{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 6px;align-content:start;align-items:center;padding:9px 10px;background:var(--fill);border:1px solid var(--line);border-radius:8px;font-size:12px}
+body[data-server-page="company-promotions"] .np-facts>span:not(:has(.i)){grid-template-columns:minmax(0,1fr)}
+body[data-server-page="company-promotions"] .np-facts>span b{grid-column:1/-1;margin:0;font-size:14px;font-weight:650}
+body[data-server-page="company-promotions"] .np-facts>span .i{color:var(--muted)}
+body[data-server-page="company-promotions"] .np-code{border:1px dashed var(--line-2);border-radius:8px;background:var(--fill);padding:8px 10px;gap:8px}
+body[data-server-page="company-promotions"] .np-code>span{font-size:12px;color:var(--muted)}
+body[data-server-page="company-promotions"] .np-code>b{color:var(--text);font-size:13px}
+body[data-server-page="company-promotions"] .np-copy{background:var(--panel);color:var(--violet-t);border:1px solid var(--line);padding:6px 9px;min-height:32px;border-radius:7px}
+body[data-server-page="company-promotions"] .np-copy:hover{background:var(--violet-bg);border-color:var(--violet-t)}
+body[data-server-page="company-promotions"] .np-card-body>.np-primary{min-height:42px;border-radius:9px;margin-top:3px;gap:8px}
+body[data-server-page="company-promotions"] #npNoMatches:not([hidden]){margin-top:14px;padding:16px;border-radius:10px;text-align:center}
+@supports (appearance:base-select) and selector(::picker(select)){
+ body[data-server-page="company-promotions"] .np-filter select,body[data-server-page="company-promotions"] .np-filter select::picker(select){appearance:base-select}
+ body[data-server-page="company-promotions"] .np-filter select::picker(select){padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+ body[data-server-page="company-promotions"] .np-filter select option{padding:8px;border-radius:6px}
+ body[data-server-page="company-promotions"] .np-filter select option:is(:checked,:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+}
+@media(max-width:1150px){body[data-server-page="company-promotions"] .np-section-head{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:740px){
+ html:root body[data-server-page="company-promotions"] .np-hero{align-items:flex-start;gap:8px}
+ body[data-server-page="company-promotions"] .np-hero-count{width:auto;align-self:flex-start}
+ html:root body[data-server-page="company-promotions"] .nx-promotion>section:last-child{padding:12px}
+ .np-company-filter{display:flex;gap:5px;width:100%}
+ .np-filter-chip{flex:1 1 auto;padding:7px 8px;white-space:normal;font-size:12px}
+ html:root body[data-server-page="company-promotions"] .np-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-server-page="company-promotions"] .np-card-body{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){body[data-server-page="company-promotions"] .np-card{transition:none}}
+
+/* Stable compact cards: selecting a single service never stretches its card. */
+html:root body[data-server-page="company-promotions"] .np-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;align-items:start}
+html:root body[data-server-page="company-promotions"] .np-card{width:100%;max-width:410px;justify-self:start}
+html:root body[data-server-page="company-promotions"] .np-ticket{padding:10px 12px}
+body[data-server-page="company-promotions"] .np-ticket strong{font-size:24px}
+body[data-server-page="company-promotions"] .np-card-body{padding:12px;gap:7px}
+body[data-server-page="company-promotions"] .np-card-body h3{font-size:17px}
+body[data-server-page="company-promotions"] .np-card-body>p{font-size:13px;line-height:1.45}
+body[data-server-page="company-promotions"] .np-facts{gap:6px;margin-block:2px}
+body[data-server-page="company-promotions"] .np-facts>span{padding:7px 8px}
+body[data-server-page="company-promotions"] .np-code{padding:7px 8px}
+body[data-server-page="company-promotions"] .np-card-body>.np-primary{min-height:39px;padding:8px 10px}
+@media(max-width:740px){html:root body[data-server-page="company-promotions"] .np-grid{grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="company-promotions"] .np-card{max-width:none}}
+
+html:root body[data-server-page="company-promotions"] .np-hero-count .np-hero-symbol{display:none!important}
+
+/* Member offers: same Company reference design */
+/* Company offers: compact discovery, direct filters, and one emerald discount accent. */
+html:root body[data-server-page="user-promotions"] .nx-promotion{max-width:1250px;margin:0 auto 24px;gap:15px;--np-discount:var(--mint-t,#167654);--np-discount-bg:color-mix(in srgb,var(--np-discount) 9%,var(--panel))}
+html:root body[data-server-page="user-promotions"] .nx-promotion .np-hero{padding:2px 0 4px;border:0;background:transparent;border-radius:0;gap:14px}
+html:root body[data-server-page="user-promotions"] .np-hero>div:first-child>.np-eyebrow,
+html:root body[data-server-page="user-promotions"] .np-hero>div:first-child>h2{display:none}
+body[data-server-page="user-promotions"] .np-hero p{font-size:14px;line-height:1.5;max-width:72ch}
+body[data-server-page="user-promotions"] .np-hero-count{padding:7px 10px;border:1px solid var(--line);border-radius:8px;gap:7px;background:var(--panel)}
+body[data-server-page="user-promotions"] .np-hero-count .np-hero-symbol{width:25px;height:25px;font-size:15px;border-radius:6px;color:var(--np-discount);background:var(--np-discount-bg)}
+body[data-server-page="user-promotions"] .np-hero-count strong{font-size:18px;color:var(--np-ink)}
+body[data-server-page="user-promotions"] .np-hero-count>span:last-child{font-size:12px}
+html:root body[data-server-page="user-promotions"] .nx-promotion>section:last-child{padding:16px 18px;border-radius:14px;box-shadow:none}
+body[data-server-page="user-promotions"] .np-section-head{margin-bottom:16px;align-items:center;gap:14px}
+body[data-server-page="user-promotions"] .np-section-head .np-eyebrow{display:none}
+body[data-server-page="user-promotions"] .np-section-head h2{font-size:20px;margin:0 0 4px}
+body[data-server-page="user-promotions"] .np-section-head p{font-size:13px;line-height:1.45}
+.np-company-filter{display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex:none;max-width:100%}
+.np-filter-chip{min-height:38px;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.np-filter-chip:hover{border-color:var(--violet-t);color:var(--violet-t)}
+.np-filter-chip[aria-pressed=true]{background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t)}
+.np-chip-count{background:var(--fill);padding:2px 5px;border-radius:5px;font-size:11px;color:inherit;line-height:1.3}
+.np-filter-chip[aria-pressed=true] .np-chip-count{background:var(--panel)}
+html:root body[data-server-page="user-promotions"] .np-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:15px;align-items:stretch}
+body[data-server-page="user-promotions"] .np-card{border:1px solid var(--line);border-radius:12px;box-shadow:none;transition:border-color .16s ease}
+body[data-server-page="user-promotions"] .np-card:hover{border-color:var(--line-2)}
+html:root body[data-server-page="user-promotions"] .np-ticket{padding:12px 15px;background:var(--np-discount-bg);color:var(--np-discount);border-color:color-mix(in srgb,var(--np-discount) 15%,var(--line));gap:8px}
+body[data-server-page="user-promotions"] .np-ticket strong{font-size:27px;font-weight:700}
+body[data-server-page="user-promotions"] .np-ticket div>span{font-size:13px;font-weight:600}
+body[data-server-page="user-promotions"] .np-status{border-radius:7px;font-size:11px;padding:5px 8px}
+body[data-server-page="user-promotions"] .np-status.is-live{background:var(--panel);color:var(--np-discount);border-color:color-mix(in srgb,var(--np-discount) 25%,var(--line))}
+body[data-server-page="user-promotions"] .np-card-body{padding:16px;gap:9px}
+body[data-server-page="user-promotions"] .np-card-body>.np-eyebrow{font-size:11px;color:var(--muted);letter-spacing:.035em}
+body[data-server-page="user-promotions"] .np-card-body h3{font-size:18px;line-height:1.4}
+body[data-server-page="user-promotions"] .np-card-body .np-provider{font-weight:600;font-size:13px;color:var(--muted)}
+body[data-server-page="user-promotions"] .np-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:3px}
+body[data-server-page="user-promotions"] .np-facts>span{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 6px;align-content:start;align-items:center;padding:9px 10px;background:var(--fill);border:1px solid var(--line);border-radius:8px;font-size:12px}
+body[data-server-page="user-promotions"] .np-facts>span:not(:has(.i)){grid-template-columns:minmax(0,1fr)}
+body[data-server-page="user-promotions"] .np-facts>span b{grid-column:1/-1;margin:0;font-size:14px;font-weight:650}
+body[data-server-page="user-promotions"] .np-facts>span .i{color:var(--muted)}
+body[data-server-page="user-promotions"] .np-code{border:1px dashed var(--line-2);border-radius:8px;background:var(--fill);padding:8px 10px;gap:8px}
+body[data-server-page="user-promotions"] .np-code>span{font-size:12px;color:var(--muted)}
+body[data-server-page="user-promotions"] .np-code>b{color:var(--text);font-size:13px}
+body[data-server-page="user-promotions"] .np-copy{background:var(--panel);color:var(--violet-t);border:1px solid var(--line);padding:6px 9px;min-height:32px;border-radius:7px}
+body[data-server-page="user-promotions"] .np-copy:hover{background:var(--violet-bg);border-color:var(--violet-t)}
+body[data-server-page="user-promotions"] .np-card-body>.np-primary{min-height:42px;border-radius:9px;margin-top:3px;gap:8px}
+body[data-server-page="user-promotions"] #npNoMatches:not([hidden]){margin-top:14px;padding:16px;border-radius:10px;text-align:center}
+@supports (appearance:base-select) and selector(::picker(select)){
+ body[data-server-page="user-promotions"] .np-filter select,body[data-server-page="user-promotions"] .np-filter select::picker(select){appearance:base-select}
+ body[data-server-page="user-promotions"] .np-filter select::picker(select){padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+ body[data-server-page="user-promotions"] .np-filter select option{padding:8px;border-radius:6px}
+ body[data-server-page="user-promotions"] .np-filter select option:is(:checked,:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+}
+@media(max-width:1150px){body[data-server-page="user-promotions"] .np-section-head{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:740px){
+ html:root body[data-server-page="user-promotions"] .np-hero{align-items:flex-start;gap:8px}
+ body[data-server-page="user-promotions"] .np-hero-count{width:auto;align-self:flex-start}
+ html:root body[data-server-page="user-promotions"] .nx-promotion>section:last-child{padding:12px}
+ .np-company-filter{display:flex;gap:5px;width:100%}
+ .np-filter-chip{flex:1 1 auto;padding:7px 8px;white-space:normal;font-size:12px}
+ html:root body[data-server-page="user-promotions"] .np-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-server-page="user-promotions"] .np-card-body{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){body[data-server-page="user-promotions"] .np-card{transition:none}}
+
+/* Stable compact cards: selecting a single service never stretches its card. */
+html:root body[data-server-page="user-promotions"] .np-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;align-items:start}
+html:root body[data-server-page="user-promotions"] .np-card{width:100%;max-width:410px;justify-self:start}
+html:root body[data-server-page="user-promotions"] .np-ticket{padding:10px 12px}
+body[data-server-page="user-promotions"] .np-ticket strong{font-size:24px}
+body[data-server-page="user-promotions"] .np-card-body{padding:12px;gap:7px}
+body[data-server-page="user-promotions"] .np-card-body h3{font-size:17px}
+body[data-server-page="user-promotions"] .np-card-body>p{font-size:13px;line-height:1.45}
+body[data-server-page="user-promotions"] .np-facts{gap:6px;margin-block:2px}
+body[data-server-page="user-promotions"] .np-facts>span{padding:7px 8px}
+body[data-server-page="user-promotions"] .np-code{padding:7px 8px}
+body[data-server-page="user-promotions"] .np-card-body>.np-primary{min-height:39px;padding:8px 10px}
+@media(max-width:740px){html:root body[data-server-page="user-promotions"] .np-grid{grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="user-promotions"] .np-card{max-width:none}}
+
+html:root body[data-server-page="user-promotions"] .np-hero-count .np-hero-symbol{display:none!important}
+
+
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-hero-count{gap:10px;padding:9px 12px;min-width:160px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-hero-count .np-hero-symbol{display:none!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-hero-count strong{font-size:24px!important;color:var(--text)!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-hero-count>span:last-child{font-size:13px!important;color:var(--text)}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-hero .np-secondary{min-height:38px;font-size:13px!important;padding:8px 12px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-section-head h2{font-size:22px!important;line-height:1.35!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card{max-width:none;align-self:stretch}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-ticket{background:var(--fill);color:var(--mint-t);border-color:var(--line)}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-ticket strong{font-size:27px!important;color:var(--mint-t)!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body h3{font-size:17px!important;line-height:1.4}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>.np-provider{font-size:13px!important;color:var(--text)}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>p{font-size:13px!important;line-height:1.5}
+@media(max-width:1080px){html:root body[data-server-page="user-promotions"] .pg-main #pg .np-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){html:root body[data-server-page="user-promotions"] .pg-main #pg .np-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Offer cards: concise facts, compact status and no artificial vertical gaps. */
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-grid{align-items:start;gap:13px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card{align-self:start;border-radius:13px;overflow:hidden}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-ticket{padding:9px 13px;background:var(--panel);border-block-end:1px solid var(--line)}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-ticket strong{font-size:25px!important;line-height:1.2!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-ticket div>span{font-size:12px!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-status{font-size:11px!important;padding:4px 7px;line-height:1.4;border-radius:6px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body{padding:13px;gap:7px;display:flex;flex:0 0 auto}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>.np-eyebrow{font-size:11px!important;color:var(--violet-t)!important;letter-spacing:.05em}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body h3{font-size:17px!important;line-height:1.35!important;font-weight:650;margin:0}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>.np-provider{font-size:12px!important;font-weight:550;color:var(--muted)!important;margin:0}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>p:not(.np-provider){font-size:13px!important;line-height:1.5!important;margin:1px 0 3px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-facts{display:grid;grid-template-columns:minmax(0,1fr);border-block-start:1px solid var(--line);border-block-end:1px solid var(--line);padding:5px 0;margin:3px 0;gap:0}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-facts>span{display:flex;align-items:center;gap:6px;min-height:29px;padding:4px 0;background:transparent;border:0;border-radius:0;font-size:12px!important;color:var(--muted);line-height:1.4;flex-wrap:nowrap}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-facts>span>span{min-width:0;overflow-wrap:anywhere}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-facts>span>b{margin-inline-start:auto;flex:0 0 auto;max-width:48%;font-weight:650;font-size:13px!important;color:var(--text);text-align:end}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-code{margin:2px 0 0;padding:7px 9px;border-radius:8px;min-height:38px;gap:8px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-code>b{font-size:13px!important;overflow-wrap:anywhere}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-copy{min-height:31px;font-size:12px!important}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body>.np-primary{min-height:40px;font-size:13px!important;margin:1px 0 0;padding:8px 11px}
+html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card:has(.np-status:not(.is-live)) .np-code{background:var(--fill);border-style:solid}
+@media(max-width:740px){html:root body[data-server-page="user-promotions"] .pg-main #pg .np-card-body{padding:12px}}
+
+
+/* Provider offers: one heading and primary action, actual offers first. */
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats){gap:14px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-hero{
+  padding:0 0 4px;border:0;background:transparent;border-radius:0;gap:9px;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-hero>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-hero>div:first-child>:is(.np-eyebrow,h2){display:none}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-hero p{font-size:14px!important;line-height:1.5;margin:0}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-hero a{margin:0;min-height:42px;border-radius:9px;font-size:14px!important;padding:9px 14px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats{gap:12px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats>div{
+  display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:auto auto;gap:6px 9px;
+  min-height:106px;padding:15px 16px;border-radius:14px;box-shadow:0 3px 12px #10172e06;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats>div>span:not(.np-metric-icon){grid-area:1/1;font-size:13px!important;font-weight:600;color:var(--muted);line-height:1.35}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats strong{grid-area:2/1;font-size:29px!important;font-weight:650;line-height:1.15}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-metric-icon{position:static;grid-area:1/2/3/3;width:40px;height:40px;border-radius:10px;align-self:start}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats>div:first-child .np-metric-icon{background:var(--mint-bg);color:var(--mint-t)}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats>div:last-child .np-metric-icon{background:var(--amber-bg);color:var(--amber-t)}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats)>section:has(>.np-grid),
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-create{padding:16px 18px;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-width:0}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-section-head{margin-block-end:12px;gap:10px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-section-head .np-eyebrow{display:none}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-section-head h2{font-size:20px!important;line-height:1.35;margin:0}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-section-head p{font-size:13px!important;line-height:1.5;margin-block-start:4px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-form{grid-template-columns:minmax(0,1fr) minmax(220px,270px);gap:16px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-fields{gap:12px 14px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-field{font-size:13px!important;gap:5px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-field :is(input,select,textarea){
+  font-size:14px!important;min-height:42px;border-radius:9px;padding:8px 11px;background:var(--panel);
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-field textarea{min-height:68px;resize:vertical}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-preview{
+  padding:13px;background:var(--fill);border-radius:12px;gap:9px;position:sticky;top:88px;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-preview-ticket{
+  background:var(--mint-bg);color:var(--mint-t);border:1px solid color-mix(in srgb,var(--mint-t) 20%,var(--line));padding:13px;border-radius:9px;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-preview-ticket strong{color:var(--mint-t)!important;font-size:29px!important}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-preview p{font-size:13px!important;line-height:1.5}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-grid{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;align-items:start;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card{
+  max-width:410px;min-width:0;border-radius:12px;align-self:start;
+}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-ticket{padding:11px 13px;background:var(--panel);color:var(--mint-t);border-color:var(--line)}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-ticket strong{color:var(--mint-t)!important;font-size:26px!important}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card-body{padding:13px;gap:8px;flex:0 0 auto}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card-body h3{font-size:17px!important;line-height:1.4}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card-body p{font-size:13px!important;line-height:1.5}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-facts{padding:5px 0;border-block:1px solid var(--line);gap:5px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-facts>span{font-size:12px!important;line-height:1.4;min-height:24px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-code{padding:7px 9px;border-radius:8px;margin:0}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card-body form button{font-size:13px!important;min-height:40px;border-radius:9px}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card-body form button:hover{background:var(--violet-bg);color:var(--violet-t);border-color:var(--violet-t)}
+html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) #createPromotion{scroll-margin-top:90px}
+@media(max-width:1150px){html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-form{grid-template-columns:minmax(0,1fr) minmax(190px,235px)}}
+@media(max-width:740px){
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-form{grid-template-columns:minmax(0,1fr)}
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-preview{position:static;grid-column:1}
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats{grid-template-columns:1fr;gap:8px}
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats>div{min-height:78px;padding:11px 13px}
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-stats strong{font-size:23px!important}
+ html:root body[data-portal] .pg-main #pg .nx-promotion:has(.np-stats) .np-card{max-width:none}
+}
+
+
+/* Structured offer form, matching the NEXUS control style throughout. */
+html:root body[data-portal] .pg-main #pg .nx-promotion .np-create .np-form{gap:16px;grid-template-columns:minmax(0,1fr) minmax(220px,265px)}
+html:root body[data-portal] .pg-main #pg .np-create .np-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+html:root body[data-portal] .pg-main #pg .np-create .np-form-group{
+  border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--panel);min-width:0;
+}
+html:root body[data-portal] .pg-main #pg .np-create .np-form-group h3{font-size:15px!important;color:var(--text);font-weight:650;line-height:1.35;margin:0 0 10px;padding-block-end:8px;border-block-end:1px solid var(--line)}
+html:root body[data-portal] .pg-main #pg .np-create .np-group-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 13px;min-width:0}
+html:root body[data-portal] .pg-main #pg .np-create .np-field{min-width:0;gap:5px}
+html:root body[data-portal] .pg-main #pg .np-create .np-field>span{font-size:13px!important;font-weight:600;color:var(--text);line-height:1.35}
+html:root body[data-portal] .pg-main #pg .np-create .np-field :is(input,textarea,select,.wd-control-trigger){
+  width:100%;min-height:43px;min-width:0;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);
+  color:var(--text);font-size:14px!important;font-weight:400!important;padding:8px 11px;line-height:1.4;
+}
+html:root body[data-portal] .pg-main #pg .np-create .np-field input::placeholder,html:root body[data-portal] .pg-main #pg .np-create .np-field textarea::placeholder{font-weight:400;color:var(--muted)}
+html:root body[data-portal] .pg-main #pg .np-create .np-field .wd-control-trigger{display:flex;align-items:center;justify-content:space-between;text-align:start;gap:8px}
+html:root body[data-portal] .pg-main #pg .np-create .np-field .wd-control-trigger span{font-size:14px!important;font-weight:400;color:var(--text)}
+html:root body[data-portal] .pg-main #pg .np-create .np-field .wd-control-trigger .i{color:var(--violet-t);width:16px;height:16px;flex:none}
+html:root body[data-portal] .pg-main #pg .np-create .np-field :is(input,textarea,select,.wd-control-trigger):focus-visible{outline:2px solid var(--violet-t);outline-offset:1px;border-color:var(--violet-t)}
+html:root body:has(#promotionForm) .wd-select-options>button{font-size:14px!important;color:var(--text);line-height:1.5}
+html:root body:has(#promotionForm) .wd-select-options>button:is([aria-selected=true],:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+html:root body .np-offer-calendar{padding:12px;border-radius:12px}
+.np-offer-calendar header{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:7px;align-items:center;margin-block-end:9px}
+.np-offer-calendar header strong{font-size:14px!important;text-align:center;font-weight:650}
+.np-offer-calendar .wd-month-nav{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--fill);color:var(--violet-t);display:grid;place-items:center}
+.np-offer-calendar .wd-month-nav .i{width:16px;height:16px}
+.np-offer-calendar :is(.wd-calendar-weekdays,.wd-calendar-days){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.np-offer-calendar .wd-calendar-weekdays{margin-bottom:6px}
+.np-offer-calendar .wd-calendar-weekdays span{text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+.np-offer-calendar .wd-calendar-days button{height:35px;border:1px solid transparent;border-radius:7px;background:var(--panel);color:var(--text);font-size:13px;display:grid;place-items:center;cursor:pointer}
+.np-offer-calendar .wd-calendar-days button:disabled,.np-offer-calendar .wd-month-nav:disabled{opacity:.35;cursor:default}
+.np-offer-calendar .wd-calendar-days button.is-today{border-color:var(--violet-t);color:var(--violet-t)}
+.np-offer-calendar .wd-calendar-days button[aria-pressed=true]{background:#6540ac;border-color:#6540ac;color:#fff}
+.np-offer-calendar .wd-calendar-days button:not(:disabled):not([aria-pressed=true]):hover{background:var(--violet-bg);color:var(--violet-t)}
+.np-offer-calendar button:focus-visible{outline:2px solid var(--violet-t);outline-offset:1px}
+.np-offer-calendar footer{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.np-offer-calendar footer button{min-height:34px;padding:6px 9px;border-radius:7px;background:var(--fill);border:1px solid var(--line);color:var(--violet-t);font-size:12px;font-weight:600}
+html:root body[data-portal] .pg-main #pg .np-create .np-preview{padding:14px;gap:10px;border-radius:11px;border:1px solid var(--line)}
+html:root body[data-portal] .pg-main #pg .np-create .np-preview-ticket{background:var(--mint-bg);color:var(--mint-t)}
+html:root body[data-portal] .pg-main #pg .np-create .np-preview .np-primary{font-size:14px!important;min-height:43px;border-radius:9px}
+@media(max-width:1000px){html:root body[data-portal] .pg-main #pg .nx-promotion .np-create .np-form{grid-template-columns:minmax(0,1fr)}html:root body[data-portal] .pg-main #pg .np-create .np-preview{position:static}}
+@media(max-width:550px){html:root body[data-portal] .pg-main #pg .np-create .np-group-fields{grid-template-columns:minmax(0,1fr);gap:10px}html:root body[data-portal] .pg-main #pg .np-create .np-form-group{padding:11px}}
+/* Owner offer records: compact full-width ledger with meaningful discount emphasis. */
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-stats{gap:14px!important;margin:0 0 20px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-stats>div{padding:15px 17px!important;min-height:98px!important;border-radius:13px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-stats strong{font-size:27px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-section-head{gap:12px;align-items:center;margin-bottom:15px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-section-head h2{font-size:22px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-section-head p{font-size:14px!important;line-height:1.5!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{display:grid!important;grid-template-columns:minmax(112px,145px) minmax(0,1fr);padding:0!important;gap:0!important;max-width:none!important;width:100%;min-height:0!important;border:1px solid var(--line-2)!important;border-radius:13px!important;overflow:hidden;box-shadow:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card:is([hidden],[data-nx-page-hidden]){display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket{display:flex!important;flex-direction:column;justify-content:center;gap:12px;padding:16px 11px!important;border:0!important;border-inline-end:1px dashed color-mix(in srgb,var(--mint-t) 35%,var(--line))!important;background:var(--mint-bg)!important;color:var(--mint-t)!important;text-align:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket strong{font-size:29px!important;line-height:1.15;color:var(--mint-t)!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket div{display:flex;flex-direction:column;gap:3px;align-items:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-status{font-size:12px!important;padding:6px 9px!important;white-space:normal;text-align:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(124px,.7fr);align-items:center;gap:16px!important;padding:18px!important;min-width:0}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity{display:grid;gap:5px;min-width:0}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity .np-eyebrow{font-size:11px!important;margin:0!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity h3{font-size:17px!important;line-height:1.4;margin:0!important;overflow-wrap:anywhere}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity p{font-size:13px!important;line-height:1.5!important;margin:0!important;overflow-wrap:anywhere}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity .np-provider{font-size:13px!important;font-weight:650}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts{border:0!important;padding:0!important;gap:6px!important;min-width:0}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span{font-size:12px!important;line-height:1.45!important;gap:6px;min-width:0;flex-wrap:wrap}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions{display:grid;gap:9px;min-width:0}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-code{display:grid!important;gap:3px!important;padding:10px!important;min-width:0;text-align:center;background:var(--fill);border:1px dashed var(--line-2)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions b{overflow-wrap:anywhere}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px!important;border-radius:9px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary .i{width:15px;height:15px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-search{position:relative;display:flex;align-items:center;width:min(100%,250px)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-search>.i{position:absolute;inset-inline-start:11px;pointer-events:none;width:16px;height:16px;color:var(--violet-t)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-search input{width:100%;min-height:42px;padding:9px 11px;padding-inline-start:34px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);border-radius:9px;font:inherit;font-size:14px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg #createPromotion[hidden]{display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-close{display:flex;gap:7px;align-items:center;min-height:40px;font-size:13px!important}
+@media(max-width:1120px){html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{grid-template-columns:1fr 1fr;gap:12px!important}.np-owner-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media(max-width:700px){html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{grid-template-columns:1fr}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket{flex-direction:row;justify-content:space-between;align-items:center;border-inline-end:0!important;border-bottom:1px dashed var(--line)!important;padding:12px 15px!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket div{flex-direction:row;gap:6px}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{grid-template-columns:1fr;padding:15px!important}.np-owner-actions{grid-template-columns:1fr 1fr}}
+/* More compact offer cards and a focused modal for creating offers. */
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))!important;gap:16px!important;align-items:start}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{max-width:690px!important;grid-template-columns:100px minmax(0,1fr)!important;border-radius:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket{padding:10px 7px!important;gap:8px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket strong{font-size:24px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-status{font-size:11px!important;padding:4px 6px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:12px 14px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity{gap:3px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity h3{font-size:16px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 11px!important;border-block-start:1px solid var(--line)!important;padding-block-start:8px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span{display:flex;align-items:center;justify-content:space-between;padding:0!important;min-height:22px;font-size:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span b{font-size:12px!important;text-align:end}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions{grid-template-columns:minmax(0,1fr) minmax(105px,auto);gap:8px!important;align-items:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-code{display:flex!important;justify-content:space-between;align-items:center;min-height:35px!important;padding:6px 9px!important;text-align:start;font-size:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary{white-space:normal;min-height:36px!important;padding:7px 9px!important;font-size:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal{position:fixed;inset:0;margin:auto;width:min(930px,calc(100% - 30px));max-height:90dvh;padding:0!important;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:16px;overflow:auto;box-shadow:0 24px 70px #160a3a55}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal:not([open]){display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal::backdrop{background:#20163770;backdrop-filter:blur(3px)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-create{margin:0!important;padding:0!important;border:0!important;background:var(--panel);border-radius:0!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-section-head{position:sticky;top:0;z-index:2;padding:17px 22px!important;margin:0!important;border-bottom:1px solid var(--line);background:var(--panel);display:flex;justify-content:space-between}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-section-head h2{font-size:21px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-owner-close{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0!important;border:1px solid var(--line);background:var(--fill);border-radius:10px;color:var(--violet-t)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-owner-close .i{width:19px;height:19px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-form{padding:20px!important;display:grid;grid-template-columns:minmax(0,1fr) 220px!important;gap:14px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-preview{position:sticky;top:94px;align-self:start}
+@media(max-width:700px){html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{grid-template-columns:1fr!important;max-width:none!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket{padding:10px 14px!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts{grid-template-columns:1fr!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-form{grid-template-columns:1fr!important;padding:13px!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-preview{position:static!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal .np-section-head{padding:13px!important}}
+/* Smaller provider card, direct discount type controls and an editable amount. */
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))!important;gap:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{max-width:510px!important;grid-template-columns:83px minmax(0,1fr)!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{gap:7px!important;padding:10px 12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity{gap:2px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity h3{font-size:15px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity p{font-size:12px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts{gap:4px 8px!important;padding-block-start:6px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span{font-size:11px!important;min-height:20px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span b{font-size:11px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket strong{font-size:23px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-code{min-height:32px!important;font-size:11px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary{min-height:32px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg #npDiscountType[hidden]{display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-discount-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:3px;border:1px solid var(--line-2);border-radius:9px;background:var(--fill)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-discount-choices button{min-height:36px;padding:7px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font:600 13px/1.3 var(--f-body);cursor:pointer}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-discount-choices button[aria-pressed=true]{background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-discount-help{font-size:11px!important;line-height:1.45;color:var(--muted);font-weight:400}
+@media(max-width:700px){html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{grid-template-columns:1fr!important;max-width:none!important}}
+/* Modern offers: white cards rather than tall colored coupon blocks. */
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-offer-list{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin-top:22px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-offer-list .np-section-head{margin-bottom:13px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-offer-count{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:27px;margin-inline-start:9px;font-size:13px;font-weight:650;color:var(--violet-t);background:var(--violet-bg);border-radius:8px;vertical-align:middle}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))!important;align-items:start;gap:15px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{display:flex!important;flex-direction:column;max-width:385px!important;width:100%;border-radius:14px!important;background:var(--panel);box-shadow:0 3px 12px #23163a08!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card:is([hidden],[data-nx-page-hidden]){display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between!important;gap:8px!important;padding:11px 13px!important;background:transparent!important;border:0!important;border-block-end:1px solid var(--line)!important;text-align:start}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket div{display:flex;flex-direction:row!important;gap:5px;align-items:baseline;justify-content:center;padding:6px 10px;background:var(--mint-bg);border-radius:8px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket strong{font-size:21px!important;font-weight:750;line-height:1.1!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-ticket div>span{font-size:11px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-status{font-size:11px!important;max-width:54%;line-height:1.3;padding:5px 8px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-card-body{display:grid!important;gap:10px!important;padding:13px!important;grid-template-columns:minmax(0,1fr)!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity .np-eyebrow{font-size:10px!important;letter-spacing:.06em}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity h3{font-size:16px!important;line-height:1.35!important;margin:2px 0!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity .np-provider{font-size:12px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-identity p{font-size:12px!important;line-height:1.45!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;padding:0!important;border:0!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span{display:flex;flex-direction:column;align-items:start;justify-content:start;gap:4px;padding:7px 8px!important;background:var(--fill);border-radius:7px;min-height:48px!important;font-size:11px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span>.i{display:none}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-facts>span b{font-size:12px!important;text-align:start;font-weight:650}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions{display:grid;grid-template-columns:1fr;gap:7px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid .np-code{min-height:32px!important;font-size:12px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary{width:100%;min-height:38px!important;color:var(--violet-t)!important;background:var(--panel)!important;justify-content:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-actions form .np-secondary:hover{background:var(--violet-bg)!important;border-color:var(--violet-t)!important}
+/* A lighter modal: one short step at a time, real preview and one primary action. */
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal{width:min(720px,calc(100% - 24px))!important;max-height:88dvh!important;overflow:auto!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-owner-wizard{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;padding:16px 20px 18px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-fields{grid-row:3;grid-column:1;gap:0!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-steps{grid-row:1;grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step{display:flex;align-items:center;gap:7px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;min-width:0}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step b{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:7px;background:var(--fill);font-size:12px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step[aria-current=step]{border-color:var(--violet-t);background:var(--violet-bg);color:var(--violet-t)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step[aria-current=step] b{background:#6540ac;color:#fff}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step.is-complete b{background:var(--mint-bg);color:var(--mint-t)}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview{grid-row:2;grid-column:1;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:3px 13px!important;position:static!important;padding:11px 12px!important;background:var(--fill)!important;border:1px solid var(--line)!important;border-radius:10px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview>.np-eyebrow{display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview-ticket{grid-area:1/1/3/2;display:flex;align-items:baseline;gap:5px;padding:9px 11px!important;border-radius:8px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview-ticket strong{font-size:23px!important;line-height:1.2!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview p{margin:0!important;font-size:12px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard #npPreviewTitle{font-size:14px!important;font-weight:650;color:var(--text);overflow-wrap:anywhere}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-form-group{padding:13px!important;border:1px solid var(--line);border-radius:11px}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-form-group[hidden],html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-footer button[hidden]{display:none!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-group-fields{gap:11px!important}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-footer{grid-row:4;grid-column:1;display:flex;align-items:center;gap:9px;padding-top:13px;border-top:1px solid var(--line);justify-content:flex-end}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-footer .np-wizard-position{margin-inline-end:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-footer button{min-width:100px;min-height:42px!important;padding:9px 14px!important;border-radius:9px;font-size:14px!important;justify-content:center}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-validation:empty{display:none}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-validation:not(:empty){grid-column:1;grid-row:auto}
+@media(max-width:520px){html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion #npGrid>.np-card{max-width:none!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-owner-wizard{padding:13px!important}html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step{font-size:10px;padding:7px 4px;gap:5px}html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-step b{width:21px;height:21px}}
+/* Restore the preferred side preview while retaining the three focused form steps. */
+@media(min-width:701px){
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-modal{width:min(850px,calc(100% - 28px))!important}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .nx-promotion .np-owner-modal .np-owner-wizard{grid-template-columns:minmax(0,1fr) 190px!important;gap:14px!important;align-items:start}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-steps{grid-column:1/-1!important;grid-row:1}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-fields{grid-row:2!important;grid-column:1!important}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview{grid-row:2!important;grid-column:2!important;display:flex!important;flex-direction:column;align-items:stretch;gap:9px!important;padding:12px!important;position:sticky!important;top:90px!important;min-width:0}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview>.np-eyebrow{display:block!important;font-size:11px!important}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview-ticket{justify-content:center;min-height:65px;align-items:center}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-preview p{font-size:13px!important;line-height:1.5!important}
+ html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-wizard-footer{grid-row:3!important;grid-column:1/-1!important}
+}
+html:root body[data-server-page="owner-promotions"] .pg-main #pg .np-owner-wizard .np-field[hidden]{display:none!important}

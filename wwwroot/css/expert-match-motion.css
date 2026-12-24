@@ -230,3 +230,74 @@ html:root body[data-page="experts"] .pa-companion-bubble {display:none!important
   .ms-sequence :is(.ms-connection,.ms-match-signals,.ms-expertise){opacity:1!important;transform:none!important;transition:none}
   .ms-sequence .ms-request-copy strong::after{display:none}
 }
+
+
+/* Compact studio layout: original illustration sequence, closer copy and form. */
+html:root body[data-page="experts"] #mmRoot #aiPanel {
+  width:100%;
+  max-width:none;
+  margin-inline:auto;
+  padding:clamp(15px,2.1vw,24px);
+  box-sizing:border-box;
+}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-intro {
+  grid-template-columns:minmax(0,1fr) minmax(240px,310px);
+  gap:clamp(16px,2.5vw,24px);
+  max-width:900px;
+  min-height:0;
+  margin:0 auto 14px;
+  align-items:center;
+}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-copy {
+  max-width:100%; min-width:0;
+}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-intro h2{
+  font-size:clamp(24px,2.45vw,32px);
+  line-height:1.2;
+  max-width:29ch;
+  margin-block:6px 8px;
+}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-copy>p{
+  font-size:15px;line-height:1.55;max-width:50ch;margin-block:0;
+}
+html:root body[data-page="experts"] #mmRoot .ms-match-visual {
+  width:min(100%,310px);padding-block:5px 10px;justify-self:end;
+}
+html:root body[data-page="experts"] #mmRoot .ms-request,
+html:root body[data-page="experts"] #mmRoot .ms-expertise{
+  padding:10px 12px;gap:10px;border-radius:13px;min-width:0;
+}
+html:root body[data-page="experts"] #mmRoot .ms-request-copy,
+html:root body[data-page="experts"] #mmRoot .ms-expert-copy{
+  min-width:0;gap:3px;
+}
+html:root body[data-page="experts"] #mmRoot .ms-match-visual strong{
+  font-size:14px;line-height:1.35;overflow-wrap:anywhere;
+}
+html:root body[data-page="experts"] #mmRoot .ms-symbol,
+html:root body[data-page="experts"] #mmRoot .ms-expert-avatar{
+  width:34px;height:34px;border-radius:10px;
+}
+html:root body[data-page="experts"] #mmRoot .ms-symbol .i,
+html:root body[data-page="experts"] #mmRoot .ms-expert-avatar .i{
+  width:19px;height:19px;
+}
+html:root body[data-page="experts"] #mmRoot .ms-match-signals{gap:13px}
+html:root body[data-page="experts"] #mmRoot .ms-match-signals>span{width:25px;height:25px}
+html:root body[data-page="experts"] #mmRoot .ms-match-signals>span:nth-child(2){width:32px;height:32px}
+html:root body[data-page="experts"] #mmRoot .ms-connection{height:11px}
+html:root body[data-page="experts"] #mmRoot .ms-expertise{margin-top:2px}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-prompt-head{margin-block:8px 7px}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-prompt-head label{font-size:17px}
+html:root body[data-page="experts"] #mmRoot #aiPanel #mtIn{min-height:90px;padding:12px 14px;font-size:15px}
+html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-input-help{margin-block:7px 0;font-size:12px;line-height:1.5}
+html:root body[data-page="experts"] #mmRoot #aiPanel .ai-bar{margin-block-start:10px;align-items:center;gap:10px}
+@media(max-width:720px){
+  html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-intro{grid-template-columns:minmax(0,1fr);gap:10px}
+  html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-intro h2{max-width:100%;font-size:24px}
+  html:root body[data-page="experts"] #mmRoot .ms-match-visual{justify-self:center;width:min(100%,300px)}
+  html:root body[data-page="experts"] #mmRoot #aiPanel .matchmaking-prompt-head{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:550px){
+  html:root body[data-page="experts"] #mmRoot #aiPanel .ai-bar{align-items:stretch}
+}

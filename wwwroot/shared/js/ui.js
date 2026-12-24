@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const NX = (window.NX = window.NX || {});
+  NX.versionedAsset = NX.versionedAsset || (url => url);
 
   NX.$ = (s, r = document) => r.querySelector(s);
   NX.$$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,15 +33,10 @@
       return iso;
     }
   };
-  NX.initials = (n) =>
-    String(n)
-      .replace(/[â€‘-]/g, " ")
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => [...w][0])
-      .join("")
-      .toUpperCase();
+  NX.initials = (n) => {
+    const clean = String(n ?? "").replace(/\p{Cf}/gu, "").replace(/[?\x60-]/g, " ").trim();
+    return clean.split(/\s+/u).filter(Boolean).slice(0, 2).map(w => [...w][0]).join("").toUpperCase() || "?";
+  };
   NX.hue = (s) => {
     let h = 0;
     for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360;
@@ -157,6 +153,16 @@
     }
     document.dispatchEvent(new Event("nx-theme"));
   };
+  // bfcache resumes an old DOM without rerunning DOMContentLoaded. Respect
+  // a theme change on the intervening page without discarding form drafts.
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    let saved;
+    try { saved = localStorage.getItem("nx-theme"); } catch (_) { return; }
+    if ((saved === "dark" || saved === "light") && NX.isLight() !== (saved === "light")) {
+      NX.setTheme(saved, false);
+    }
+  });
 
   /* ---------- Toast ---------- */
   NX.toast = (msg, bad) => {
@@ -289,6 +295,7 @@
 
   /* ---------- Count-up numbers: <b data-count="1200" data-suffix="+"> ---------- */
   function countUp(el) {
+    if (!el.hasAttribute("data-count") || el.children.length) return;
     const to = parseFloat(el.dataset.count),
       dec = +(el.dataset.dec || 0),
       suf = el.dataset.suffix || "",
@@ -384,7 +391,7 @@
         const tabs = `<div class="bell-tabs" role="group" aria-label="${E(T("Filter notifications"))}"><button type="button" data-filter="all" aria-pressed="${filter === "all"}">${E(T("All"))}</button><button type="button" data-filter="unread" aria-pressed="${filter === "unread"}">${E(T("Unread"))}${unread ? ` <i data-no-i18n>${unread}</i>` : ""}</button>${unread ? `<button class="link" type="button" data-bell-all>${E(T("Mark all as read"))}</button>` : ""}</div>`;
         const rows = items.map(n => {
           const href = localLink(n.href);
-          return `<li class="bell-i${n.read ? "" : " unread"}"><span class="bell-ic" aria-hidden="true">${NX.ic(icons[n.type] || "bell")}</span><div class="bell-t">${href ? `<a class="bell-target" href="${E(href)}" data-bell-open="${n.id}"><b>${E(T(n.title))}</b></a>` : `<b>${E(T(n.title))}</b>`}<p>${E(T(n.body))}</p><small>${E(time(n.at))}</small><div class="bell-item-actions">${n.read ? "" : `<button class="link" type="button" data-bell-read="${n.id}">${E(T("Mark as read"))}</button>`}</div></div>${n.read ? "" : `<i class="bell-dot" aria-label="${E(T("Unread"))}"></i>`}</li>`;
+          return `<li class="bell-i${n.read ? "" : " unread"}" data-bell-tone="${["approved","paid"].includes(n.type)?"success":["declined","cancelled","expired"].includes(n.type)?"warning":"neutral"}"><span class="bell-ic" aria-hidden="true">${NX.ic(icons[n.type] || "bell")}</span><div class="bell-t">${href ? `<a class="bell-target" href="${E(href)}" data-bell-open="${n.id}"><b>${E(T(n.title))}</b></a>` : `<b>${E(T(n.title))}</b>`}<p>${E(T(n.body))}</p><div class="bell-meta"><small>${E(time(n.at))}</small><div class="bell-item-actions">${n.read ? "" : `<button class="link" type="button" data-bell-read="${n.id}">${E(T("Mark as read"))}</button>`}</div></div></div>${n.read ? "" : `<i class="bell-dot" aria-label="${E(T("Unread"))}"></i>`}</li>`;
         }).join("");
         const content = error ? `<div class="bell-empty" role="alert"><p>${E(T(error))}</p><button class="btn btn-secondary btn-sm" type="button" data-bell-retry>${E(T("Try again"))}</button></div>` : !loaded ? `<div class="bell-empty" role="status">${E(T("Loading notifications…"))}</div>` : rows ? `<ul class="bell-list">${rows}</ul>` : `<div class="bell-empty">${NX.ic("bell")}<p>${E(T(filter === "unread" ? "No unread notifications." : "You are all caught up."))}</p></div>`;
         pop.innerHTML = header + tabs + content;
@@ -472,8 +479,8 @@
       const P=NX.page, LOGO=NX.LOGO, shownName=user.name, page=active==="experts"?"user-matchmaking":active;
       const langTip=NX.i18n?.rtl?"Switch language: English":"\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0644\u063a\u0629: \u0627\u0644\u0639\u0631\u0628\u064a\u0629";
       const cur=id=>id===page?' aria-current="page"':"";
-      const main=[["user-dashboard","Dashboard","grid"],["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],["user-promotions","Offers","receipt"],["user-planner","Plan my day","spark"],["user-bookings","My bookings","calendar"],["user-services","Services","zap"]];
-      const account=[["user-profile","My profile","user"],["user-wallet","Wallet & invoices","wallet"],["user-pass","NEXUS Rewards","star"],["user-messages","Messages","chat","msg"],["user-saved","Saved spaces & experts","heart"],["user-reports","Reports","chart"],["user-feedback","My reviews","star"],["user-settings","Settings","settings"],["user-support","Support","help"]];
+      const main=[["user-dashboard","Dashboard","grid"],["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],["user-planner","Plan my day","spark"],["user-bookings","My bookings","calendar"]];
+      const account=[["user-profile","My profile","user"],["user-wallet","Wallet & invoices","wallet"],["user-pass","NEXUS Rewards","star"],["user-messages","Messages","chat","msg"],["user-promotions","Offers","receipt"],["user-services","Services","zap"],["user-saved","Saved","heart"],["user-reports","Reports","chart"],["user-feedback","My reviews","star"],["user-settings","Settings","settings"],["user-support","Support","help"]];
       const link=n=>`<a class="mbar-link" href="${P(n[0])}"${cur(n[0])}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3]?`<b class="side-badge" data-badge="${n[3]}" hidden></b>`:""}</a>`;
       return `<header class="mbar member-navbar" id="mbar"><div class="mbar-in">
         <a class="brand mbar-brand" href="/" aria-label="NEXUS - home">${LOGO}<span class="wordmark">NEXUS</span></a>
@@ -533,7 +540,7 @@
     document.body.dataset.cardRole = u?.role || "guest";
     // Reuse the approved Owner workspace field system for the signed-in Member.
     if (u?.role === "user") {
-      const loadStyle = (id,href) => { if(document.getElementById(id))return;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href=href;document.head.appendChild(l); };
+      const loadStyle = (id,href) => { if(document.getElementById(id))return;const l=document.createElement("link");l.id=id;l.rel="stylesheet";l.href=NX.versionedAsset(href);document.head.appendChild(l); };
       loadStyle("nx-member-control-base","/shared/components/form-controls.css?v=20261223-member-forms3");
       loadStyle("nx-member-form-style","/shared/components/member-forms.css?v=20261223-member-forms3");
       const marked=new WeakSet();
@@ -549,7 +556,7 @@
       const enhance=()=>NX.FormControls?.enhance?.(document);
       mark(document);
       if(NX.FormControls)enhance();
-      else { const script=document.createElement("script");script.id="nx-member-form-controls-script";script.src="/js/workspace-controls.js?v=20261223-member-forms3";script.onload=enhance;document.head.appendChild(script); }
+      else { const script=document.createElement("script");script.id="nx-member-form-controls-script";script.src=NX.versionedAsset("/js/workspace-controls.js?v=20261223-member-forms3");script.onload=enhance;document.head.appendChild(script); }
       new MutationObserver(records=>{
         let changed=false;
         records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1&&mark(node))changed=true}));
@@ -559,7 +566,11 @@
     const pubNav = NX.$("header.nav");
     if (pubNav && u && NX.ROLES[u.role]) {
       const f = document.body.dataset.page || location.pathname.split("/").pop().replace(".html", "");
-      const css = (href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); };
+      const css = (href) => {
+        const path = new URL(href, document.baseURI).pathname.replace(/\.rtl\.css$/, ".css");
+        if ([...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>new URL(l.href).pathname.replace(/\.rtl\.css$/, ".css")===path)) return;
+        const l = document.createElement("link"); l.rel = "stylesheet"; l.href = NX.versionedAsset(href); document.head.appendChild(l);
+      };
       css(NX.root + "shared/components/portal" + (NX.i18n && NX.i18n.rtl ? ".rtl" : "") + ".css?v=20261203-wallet2");
       if(u.role==="user") css("/shared/components/member-navbar.css?v=20261223-layout6");
       pubNav.outerHTML = NX.memberBarHTML(u, f === "space" ? "spaces" : f);
@@ -644,7 +655,7 @@
 
     // Upgrade the existing robot in place; keep human support separate.
     const assistantScript=document.createElement("script");
-    assistantScript.src=NX.root+"js/platform-assistant.js?v="+(document.body.dataset.page==='home'?"20261214-home-polish1":document.body.dataset.page==='spaces'?"20261214-directory1":document.body.dataset.page==='register'?"20261215-register-steps1":document.body.dataset.page==='register'?"20261215-register-steps1":document.body.dataset.page==='register'?"20261215-register-steps1":document.body.dataset.page==='login'?"20261215-login1":document.body.dataset.portal==='admin'?"20261222-admin-open":document.body.dataset.portal==='expert'?"20261222-expert-ops":"20261209-home2")+"-guest-role4-company1";
+    assistantScript.src = NX.versionedAsset(NX.root + "js/platform-assistant.js?v=20261224-controls2");
     document.head.appendChild(assistantScript);
 
     /* footer: newsletter and back to top */
@@ -1260,16 +1271,25 @@
 
 /* Load the desk preview on existing Services views as well as newly built ones. */
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.body.dataset.page !== "services" || !document.querySelector(".sv-head [data-scene='desk']")) return;
-  const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find(link =>
-    /\/css\/services(?:\.rtl)?\.css$/.test(new URL(link.href).pathname)
-  );
-  if (styles) {
-    const url = new URL(styles.href);
-    url.searchParams.set("v", "desk-rotation3");
-    if (styles.href !== url.href) styles.href = url.href;
+  if (document.body.dataset.page === "home") {
+    const styles = document.createElement("link");
+    styles.rel = "stylesheet";
+    const rtl = document.documentElement.dir === "rtl";
+    styles.href = window.NX.versionedAsset("/css/home-sections" + (rtl ? ".rtl" : "") + ".css?v=5");
+    if (!document.querySelector('link[href*="/css/home-sections"]')) document.head.append(styles);
+    const script = document.createElement("script");
+    script.src = window.NX.versionedAsset("/js/home-sections.js?v=4");
+    document.head.append(script);
+    return;
   }
+  if (document.body.dataset.page !== "services" || !document.querySelector(".sv-head [data-scene='desk']")) return;
   const script = document.createElement("script");
-  script.src = "/js/desk-service-preview.js?v=2";
+  script.src = window.NX.versionedAsset("/js/desk-service-preview.js?v=2");
   document.head.append(script);
 }, { once: true });
+/* Shared NEXUS records pager: loads after portal mounts and preserves MVC query links. */
+(function(){
+  const script=document.createElement('script');
+  script.src=(window.NX?.versionedAsset||((url)=>url))('/shared/js/record-paging.js?v=20261224-pagination1');
+  script.defer=true;document.head.append(script);
+})();

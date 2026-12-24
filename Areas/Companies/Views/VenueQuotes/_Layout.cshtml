@@ -19,5 +19,5 @@
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script>
 <div id="nx-portal"></div><div id="venueQuotesContent">@RenderBody()</div>
 <script src="/shared/js/paths.js?v=20261223-promos1"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261223-promos1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261223-promos1"></script>
-<script src="/js/company-venue-quotes.js?v=20261222-edit-rtl"></script>@if(Model.Owner){<script src="~/js/workspace-controls.js" asp-append-version="true"></script><script src="~/js/owner-events.js" asp-append-version="true"></script>}
+<script src="~/js/company-venue-quotes.js" asp-append-version="true"></script>@if(Model.Owner){<script src="~/js/workspace-controls.js" asp-append-version="true"></script><script src="~/js/owner-events.js" asp-append-version="true"></script>}
 </body></html>

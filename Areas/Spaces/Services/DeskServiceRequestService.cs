@@ -12,7 +12,7 @@ public class DeskServiceRequestService(NexusDbContext db)
     public async Task<IReadOnlyList<ServiceRequestResponse>> GetMineAsync(int userId, CancellationToken ct, bool memberOnly = false)
     {
         return await Query().Where(item => item.Booking.UserId == userId && (!memberOnly || item.Booking.CompanyId == null))
-            .OrderByDescending(item => item.Request.CreatedAt).Take(100)
+            .OrderByDescending(item => item.Request.CreatedAt).ThenByDescending(item => item.Request.Id).Take(100)
             .Select(item => new ServiceRequestResponse(item.Request.Id, item.Request.BookingId,
                 item.Request.UnitId, item.Unit.Name ?? item.Unit.Code, item.Request.ServiceId, item.Service.Name,
                 item.Request.Note, item.Request.Status, item.Request.CreatedAt)).ToListAsync(ct);

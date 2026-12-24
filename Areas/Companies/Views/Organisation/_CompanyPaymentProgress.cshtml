@@ -1,0 +1,23 @@
+@model CompanyOrganisationPage
+@{
+    var pending=Model.Attempts.Any(x=>x.Status=="pending");
+    var payment=Model.PayPalPayment;
+    var paid=Model.Invoice?.Status=="paid" || payment?.Status=="completed";
+    var reviewing=ViewData["ReviewMethod"] is string && Model.Token is not null;
+    var settled=paid || payment?.Status=="expired" || Model.Invoice?.Status=="cancelled";
+    var stage=settled?3:(pending||Model.PayPalInProgress||payment is not null||reviewing)?2:Model.Token is not null?1:0;
+    var steps=new[]{"Payment method","Pay & verify","Result"};
+}
+<nav class="company-payment-timeline cpt-compact" aria-label="Payment progress">
+    <ol class="cpt-steps">
+        @for(var index=0;index<steps.Length;index++)
+        {
+            var number=index+1;
+            var state=number<stage||paid?"complete":number==stage?"current":"upcoming";
+            <li data-state="@state" aria-current="@(state=="current"?"step":null)">
+                <span class="cpt-circle" aria-hidden="true" data-no-i18n>@(state=="complete"?"✓":number.ToString("00"))</span>
+                <b>@steps[index]</b>
+            </li>
+        }
+    </ol>
+</nav>

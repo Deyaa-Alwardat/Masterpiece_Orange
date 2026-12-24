@@ -33,7 +33,7 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
     {
         var own=await CompanyAsync(actor,stamp,ct);
         var query=db.CompanyVenueRequests.AsNoTracking().Where(x=>x.CompanyId==own);
-        var page=new CompanyVenueQuotePage{Requests=await query.OrderByDescending(x=>x.Id).Take(60).ToListAsync(ct)};
+        var page=new CompanyVenueQuotePage{Requests=await query.OrderByDescending(x=>x.CreatedAt).ThenByDescending(x=>x.Id).Take(60).ToListAsync(ct)};
         if(!id.HasValue) return page;
         page.Request=await query.SingleOrDefaultAsync(x=>x.Id==id,ct);
         if(page.Request is null) return null;
@@ -160,12 +160,12 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         var query=db.CompanyVenueRequests.AsNoTracking().Where(x=>x.VisitDate>=today &&
             db.Companies.Any(c=>c.Id==x.CompanyId&&c.Status=="approved") &&
             (x.BookingId==null&&x.WithdrawnAt==null&&cities.Contains(x.City)||db.CompanyVenueOffers.Any(o=>o.RequestId==x.Id&&o.OwnerId==actor)));
-        var page=new CompanyVenueQuotePage{Owner=true,Requests=await query.OrderByDescending(x=>x.Id).Take(60).ToListAsync(ct)};
+        var page=new CompanyVenueQuotePage{Owner=true,Requests=await query.OrderByDescending(x=>x.CreatedAt).ThenByDescending(x=>x.Id).Take(60).ToListAsync(ct)};
         if(!id.HasValue) return page;
         page.Request=await query.SingleOrDefaultAsync(x=>x.Id==id,ct);
         if(page.Request is null) return null;
         page.Offers=await (from o in db.CompanyVenueOffers.AsNoTracking() join s in db.Spaces.AsNoTracking() on o.SpaceId equals s.Id
-            where o.RequestId==id&&o.OwnerId==actor orderby o.Id descending select new VenueOfferCard(o,s.Name)).ToListAsync(ct);
+            where o.RequestId==id&&o.OwnerId==actor orderby o.CreatedAt descending,o.Id descending select new VenueOfferCard(o,s.Name)).ToListAsync(ct);
         if(page.Request.BookingId.HasValue||page.Request.WithdrawnAt.HasValue) return page;
         page.Spaces=await spaces.Where(x=>x.City==page.Request.City && !db.CompanyVenueOffers.Any(o=>o.RequestId==id&&o.SpaceId==x.Id))
             .OrderBy(x=>x.Name).Take(30).ToListAsync(ct);

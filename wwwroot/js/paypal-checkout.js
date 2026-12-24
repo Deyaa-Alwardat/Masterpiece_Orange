@@ -29,11 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const script = document.createElement('script');
         const timeout = setTimeout(() => { script.remove(); reject(Error(t('PayPal could not load. Check your connection and retry.'))); }, 20000);
         const url = new URL('https://www.paypal.com/sdk/js');
-        url.search = new URLSearchParams({'client-id':root.dataset.clientId, currency:'USD', components:'buttons', intent:'capture', 'disable-funding':'paylater,venmo', locale:document.documentElement.lang==='ar'?'ar_EG':'en_US'});
+        url.search = new URLSearchParams({'client-id':root.dataset.clientId, currency:'USD', components:'buttons', intent:'capture', 'disable-funding':'paylater,venmo,card,credit', locale:document.documentElement.lang==='ar'?'ar_EG':'en_US'});
         script.src = url.href; script.onload = () => { clearTimeout(timeout); resolve(); }; script.onerror = () => { clearTimeout(timeout); script.remove(); reject(Error(t('PayPal could not load. Check your connection and retry.'))); };
         document.head.append(script);
       });
       buttons = window.paypal.Buttons({
+        fundingSource: window.paypal.FUNDING.PAYPAL,
         style:{shape:'rect', color:'gold', layout:'vertical', label:'paypal'},
         createOrder:async () => { say('Preparing your secure payment…'); return (await post('CreateOrder')).orderId; },
         onApprove:async (_data, actions) => {
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (!buttons.isEligible()) throw Error(t('PayPal is unavailable for this account.'));
       await buttons.render('#nxPayPalButtons');
-      say(root.dataset.sandbox === 'true' ? 'Use a PayPal Sandbox buyer account.' : 'PayPal total: ' + root.dataset.usd + ' USD');
+      say(root.dataset.sandbox === 'true' ? (root.dataset.paypalArea === 'company' ? '' : 'Use a PayPal Sandbox buyer account.') : 'PayPal total: ' + root.dataset.usd + ' USD');
     } catch (error) { say(error.message); retry.hidden = false; }
     finally { loading = false; }
   }

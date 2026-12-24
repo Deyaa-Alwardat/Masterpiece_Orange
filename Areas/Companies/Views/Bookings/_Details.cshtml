@@ -4,22 +4,46 @@
 @if(TempData["CompanyReservationsMessage"] is string message){<p class="ct-success" role="status">@message</p>}
 @if(TempData["CompanyReservationsError"] is string error){<p class="cb-alert" role="alert">@error</p>}
 @if(Model.Detail is {} item){
-@if(item.Status=="pending"&&item.ReviewBy.HasValue){<p class="cb-note" role="status">Owner review deadline: <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.ReviewBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm") (Amman)</time>. No invoice is issued if this request expires.</p>}
-<span class="cb-eyebrow" data-no-i18n>@item.Reference</span><h3 data-no-i18n dir="auto">@item.Name</h3>@if(item.Kind=="sessions"){<p class="cb-note">@item.Location</p>}else{<p class="cb-note" dir="auto" data-no-i18n>@item.Location</p>}<span class="cb-badge nx-request-status" data-status="@(item.Expired?"expired":item.Status)">@item.StatusLabel</span>
-<dl class="cb-facts"><div><dt>Company</dt><dd data-no-i18n dir="auto">@Model.Account.CompanyName</dd></div><div><dt>Booked by</dt><dd data-no-i18n dir="auto">@item.BookedBy</dd></div><div><dt>Date</dt><dd data-no-i18n dir="ltr">@item.Date.ToString("yyyy-MM-dd")</dd></div><div><dt>Amman time</dt><dd>@if(item.Duration=="daily"){<span>Full day</span>@if(item.Start.HasValue){<span data-no-i18n> · @item.Start.Value.ToString("HH:mm") – @item.End?.ToString("HH:mm")</span>}}else{<span dir="ltr" data-no-i18n>@item.Start?.ToString("HH:mm") @if(item.End.HasValue){<span>– @item.End?.ToString("HH:mm")</span>}</span>}</dd></div>@if(item.People.HasValue){<div><dt>People</dt><dd data-no-i18n>@item.People</dd></div>}@if(Model.Units.Count>0){<div><dt>Desks &amp; rooms</dt><dd data-no-i18n dir="auto">@string.Join(", ",Model.Units)</dd></div>}@if(Model.Services.Count>0){<div><dt>Add-on services</dt><dd data-no-i18n dir="auto">@string.Join(", ",Model.Services)</dd></div>}@if(item.Topic is not null){<div><dt>Topic</dt><dd data-no-i18n dir="auto">@item.Topic</dd></div>}<div><dt>Payment</dt><dd>@item.PaymentLabel</dd></div>@if(Model.InvoiceNumber is not null){<div><dt>Invoice</dt><dd data-no-i18n>@Model.InvoiceNumber</dd></div>}@if(item.PayBy.HasValue){<div><dt>Payment deadline · Amman time</dt><dd data-no-i18n dir="ltr">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PayBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</dd></div>}</dl>
-<dl class="cb-price"><div><dt>Base price</dt><dd data-no-i18n dir="ltr">@CompanyDashboardPage.Money(item.Base)</dd></div><div><dt>Service fee</dt><dd data-no-i18n dir="ltr">@CompanyDashboardPage.Money(item.Fee)</dd></div>@if(item.Kind=="spaces"){<div><dt>Add-ons</dt><dd data-no-i18n dir="ltr">@CompanyDashboardPage.Money(item.Addons)</dd></div>}@if(item.Discount>0){<div><dt>Before discount</dt><dd data-no-i18n>@CompanyDashboardPage.Money(item.Total+item.Discount)</dd></div><div><dt>Promotion discount</dt><dd data-no-i18n>−@CompanyDashboardPage.Money(item.Discount)</dd></div>}<div class="total"><dt>@(item.Discount>0?"After discount":"Total")</dt><dd data-no-i18n dir="ltr">@CompanyDashboardPage.Money(item.Total)</dd></div></dl>
-@if(Model.InvoiceId is int invoiceId){
- <div class="cb-panel" aria-label="Company invoice">
-  <a class="btn btn-primary" asp-area="Companies" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoiceId">Open invoice</a>
-  <p class="cb-note">View the invoice or submit a payment reference.</p>
+ var paid=Model.InvoiceStatus=="paid" || item.PaymentStatus=="paid";
+ var paymentDue=item.Status=="approved"&&!item.Expired&&!paid&&Model.InvoiceStatus is ("issued" or "overdue")&&!Model.TransferPending;
+ var status=Model.TransferPending&&!paid?"Awaiting review":item.StatusLabel;
+ <div class="ct-single">
+  <nav class="ct-single-nav"><a class="ct-single-back" asp-action="Index" asp-route-tab="@item.Kind" asp-route-group="all" data-ct-back><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg><span>All team bookings</span></a>@if(Model.InvoiceId is int topInvoiceId && Model.InvoiceStatus!="draft"){<a class="btn btn-ghost nx-invoice-file" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@topInvoiceId" asp-route-download="pdf" aria-label="Download invoice PDF"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Invoice PDF</span></a>}</nav>
+  <header class="ct-single-heading">
+   <div><span class="ct-single-ref" data-no-i18n>@item.Reference</span><h2 data-no-i18n dir="auto">@item.Name</h2><p>@if(item.Kind=="spaces"){<span data-no-i18n dir="auto">@item.Location</span>}else{<span>@item.Location</span>}</p></div>
+   <span class="cb-badge nx-request-status" data-status="@(item.Expired?"expired":item.Status)">@status</span>
+  </header>
+  <div class="ct-single-grid">
+    <section class="cb-panel ct-booking-info">
+     <h3>Booking information</h3>
+     <dl class="ct-single-facts">
+      <div><dt>Date</dt><dd data-no-i18n>@item.Date.ToString("dd MMM yyyy",System.Globalization.CultureInfo.InvariantCulture)</dd></div>
+      <div><dt>Booking type</dt><dd>@(item.Duration=="daily"?"Full day":"By the hour")@if(item.Start.HasValue){<small><span dir="ltr" data-no-i18n>@item.Start?.ToString("HH:mm") @if(item.End.HasValue){<span>- @item.End.Value.ToString("HH:mm")</span>}</span> <span>Amman time</span></small>}</dd></div>
+      @if(item.People.HasValue){<div><dt>People</dt><dd data-no-i18n>@item.People</dd></div>}
+      <div><dt>Booked by</dt><dd data-no-i18n dir="auto">@item.BookedBy</dd></div>
+     </dl>
+     @if(Model.Units.Count>0){<div class="ct-single-line"><span>Desks &amp; rooms</span><strong data-no-i18n dir="auto">@string.Join(", ",Model.Units)</strong></div>}
+     @if(Model.Services.Count>0){<div class="ct-single-line"><span>Add-on services</span><strong data-no-i18n dir="auto">@string.Join(", ",Model.Services)</strong></div>}
+     @if(item.Topic is not null){<div class="ct-single-line"><span>Topic</span><strong data-no-i18n dir="auto">@item.Topic</strong></div>}
+     @if(item.Kind=="sessions"){ @await Component.InvokeAsync("SessionAssistant",new{id=item.Id}) }
+     @if(Model.CancelToken is not null){<details class="ct-single-cancel ct-cancel"><summary>Cancel reservation</summary><p>This cancels the reservation for your company and removes its unpaid invoice charge. No personal wallet refund is created.</p><p class="cb-note">Confirm within 5 minutes. Changes to the reservation or payment require another review.</p><form method="post" asp-action="Cancel" data-ct-cancel><input type="hidden" name="Id" value="@item.Id"/><input type="hidden" name="Kind" value="@item.Kind"/><input type="hidden" name="Token" value="@Model.CancelToken"/><label class="ct-consent"><input type="checkbox" required/><span>I confirm cancellation of this company reservation.</span></label><button type="submit" class="btn ct-danger">Confirm cancellation</button></form></details>}
+     else if(Model.TransferPending){<p class="ct-single-note">An invoice transfer is under review; try cancelling after it is resolved.</p>}
+     else if(paid&&item.Status is not("cancelled" or "declined")){<p class="ct-single-note">Paid company reservations require an administrator invoice credit before cancellation.</p>}
+    </section>
+    <aside class="cb-panel ct-payment-info">
+      <header><h3>Payment summary</h3>@if(Model.InvoiceNumber is not null){<span data-no-i18n>@Model.InvoiceNumber</span>}</header>
+      <div class="ct-single-total"><span>@(paymentDue?"Amount due":paid?"Amount paid":"Reservation total")</span><strong dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(item.Total)</strong></div>
+      <div class="ct-single-next" data-state="@(paid?"paid":paymentDue?"payment":Model.TransferPending?"review":"other")">
+       <h4>@(paid?"Invoice paid":Model.TransferPending?"Awaiting review":paymentDue?"Payment required":item.Expired?"Payment expired":item.Status is "pending" or "requested"?"Awaiting approval":"Reservation status")</h4>
+       <p>@(paid?"This invoice has been settled.":Model.TransferPending?"A payment is in progress or under review. Do not pay again.":paymentDue?"The provider approved your request. Pay the invoice to confirm your reservation.":item.Expired?"The payment deadline has passed.":item.Status is "pending" or "requested"?"Wait for provider approval before paying.":"Review the latest reservation status.")</p>
+       @if(paymentDue&&item.PayBy.HasValue){<div class="ct-single-due"><span>Pay by</span><time dir="ltr" data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PayBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("dd MMM, HH:mm",System.Globalization.CultureInfo.InvariantCulture)</time><small>Amman time</small></div>}
+       @if(item.Status=="pending"&&item.ReviewBy.HasValue){<p class="ct-single-note">Owner review deadline: <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.ReviewBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</time></p>}
+      </div>
+      @if(Model.InvoiceId is int invoiceId){
+       @if(paymentDue||Model.TransferPending){<a class="btn btn-primary ct-single-pay" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoiceId"><span>@(paymentDue?"Continue to payment":"Check payment status")</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>}
+      }
+    </aside>
+  </div>
  </div>
 }
-@if(Model.CancelToken is not null){<details class="ct-cancel"><summary>Cancel reservation</summary><p>This cancels the reservation for your company and removes its unpaid invoice charge. No personal wallet refund is created.</p><p class="cb-note">Confirm within 5 minutes. Changes to the reservation or payment require another review.</p><form method="post" asp-action="Cancel" data-ct-cancel><input type="hidden" name="Id" value="@item.Id"/><input type="hidden" name="Kind" value="@item.Kind"/><input type="hidden" name="Token" value="@Model.CancelToken"/><label class="ct-consent"><input type="checkbox" required/><span>I confirm cancellation of this company reservation.</span></label><button type="submit" class="btn ct-danger">Confirm cancellation</button></form></details>}
-else if(Model.TransferPending){<p class="cb-alert">An invoice transfer is under review; try cancelling after it is resolved.</p>}
-else if(item.PaymentStatus=="paid"&&item.Status is not("cancelled" or "declined")){<p class="cb-note">Paid company reservations require an administrator invoice credit before cancellation.</p>}
-else{<p class="cb-note">Cancellation is unavailable for this reservation's current status or start time.</p>}
-@if(item.Kind=="sessions"){ @await Component.InvokeAsync("SessionAssistant",new{id=item.Id}) }
-<a class="cb-back" asp-action="Index" data-ct-back>Back to team bookings</a>
-}
 </div>
-

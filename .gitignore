@@ -5,7 +5,7 @@ obj/
 *.user
 *.suo
 build_alt/
-App_Data/VerificationDocuments/
+App_Data/
 
 # Local credentials, build output and diagnostics
 .env
@@ -20,6 +20,8 @@ accounts.json
 TestResults/
 playwright-report/
 test-results/
+docs/qa/
+scripts/qa/
 node_modules/
 
 # Local presentation, editor state and database artifacts

@@ -47,5 +47,5 @@ public sealed class CompanyTransferDraft
     [Range(1,int.MaxValue)] public int Id { get; set; }
     [Required,StringLength(4096)] public string Token { get; set; } = "";
     [RegularExpression("^[A-Za-z0-9][A-Za-z0-9 ._/-]{2,99}$")] public string? Reference { get; set; }
-    [RegularExpression("^(cliq|card)$")] public string? DemoMethod { get; set; }
+    [RegularExpression("^cliq$")] public string? DemoMethod { get; set; }
 }

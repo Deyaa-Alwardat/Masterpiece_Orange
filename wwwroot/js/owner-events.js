@@ -23,6 +23,33 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
   });empty.append(guide);
  }
 
+
+ const rows=[...root.querySelectorAll('.vq-list-entry')];
+ if(rows.length){
+  root.classList.add('oe-has-requests');
+  const head=index.querySelector(':scope>.vq-row');head?.classList.add('oe-queue-header');
+  const make=(tag,cls,content)=>{const el=document.createElement(tag);el.className=cls;if(content)el.textContent=content;return el};
+  const icon=(symbol)=>{const el=make('span','oe-row-icon');el.innerHTML=NX.ic(symbol);el.setAttribute('aria-hidden','true');return el};
+  rows.forEach(card=>{
+   const title=card.querySelector('strong'),meta=card.querySelector('small'),date=card.querySelector('.vq-owner-list-date');
+   const titleRow=make('span','oe-request-title');if(title){title.before(titleRow);titleRow.append(icon('briefcase'),title,icon('arrow-r'))}
+   if(meta)meta.prepend(icon('users'));if(date)date.prepend(icon('calendar'));
+  });
+  if(rows.length>1){
+   const search=make('div','oe-queue-search'),field=make('input','');field.type='search';field.placeholder=t('Search event requests');field.setAttribute('aria-label',t('Search event requests'));
+   search.append(icon('search'),field);head?.after(search);
+   const none=make('p','oe-no-results vq-muted',t('No matching requests'));none.hidden=true;index.append(none);
+   field.addEventListener('input',()=>{const v=field.value.trim().toLocaleLowerCase();let count=0;for(const row of rows){row.hidden=!!v&&!row.textContent.toLocaleLowerCase().includes(v);if(!row.hidden)count++;}none.hidden=count!==0;window.NXRecordPaging?.scan();});
+  }
+  if(empty){
+   const copy=make('div','oe-select-copy'),heading=empty.querySelector('h2'),message=empty.querySelector('p');if(heading)copy.append(heading);if(message)copy.append(message);
+   empty.querySelector('.oe-empty-icon')?.after(copy);
+   if(rows.length===1){const link=make('a','btn btn-primary oe-open-request',t('View request'));link.href=rows[0].href;link.append(icon('arrow-r'));copy.append(link);}
+   const guide=make('div','oe-select-guide');
+   [['calendar','Review the request','Dates, guests and services'],['building','Check availability','Find rooms that fit'],['send','Send an offer','Set your package price']].forEach(([symbol,title,detail],i)=>{const item=make('div','oe-guide-step'),copy=make('div','');copy.append(make('strong','',t(title)),make('small','',t(detail)));item.append(icon(symbol),copy);guide.append(item)});
+   empty.append(guide);
+  }
+ }
  root.querySelectorAll('.vq-owner-facts>div').forEach((fact,i)=>fact.querySelector('dt')?.insertAdjacentHTML('afterbegin',NX.ic(['calendar','clock','users','pin'][i])));
  root.querySelectorAll('.vq-list-entry,.vq-owner-sent').forEach((card,i)=>card.style.setProperty('--event-order',Math.min(i,5)));
  root.querySelector('.vq-owner-offer button[type=submit]')?.insertAdjacentHTML('afterbegin',NX.ic('send'));

@@ -52,7 +52,7 @@ public sealed class BookingReviewDeadlineWorker(IServiceScopeFactory scopes, ILo
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            try { await using var scope = scopes.CreateAsyncScope(); await scope.ServiceProvider.GetRequiredService<BookingReviewExpiryService>().RunAsync(stoppingToken); }
+            try { await using var scope = scopes.CreateAsyncScope(); await scope.ServiceProvider.GetRequiredService<BookingReviewExpiryService>().RunAsync(stoppingToken); await scope.ServiceProvider.GetRequiredService<NEXUS_Masterpiece_Orange.Core.Interfaces.IBookingWorkflowService>().ExpireNoShowRecoveriesAsync(stoppingToken); }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
             catch (Exception e) { logger.LogWarning(e, "Reservation review deadline processing will retry."); }
             try { await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken); } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }

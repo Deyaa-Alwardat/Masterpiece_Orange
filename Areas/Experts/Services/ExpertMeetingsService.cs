@@ -21,7 +21,7 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
         join u in db.Users on c.UserId equals u.Id
         join s in db.Spaces on c.SpaceId equals s.Id into places from s in places.DefaultIfEmpty()
         where e.UserId == userId
-        select new ExpertMeetingItem { Id=c.Id, Name=c.BookedBy??u.Name, Topic=c.Topic, Date=c.SessionDate, Time=c.SessionTime,
+        select new ExpertMeetingItem { Id=c.Id, Name=c.BookedBy??u.Name, Topic=c.Topic, CreatedAt=c.CreatedAt, Date=c.SessionDate, Time=c.SessionTime,
             Mode=c.Mode, Location=s==null?null:s.Name, Status=c.Status, PaymentStatus=c.PaymentStatus, PaymentMethod=c.PaymentMethod,
             ExpertStatus=e.Status, CompanyBooking=c.CompanyId!=null, PayBy=c.PayBy, Total=c.TotalFee, BaseFee=c.BaseFee,
             Commission=c.ExpertCommission, RetainedFee=c.CancelPenalty, CancellationReason=c.CancellationReason, Version=c.RowVersion };
@@ -45,7 +45,7 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
         var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"payment"=>awaitingPayment,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),"closed"=>all.Where(c=>c.Status=="declined"||c.Status=="cancelled"),_=>all};
         if(page.Q.Length>0){var reference=page.Q.StartsWith("S-",StringComparison.OrdinalIgnoreCase)?page.Q[2..]:page.Q;int.TryParse(reference,out var id);filtered=filtered.Where(c=>c.Id==id||c.Name.Contains(page.Q)||c.Topic.Contains(page.Q));}
         page.Total=await filtered.CountAsync(ct);page.Pages=Math.Max(1,(int)Math.Ceiling(page.Total/12d));page.Page=Math.Clamp(query.Page,1,page.Pages);
-        filtered=page.Tab is "requests" or "upcoming" or "payment"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.Date).ThenByDescending(c=>c.Time).ThenByDescending(c=>c.Id);
+        filtered=page.Tab is "upcoming" or "payment"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.CreatedAt).ThenByDescending(c=>c.Id);
         page.Items=await filtered.Skip((page.Page-1)*12).Take(12).ToListAsync(ct);
         var earnings=await payouts.GetMineAsync(userId,"expert",ct);page.EarnedNet=earnings.Items.Where(i=>i.Status=="completed").Sum(i=>i.Net);
         foreach(var item in page.Items)item.Net=earnings.Items.FirstOrDefault(e=>e.Id=="consultation-"+item.Id)?.Net;

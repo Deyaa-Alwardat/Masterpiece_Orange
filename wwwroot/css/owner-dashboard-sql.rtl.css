@@ -74,3 +74,173 @@ body[data-server-page="owner-dashboard"] progress { inline-size:100%; block-size
 @media(max-width:820px) { .od-intro { align-items:start; flex-direction:column; padding:22px; } }
 @media(max-width:480px) { .od-booking .od-actions { inline-size:100%; } .od-actions .btn { flex:1; } .od-date { padding:8px; } }
 @media(prefers-reduced-motion:no-preference) { body[data-server-page="owner-dashboard"] .stat { animation:od-reveal .35s ease both; } @keyframes od-reveal { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } } }
+/* Company-style owner overview: real metrics, charts, and actionable rows. */
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-intro{padding:14px 18px!important;gap:12px;margin-block-end:18px!important;border-radius:14px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-intro .od-eyebrow{display:none}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-intro h2{font-size:21px!important;line-height:1.35!important;margin:0 0 3px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-intro p{font-size:14px!important;line-height:1.5!important;margin:0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-intro .od-badge{background:var(--fill);color:var(--muted);padding:8px 10px;font-size:12px!important;border-radius:9px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px!important;margin:0 0 20px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;position:relative;padding:16px 18px!important;min-height:132px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel);box-shadow:0 3px 13px #29194d08}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-stat-label{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:7px;color:var(--text);font-size:14px!important;font-weight:650;line-height:1.35!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-stat-label .i{width:36px;height:36px;box-sizing:border-box;padding:9px!important;background:var(--violet-bg);color:var(--violet-t);border-radius:10px;flex:none}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .stat>strong{font-size:29px!important;line-height:1.2!important;letter-spacing:-.02em;margin:0!important;color:var(--text)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .stat>strong small{font-size:14px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .stat>small{font-size:12px!important;line-height:1.45!important;color:var(--muted)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);gap:19px;margin:0 0 20px!important;align-items:stretch}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-analytics,.g-main) .panel{padding:17px 19px!important;border:1px solid var(--line-2);border-radius:14px;min-width:0;background:var(--panel)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .panel-h{gap:8px;margin:0 0 13px!important;display:flex;align-items:center}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .panel-h h2{font-size:19px!important;line-height:1.35!important;margin:0!important;color:var(--text)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .panel-h :is(.sub,.link){font-size:12px!important;line-height:1.4!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .panel-h>.link{margin-inline-start:auto;color:var(--violet-t)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;direction:ltr;padding:8px 3px 0;min-height:178px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-column{display:grid;grid-template-rows:21px 125px auto;gap:6px;justify-items:center;min-width:0}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-column b{font-size:12px!important;line-height:1.4!important;color:var(--text);font-variant-numeric:tabular-nums}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track{display:flex;align-items:flex-end;justify-content:center;height:125px;width:100%;max-width:38px;border-radius:8px;background:var(--fill);overflow:hidden}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track span{display:block;width:100%;background:#7851bf;border-radius:7px 7px 0 0;transition:height .3s ease}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-label{font-size:11px!important;line-height:1.35!important;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy-body{display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:15px;margin:10px 0 12px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy-ring{width:105px;height:105px;border-radius:50%;background:conic-gradient(#7650b9 0 var(--od-used),var(--fill-2) var(--od-used) 100%);position:relative;display:grid;place-items:center}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy-ring:before{content:"";position:absolute;inset:13%;border-radius:50%;background:var(--panel)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy-ring strong{position:relative;font-size:19px!important;color:var(--violet-t)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy-ring.is-empty{background:var(--fill)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy{font-size:31px!important;color:var(--text);margin:0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-occupancy small{font-size:14px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-sr-progress{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%);overflow:hidden}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g-main{grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr)!important;gap:19px!important;margin-block-start:0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g-main .stack{gap:19px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-booking,.od-space){padding:12px 0!important;gap:10px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-booking,.od-space) h3{font-size:15px!important;line-height:1.35!important;margin:0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-booking,.od-space) p{font-size:13px!important;line-height:1.45!important;margin:3px 0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-badge{font-size:12px!important;line-height:1.35!important;padding:5px 8px;border-radius:8px;white-space:normal}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-date{padding:8px 10px;border-radius:9px;min-width:55px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-date b{font-size:20px!important;color:var(--violet-t)}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-date span{font-size:11px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-actions .btn{min-height:38px!important;padding:8px 11px!important;font-size:13px!important;border-radius:8px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-actions .od-accept{background:#08785a!important;color:#fff!important;border-color:#08785a!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-actions .btn-danger{background:var(--pink-bg)!important;color:var(--err)!important;border-color:color-mix(in srgb,var(--err) 25%,var(--line))}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.hint,.od-note){font-size:12px!important;line-height:1.5!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-note{padding-block-start:11px!important;margin-block-start:12px!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-empty{padding:20px 10px!important;text-align:center;background:var(--fill);border-radius:10px}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-empty h3{font-size:16px!important;margin:5px 0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-empty p{font-size:13px!important;margin:0!important}
+html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-empty .i{width:26px;height:26px;color:var(--violet-t)}
+html:root body[data-server-page="owner-dashboard"] .od-dialog{border-radius:15px;padding:20px!important}
+html:root body[data-server-page="owner-dashboard"] .od-dialog-x{position:absolute;inset-inline-end:13px;top:13px;background:var(--fill);border:1px solid var(--line);color:var(--text);border-radius:8px;width:34px;height:34px;font-size:23px;cursor:pointer}
+html:root body[data-server-page="owner-dashboard"] .od-dialog h2{font-size:20px!important;padding-inline-end:42px}
+html:root body[data-server-page="owner-dashboard"] .od-dialog dl{font-size:14px!important;margin:16px 0!important}
+@media(max-width:1150px){html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-analytics,.g-main){grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:560px){html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g4{gap:9px!important}html:root body[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat{padding:12px!important;min-height:116px}html:root body[data-server-page="owner-dashboard"] .pg-main #pg .stat>strong{font-size:23px!important}html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-stat-label{font-size:12px!important}html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-stat-label .i{width:30px;height:30px;padding:7px!important}html:root body[data-server-page="owner-dashboard"] .pg-main #pg :is(.od-analytics,.g-main) .panel{padding:14px!important}html:root body[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart{gap:5px}}
+
+/* Keep the established photographic hero; separate actionable panels and prioritise analytics. */
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview{padding:21px 25px!important;min-height:160px!important;gap:20px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview h2{font-size:29px!important;line-height:1.2!important;margin:0 0 9px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview .owner-hero-actions .btn{min-height:41px!important;font-size:14px!important;padding:9px 13px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;gap:7px!important;padding:15px 17px!important;min-height:125px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat .od-stat-label{display:flex!important;grid-area:auto!important;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat>strong{grid-area:auto!important;font-size:29px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat>small{grid-area:auto!important;font-size:12px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat.needs-attention{background:var(--panel)!important;border-color:color-mix(in srgb,var(--violet-t) 45%,var(--line));color:var(--text)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat.needs-attention strong{color:var(--violet-t)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat.needs-attention :is(.od-stat-label,small){color:var(--text)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-active-meter{display:none!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday{margin:0 0 20px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday>h2{font-size:22px!important;margin:0 0 12px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;background:transparent!important;border:0!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel{padding:17px 19px!important;border:1px solid var(--line-2)!important;border-radius:14px!important;background:var(--panel)!important;display:block!important;min-width:0}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel:first-child{grid-column:1/-1}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .panel-h{display:flex!important;gap:8px;margin:0 0 10px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .panel-h h2{font-size:18px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-empty{display:block!important;margin:0!important;padding:12px!important;background:var(--fill);border-radius:9px;min-height:54px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-task-actions{margin:8px 0 0!important;padding:0!important;justify-content:flex-end}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking .od-actions .od-accept{background:#08785a!important;color:#fff!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track{position:relative;display:block;background:var(--fill);max-width:37px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track>span{position:absolute;inset-inline:0;min-height:0}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track>span.od-negative{background:var(--err)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-chart .owner-chart-note{font-size:13px!important;margin:10px 0!important;text-align:start}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-occupancy{grid-template-columns:minmax(90px,128px) minmax(0,1fr)!important;gap:14px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-donut{width:128px!important;max-width:100%!important}
+@media(max-width:780px){html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels{grid-template-columns:minmax(0,1fr)!important}html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview{padding:16px!important;min-height:0!important}}
+
+/* Dashboard refinement: owner portal has its own theme, not nx-unified. */
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals>div{display:grid;gap:4px;padding:11px 13px;background:var(--fill);border:1px solid var(--line);border-radius:10px;min-width:0}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals>div:last-child{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet-t) 18%,var(--line))}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals span{font-size:12px!important;line-height:1.4!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals b{font-size:20px!important;line-height:1.3!important;color:var(--text)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart{min-height:158px;gap:10px;position:relative;padding:8px 5px 0;background:repeating-linear-gradient(to bottom,transparent 0 33px,var(--line) 33px 34px,transparent 34px 36px);background-size:100% 122px;background-repeat:no-repeat;background-position:center 28px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero{background:none}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-column{grid-template-rows:19px 110px auto;gap:5px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-track{height:110px;background:transparent;border-radius:7px 7px 0 0;max-width:40px;overflow:hidden}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero{min-height:96px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero .od-month-column{grid-template-rows:19px 36px auto}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero .od-month-track{height:36px;border-bottom:2px solid var(--line);border-radius:0;max-width:100%;width:100%}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero .od-month-column b{color:var(--muted)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list{padding:19px!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;border-radius:14px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .panel-h{grid-column:1/-1;margin:0 0 3px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:11px 13px!important;border:1px solid var(--line)!important;border-radius:10px;background:var(--panel)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space h3{grid-column:1;font-size:15px!important;line-height:1.35!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space p{grid-column:1;grid-row:2;font-size:12px!important;margin:0!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space .od-badge{grid-column:2;grid-row:1/3;justify-self:end}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-quiet-task .owner-task-icon{display:none!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-quiet-task .od-empty{font-size:13px!important;line-height:1.4!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking>.grow,.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking>.od-actions{min-width:0}
+@media(max-width:650px){html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list{grid-template-columns:minmax(0,1fr);padding:14px!important}html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals b{font-size:17px!important}}
+
+/* Restore the original workspace photograph in both languages and themes. */
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview{background:linear-gradient(90deg,var(--owner-hero-veil) 0%,var(--owner-hero-veil) 26%,transparent 66%),url("/assets/about/empty-workspace.jpg") center 56%/cover!important;min-height:160px!important}
+html[dir=rtl]:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview{background:linear-gradient(270deg,var(--owner-hero-veil) 0%,var(--owner-hero-veil) 26%,transparent 66%),url("/assets/about/empty-workspace.jpg") center 56%/cover!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview .od-badge{background:transparent!important;border:0!important;padding:3px 0!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics{gap:18px!important;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);align-items:stretch}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics .panel{padding:18px 20px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals>div:last-child{background:var(--violet-bg)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-income-totals>div:last-child b{color:var(--violet-t)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero{min-height:117px;padding-block-start:12px;background:linear-gradient(var(--line),var(--line)) center 84%/100% 1px no-repeat}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero .od-month-column{grid-template-rows:19px 50px auto}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-month-chart.is-zero .od-month-track{height:50px;border-bottom:0}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-chart-note{background:var(--fill);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:9px 12px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;grid-template-rows:auto auto;align-items:stretch}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel:first-child{grid-column:1;grid-row:1/3}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel:nth-child(2){grid-column:2;grid-row:1}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel:last-child{grid-column:2;grid-row:2}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking{display:grid!important;grid-template-columns:58px minmax(0,1fr);gap:12px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking .od-actions{grid-column:1/-1;display:flex;margin:3px 0 0!important;justify-content:flex-end;gap:9px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking .od-actions .btn{min-width:93px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .od-booking .grow{min-width:0}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-quiet-task .od-empty{min-height:0;padding:10px!important;text-align:start}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-task-actions .link{font-size:13px!important}
+@media(max-width:850px){html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics,html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels{grid-template-columns:minmax(0,1fr)!important}html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel{grid-area:auto!important}}
+@media(max-width:540px){html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg #ownerOverview{background:linear-gradient(90deg,var(--owner-hero-veil) 0%,var(--owner-hero-veil) 46%,transparent 100%),url("/assets/about/empty-workspace.jpg") center/cover!important}}
+
+/* Refined task-focused dashboard cards with direct navigation and real capacity indicators. */
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat{grid-template-rows:auto auto auto auto!important;min-height:145px!important;gap:6px!important;padding:14px 16px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat .od-stat-label{font-size:14px!important;line-height:1.4!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat .od-stat-label .i{background:var(--violet-bg)!important;color:var(--violet-t)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat .od-kpi-link{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px!important;line-height:1.4!important;color:var(--violet-t);font-weight:650;border-top:1px solid var(--line);padding-top:9px;margin-top:3px;text-decoration:none}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-kpi-link .i{width:14px;height:14px;flex:none}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-kpi-link:hover{color:var(--text);text-decoration:underline}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat.needs-attention{border-color:var(--violet-t)!important;box-shadow:0 4px 14px color-mix(in srgb,var(--violet-t) 9%,transparent)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-chart .owner-chart-note{color:var(--text);font-weight:500;padding:8px 10px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-context summary,html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-financial-breakdown>summary,html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-chart details>summary{color:var(--violet-t);font-size:12px!important;line-height:1.4!important;min-height:28px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics .owner-occupancy{margin:18px 0!important;gap:14px!important;grid-template-columns:minmax(90px,132px) minmax(0,1fr)!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics .owner-occupancy-key{padding:10px 12px!important;margin:0 0 8px!important;min-height:44px;background:var(--fill)}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics .owner-occupancy-key b{font-size:20px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list{gap:12px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space{min-height:82px;align-items: center;padding:12px 14px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space-capacity{height:6px;border-radius:5px;background:var(--fill-2);overflow:hidden;grid-column:1/-1;margin-top:6px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-space-list .od-space-capacity>span{display:block;background:var(--violet-t);height:100%;border-radius:5px}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-spaces-link{display:inline-flex;align-items:center;gap:6px;color:var(--violet-t);font-size:13px!important;font-weight:650;margin-inline-start:auto}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-spaces-link .i{width:15px;height:15px}
+@media(max-width:540px){html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat{min-height:139px!important;padding:11px!important}html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .g4 .stat .od-stat-label{font-size:12px!important}}
+
+/* Cards follow content height instead of stretching to their neighbours. */
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics{align-items:start!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics>.panel{height:auto!important;min-height:0!important;align-self:start!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .od-analytics>.panel .owner-occupancy{margin:15px 0!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels{align-items:start!important;grid-template-rows:auto auto!important;align-content:start;overflow:visible!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels>.panel{height:auto!important;min-height:0!important;align-self:start!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-task-actions{height:auto!important;min-height:0!important;margin-block:8px 0!important;padding-block:0!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-task-actions a{min-height:34px!important;height:auto!important;padding:7px 10px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-quiet-task .owner-task-actions{margin-top:8px!important}
+html:root body.owner-reference-dashboard[data-server-page="owner-dashboard"] .pg-main #pg .owner-workday-panels .owner-quiet-task{padding:14px 16px!important}

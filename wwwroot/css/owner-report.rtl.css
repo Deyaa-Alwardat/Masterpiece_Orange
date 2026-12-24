@@ -130,3 +130,79 @@ html:root body[data-page="owner-reports"] :is(.or-report,.pg-head) *,html:root b
 /* Match the report selector's specificity so the metric footer reaches the card edges. */
 html:root body[data-page="owner-reports"] .or-metrics .or-metric-note {margin:0 -22px;padding:13px 22px}
 @media(max-width:650px){html:root body[data-page="owner-reports"] .or-metrics .or-metric-note{margin:0 -14px;padding:12px 14px}}
+/* Owner reporting: same report hierarchy as Company, concise controls and actual earned-share chart. */
+html:root body[data-page="owner-reports"] .pg-main #pg .or-report{gap:18px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-period{padding:13px 16px!important;gap:12px!important;border-radius:13px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-period-label{font-size:13px!important;gap:7px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-period nav a{min-width:64px!important;min-height:39px!important;padding:8px 10px!important;font-size:13px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-period time{font-size:12px!important;min-height:40px;padding:9px 11px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-workspaces{display:flex;align-items:center;gap:8px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-workspaces :is(select,.wd-control-trigger){min-height:42px;padding:10px 12px!important;border-radius:9px;font-size:14px!important;background:var(--panel);color:var(--text);border:1px solid var(--line-2);min-width:0;width:100%;max-width:255px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-workspaces select[hidden]{display:none!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-workspaces button[type=submit]{background:#6540ac;color:#fff;font-size:13px!important;font-weight:650;border:0;min-height:42px;padding:8px 13px!important;border-radius:9px}
+html:root body[data-page="owner-reports"] .wd-select-options{background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:11px;padding:5px;box-shadow:0 14px 38px #23163b25}
+html:root body[data-page="owner-reports"] .wd-select-options>button{font-size:14px!important;min-height:42px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-hero{gap:13px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-hero h2{font-size:22px!important;line-height:1.35!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics{gap:14px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics>div{padding:15px 16px!important;border-radius:13px;min-height:128px;display:grid;gap:9px;align-content:start}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics dt{font-size:14px!important;line-height:1.35!important;gap:9px;min-height:0}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics .or-metric-icon{width:35px;height:35px;border-radius:9px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics .or-metric-icon .i{width:19px;height:19px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics dd{font-size:28px!important;line-height:1.2!important;margin:3px 0!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics .or-metric-note{padding:0!important;margin:0!important;min-height:0!important;background:transparent!important;border:0!important;font-size:12px!important;line-height:1.4!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-visual{display:grid;grid-template-columns:108px minmax(0,1fr);gap:19px;padding:16px 20px;border:1px solid var(--line-2);background:var(--panel);border-radius:13px;align-items:center}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring{width:108px;height:108px;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#088265 0 var(--or-complete),#7850bd var(--or-complete) 100%)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring.is-empty{background:var(--fill-2)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring:before{content:"";position:absolute;inset:15%;background:var(--panel);border-radius:50%}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring strong{position:relative;font-size:21px!important;color:#088265}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-copy h3{font-size:17px!important;line-height:1.35!important;margin:0 0 10px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>div{padding:9px 12px;border:1px solid var(--line);background:var(--fill);border-radius:9px;display:grid;gap:4px;min-width:0}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend span{font-size:12px!important;line-height:1.35!important;color:var(--muted)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend span:before{content:"";width:8px;height:8px;display:inline-block;background:#088265;border-radius:50%;margin-inline-end:6px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>[data-kind=upcoming] span:before{background:#7850bd}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend strong{font-size:17px!important;line-height:1.4!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-copy small{display:block;margin-top:8px;font-size:12px!important;color:var(--muted);line-height:1.4}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-followup summary{padding:13px 16px!important;min-height:45px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-actions{gap:10px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-actions a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;padding:10px 12px!important;gap:8px;border-radius:10px;font-size:13px!important;min-height:58px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-follow-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-follow-icon .i{width:18px;height:18px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-actions a strong{font-size:22px!important;color:var(--violet-t)}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-actions a[data-count="0"]{opacity:.8}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-summary-head{padding:15px 18px!important;gap:10px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-table :is(td,th){font-size:13px!important;padding:12px 13px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-table td:last-child{color:var(--mint-t);font-weight:700}
+@media(max-width:650px){html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics>div{padding:12px!important;min-height:123px}html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics dt{flex-direction:row;align-items:center;font-size:12px!important;gap:6px}html:root body[data-page="owner-reports"] .pg-main #pg .or-metrics dd{font-size:23px!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-visual{grid-template-columns:80px minmax(0,1fr);gap:10px;padding:13px}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring{width:80px;height:80px}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring strong{font-size:17px!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>div{padding:7px!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend strong{font-size:14px!important}}
+
+/* Report organization: balanced financial insight and outstanding actions. */
+html:root body[data-page="owner-reports"] .pg-main #pg .or-report{gap:24px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-hero{gap:16px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .or-earnings-visual{grid-template-columns:114px minmax(0,1fr);gap:17px;padding:19px!important;min-height:0;border-radius:15px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring{width:114px;height:114px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-ring-center{position:relative;display:grid;justify-items:center;gap:2px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-ring-center strong{font-size:22px!important;line-height:1.2!important;color:var(--text)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-ring-center small{font-size:10px!important;line-height:1.3!important;color:var(--muted)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-copy h3{font-size:18px!important;line-height:1.35!important;margin-bottom:11px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend{gap:10px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>div{padding:10px 11px!important;background:var(--fill);gap:5px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>div:first-child{border-color:color-mix(in srgb,var(--mint-t) 18%,var(--line))}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend>div:last-child{border-color:color-mix(in srgb,var(--violet-t) 20%,var(--line))}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-followup{margin:0!important;border-radius:15px}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-followup summary{padding:15px 17px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-followup-content{padding:0 14px 14px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-actions{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-actions a{min-height:48px;padding:8px 11px!important;font-size:13px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-actions a[data-count="0"]{background:var(--panel);opacity:1}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-summary{padding:0!important;border-radius:15px}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-summary-head{padding:17px 20px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-table-wrap{margin:0 17px 12px!important;border-radius:10px;border:1px solid var(--line);overflow:auto}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-table thead th{background:var(--fill)!important;font-size:13px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .afr-table tbody tr:hover{background:var(--fill)}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-method,html:root body[data-page="owner-reports"] .pg-main #pg .or-recent{padding:12px 20px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-recent .afr-deadlines{display:grid;gap:6px!important}
+html:root body[data-page="owner-reports"] .pg-main #pg .or-recent .afr-deadlines li{padding:10px 12px!important;border:1px solid var(--line)!important;border-radius:9px;background:var(--panel);font-size:13px!important;gap:10px}
+@media(max-width:1100px){html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid{grid-template-columns:minmax(0,1fr)}html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:650px){html:root body[data-page="owner-reports"] .pg-main #pg .or-report{gap:18px!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid{gap:16px}html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .afr-actions{grid-template-columns:minmax(0,1fr)!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-review-grid .or-earnings-visual{grid-template-columns:80px minmax(0,1fr);padding:14px!important;gap:11px}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-ring{width:80px;height:80px}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-legend{grid-template-columns:minmax(0,1fr);gap:6px!important}html:root body[data-page="owner-reports"] .pg-main #pg .or-earnings-copy h3{font-size:15px!important}}

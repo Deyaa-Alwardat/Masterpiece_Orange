@@ -27,7 +27,7 @@
       ["user-promotions", "Offers & discounts", "receipt"],
       ["user-matchmaking", "Expert matching", "spark"],
       ["user-messages", "Messages", "chat", "msg"],
-      ["user-saved", "Saved spaces & experts", "heart"],
+      ["user-saved", "Saved", "heart"],
       ["user-feedback", "My reviews", "star"],
       ["user-wallet", "Wallet & invoices", "wallet"],
       ["user-profile", "My profile", "user"],
@@ -83,7 +83,6 @@
       ["admin-feedback", "Reviews", "star"],
       ["admin-support", "Support inbox", "mail"],
       ["admin-financials", "Financials & payouts", "wallet"],
-      ["admin-plans", "Subscription plans", "star"],
       ["admin-profile", "My profile", "user"],
       ["admin-settings", "Platform settings", "settings"],
     ],
@@ -133,7 +132,7 @@
     admin: [
       ["Overview", ["admin-dashboard", "admin-reports"]],
       ["Operations", ["admin-management", "admin-approvals", "admin-support", "admin-feedback"]],
-      ["Finance", ["admin-financials", "admin-plans"]],
+      ["Finance", ["admin-financials"]],
       ["Account", ["admin-profile", "admin-settings"]],
     ],
   };
@@ -173,6 +172,95 @@
 
 
   /* Shared presentation enhancement. No business data, access checks or form submissions are changed. */
+  function companyTools(pg) {
+    const ar = document.documentElement.dir === "rtl";
+    const text = (en, arabic) => ar ? arabic : en;
+    // Razor layouts already expose a skip link before the mounted shell.
+    const skip = document.querySelector('body > a[href="#pg"]');
+    if (skip && document.querySelector('body > a.skip[href="#main"]')) skip.hidden = true;
+
+    const nav = pg.querySelector('nav.cb-actions a[href*="/Organisation/Team"]')?.closest("nav");
+    if (nav) {
+      nav.classList.add("nx-section-nav");
+      nav.setAttribute("aria-label", text("Settings & billing","الإعدادات والفوترة"));
+      for (const a of nav.querySelectorAll("a[href]")) {
+        if (a.pathname.toLowerCase() === location.pathname.toLowerCase()) a.setAttribute("aria-current","page");
+      }
+      const records = [...pg.querySelectorAll(":scope > article.cb-panel, :scope > .cs-grid > article.cs-card")];
+      const invoices = !!pg.querySelector(".cs-grid");
+      for (const card of records) {
+        card.classList.add("nx-record");
+        const number = card.querySelector("h3")?.textContent.trim();
+        if (number) for (const a of card.querySelectorAll("footer a")) {
+          a.setAttribute("aria-label", a.textContent.trim()+" · "+number);
+        }
+      }
+      if (records.length > 1) {
+        const bar = document.createElement("div");
+        bar.className = "nx-record-search";
+        const search = document.createElement("input");
+        search.type = "search";
+        search.autocomplete = "off";
+        search.placeholder = invoices
+          ? text("Search invoices on this page","ابحث في فواتير هذه الصفحة")
+          : text("Search contacts on this page","ابحث في جهات اتصال هذه الصفحة");
+        search.setAttribute("aria-label", search.placeholder);
+        const count = document.createElement("span");
+        count.setAttribute("role","status");
+        const apply = () => {
+          const q = search.value.trim().toLocaleLowerCase();
+          let shown = 0;
+          for (const card of records) {
+            card.hidden = !card.textContent.toLocaleLowerCase().includes(q);
+            if (!card.hidden) shown++;
+          }
+          count.textContent = shown ? (ar ? shown+" من "+records.length : shown+" of "+records.length)
+            : text("No matches","لا توجد نتائج");
+        };
+        search.addEventListener("input",apply);
+        bar.append(search,count);
+        (invoices ? records[0].parentElement : records[0]).before(bar);
+        apply();
+      }
+    }
+    // Keep the existing native select as the only submitted governorate.
+    const city = pg.querySelector('#cbCity, .vq-page select[name="City"]');
+    if (!city || city.multiple || city.disabled) return;
+    if (!city.id) city.id = "nxVenueCity";
+    city.dataset.nxSelect = "";
+    city.dataset.nxSearchSelect = text("Search governorates","ابحث عن محافظة");
+    document.body.setAttribute("data-themed-controls","");
+    if (!document.querySelector('link[href*="/shared/components/form-controls"]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = NX.versionedAsset("/shared/components/form-controls"+(ar?".rtl":"")+".css?v=20261224-combo");
+      document.head.append(link);
+    }
+    function enhance() {
+      NX.FormControls?.enhance(pg);
+      const input = document.getElementById(city.id+"Trigger");
+      if (!input || !city.required) return;
+      input.setAttribute("aria-required","true");
+      city.addEventListener("invalid", event => {
+        event.preventDefault();
+        input.setAttribute("aria-invalid","true");
+        input.setCustomValidity(city.validationMessage);
+        input.reportValidity();
+        input.focus();
+      });
+      city.addEventListener("change", () => {
+        input.setCustomValidity("");
+        input.removeAttribute("aria-invalid");
+      });
+    }
+    if (NX.FormControls) enhance();
+    else {
+      const script = document.createElement("script");
+      script.src = NX.versionedAsset("/js/workspace-controls.js?v=20261224-combo");
+      script.onload = enhance;
+      document.head.append(script);
+    }
+  }
   function mountReferenceDesign(role, page, pg) {
     if (!pg) return;
     const motionSeen = new WeakSet(), settingSeen = new WeakSet(), venueSeen = new WeakSet();
@@ -318,7 +406,7 @@
         const style = document.createElement("link");
         style.id = "nx-member-navbar-style";
         style.rel = "stylesheet";
-        style.href = "/shared/components/member-navbar.css?v=20261223-layout6";
+        style.href = NX.versionedAsset("/shared/components/member-navbar.css?v=20261223-layout6");
         document.head.appendChild(style);
       }
       if (role !== "owner") document.body.classList.add("nx-unified");
@@ -338,7 +426,7 @@
       </div>`;
 
       const link = (n, cls) =>
-        `<a class="side-link${cls || ""}" href="${P(n[0])}" data-tip="${n[1]}"${cur(n[0] === page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
+        `<a class="side-link${cls || ""}" href="${P(n[0])}" aria-label="${NX.esc(n[1])}" data-tip="${n[1]}"${cur(n[0] === page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
       const browse = (SITE[role] || []).map((n) => link(n, " sub")).join("");
       const browseGroup = browse ? `<div class="side-group"><div class="side-group-t">Explore</div><nav class="side-nav">${browse}</nav></div>` : "";
       const accountIndex = GROUPS[role].findIndex(([title]) => title === "Account");
@@ -372,8 +460,8 @@
         ${head()}
         <div id="pg" tabindex="-1"><div class="nx-loader" role="status" aria-label="Loading">${NX.LOGO}<i></i><i></i><i></i></div>${NX.skeleton(3)}</div>
       </main>`;
-      const memberPrimary = [find("user","user-dashboard"),["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],find("user","user-planner"),["user-bookings","My bookings","calendar"],find("user","user-services")];
-      const memberAccount = [find("user","user-profile"),find("user","user-wallet"),find("user","user-pass"),find("user","user-messages"),find("user","user-saved"),find("user","user-reports"),find("user","user-feedback"),find("user","user-settings"),find("user","user-support")];
+      const memberPrimary = [find("user","user-dashboard"),["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],find("user","user-planner"),["user-bookings","My bookings","calendar"]];
+      const memberAccount = [find("user","user-profile"),find("user","user-wallet"),find("user","user-pass"),find("user","user-messages"),["user-promotions","Offers","receipt"],find("user","user-services"),find("user","user-saved"),find("user","user-reports"),find("user","user-feedback"),find("user","user-settings"),find("user","user-support")];
       const memberLink = n => `<a class="mbar-link" href="${P(n[0])}"${cur(n[0]===page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
       const memberFrame = () => NX.customerNavHTML ? `<div class="portal portal-top member-customer">${NX.customerNavHTML(user,page)}<div class="portal-main">${mainContent}</div></div>` : `<div class="portal portal-top member-customer"><header class="mbar member-navbar"><div class="mbar-in">
       <a class="brand mbar-brand" href="/" aria-label="NEXUS - home">${LOGO}<span class="wordmark">NEXUS</span></a>
@@ -409,6 +497,11 @@
       NX.showFlash && NX.showFlash();
 
       mountReferenceDesign(role, page, document.getElementById("pg"));
+      // The page script moves its server-rendered controls immediately after init().
+      if (role === "company") queueMicrotask(() => {
+        const pg = document.getElementById("pg");
+        if (pg) companyTools(pg);
+      });
 
       /* ---------- page states: every portal page ends in content, an empty state or an error, never a stuck skeleton ---------- */
       const stuck = () => {
@@ -439,12 +532,21 @@
       const side = $("#side");
       const sideBtn = $("#sideBtn");
       const sideScrim = $("#sideScrim");
+      const drawerMode = matchMedia("(max-width: 900px)");
       const setSide = (open) => {
         if (!side || !sideBtn || !sideScrim) return;
         side.classList.toggle("open", open);
         sideScrim.classList.toggle("on", open);
         sideBtn.setAttribute("aria-expanded", String(open));
+        side.inert = drawerMode.matches && !open;
+        if (drawerMode.matches) {
+          if (open) side.querySelector('a[href],button:not(:disabled)')?.focus({preventScroll:true});
+          else if (side.contains(document.activeElement)) sideBtn.focus({preventScroll:true});
+        }
       };
+      const syncDrawer = () => { if(side) side.inert = drawerMode.matches && !side.classList.contains("open"); };
+      drawerMode.addEventListener("change",syncDrawer);
+      syncDrawer();
       sideBtn && sideBtn.addEventListener("click", () => setSide(!side.classList.contains("open")));
       sideScrim && sideScrim.addEventListener("click", () => setSide(false));
       const memberBtn = $("#mbarBtn");
@@ -455,18 +557,56 @@
       });
       const collapseBtn = $("#sideCollapse");
       const navSearch = $("#portalNavSearch");
-      navSearch && navSearch.addEventListener("input", () => {
-        const query = navSearch.value.trim().toLowerCase();
-        document.querySelectorAll("#side .side-group").forEach((group) => {
-          let visible = 0;
-          group.querySelectorAll(".side-link").forEach((item) => {
-            const match = !query || item.textContent.toLowerCase().includes(query);
-            item.hidden = !match;
-            if (match) visible += 1;
-          });
-          group.hidden = !!query && !visible;
+
+      if (navSearch) {
+        const label=navSearch.closest('.portal-nav-search');
+        const wrap=document.createElement('div');wrap.className='portal-page-search';label.before(wrap);wrap.append(label);
+        const rtl=()=>NX.i18n?.rtl||document.documentElement.dir==='rtl';
+        const tr=(en,ar)=>rtl()?ar:en;
+        navSearch.placeholder=tr('Search pages…','\u0627\u0628\u062d\u062b \u0639\u0646 \u0635\u0641\u062d\u0629\u2026');
+        navSearch.setAttribute('data-no-i18n','');navSearch.setAttribute('aria-label',tr('Search pages','\u0627\u0628\u062d\u062b \u0639\u0646 \u0635\u0641\u062d\u0629'));
+        const icon=document.createElement('span');icon.className='portal-page-search-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=NX.ic('search');label.prepend(icon);
+        const results=document.createElement('div');results.id='portalPageResults';results.className='portal-page-results';results.hidden=true;wrap.append(results);
+        const hint=document.createElement('div');hint.className='portal-page-search-hint';hint.setAttribute('role','status');results.append(hint);
+        const list=document.createElement('div');list.className='portal-page-links';results.append(list);
+        navSearch.setAttribute('aria-controls',results.id);
+        const normalize=s=>String(s||'').toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').trim();
+        const close=()=>{results.hidden=true;};
+        function render(){
+          const q=normalize(navSearch.value);if(!q){close();return;}
+          const seen=new Set(),matches=[];
+          for(const a of document.querySelectorAll('#side .side-link')){
+            const raw=a.dataset.tip||a.textContent.trim(),title=NX.i18n?.t?.(raw)||raw;
+            if(!normalize(title+' '+raw+' '+a.textContent).includes(q)||seen.has(a.href))continue;
+            seen.add(a.href);matches.push({a,title});
+          }
+          list.replaceChildren();
+          hint.textContent=matches.length?tr('Matching pages','\u0627\u0644\u0635\u0641\u062d\u0627\u062a \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629'):tr('No matching pages','\u0644\u0627 \u062a\u0648\u062c\u062f \u0635\u0641\u062d\u0627\u062a \u0645\u0637\u0627\u0628\u0642\u0629');
+          for(const {a,title} of matches){
+            const link=document.createElement('a');link.href=a.href;const originalIcon=a.querySelector('svg');
+            if(originalIcon){const s=originalIcon.cloneNode(true);s.setAttribute('aria-hidden','true');link.append(s);}
+            const text=document.createElement('span');text.textContent=title;text.setAttribute('data-no-i18n','');link.append(text);list.append(link);
+          }
+          results.hidden=false;
+        }
+        navSearch.addEventListener('input',render);navSearch.addEventListener('search',render);
+        navSearch.addEventListener('focus',()=>{if(navSearch.value.trim())render();});
+        navSearch.addEventListener('keydown',event=>{
+          const first=list.querySelector('a');
+          if(event.key==='Escape'){close();return;}
+          if(event.key==='ArrowDown'&&first&&!results.hidden){event.preventDefault();first.focus();}
+          if(event.key==='Enter'&&first&&!results.hidden){event.preventDefault();first.click();}
         });
-      });
+        list.addEventListener('keydown',event=>{
+          const links=[...list.querySelectorAll('a')],i=links.indexOf(document.activeElement);
+          if(event.key==='Escape'){event.preventDefault();navSearch.focus();close();}
+          else if(event.key==='ArrowDown'){event.preventDefault();links[Math.min(i+1,links.length-1)]?.focus();}
+          else if(event.key==='ArrowUp'){event.preventDefault();if(i<=0)navSearch.focus();else links[i-1]?.focus();}
+        });
+        document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close();});
+        wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))close();},0));
+      }
+
       const setCollapsed = (c, save) => {
         if (!portal || !collapseBtn) return;
         portal.classList.toggle("collapsed", c);
@@ -486,6 +626,12 @@
       }
 
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Tab" && drawerMode.matches && side?.classList.contains("open")) {
+          const items=[...side.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length);
+          const first=items[0],last=items.at(-1);
+          if(first && e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+          else if(last && !e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+        }
         if (e.key !== "Escape") return;
         setSide(false);
       });

@@ -7,7 +7,7 @@ public sealed class AdminManagementQuery
     [RegularExpression("^(accounts|bookings|sessions)$")] public string Tab { get; set; } = "accounts";
     [StringLength(100)] public string? Search { get; set; }
     [RegularExpression("^(user|owner|expert|company|admin)$")] public string? Role { get; set; }
-    [RegularExpression("^(active|pending|suspended|requested|approved|confirmed|completed|cancelled|declined)$")] public string? Status { get; set; }
+    [RegularExpression("^(active|pending|suspended|requested|approved|confirmed|no_show_grace|completed|cancelled|declined)$")] public string? Status { get; set; }
     [Range(1, 1000000)] public int Page { get; set; } = 1;
 }
 
@@ -32,8 +32,12 @@ public sealed class AdminManagementRecord
     public decimal Total { get; set; }
     public string? Topic { get; set; }
     public DateTime CreatedAt { get; set; }
+    public bool NoShowRecoveryEligible { get; set; }
+    public DateTime? NoShowDeadline { get; set; }
+    public DateTime? NoShowRecoveredAt { get; set; }
     public byte[] Version { get; set; } = [];
     public string Reference => Kind == "accounts" ? $"ACC-{Id}" : Kind == "bookings" ? $"BK-{Id}" : $"EX-{Id}";
+    public DateTime BookingEnd => Date!.Value.ToDateTime(End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(End.HasValue ? 0 : 1);
     public bool HasEnded => Date is not null && (Kind == "bookings"
         ? Date.Value.ToDateTime(End.HasValue ? End.Value : TimeOnly.MinValue).AddDays(End.HasValue ? 0 : 1)
         : Date.Value.ToDateTime(Start ?? TimeOnly.MinValue).AddHours(1)) <= NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.JordanNow;
@@ -62,7 +66,7 @@ public sealed class AdminManagementPage
     public static string RoleLabel(string role) => role switch
     { "user" => "Member", "owner" => "Space owner", "expert" => "Expert", "company" => "Company", "admin" => "Administrator", _ => role };
     public static string StatusLabel(string status) => status switch
-    { "draft" => "Draft", "withdrawn" => "Withdrawn by owner", "active" => "Active", "pending" => "Pending", "suspended" => "Suspended", "requested" => "Requested", "rejected" => "Rejected", "succeeded" => "Successful", "failed" => "Failed", "approved" => "Approved", "confirmed" => "Confirmed", "completed" => "Completed", "cancelled" => "Cancelled", "declined" => "Declined", "paid" => "Paid", "unpaid" => "Unpaid", "invoiced" => "Invoiced", "refunded" => "Refunded", _ => status };
+    { "draft" => "Draft", "withdrawn" => "Withdrawn by owner", "active" => "Active", "pending" => "Pending", "suspended" => "Suspended", "requested" => "Requested", "rejected" => "Rejected", "succeeded" => "Successful", "failed" => "Failed", "approved" => "Approved", "confirmed" => "Confirmed", "completed" => "Completed", "no_show_grace" => "Awaiting rebooking", "cancelled" => "Cancelled", "declined" => "Declined", "paid" => "Paid", "unpaid" => "Unpaid", "invoiced" => "Invoiced", "refunded" => "Refunded", _ => status };
     public static string ActionLabel(string action) => action switch
     {
         "approve" => "Approve request", "reject" => "Decline request", "cancel" => "Cancel reservation",
@@ -78,6 +82,7 @@ public sealed class ReviewAdminAccount
 }
 public sealed class ConfirmAdminOperation
 {
+    public bool AttestNoShow { get; set; }
     [Required, StringLength(4096)] public string Token { get; set; } = "";
 }
 public sealed class AdminOperationException(string message) : Exception(message);

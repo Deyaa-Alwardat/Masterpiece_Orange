@@ -22,6 +22,16 @@ public sealed class PayPalController(PayPalPaymentService payments, PayPalOption
         if (!options.Enabled) return NotFound();
         var payment = await payments.ReadAsync(UserId, Stamp, id, ct);
         if (payment is null) return NotFound();
+        if(Request.Query["download"]=="pdf")
+        {
+            if(payment.Status!="completed")return NotFound();
+            var profile=await profiles.GetProfileAsync(UserId,ct);
+            var purpose=payment.BookingId.HasValue?"Workspace reservation funding B-"+payment.BookingId:payment.ConsultationId.HasValue?"Expert session funding S-"+payment.ConsultationId:"Wallet top-up";
+            var facts=new List<(string Label,string Value)>{("Method","PayPal "+payment.Environment),("Purpose",purpose),("Verified on",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(payment.CompletedAt)),("Wallet credit",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(payment.AmountJod)),("Provider amount",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(payment.AmountUsd,"USD"))};
+            if(payment.CaptureId is not null)facts.Add(("PayPal reference",payment.CaptureId));
+            var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("PayPal payment receipt",payment.Id.ToString("N")[..12],profile?.Name??"NEXUS member","Verified ("+payment.Environment+")",facts,new List<(string Label,decimal Amount)>{(purpose,payment.AmountUsd)},payment.AmountUsd,"USD","Wallet funding record; a reservation is confirmed separately when the wallet payment is recorded.");
+            return File(bytes,"application/pdf",$"NEXUS-PayPal-{payment.Id:N}.pdf");
+        }
         return View(new MemberWalletPage { Title = "PayPal checkout", Subtitle = "Review your amount and pay securely with PayPal.",
             Profile = await profiles.GetProfileAsync(UserId, ct), PayPal = payment, PayPalEnabled = options.Enabled, PayPalReady = options.Ready && options.Mode == payment.Environment && options.MerchantId == payment.MerchantId,
             PayPalSandbox = payment.Environment == "Sandbox", PayPalClientId = options.ClientId });

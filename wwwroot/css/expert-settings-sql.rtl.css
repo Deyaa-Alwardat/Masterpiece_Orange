@@ -26,3 +26,100 @@ body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]
 @media (prefers-reduced-motion:reduce) { body:is([data-server-page="expert-settings"],[data-server-page="owner-settings"]) .settings-shortcuts a { transition:none; } }
 
 body[data-server-page="owner-settings"] .nx-chat-launcher{display:none}
+
+
+/* Company-style four section navigation and independent preference cards. */
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block-end:12px;align-items:stretch}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts>a{
+  display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;min-height:66px;height:100%;padding:10px 12px!important;border:1px solid var(--line);border-radius:11px;background:var(--panel);box-shadow:none;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts .nx-ref-setting-icon{width:40px!important;height:40px!important;border-radius:10px;background:var(--violet-bg);color:var(--violet-t);display:grid;place-items:center}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts .nx-ref-setting-icon .i{width:20px!important;height:20px!important}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts .nx-ref-setting-copy{display:grid;gap:3px;min-width:0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts strong{font-size:14px!important;line-height:1.35;font-weight:650}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts small{font-size:12px!important;line-height:1.4;overflow-wrap:anywhere}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts>a[aria-current=page]{background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t)}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts>a[aria-current=page] .nx-ref-setting-icon{background:#6540ac;color:#fff}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid[hidden]{display:none!important}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-side{display:grid;gap:12px;min-width:0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid .settings-card{padding:16px 17px!important;border-radius:13px;min-width:0;box-shadow:none}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head{gap:9px;padding-block-end:12px;margin-block-end:12px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head h2{font-size:19px!important;line-height:1.35}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head p{font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card{background:var(--panel)!important;margin:0;border:1px solid var(--line)}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-push-heading{gap:9px;align-items:center}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-push-heading strong{font-size:16px!important}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-push-heading p{font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid .settings-save-bar{grid-column:1/-1;padding:10px 14px;border-radius:11px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:has(.settings-save-bar>.is-dirty) .settings-save-bar{position:sticky;bottom:10px;z-index:8;box-shadow:0 -3px 18px #24164a12}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-ticket{border-radius:10px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card :is(input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select){min-height:43px;font-size:14px!important;border-radius:9px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card .btn{min-height:40px;font-size:13px!important;border-radius:9px}
+@media(min-width:1330px){
+ html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:not([hidden]){grid-template-columns:minmax(0,1.22fr) minmax(0,.9fr) minmax(0,1fr);align-items:stretch}
+ html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-side{display:contents}
+}
+@media(max-width:900px){html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:not([hidden]){grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts>a{min-height:60px;padding:8px!important;gap:6px;grid-template-columns:32px minmax(0,1fr)}html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-shortcuts .nx-ref-setting-icon{width:32px!important;height:32px!important}}
+
+
+/* Expert settings: readable icons in every state and consistent native-backed form controls. */
+html:root body[data-server-page="expert-settings"] .pg-main #pg .nx-ref-settings .settings-shortcuts>a[aria-current="page"] .nx-ref-setting-icon{
+  color:#fff!important;background:#6540ac!important;border-color:#6540ac!important;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .nx-ref-settings .settings-shortcuts>a[aria-current="page"] .nx-ref-setting-icon :is(svg,.i,use){
+  color:#fff!important;stroke:currentColor!important;opacity:1!important;visibility:visible!important;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .nx-ref-settings .settings-shortcuts>a:not([aria-current="page"]) .nx-ref-setting-icon :is(svg,.i,use){
+  color:var(--violet-t)!important;stroke:currentColor!important;opacity:1!important;visibility:visible!important;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .nx-ref-settings .settings-shortcuts>a[aria-current="page"] strong{color:var(--violet-t)!important}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:not([hidden]){
+  grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)!important;align-items:start;gap:12px;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-side{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head{align-items:center;gap:10px;padding-block-end:10px;margin-block-end:7px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head h2{font-size:18px!important;line-height:1.35;margin:0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head p{font-size:13px!important;line-height:1.5;margin:3px 0 0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head .settings-icon,
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-icon{width:40px;height:40px;border-radius:11px;flex:none}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-card-head .settings-icon .i,html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-icon .i{width:20px;height:20px;color:var(--violet-t)}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-option{padding-block:13px;gap:12px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-option strong{font-size:14px!important;line-height:1.4}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-option>span:first-child>span{font-size:12px!important;line-height:1.5;font-weight:400}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-option>span:first-child{gap:3px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-info{padding:10px 12px;gap:8px;border-radius:9px;margin-block:10px 0;font-size:12px!important;line-height:1.5}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-info span{min-width:0;overflow-wrap:anywhere}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-zone-grid{
+  grid-template-columns:minmax(0,1fr);align-items:start;gap:9px;padding-block-start:5px;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-time-preview{padding:10px 12px;border-radius:9px;background:var(--fill);gap:4px;min-width:0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-time-preview span{font-size:12px!important;line-height:1.4}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-time-preview time{font-size:15px!important;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-small{font-size:12px!important;line-height:1.5}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field label{font-size:13px!important;line-height:1.35;margin-block-end:5px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field :is(select,input:not([type=checkbox],[type=radio],[type=hidden]),textarea,.wd-control-trigger){
+  min-height:43px;min-width:0;border:1px solid var(--line-2);border-radius:9px;padding:8px 11px;background:var(--panel);color:var(--text);font-size:14px!important;font-weight:400!important;line-height:1.45;
+}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field .wd-control-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;width:100%}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field .wd-control-trigger span{font-size:14px!important;color:var(--text);font-weight:400}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field .wd-control-trigger .i{width:16px;height:16px;color:var(--violet-t)}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field :is(input,textarea,.wd-control-trigger):focus-visible{outline:2px solid var(--violet-t);outline-offset:1px}
+html:root body[data-server-page="expert-settings"] .wd-select-options>button{font-size:14px!important;line-height:1.45;min-height:38px}
+html:root body[data-server-page="expert-settings"] .wd-select-options>button:is([aria-selected=true],:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card{padding:14px 16px!important;gap:9px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-push-heading strong{font-size:16px!important;line-height:1.35}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-push-card .settings-push-heading p{font-size:12px!important;line-height:1.5;margin-block:3px 0}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-push-state{font-size:12px!important;padding:5px 8px;border-radius:7px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-push-actions{gap:7px;margin-top:7px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-support-form{display:grid;gap:10px 12px;padding-block-start:7px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-field textarea{min-height:112px;resize:vertical}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-password-form{gap:11px 12px;padding-block-end:12px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-password-panel{padding-inline:13px;border-radius:10px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-password-panel>summary{padding:12px 0;font-size:14px}
+html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-save-bar{gap:8px;min-height:48px}
+@media(max-width:760px){
+ html:root body[data-server-page="expert-settings"] .pg-main #pg .ex-preference-grid:not([hidden]){grid-template-columns:minmax(0,1fr)!important}
+ html:root body[data-server-page="expert-settings"] .pg-main #pg .settings-support-form{grid-template-columns:minmax(0,1fr)}
+}

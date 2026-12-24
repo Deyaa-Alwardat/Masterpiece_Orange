@@ -93,6 +93,19 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         page.PendingInvoices = await db.PaymentAttempts.CountAsync(p => p.Provider == "bank_transfer" && p.InvoiceId != null && p.Status == "pending", ct);
         if (query.Tab == "revenue") { var rows = Ledger(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Ledger = await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
         else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        if(query.Tab=="invoices")
+        {
+            var docs=from i in db.CompanyInvoices.AsNoTracking()
+                     join c in db.Companies.AsNoTracking() on i.CompanyId equals c.Id
+                     where i.Status!="draft"
+                     select new { i.Id, Number = i.InvoiceNumber, Company = c.Name, i.Status, i.Total, i.Currency, i.IssuedAt };
+            if(!string.IsNullOrWhiteSpace(query.Search)){var term=query.Search.Trim();docs=docs.Where(i=>i.Number.Contains(term)||i.Company.Contains(term));}
+            if(query.State=="pending")docs=docs.Where(i=>i.Status=="issued"||i.Status=="overdue");
+            else if(query.State=="resolved")docs=docs.Where(i=>i.Status=="paid"||i.Status=="cancelled");
+            page.InvoiceDocumentCount=await docs.CountAsync(ct);
+            query.InvoicePage=Math.Clamp(query.InvoicePage,1,page.InvoiceDocumentPages);
+            page.InvoiceDocuments=await docs.OrderByDescending(i=>i.Id).Skip((query.InvoicePage-1)*10).Take(10).Select(i=>new AdminInvoiceDocumentItem(i.Id,i.Number,i.Company,i.Status,i.Total,i.Currency,i.IssuedAt)).ToListAsync(ct);
+        }
         return page;
     }
     internal async Task<AdminInvoiceReviewResult> InvoiceReviewsForAssistantAsync(int actor, string stamp, string? target, CancellationToken ct)
@@ -143,6 +156,21 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         if (state.Page.CanReview) state.Page.EditToken = Protect(actor, stamp, state, null, null); return state.Page;
     }
     // A protected review captures the source record, recipient and relevant funding state.
+
+    public async Task<byte[]?> InvoicePdfAsync(int actor,string stamp,int id,CancellationToken ct)
+    {
+        await RequireAdmin(actor,stamp,ct);
+        var invoice=await db.CompanyInvoices.AsNoTracking().SingleOrDefaultAsync(i=>i.Id==id&&i.Status!="draft",ct);
+        if(invoice is null)return null;
+        var company=await db.Companies.AsNoTracking().Where(c=>c.Id==invoice.CompanyId).Select(c=>c.Name).SingleOrDefaultAsync(ct);
+        if(company is null)return null;
+        var lines=await db.CompanyInvoiceLines.AsNoTracking().Where(l=>l.InvoiceId==invoice.Id).OrderBy(l=>l.Id).Select(l=>new {l.Description,l.Amount}).ToListAsync(ct);
+        var facts=new List<(string Label,string Value)>{("Invoice number",invoice.InvoiceNumber),("Issued",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.IssuedAt)),("Due",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.DueAt)),("Billing period",invoice.PeriodStart.ToString("yyyy-MM-dd")+" to "+invoice.PeriodEnd.ToString("yyyy-MM-dd"))};
+        if(invoice.PaidAt.HasValue)facts.Add(("Paid on",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.PaidAt)));
+        var status=invoice.Status=="paid"?"Paid":invoice.Status is "issued" or "overdue"?"Unpaid":invoice.Status;
+        return NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Company invoice",invoice.InvoiceNumber,company,status,facts,lines.Select(l=>(l.Description,l.Amount)).ToList(),invoice.Total,invoice.Currency,"NEXUS company invoice from the authorised administration ledger.");
+    }
+
     private async Task<Snapshot?> State(int actor, string stamp, int id, string kind, CancellationToken ct, bool assistantOnly = false)
     {
         var page = new AdminFinancialPage { Name = await RequireAdmin(actor, stamp, ct) };

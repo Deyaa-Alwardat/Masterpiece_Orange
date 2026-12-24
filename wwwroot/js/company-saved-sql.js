@@ -36,3 +36,48 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  NX.i18n.walk?.(page);window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 });
+
+/* Only restructure existing server-rendered controls: SQL and forms are unchanged. */
+document.addEventListener('DOMContentLoaded',()=>{
+ if(document.body.dataset.serverPage!=='company-saved')return;
+ const page=document.getElementById('pg'),dialog=document.getElementById('companySavedDialog'),body=document.getElementById('csDialogBody'),ar=window.NX.i18n.rtl;
+ const tr=(en,a)=>ar?a:en,txt=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;e.setAttribute('data-no-i18n','');return e;};
+ function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+name);s.append(u);return s}
+ const intro=page?.querySelector('.cs-intro'),summary=page?.querySelector('.cs-summary'),tabs=page?.querySelector('.cs-tabs'),filter=page?.querySelector('.cs-filters');
+ if(intro&&summary&&tabs&&filter){
+  const text=intro.querySelector('div'),add=intro.querySelector('[data-cs-open]');
+  const privateNote=txt('p',tr('Only you can see your saved items.','\u0645\u062d\u0641\u0648\u0638\u0627\u062a\u0643 \u062e\u0627\u0635\u0629 \u0628\u062d\u0633\u0627\u0628\u0643.'));privateNote.className='cs-private';privateNote.prepend(icon('heart'));text.replaceChildren(privateNote);
+  if(add){add.prepend(icon('plus'));}
+  summary.remove();
+  const form=filter.querySelector('form'),note=filter.querySelector('.cb-note'),count=note?.querySelector('b')?.textContent.trim()||'0',search=form.querySelector('#csSearch'),kind=form.querySelector('[name=kind]')?.value;
+  const panel=document.createElement('section');panel.className='cs-control-panel';panel.setAttribute('aria-label',tr('Saved item filters','\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0627\u062a'));
+  const row=document.createElement('div');row.className='cs-control-row';
+  const searchIcon=icon('search');searchIcon.classList.add('cs-search-icon');form.querySelector('.cb-field')?.append(searchIcon);
+  if(search)search.placeholder=tr('Search saved items','\u0627\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0627\u062a');
+  for(const a of tabs.querySelectorAll('a'))if(a.classList.contains('active'))a.setAttribute('aria-current','page');
+  const line=document.createElement('p');line.className='cs-result-line';line.append(txt('strong',count+' '+tr('saved items','\u0639\u0646\u0627\u0635\u0631 \u0645\u062d\u0641\u0648\u0638\u0629')),txt('span',tr('Newest saved first','\u0627\u0644\u0623\u062d\u062f\u062b \u0623\u0648\u0644\u0627\u064b')));
+  filter.before(panel);row.append(tabs,form);panel.append(row,line);filter.remove();
+  const empty=page.querySelector('.cb-empty:has(.cs-empty)');
+  if(empty){
+    empty.classList.add('cs-empty-state');empty.querySelector('.cs-empty').replaceChildren(icon('heart'));
+    const title=empty.querySelector('h2'),msg=empty.querySelector('p'),duplicate=empty.querySelector('[data-cs-open]');
+    const filtered=!!search?.value.trim();title.textContent=filtered?tr('No matching saved items','\u0644\u0627 \u062a\u0648\u062c\u062f \u0646\u062a\u0627\u0626\u062c \u0645\u0637\u0627\u0628\u0642\u0629'):kind==='experts'?tr('No saved experts yet','\u0644\u0627 \u064a\u0648\u062c\u062f \u062e\u0628\u0631\u0627\u0621 \u0645\u062d\u0641\u0648\u0638\u0648\u0646'):tr('No saved workspaces yet','\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0633\u0627\u062d\u0627\u062a \u0645\u062d\u0641\u0648\u0638\u0629');
+    msg.textContent=filtered?tr('Try a different name, area or specialty.','\u062c\u0631\u0651\u0628 \u0627\u0633\u0645\u064b\u0627 \u0623\u0648 \u0645\u0646\u0637\u0642\u0629 \u0623\u0648 \u062a\u062e\u0635\u0635\u064b\u0627 \u0622\u062e\u0631.'):kind==='experts'?tr('Add experts you want to consult later to your shortlist.','\u0623\u0636\u0641 \u0627\u0644\u062e\u0628\u0631\u0627\u0621 \u0627\u0644\u0630\u064a\u0646 \u062a\u0631\u063a\u0628 \u0641\u064a \u0627\u0644\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0647\u0645 \u0644\u0627\u062d\u0642\u064b\u0627.'):tr('Add workspaces you want to revisit for a future team booking.','\u0623\u0636\u0641 \u0627\u0644\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u062a\u064a \u062a\u0631\u063a\u0628 \u0641\u064a \u062d\u062c\u0632\u0647\u0627 \u0644\u0644\u0641\u0631\u064a\u0642 \u0644\u0627\u062d\u0642\u064b\u0627.');
+    for(const e of [title,msg])e?.setAttribute('data-no-i18n','');duplicate?.remove();
+  }
+  for(const card of page.querySelectorAll('.cs-card')){
+    const cardIcon=card.querySelector('.cs-card-icon');cardIcon?.replaceChildren(icon(kind==='experts'?'briefcase':'building'));
+    const badge=card.querySelector('.cb-badge');if(badge)badge.dataset.active=String(!!card.querySelector('footer [data-cs-open]'));
+    const rate=card.querySelector('.cs-rating>span:first-child');rate?.replaceChildren(icon('star'));
+  }
+  page.dataset.savedRefined='true';
+ }
+ const close=dialog?.querySelector('[data-cs-close]');if(close){close.textContent='\u00d7';close.setAttribute('aria-label',tr('Close shortlist','\u0625\u063a\u0644\u0627\u0642'));}
+ function refineDialog(){
+   const content=body?.querySelector('[data-cs-content]');if(!content||content.dataset.savedRefined)return;content.dataset.savedRefined='true';
+   const isPicker=!!content.querySelector('.cs-picker-tabs'),title=dialog.querySelector('#csDialogTitle');title.textContent=isPicker?tr('Add to shortlist','\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0627\u062a'):tr('Listing details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0639\u0646\u0635\u0631');title.setAttribute('data-no-i18n','');
+   for(const a of content.querySelectorAll('.cs-picker-tabs a.active'))a.setAttribute('aria-current','page');
+   const rate=content.querySelector('.cs-rating>span:first-child');rate?.replaceChildren(icon('star'));
+ }
+ if(body)new MutationObserver(refineDialog).observe(body,{childList:true,subtree:true});
+});

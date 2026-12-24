@@ -27,8 +27,9 @@
     <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
   <link rel="stylesheet" href="/css/public-ui-polish.css?v=20261223-public2" />
     <link rel="stylesheet" href="/css/expert-match-motion.css?v=3" />
+    <link id="nx-public-expert-controls-style" rel="stylesheet" href="/shared/components/form-controls.css" />
   </head>
-  <body data-root="/" data-page="experts">
+  <body data-themed-controls data-root="/" data-page="experts">
     <div id="nx-navbar" data-active="experts"></div>
 
     <main id="main">
@@ -62,6 +63,7 @@
     <script src="/shared/components/matchmaker.js" asp-append-version="true"></script>
     <script src="/shared/components/match-studio.js?v=20261223-expert-motion3"></script>
     <script src="/js/expert-directory-sql.js?v=20261221-company-public1"></script>
+    <script id="nx-public-expert-controls-script" defer src="/js/workspace-controls.js"></script>
     <script src="/js/experts.js" asp-append-version="true"></script>
   </body>
 </html>

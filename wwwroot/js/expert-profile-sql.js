@@ -20,6 +20,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Draft image preview stays local; nothing is uploaded until the user saves.
   const avatar=page.querySelector('.ep-avatar'),upload=form.elements['Edit.AvatarUpload'],remove=form.elements['Edit.RemoveAvatar'];
   const originalAvatar=avatar?.innerHTML; let objectUrl=null;
+  // Quick photo action uses the actual existing file input and native form.
+  if(avatar && upload){
+    const action=document.createElement('button');action.type='button';action.className='ep-photo-action';
+    action.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    const label=document.createElement('span');label.textContent=NX.i18n.t('Change photo');action.append(label);
+    action.addEventListener('click',()=>upload.click());avatar.insertAdjacentElement('afterend',action);
+  }
+  const previewBody=page.querySelector('.ep-preview-body'), footer=page.querySelector('.ep-footer');
+  if(previewBody && footer){
+    footer.id='expert-profile-actions';
+    const jump=document.createElement('a');jump.href='#expert-profile-actions';jump.className='ep-save-jump';jump.textContent=NX.i18n.t('Review and save');
+    jump.addEventListener('click',e=>{e.preventDefault();footer.scrollIntoView({block:'center',behavior:'auto'});document.getElementById('epSave')?.focus({preventScroll:true});});
+    previewBody.append(jump);
+  }
+
   function previewPhoto(){
     if(!avatar||!upload)return;
     if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}

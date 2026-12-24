@@ -69,11 +69,15 @@ public sealed class CompanyBookingService(NexusDbContext db, IUserProfileService
              select link.BookingId).AnyAsync(ct);
         page.SpaceName = await db.Spaces.Where(s => s.Id == booking.SpaceId).Select(s => s.Name).SingleAsync(ct);
         page.ReceiptUnits = await (from link in db.BookingUnits join unit in db.Units on link.UnitId equals unit.Id where link.BookingId == booking.Id orderby unit.Code select unit.Name ?? unit.Code).ToListAsync(ct);
-        page.InvoiceNumber = await (from line in db.CompanyInvoiceLines
+        var invoiceInfo = await (from line in db.CompanyInvoiceLines
                                     join invoice in db.CompanyInvoices on line.InvoiceId equals invoice.Id
                                     where line.BookingId == id && invoice.CompanyId == page.CompanyId && invoice.Status != "cancelled"
                                     orderby invoice.Id descending
-                                    select invoice.InvoiceNumber).FirstOrDefaultAsync(ct);
+                                    select new { invoice.Id, invoice.InvoiceNumber, invoice.Status }).FirstOrDefaultAsync(ct);
+        page.InvoiceId = invoiceInfo?.Id;
+        page.InvoiceNumber = invoiceInfo?.InvoiceNumber;
+        page.InvoiceStatus = invoiceInfo?.Status;
+        page.InvoicePaymentPending = invoiceInfo is not null && await db.PaymentAttempts.AsNoTracking().AnyAsync(p => p.InvoiceId == invoiceInfo.Id && p.Status == "pending", ct);
         return page;
     }
 }

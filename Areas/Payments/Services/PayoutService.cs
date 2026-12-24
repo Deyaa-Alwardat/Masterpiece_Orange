@@ -190,6 +190,8 @@ public class PayoutService(NexusDbContext db, PayPalPayoutSettings paypal)
                 // A prematurely completed status must not make a future booking withdrawable.
                 var ended = booking.BookingDate < today || booking.DurationType == "hourly" &&
                     booking.BookingDate == today && booking.EndTime.HasValue && booking.EndTime.Value <= TimeOnly.FromDateTime(jordanNow);
+                if (booking.NoShowRecoveryEligible && booking.PaymentMethod == "wallet" && booking.CompanyId == null)
+                    ended = BookingTime.EndLocal(booking).AddHours(24) <= jordanNow;
                 var retainedRatio = booking.Status == "cancelled" && booking.TotalFee > 0
                     ? Math.Min(1m, booking.CancelPenalty / booking.TotalFee) : 1m;
                 var ownerDiscount = ownerDiscounts.GetValueOrDefault(booking.Id);

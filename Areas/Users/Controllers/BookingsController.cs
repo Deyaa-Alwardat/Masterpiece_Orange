@@ -44,6 +44,40 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
             if (intent == "pay" && !wallet && page.Item?.CanPay == true && (payments.Enabled || paypalOptions.Enabled))
                 return RedirectToAction("AddFunds", "Wallet", new { area = "Users", reservationId = id, kind });
             page.Profile = await profiles.GetProfileAsync(UserId, ct);
+            if (Request.Query["download"] == "pdf")
+            {
+                if (page.Item is not { } item || item.CompanyBooking) return NotFound();
+                var heading = item.HasRefundOutcome ? "Reservation refund statement" : item.PaymentStatus is "paid" or "refunded" ? "Reservation invoice" : item.CanPay ? "Reservation payment summary" : "Reservation details";
+                var facts = new List<(string Label,string Value)> {
+                    ("Reservation",item.Reference),
+                    ("Service",item.Name),
+                    ("Visit date",item.Date.ToString("yyyy-MM-dd")),
+                    ("Booking status",item.StatusLabel)
+                };
+                if(item.StartTime.HasValue) facts.Add(("Start (Amman)",item.StartTime.Value.ToString("HH:mm")+(item.EndTime.HasValue?" - "+item.EndTime.Value.ToString("HH:mm"):"")));
+                if(item.ReviewBy.HasValue && item.Status is "pending" or "requested") facts.Add(("Review deadline (Amman)",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(item.ReviewBy)));
+                if(item.CanPay && item.PayBy.HasValue) facts.Add(("Payment deadline (Amman)",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(item.PayBy)));
+                if(page.Units.Count>0) facts.Add(("Reserved units",string.Join(", ",page.Units)));
+                if(page.Services.Count>0) facts.Add(("Add-ons",string.Join(", ",page.Services)));
+                if(item.PaidAt.HasValue) facts.Add(("Paid on",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(item.PaidAt)));
+                if (item.HasRefundOutcome)
+                {
+                    facts.Add(("Original paid total", NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(item.Total)));
+                    facts.Add(("Retained fee", NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(item.Penalty)));
+                    facts.Add(("Returned to wallet (ledger)", NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(item.RecordedWalletRefund)));
+                }
+                var charges = new List<(string Label,decimal Amount)>{("Base price",item.BaseFee),("Service fee",item.ServiceFee)};
+                if(item.Kind=="spaces") charges.Add(("Add-ons",item.AddonsFee));
+                if(item.Discount>0) charges.Add(("Discount",-item.Discount));
+                if (item.HasRefundOutcome && item.RecordedWalletRefund > 0)
+                    charges.Add(("Wallet refund", -item.RecordedWalletRefund));
+                var note = item.HasRefundOutcome && !item.RefundMatchesRecord
+                    ? "The recorded wallet refund does not match the saved cancellation amount. Contact support. No unrecorded refund is assumed."
+                    : "Generated from the NEXUS reservation record. Payment status reflects the saved account record, not independent proof of a bank transfer.";
+                var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create(heading,item.Reference,page.Profile?.Name??"NEXUS member",item.PaymentLabel,facts,charges,item.HasRefundOutcome ? item.NetRecordedPayment : item.Total,"JOD",note,
+                    totalLabel:item.HasRefundOutcome ? (item.RefundMatchesRecord ? "NET RETAINED" : "NET RECORDED") : "TOTAL");
+                return File(bytes,"application/pdf",$"NEXUS-Reservation-{item.Reference}.pdf");
+            }
             return View(page);
         }
         catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
@@ -51,6 +85,24 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
     public Task<IActionResult> Cancel(ConfirmMemberBookingAction request, CancellationToken ct) => ConfirmAsync(request, "cancel", ct);
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8 * 1024)]
+    public async Task<IActionResult> RecoverNoShow(int id, DateOnly? date, TimeOnly? start, CancellationToken ct)
+    {
+        if (id < 1 || !ModelState.IsValid || !date.HasValue) return BadRequest();
+        try
+        {
+            if (!await bookings.RecoverNoShowAsync(id, UserId, Stamp, date.Value, start, ct)) return Missing();
+            TempData["BookingMessage"] = "Replacement booking confirmed. No additional payment was taken.";
+        }
+        catch (BookingRuleException ex) { TempData["BookingError"] = ex.Message; }
+        catch (Exception ex) when (IsDatabaseError(ex))
+        {
+            logger.LogWarning(ex, "A no-show recovery change could not be confirmed.");
+            TempData["BookingError"] = "The replacement could not be confirmed. Check the latest booking before retrying.";
+        }
+        return RedirectToAction(nameof(Details), new { id, kind = "spaces" });
+    }
 
     [HttpGet, EnableRateLimiting("member-saved")]
     public async Task<IActionResult> UseCoupon(int id, int page = 1, CancellationToken ct = default)

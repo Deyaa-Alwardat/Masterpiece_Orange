@@ -70,11 +70,17 @@ window.NX.expertsReady = (async () => {
     body: JSON.stringify({ expertId: form.expertId, sessionDate: form.date, sessionTime: form.time + ':00', mode: form.mode,
       topic: form.topic.trim(), spaceId: form.mode === 'space' ? form.spaceId : null }) });
   NX.Api.favorites = async () => ({ spaces: [], experts: catalog.user?.role === 'user' ? (await request('/api/v1/favorites/experts')).map(e => e.id) : [] });
-  NX.Api.toggleFavorite = async (kind, id) => {
-    const favorites = await NX.Api.favorites(), exists = favorites.experts.includes(Number(id));
-    await request('/api/v1/favorites/experts/' + encodeURIComponent(id), { method: exists ? 'DELETE' : 'POST', headers });
-    return !exists;
+  NX.Api.toggleFavorite = async (kind, id, desired) => {
+    const expertId=Number(id);
+    if(catalog.user?.role!=='user'||!Number.isSafeInteger(expertId)||expertId<1)throw Error('Sign in as a member to save experts.');
+    if(typeof desired!=='boolean'){const current=await NX.Api.favorites();desired=!current.experts.includes(expertId);}
+    const url='/api/v1/favorites/experts/'+encodeURIComponent(expertId);
+    await request(url,{method:desired?'POST':'DELETE',headers,keepalive:true});
+    const verified=await NX.Api.favorites(),on=verified.experts.includes(expertId);
+    if(on!==desired)throw Error('The change could not be confirmed. Please refresh and try again.');
+    return on;
   };
+
   // Expose real availability in the established cards without inventing sample time slots.
   await Promise.all(experts.map(async e => {
     if (!e.modes.length) return;

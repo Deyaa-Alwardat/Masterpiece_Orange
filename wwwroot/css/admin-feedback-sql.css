@@ -4,3 +4,95 @@
 .ar-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-card{display:flex;flex-direction:column;min-width:0}.ar-card footer{margin-top:auto}.ar-card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.ar-rating>b,.ar-stats strong{direction:ltr;unicode-bidi:isolate}.ar-stats strong{text-align:start}@media(max-width:700px){.ar-cards{grid-template-columns:minmax(0,1fr)}.ar-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ar-stats article{padding:16px 11px}.ar-stats article>span{font-size:13px;line-height:1.6;display:block}.ar-stats strong{font-size:25px;margin-block:12px}.ar-stats small{font-size:13px}.ar-stats p{display:none}}
 
 html[dir=rtl] .ar-stats strong{text-align:end}
+
+
+/* Reviews: real filtered metrics, compact distribution and readable feedback. */
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .am-intro{display:none!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main .pg-head{margin-bottom:16px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats{gap:12px!important;margin:0 0 15px!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article{display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:auto auto auto;gap:5px 10px;padding:14px 16px!important;border-radius:13px;min-height:116px;align-content:start}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article>span:first-child{grid-area:1/1;font-size:14px!important;line-height:1.35!important;font-weight:600;color:var(--muted)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats strong{grid-area:2/1;font-size:29px!important;line-height:1.15!important;margin:0!important;color:var(--text)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats small{font-size:13px!important;color:var(--muted)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats p{grid-area:3/1/4/3;display:block;font-size:12px!important;line-height:1.45!important;margin:3px 0 0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-metric-icon{grid-area:1/2/3/3;display:grid;place-items:center;width:41px;height:41px;border-radius:11px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-metric-icon .i{width:20px;height:20px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article:nth-child(2) .ar-metric-icon{background:var(--mint-bg);color:var(--mint-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article:nth-child(3) .ar-metric-icon{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-panel{padding:12px 15px!important;margin:0 0 15px!important;border-radius:13px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-panel summary{font-size:15px!important;line-height:1.4;font-weight:650;display:flex;gap:9px;align-items:center;cursor:pointer}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-panel summary:after{content:"⌄";margin-inline-start:auto;color:var(--violet-t);font-size:17px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-panel[open] summary:after{transform:rotate(180deg)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:11px 0 0!important;padding-top:11px;border-top:1px solid var(--line)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filters label{font-size:13px!important;line-height:1.35!important;margin:0 0 5px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filters :is(input,select,.wd-control-trigger){width:100%;min-height:43px!important;border:1px solid var(--line-2);border-radius:9px;padding:9px 11px!important;background:var(--panel);color:var(--text);font-size:14px!important;line-height:1.4!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-search{grid-column:1/-1;max-width:620px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-search-wrap{position:relative;display:block;min-width:0}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-search-wrap svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--violet-t);pointer-events:none}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-search-wrap #reviewSearch{padding-inline-start:38px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-actions{gap:8px;justify-content:flex-end}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filter-actions .btn{min-height:40px!important;padding:8px 14px!important;font-size:13px!important;border-radius:9px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout{grid-template-columns:minmax(0,1.6fr) minmax(245px,.9fr);gap:15px;align-items:start}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-heading{margin:0 0 11px;align-items:center}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-heading h2{font-size:20px!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-heading>span{font-size:13px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar{gap:12px!important;padding:0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar>.am-panel{padding:15px 17px!important;border-radius:13px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar h2{font-size:18px!important;line-height:1.35!important;margin:0 0 4px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar p{font-size:13px!important;line-height:1.5!important;margin:4px 0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread{margin:13px 0 3px!important;gap:11px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread>div{grid-template-columns:40px minmax(20px,1fr) 27px;gap:8px;align-items:center;font-size:13px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread progress{height:10px!important;background:var(--fill-2)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread progress::-webkit-progress-bar{background:var(--fill-2)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread progress::-webkit-progress-value{background:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-spread progress::-moz-progress-bar{background:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-empty-rating{font-size:12px!important;padding:8px 10px;border-radius:8px;color:var(--muted);background:var(--fill)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-empty{padding:22px!important;min-height:190px;display:grid;place-content:center;justify-items:center;gap:7px;border-radius:13px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-empty h2{font-size:19px!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-empty p{font-size:13px!important;line-height:1.5!important;margin:0!important;max-width:340px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-cards{grid-template-columns:minmax(0,1fr)!important;gap:11px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card{padding:15px 17px!important;border-radius:13px;gap:5px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card h3{font-size:17px!important;line-height:1.35!important;margin:3px 0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-kind{font-size:12px!important;margin:2px 0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-rating{margin:3px 0!important;gap:7px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-stars{font-size:19px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-comment{font-size:14px!important;line-height:1.6!important;margin:5px 0}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-eligibility[data-eligible=included]{background:var(--mint-bg);color:var(--mint-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card .ar-eligibility[data-eligible=excluded]{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card footer{padding:10px 0 0!important;margin:9px 0 0!important;gap:8px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-card footer .btn{min-height:38px;font-size:13px!important;border-radius:9px}
+@media(max-width:1050px){html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filters{grid-template-columns:repeat(3,minmax(0,1fr))}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout{grid-template-columns:minmax(0,1fr)}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats{grid-template-columns:minmax(0,1fr);gap:8px}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article{min-height:83px;padding:11px!important}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar{grid-template-columns:minmax(0,1fr)}}
+
+
+
+/* Fix shared panel flex rules so the filter disclosure occupies its full width. */
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters.ar-filter-panel{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;padding:14px 16px!important;margin:0 0 15px!important;box-sizing:border-box}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters>summary{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-height:30px!important;font-size:15px!important;line-height:1.35!important;list-style:none!important;margin:0!important;padding:0!important;float:none!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters>summary::-webkit-details-marker{display:none}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters>summary::after{margin-inline-start:auto!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters>summary .ar-filter-icon{width:18px;height:18px;display:inline-grid;place-items:center;color:var(--violet-t);flex:none}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg details#reviewFilters>summary .ar-filter-icon svg{width:18px;height:18px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters>form.ar-filters{display:grid!important;width:100%!important;max-width:none!important;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:11px 13px!important;margin:11px 0 0!important;padding:12px 0 0!important;align-items:end;border-top:1px solid var(--line);box-sizing:border-box}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters:not([open])>form.ar-filters{display:none!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-search{grid-column:1/3;grid-row:1;max-width:none!important;width:100%!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div:has(#reviewKind){grid-column:3;grid-row:1}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div:has(#reviewRating){grid-column:4;grid-row:1}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div:has(#reviewSort){grid-column:5;grid-row:1}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div:has(#reviewRole){grid-column:1;grid-row:2}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div:has(#reviewEligibility){grid-column:2;grid-row:2}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filter-actions{grid-column:3/-1;grid-row:2;justify-content:flex-end;align-items:center;gap:8px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div{min-width:0;width:100%}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters label{font-size:13px!important;line-height:1.35!important;margin-bottom:6px!important;white-space:normal}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters .wd-control-trigger{min-height:44px!important;font-size:14px!important;line-height:1.4!important;padding:9px 11px!important;box-sizing:border-box}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filter-actions .btn{height:44px!important;min-height:44px!important;font-size:14px!important;padding:9px 13px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article>p{font-size:13px!important;line-height:1.45!important;margin:4px 0 0!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-stats article{min-height:109px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-layout .am-empty{min-height:245px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-empty-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--violet-bg);color:var(--violet-t);margin-bottom:4px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-empty-icon svg{width:23px;height:23px}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar>section{min-width:0;}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar .ar-spread>div>span{display:flex;align-items:center;gap:5px;font-size:13px!important}
+html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg .ar-sidebar .ar-spread>div>span svg{width:14px;height:14px;color:var(--amber-t)}
+@media(max-width:1100px){html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters>form.ar-filters{grid-template-columns:repeat(3,minmax(0,1fr))!important}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filters>div{grid-column:auto!important;grid-row:auto!important}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-search,html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filter-actions{grid-column:1/-1!important}}
+@media(max-width:650px){html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters>form.ar-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-search{grid-column:1/-1!important}html:root body.nx-unified[data-server-page="admin-feedback"] .pg-main #pg #reviewFilters .ar-filter-actions .btn{flex:1}}

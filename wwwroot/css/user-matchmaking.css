@@ -1111,3 +1111,95 @@ html:root body[data-page="experts"] #mmRoot .ex-list .empty p{margin:0;min-width
 html:root body[data-page="experts"] #mmRoot :is(.nx-filter-clear,#mtGo,#examples .pill):focus-visible{outline:2px solid var(--ex-form-brand);outline-offset:2px}
 @media(max-width:900px){html:root body[data-page="experts"] #mmRoot .tools-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html:root body[data-page="experts"] #mmRoot .tools-row .ex-open{grid-column:1}html:root body[data-page="experts"] #mmRoot .nx-filter-end{grid-column:2}html:root body[data-page="experts"] #mmRoot .ex-market{padding:16px}}
 @media(max-width:550px){html:root body[data-page="experts"] #mmRoot .ai-bar{flex-direction:column;align-items:stretch}html:root body[data-page="experts"] #mmRoot .nx-match-action{width:100%;gap:5px}html:root body[data-page="experts"] #mmRoot #mtGo{width:100%;min-width:0}html:root body[data-page="experts"] #mmRoot .nx-match-shortcut{display:none}html:root body[data-page="experts"] #mmRoot .ex-market{padding:13px}html:root body[data-page="experts"] #mmRoot .tools-row{padding:11px;grid-template-columns:1fr;gap:10px}html:root body[data-page="experts"] #mmRoot .tools-row .ex-open,html:root body[data-page="experts"] #mmRoot .nx-filter-end{grid-column:1;justify-self:stretch}html:root body[data-page="experts"] #mmRoot .nx-filter-end{justify-content:space-between}html:root body[data-page="experts"] #mmRoot .ex-list .empty{padding:14px;gap:9px}html:root body[data-page="experts"] #mmRoot .ex-list .empty p{flex-basis:100%}}
+/* Public expert directory: NEXUS controls, while the blue expert animation remains untouched. */
+html:root body[data-page="experts"] #mmRoot .ex-market{--ex-directory-action:#6540ac;--ex-directory-brand:var(--violet-t);--ex-directory-soft:color-mix(in srgb,var(--ex-directory-brand) 9%,var(--panel));padding:18px 20px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+html:root[data-theme="light"] body[data-page="experts"] #mmRoot .ex-market{--ex-directory-brand:#6540ac}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head{margin:0 0 12px}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head h2{font-size:clamp(21px,2.1vw,26px);line-height:1.35}
+html:root body[data-page="experts"] #mmRoot .ex-market .section-head p{font-size:14px;line-height:1.55}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row{grid-template-columns:minmax(250px,1.6fr) minmax(160px,1fr) minmax(135px,.9fr) minmax(140px,1fr);gap:10px 12px;padding:12px;margin:0 0 15px;background:var(--fill)}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .field{gap:5px;min-width:0}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .field>label{font-size:13px;font-weight:650;color:var(--text)}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row :is(input[type=search],select,.wd-control-trigger){min-height:45px;height:45px;padding:10px 11px;border-radius:9px;font-size:14px;background:var(--panel);color:var(--text)}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .wd-control-trigger>span{font-size:14px}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .wd-control-trigger>.i{color:var(--ex-directory-brand)}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row :is(input[type=search],select,.wd-control-trigger):focus-visible,html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .wd-control-trigger[aria-expanded=true]{outline:2px solid var(--ex-directory-brand);outline-offset:2px;box-shadow:none}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .ex-open{background:var(--panel);border-radius:8px;grid-column:1/3}
+html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .ex-open:has(input:checked){background:var(--ex-directory-soft);border-color:var(--ex-directory-brand);color:var(--ex-directory-brand)}
+html:root body[data-page="experts"] #mmRoot .ex-market .nx-filter-end{grid-column:3/5}
+html:root body[data-page="experts"] #mmRoot .ex-market #exCount{border-radius:7px;background:var(--ex-directory-soft);color:var(--ex-directory-brand);font-size:13px}
+html:root body[data-page="experts"] #mmRoot .ex-market .nx-filter-clear{color:var(--ex-directory-brand);min-height:36px;border-radius:8px}
+html:root body[data-page="experts"] :is(#eNeedOptions,#eCityOptions,#eWhereOptions){border-color:var(--line-2);background:var(--panel);border-radius:11px;box-shadow:0 10px 28px #1a122d26;padding:5px}
+html:root body[data-page="experts"] :is(#eNeedOptions,#eCityOptions,#eWhereOptions)>button{font-size:14px!important;min-height:39px;padding:8px 10px;color:var(--text);border-radius:8px}
+html:root body[data-page="experts"] :is(#eNeedOptions,#eCityOptions,#eWhereOptions)>button[aria-selected=true]{background:var(--violet-bg);color:var(--violet-t)}
+html:root[data-theme="light"] body[data-page="experts"] :is(#eNeedOptions,#eCityOptions,#eWhereOptions)>button[aria-selected=true]{color:#6540ac}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:13px}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card{min-width:0;max-width:420px;width:100%;padding:15px;gap:10px;border-radius:13px;background:var(--panel);border:1px solid var(--line)}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card .ex-head h3{font-size:17px;line-height:1.4}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card .tag.acc{color:var(--ex-directory-brand);background:var(--ex-directory-soft);border-color:var(--line);border-radius:6px}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card .ex-foot{gap:8px;padding-top:11px}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card .ex-foot .btn{background:var(--ex-directory-action);color:#fff;border-color:transparent;min-height:39px;padding:8px 11px;border-radius:9px;font-size:13px;font-weight:650}
+html:root body[data-page="experts"] #mmRoot .ex-market .ex-card .ex-foot .btn:hover{background:#51338e}
+@media(max-width:1050px){html:root body[data-page="experts"] #mmRoot .ex-market .tools-row{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .ex-open{grid-column:1}html:root body[data-page="experts"] #mmRoot .ex-market .nx-filter-end{grid-column:2}}
+@media(max-width:550px){
+ html:root body[data-page="experts"] #mmRoot .ex-market{padding:12px}
+ html:root body[data-page="experts"] #mmRoot .ex-market .tools-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+ html:root body[data-page="experts"] #mmRoot .ex-market .tools-row>.grow{grid-column:1/-1}
+ html:root body[data-page="experts"] #mmRoot .ex-market .tools-row .ex-open{grid-column:auto;justify-self:stretch;min-height:45px;font-size:12px;padding:6px 7px}
+ html:root body[data-page="experts"] #mmRoot .ex-market .nx-filter-end{grid-column:1/-1;justify-self:stretch;justify-content:space-between}
+ html:root body[data-page="experts"] #mmRoot .ex-market .ex-list{grid-template-columns:minmax(0,1fr)}
+ html:root body[data-page="experts"] #mmRoot .ex-market .ex-card{max-width:none;padding:13px}
+}
+
+
+/* The shared public directory now hosts Company consultation booking in-place. */
+html:root body[data-page="experts"] #dlg.ce-public-dialog{width:min(1000px,calc(100vw - 24px));max-width:none;max-height:90dvh;border-radius:15px;background:var(--panel);color:var(--text)}
+html:root body[data-page="experts"] #dlg.ce-public-dialog .dlg-h{padding:14px 18px;border-block-end:1px solid var(--line)}
+html:root body[data-page="experts"] #dlg.ce-public-dialog .dlg-h h2{font-size:21px}
+html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-public-body{padding:15px 18px;overflow:auto;overscroll-behavior:contain}
+.ce-public-dialog .mt-expert{display:grid;gap:13px;min-width:0}
+.ce-public-dialog .ce-modal-profile{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fill)}
+.ce-public-dialog .ce-modal-info{display:grid;gap:5px;min-width:0;flex:1}
+.ce-public-dialog .ce-modal-info .mb-eyebrow{color:var(--violet-t);font-size:11px;font-weight:650}
+.ce-public-dialog .ce-modal-info h3{font-size:19px;line-height:1.35;margin:0}
+.ce-public-dialog .ce-modal-info p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.ce-public-dialog .mt-skills{display:flex;flex-wrap:wrap;gap:5px}
+.ce-public-dialog .mt-skills .mb-badge{background:var(--violet-bg);color:var(--violet-t);border-radius:6px;padding:4px 7px;font-size:12px;font-weight:600}
+.ce-public-dialog .ce-modal-actions{flex:none}
+.ce-public-dialog .ce-modal-actions .btn{min-height:38px;padding:7px 10px;border-radius:8px;font-size:12px}
+.ce-public-dialog .ce-modal-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(255px,1fr);grid-template-areas:"booking price";align-items:start;gap:12px}
+.ce-public-dialog .ce-modal-booking{grid-area:booking}
+.ce-public-dialog .ce-modal-price{grid-area:price}
+.ce-public-dialog :is(.ce-modal-price,.ce-modal-booking){display:grid;gap:10px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.ce-public-dialog :is(.ce-modal-price,.ce-modal-booking)>h3{font-size:18px;line-height:1.35;margin:0}
+.ce-public-dialog .ce-modal-booking>p,.ce-public-dialog .mt-note{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0}
+.ce-public-dialog dl{margin:0;padding:0}
+.ce-public-dialog dl>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;color:var(--muted);font-size:13px}
+.ce-public-dialog dl>div dd{font-size:14px;font-weight:650;color:var(--text);margin:0;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.ce-public-dialog dl>div.ce-modal-discount :is(dt,dd){color:var(--mint-t)}
+.ce-public-dialog dl>div:last-child{border:1px solid var(--line);margin-top:7px;background:var(--violet-bg);padding:10px;border-radius:8px;color:var(--violet-t);font-weight:650}
+.ce-public-dialog dl>div:last-child dd{color:var(--violet-t);font-size:18px}
+.ce-public-dialog .mt-request{display:grid;gap:7px;margin:0;min-width:0}
+.ce-public-dialog .mt-request label{font-size:13px;font-weight:650;color:var(--text)}
+.ce-public-dialog .mt-request :is(select,textarea,input:not([type=hidden])){width:100%;min-width:0;min-height:44px;padding:9px 11px;border:1px solid var(--line-2);border-radius:9px;background:var(--fill);color:var(--text);font:inherit;font-size:14px}
+.ce-public-dialog .mt-request textarea{min-height:82px;resize:vertical}
+.ce-public-dialog .mt-request .btn-primary{background:#6540ac;color:white;border-color:transparent;min-height:42px;border-radius:9px;font-size:14px;margin-top:3px}
+.ce-public-dialog .ce-modal-promo{grid-template-columns:minmax(0,1fr) auto;padding-top:8px;border-block-start:1px solid var(--line)}
+.ce-public-dialog .ce-modal-promo label,.ce-public-dialog .ce-modal-promo>a{grid-column:1/-1}
+.ce-public-dialog .ce-modal-promo .btn{padding:7px 9px;min-height:42px;font-size:12px;border-radius:8px;white-space:normal}
+.ce-public-dialog .ce-modal-promo>a{font-size:12px;color:var(--violet-t)}
+.ce-public-dialog .ce-modal-error,.ce-public-dialog .mb-notice{font-size:13px;color:var(--err);background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0}
+.ce-public-dialog :is(input,select,textarea,button,a):focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
+@supports (appearance:base-select) and selector(::picker(select)){
+ .ce-public-dialog .mt-request select,.ce-public-dialog .mt-request select::picker(select){appearance:base-select}
+ .ce-public-dialog .mt-request select::picker(select){padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);max-height:300px;overflow:auto}
+ .ce-public-dialog .mt-request select option{padding:8px;border-radius:7px}
+ .ce-public-dialog .mt-request select option:is(:checked,:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+}
+@media(max-width:740px){html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-public-body{padding:12px}.ce-public-dialog .ce-modal-grid{display:flex;flex-direction:column}.ce-public-dialog :is(.ce-modal-price,.ce-modal-booking){width:100%;padding:12px}.ce-public-dialog .ce-modal-profile{flex-wrap:wrap}.ce-public-dialog .ce-modal-info{flex-basis:100%}.ce-public-dialog .ce-modal-actions{width:auto}}
+
+
+html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;min-height:38px;border-radius:8px;font-size:13px;font-weight:650;white-space:nowrap;flex:none;color:var(--violet-t);background:var(--panel);border:1px solid var(--line-2)}
+html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts .i{width:17px;height:17px;flex:none}
+html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts:hover{background:var(--violet-bg)}
+@media(max-width:500px){html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts{font-size:12px;padding:7px 8px}}

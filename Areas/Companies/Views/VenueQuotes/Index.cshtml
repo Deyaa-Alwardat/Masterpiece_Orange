@@ -18,37 +18,31 @@
  string Slots(CompanyVenueRequest r)=>r.Starts.HasValue?$"{r.Starts:HH:mm}–{r.Ends:HH:mm} · Amman":"Full day";
 }
 <div class="vq-page">
- <header class="vq-intro"><span class="vq-kicker">NEXUS · EVENTS</span><h1>@(Model.Owner?"Event requests":"Request venue offers")</h1>
-  <p>@(Model.Owner?"See event needs in your city and send an offer from one of your listed spaces.":"Tell spaces what your team needs. Compare real offers and book the one that fits.")</p>
- </header>
-
- @if(!Model.Owner)
- {
-   <div class="nx-ref-venue-actions"><div><p>Manage event requests and compare offers in one place.</p><p class="nx-ref-venue-hint">Up to 60 latest requests shown. Offer count is for the selected request.</p></div><a class="btn btn-primary" href="/Companies/VenueQuotes"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg><span>New request</span></a></div>
-   <div class="nx-ref-venue-metrics" aria-label="Listed event requests">
-     <article class="nx-ref-metric" data-nx-icon="briefcase"><span>Open requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Open"))</strong><small>In the displayed requests</small></article>
-     <article class="nx-ref-metric" data-nx-icon="check-c"><span>Booked requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Booked"))</strong><small>In the displayed requests</small></article>
-     <article class="nx-ref-metric" data-nx-icon="clock"><span>Withdrawn requests</span><strong data-no-i18n>@(Model.Requests.Count(r=>State(r)=="Withdrawn"))</strong><small>Kept for reference</small></article>
-     <article class="nx-ref-metric" data-nx-icon="chat"><span>Offers for selected request</span><strong data-no-i18n>@Model.Offers.Count</strong><small>Visible offers on this request</small></article>
-   </div>
-   <div class="nx-ref-venue-tools" aria-label="Filter event requests">
-    <label class="nx-ref-venue-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search requests</span><input type="search" placeholder="Search event requests" maxlength="100" /></label>
-    <div class="nx-ref-venue-tabs" aria-label="Request status">
-     <button type="button" data-nx-vq-filter="all" aria-pressed="true">All</button><button type="button" data-nx-vq-filter="open" aria-pressed="false">Open</button><button type="button" data-nx-vq-filter="booked" aria-pressed="false">Booked</button><button type="button" data-nx-vq-filter="withdrawn" aria-pressed="false">Withdrawn</button><button type="button" data-nx-vq-filter="past" aria-pressed="false">Past</button>
-    </div>
-   </div>
+ @if(Model.Owner){<header class="vq-intro"><span class="vq-kicker">NEXUS · EVENTS</span><h1>Event requests</h1><p>See event needs in your city and send an offer from one of your listed spaces.</p></header>}
+ @if(!Model.Owner){
+  <div class="vq-company-caption"><svg class="i" aria-hidden="true"><use href="#i-briefcase"/></svg><span>Publish your event, compare venue offers, then book the best fit.</span><a class="btn btn-primary" href="@(req is null && Model.Editor?.RequestId is null?"#venue-event-editor":"/Companies/VenueQuotes")"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>New request</span></a></div>
  }
-
  @if(TempData["VenueError"] is string problem){<p class="vq-alert vq-danger" role="alert">@problem</p>}
  @if(TempData["VenueNotice"] is string notice){<p class="vq-alert" role="status">@notice</p>}
  <div class="vq-layout">
   <aside class="vq-panel vq-index" aria-label="Event requests">
-   <div class="vq-row"><h2>@(Model.Owner?"Requests near you":"Your requests")</h2>@if(!Model.Owner&&req is not null){<a class="vq-link" href="/Companies/VenueQuotes">New request</a>}</div>
+   <div class="vq-row vq-queue-header"><h2>@(Model.Owner?"Requests near you":"Your requests")</h2>@if(!Model.Owner){<span class="vq-queue-count" data-no-i18n>@Model.Requests.Count</span>}</div>
+   @if(!Model.Owner){
+    <div class="nx-ref-venue-tools vq-queue-tools" aria-label="Filter event requests">
+     <label class="nx-ref-venue-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search requests</span><input type="search" placeholder="Search requests" maxlength="100"/></label>
+     <div class="nx-ref-venue-tabs" aria-label="Request status">
+      @foreach(var tab in new[]{"All","Open","Booked","Withdrawn","Past"}){
+       var count=tab=="All"?Model.Requests.Count:Model.Requests.Count(r=>State(r)==tab);
+       <button type="button" data-nx-vq-filter="@tab.ToLowerInvariant()" aria-pressed="@(tab=="All"?"true":"false")"><span>@tab</span><b data-no-i18n>@count</b></button>
+      }
+     </div>
+    </div>
+   }
    @if(Model.Requests.Count==0){<p class="vq-muted">@(Model.Owner?"No matching requests for your published spaces yet.":"No requests yet. Start with your event details.")</p>}
    @foreach(var r in Model.Requests)
    {
     <a data-nx-vq-state="@(State(r).ToLowerInvariant())" class="vq-list-entry @(req?.Id==r.Id?"active":"")" asp-area="@area" asp-action="Index" asp-route-id="@r.Id" aria-current="@(req?.Id==r.Id?"page":null)">
-     <span class="vq-row"><strong dir="auto">@r.Title</strong><span class="vq-badge" data-state="@State(r).ToLowerInvariant()">@State(r)</span></span>
+     <span class="vq-row"><strong dir="auto" data-no-i18n>@r.Title</strong><span class="vq-badge" data-state="@State(r).ToLowerInvariant()">@State(r)</span></span>
      <small dir="auto">@r.City · @SpanDays(r) · @r.People people</small>
     </a>
    }
@@ -75,7 +69,7 @@
       {
        <div class="vq-actions"><a class="btn btn-ghost" asp-area="Companies" asp-action="Edit" asp-route-id="@req.Id">Edit request</a></div>
       }
-      else
+      else if(!req.WithdrawnAt.HasValue&&!req.BookingId.HasValue&&req.VisitDate>=today)
       {
        <p class="vq-muted">@Model.EditBlockReason</p>
       }
@@ -116,7 +110,7 @@
            <strong data-no-i18n>@(booked.InvoiceId.HasValue ? J(booked.Amount) : "—")</strong>
            <div class="vq-actions"><a class="btn btn-ghost" href="/Companies/Bookings/Details/@booked.BookingId?kind=spaces">Open booking</a>
            @if(booked.InvoiceId is int invoiceId)
-           { <a class="btn @(booked.IsOutstanding && !booked.AwaitingReview ? "btn-primary" : "btn-ghost")" href="/Companies/Organisation/Invoice/@invoiceId">@(booked.IsOutstanding && !booked.AwaitingReview ? "Review company invoice" : "View company invoice")</a> }</div>
+           { <a class="btn @(booked.IsOutstanding && !booked.AwaitingReview ? "btn-primary" : "btn-ghost")" href="/Companies/Organisation/Invoice/@invoiceId">@(booked.IsOutstanding && !booked.AwaitingReview ? "Pay invoice" : "View invoice")</a> <a class="btn btn-ghost nx-invoice-file" href="/Companies/Organisation/Invoice/@invoiceId?download=pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Invoice PDF</span></a> }</div>
           </li>
          }
         </ul>

@@ -40,3 +40,67 @@ body[data-portal="user"][data-server-page="matching"] .mt-expert h3{font-size:21
 body[data-portal="user"][data-server-page="matching"] .mt-expert dl>div{padding:10px 0}
 body[data-portal="user"][data-server-page="matching"] .mt-expert :focus-visible{outline-color:var(--mt-brand)}
 @media(max-width:800px){body[data-portal="user"][data-server-page="matching"] #pg .mt-layout{grid-template-columns:1fr;gap:12px}body[data-portal="user"][data-server-page="matching"] #pg :is(.mt-intro,.mt-panel,.mt-card){padding:15px}body[data-portal="user"][data-server-page="matching"] #expertDialogBody{padding:14px}}
+
+/* Company expert session: horizontal booking form, independent price panel, shared brand. */
+html:root body[data-server-page="company-experts"] .mt-expert[data-ce-arranged]{display:grid;gap:14px;max-width:1250px;width:100%;margin:12px auto 24px;padding:0;border:0;background:transparent;min-width:0}
+body[data-server-page="company-experts"] .ce-expert-profile{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+body[data-server-page="company-experts"] .ce-expert-info{flex:1;min-width:0;display:grid;gap:6px}
+body[data-server-page="company-experts"] .ce-expert-info .mb-eyebrow{font-size:11px;letter-spacing:.045em;color:var(--violet-t)}
+body[data-server-page="company-experts"] .ce-expert-info h3{margin:0;font-size:23px;line-height:1.35}
+body[data-server-page="company-experts"] .ce-expert-info p{font-size:14px;line-height:1.55;margin:0}
+body[data-server-page="company-experts"] .ce-expert-info .mt-bio:empty{display:none}
+body[data-server-page="company-experts"] .ce-expert-info .mt-skills{gap:6px;margin-top:2px}
+body[data-server-page="company-experts"] .ce-expert-info .mt-skills .mb-badge{padding:4px 7px;font-size:12px;border-radius:6px;background:var(--violet-bg);color:var(--violet-t)}
+body[data-server-page="company-experts"] .ce-profile-actions{flex:none;align-self:flex-start}
+body[data-server-page="company-experts"] .ce-profile-actions .ce-save-form{margin:0}
+body[data-server-page="company-experts"] .ce-profile-actions .btn{font-size:13px;min-height:39px;padding:8px 11px}
+body[data-server-page="company-experts"] .ce-book-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:15px;align-items:start;min-width:0;grid-template-areas:'booking summary'}
+body[data-server-page="company-experts"] .ce-book-panel{grid-area:booking}
+body[data-server-page="company-experts"] .ce-price-panel{grid-area:summary}
+body[data-server-page="company-experts"] :is(.ce-book-panel,.ce-price-panel){display:grid;align-content:start;gap:11px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+body[data-server-page="company-experts"] .mt-expert :is(.ce-book-panel,.ce-price-panel)>h3{font-size:20px;line-height:1.35;margin:0;color:var(--text)}
+body[data-server-page="company-experts"] .ce-book-panel>p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+body[data-server-page="company-experts"] .mt-expert .ce-session-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+body[data-server-page="company-experts"] .ce-session-form label,body[data-server-page="company-experts"] .ce-promo-form label{font-size:13px;font-weight:600;color:var(--text)}
+body[data-server-page="company-experts"] .mt-expert .ce-book-panel :is(select,textarea),body[data-server-page="company-experts"] .mt-expert .ce-promo-form input:not([type=hidden]){width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line-2);background:var(--fill);border-radius:9px;color:var(--text);font:inherit;font-size:14px;box-sizing:border-box}
+body[data-server-page="company-experts"] .ce-session-form textarea{min-height:90px;max-height:160px}
+body[data-server-page="company-experts"] .ce-session-form .mt-note{font-size:12px;line-height:1.5;margin:1px 0;color:var(--muted)}
+body[data-server-page="company-experts"] .ce-session-form .btn-primary{justify-self:start;min-width:190px;min-height:43px;border-radius:9px;font-size:14px;margin-top:4px}
+body[data-server-page="company-experts"] .ce-price-panel .ce-price-table{margin:0;display:grid;gap:0}
+body[data-server-page="company-experts"] .ce-price-table>div{padding:9px 0;font-size:13px;align-items:center;gap:7px}
+body[data-server-page="company-experts"] .ce-price-table>div dt{font-size:13px;line-height:1.35}
+body[data-server-page="company-experts"] .ce-price-table>div dd{font-size:14px;font-weight:650;white-space:nowrap}
+body[data-server-page="company-experts"] .ce-price-table>div.ce-discount-row :is(dt,dd){color:var(--mint-t)}
+body[data-server-page="company-experts"] .ce-price-table>div:last-child{padding:11px 10px;border-radius:9px;border:1px solid var(--line);margin-top:7px;background:var(--violet-bg);color:var(--violet-t)}
+body[data-server-page="company-experts"] .ce-price-table>div:last-child :is(dt,dd){color:var(--violet-t);font-weight:700}
+body[data-server-page="company-experts"] .ce-price-table>div:has(+.ce-discount-row) dd{text-decoration:line-through;text-decoration-thickness:1px}
+body[data-server-page="company-experts"] .ce-price-table>div:last-child dd{font-size:19px}
+body[data-server-page="company-experts"] .mt-expert .ce-promo-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:0;padding-top:8px;border-top:1px solid var(--line)}
+body[data-server-page="company-experts"] .ce-promo-form label,body[data-server-page="company-experts"] .ce-promo-form>a{grid-column:1/-1}
+body[data-server-page="company-experts"] .ce-promo-form .btn{font-size:12px;min-height:44px;padding:7px 9px;border-radius:9px;margin:0;white-space:normal}
+body[data-server-page="company-experts"] .ce-promo-form>a{font-size:12px;color:var(--violet-t)}
+body[data-server-page="company-experts"] .ce-price-panel .mb-notice{font-size:13px;margin:0}
+body[data-server-page="company-experts"] .mt-expert :focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
+body[data-server-page="company-experts"] #expertDialog.mt-dialog{width:min(1040px,calc(100% - 24px));border-radius:16px}
+body[data-server-page="company-experts"] #expertDialog>header{padding:14px 18px}
+body[data-server-page="company-experts"] #expertDialog h2{font-size:19px}
+body[data-server-page="company-experts"] #expertDialogBody{padding:14px}
+body[data-server-page="company-experts"] #expertDialogBody .mt-expert{margin:0}
+@supports (appearance:base-select) and selector(::picker(select)){
+ body[data-server-page="company-experts"] .ce-session-form select,body[data-server-page="company-experts"] .ce-session-form select::picker(select){appearance:base-select}
+ body[data-server-page="company-experts"] .ce-session-form select{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+ body[data-server-page="company-experts"] .ce-session-form select::picker-icon{color:var(--violet-t)}
+ body[data-server-page="company-experts"] .ce-session-form select::picker(select){padding:5px;margin-block:5px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);box-shadow:0 10px 28px #1a122d26;max-block-size:310px;overflow:auto;min-inline-size:anchor-size(width)}
+ body[data-server-page="company-experts"] .ce-session-form select option{padding:8px 10px;border-radius:7px;min-height:35px;background:transparent;color:var(--text)}
+ body[data-server-page="company-experts"] .ce-session-form select option:is(:checked,:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t)}
+}
+@media(max-width:900px){body[data-server-page="company-experts"] .ce-book-grid{grid-template-columns:minmax(0,1fr) minmax(245px,.85fr)}}
+@media(max-width:740px){
+ body[data-server-page="company-experts"] .ce-book-grid{display:flex;flex-direction:column;gap:12px}
+ body[data-server-page="company-experts"] .ce-price-panel{order:-1}
+ body[data-server-page="company-experts"] :is(.ce-book-panel,.ce-price-panel){width:100%;padding:13px}
+ body[data-server-page="company-experts"] .ce-expert-profile{padding:13px;flex-wrap:wrap;gap:9px}
+ body[data-server-page="company-experts"] .ce-expert-info{flex-basis:100%}
+ body[data-server-page="company-experts"] .ce-expert-info h3{font-size:20px}
+ body[data-server-page="company-experts"] .ce-session-form .btn-primary{width:100%}
+}

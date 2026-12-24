@@ -368,3 +368,43 @@ html:root body.nx-unified .ew-status.rejected,
 html:root body.nx-unified .nx-request-status:is([data-status="rejected"],[data-status="declined"],[data-status="cancelled"],[data-status="expired"]){color:var(--nx-state-bad)!important;background:var(--nx-state-bad-bg)!important;border-color:color-mix(in srgb,var(--nx-state-bad) 25%,transparent)!important}
 html:root body.nx-unified :is(.am-badge,.oi-status,.vq-badge,.ob-status)[data-state]{font-size:13px;font-weight:650;line-height:1.35;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;white-space:normal;width:fit-content;max-width:100%}
 html:root body.nx-unified :is(.am-badge,.oi-status,.vq-badge)[data-state]::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;background:currentColor}
+/* Consistent compact document download, above details rather than mixed into payment checkout. */
+html:root body.nx-unified .pg-main .nx-invoice-file{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;width:auto;min-width:0;padding:7px 11px;white-space:nowrap;font-size:13px;line-height:1.35;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);color:var(--violet-t);font-weight:650;text-decoration:none;box-shadow:none}
+html:root body.nx-unified .pg-main .nx-invoice-file:is(:hover,:focus-visible){background:var(--violet-bg);border-color:var(--violet-t);text-decoration:none}
+.nx-invoice-file .i{width:16px;height:16px;flex:none}
+html:root body.nx-unified .pg-main .company-payment-back{justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* Compact document actions across account roles. */
+html:root body .pg-main .member-document-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+html:root body .pg-main .member-document-nav .nx-invoice-file{margin:0}
+html:root body .pg-main .member-document-nav .nx-pay-back{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 12px;border-radius:8px;font-size:13px}
+html:root body .pg-main .ew-record footer{flex-wrap:wrap;gap:9px}
+html:root body .pg-main .ew-record footer .nx-invoice-file{margin-inline-start:auto}
+.af-invoice-docs{margin:0 0 18px;padding:16px;border-radius:14px}.af-invoice-docs>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.af-invoice-docs h2{margin:0;font-size:19px}.af-invoice-docs>header span{font-size:13px;color:var(--muted)}.af-invoice-list{display:grid;gap:7px}.af-invoice-list article{display:grid;grid-template-columns:minmax(0,1.2fr) auto auto auto;gap:18px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--fill);min-width:0}.af-invoice-list article>div{display:grid;gap:3px;min-width:0}.af-invoice-list article>div strong{font-size:14px;overflow-wrap:anywhere}.af-invoice-list article>div span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.af-invoice-list article>strong{font-size:14px;white-space:nowrap}
+@media(max-width:640px){.af-invoice-list article{grid-template-columns:minmax(0,1fr) auto;gap:8px}.af-invoice-list article>strong{justify-self:start}.af-invoice-list article .nx-invoice-file{justify-self:end}}
+
+/* Compact page search, with role-specific results without changing sidebar visibility. */
+html:root body.nx-unified .portal-side .topbar .portal-page-search{position:relative;flex:0 1 266px;max-width:266px;min-width:150px;margin-inline-start:auto}
+html:root body.nx-unified .portal-side .topbar .portal-page-search .portal-nav-search{width:100%;max-width:none;min-width:0;height:40px;min-height:40px;padding:0 11px;gap:8px;border-radius:10px;margin:0;background:var(--panel)}
+html:root body.nx-unified .portal-side .topbar .portal-page-search .portal-nav-search::before{content:none}
+html:root body.nx-unified .portal-side .topbar .portal-page-search-icon{display:grid;place-items:center;color:var(--violet-t);flex:0 0 auto}
+html:root body.nx-unified .portal-side .topbar .portal-page-search-icon .i{width:17px;height:17px}
+html:root body.nx-unified .portal-side .topbar #portalNavSearch{height:36px;min-height:36px;width:100%;min-width:0;font-size:13px!important;padding:0!important;background:transparent;border:0;box-shadow:none}
+html:root body.nx-unified .portal-side .topbar .portal-nav-search:focus-within{border-color:var(--violet-t);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 14%,transparent)}
+html:root body.nx-unified .portal-page-results{position:absolute;inset-block-start:calc(100% + 8px);inset-inline-end:0;width:max(100%,275px);max-width:min(340px,90vw);z-index:80;border:1px solid var(--line);border-radius:12px;padding:7px;background:var(--panel);box-shadow:0 12px 28px #17102f22;overflow:hidden}
+html:root body.nx-unified .portal-page-results[hidden]{display:none!important}
+html:root body.nx-unified .portal-page-search-hint{font-size:12px;line-height:1.4;color:var(--muted);padding:7px 9px}
+html:root body.nx-unified .portal-page-links{display:grid;gap:3px;max-height:258px;overflow-y:auto}
+html:root body.nx-unified .portal-page-links a{display:flex;align-items:center;gap:9px;min-height:38px;padding:8px 10px;color:var(--text);border-radius:8px;font-size:14px;line-height:1.4}
+html:root body.nx-unified .portal-page-links a .i{width:17px;height:17px;color:var(--violet-t);flex:0 0 auto}
+html:root body.nx-unified .portal-page-links a:is(:hover,:focus-visible){background:var(--violet-bg,#ede7f7);color:var(--violet-t);outline:none}
+@media(max-width:1150px){html:root body.nx-unified .portal-side .topbar .portal-page-search{max-width:220px;flex-basis:220px;min-width:135px}}
+@media(max-width:900px){html:root body.nx-unified .portal-side .topbar .portal-page-search{display:none!important}}
+
+/* The outer search field owns the focus ring; no second outline on its input. */
+html:root body.nx-unified .portal-side .topbar .portal-page-search #portalNavSearch:is(:focus,:focus-visible){
+ outline:0!important;outline-offset:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
+}
+html:root body.nx-unified .portal-side .topbar .portal-page-search .portal-nav-search:focus-within{
+ outline:0!important;border-color:var(--violet-t)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 12%,transparent)!important;
+}

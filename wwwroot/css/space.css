@@ -700,3 +700,18 @@ html:not([data-theme=light]) .ws-service-card[data-service-kind=tea] {--service-
  .ws-service-card{padding:14px}
 }
 @media(max-width:650px){.ws-service-header .ws-optional-tag{display:none}}
+/* Owner-only preview of the real public listing; keep booking controls and 3D view intact. */
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 16px;margin:0 0 17px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar>div{display:grid;gap:3px;min-width:0}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar strong{font-size:16px!important;line-height:1.4!important;color:var(--text)}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar span{font-size:13px!important;line-height:1.5!important;color:var(--muted)}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar .btn{min-height:42px;font-size:14px!important;padding:9px 13px!important;white-space:normal;border-radius:9px;background:#6540ac;color:#fff}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-help{display:none!important}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .sx-hero{min-height:235px!important;padding:25px!important;border-radius:17px;margin-bottom:19px!important}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .detail{gap:19px!important}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .detail .card.pad{padding:18px!important;border-radius:14px}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .detail .card.pad h2{font-size:20px!important;line-height:1.4!important;margin-bottom:12px!important}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .detail .card.pad .row{font-size:14px!important;gap:10px;padding:9px 0!important}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot .detail .card.pad .note{font-size:13px!important;line-height:1.5!important;padding:12px!important;border-radius:9px}
+html:root body.owner-space-preview[data-page="space"] #spaceRoot :is(.booking-period,.type-options){gap:11px!important}
+@media(max-width:650px){html:root body.owner-space-preview[data-page="space"] #spaceRoot .owner-preview-bar{flex-wrap:wrap}html:root body.owner-space-preview[data-page="space"] #spaceRoot .sx-hero{padding:18px!important;min-height:220px!important}}

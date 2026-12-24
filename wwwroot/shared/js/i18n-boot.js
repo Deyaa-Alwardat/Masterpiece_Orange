@@ -5,6 +5,12 @@
    - Dynamic content is translated by a MutationObserver. Unknown strings (names, user text) pass through. */
 (function () {
   var NX = (window.NX = window.NX || {});
+  var assetVersions = {};
+  try { assetVersions = JSON.parse(document.getElementById("nx-asset-versions")?.textContent || "{}"); } catch (e) {}
+  NX.versionedAsset = function (url) {
+    var path = url.split(/[?#]/)[0];
+    return assetVersions[path] || url;
+  };
   var KEY = "nx-lang", lang = "en";
   try {
     var q = new URLSearchParams(location.search).get("lang");
@@ -14,8 +20,75 @@
   var de = document.documentElement;
   de.lang = lang;
   de.dir = lang === "ar" ? "rtl" : "ltr";
-  var me = document.currentScript;
-  var base = me.src.replace(/i18n-boot\.js.*$/, "");
+  // This sheet contains logical properties for both directions. Discover it
+  // in the head to reserve directory space before the first paint.
+  var appearance=document.createElement("link");
+  appearance.rel="stylesheet";
+  appearance.href=NX.versionedAsset("/shared/css/appearance.css?v=layout-20261224-4");
+  appearance.setAttribute("blocking","render");
+  appearance.setAttribute("data-nx-logical","");
+  document.head.appendChild(appearance);
+  // Apply the saved theme before the first paint, then reveal portal content
+  // only after the original server markup has been mounted into its final UI.
+  // This does not delay public-page hero or expert motion.
+  try {
+    var earlyTheme=localStorage.getItem("nx-theme");
+    if(earlyTheme==="light")de.dataset.theme="light";
+    else if(earlyTheme==="dark")delete de.dataset.theme;
+  } catch(e){}
+  de.classList.add("nx-portal-booting");
+  var portalBootStyle=document.createElement("style");
+  portalBootStyle.id="nx-portal-first-paint";
+  portalBootStyle.textContent=
+    "html.nx-portal-booting body[data-portal][data-server-page]{animation:nx-portal-reveal .25s step-end forwards}"+
+    "html.nx-portal-booting:has(body[data-portal][data-server-page])::before{content:'';position:fixed;z-index:9999;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#6540ac,transparent);background-size:220% 100%;animation:nx-portal-wait .9s linear infinite;pointer-events:none}"+
+    "@keyframes nx-portal-wait{from{background-position:140% 0}to{background-position:-80% 0}}"+
+    "@keyframes nx-portal-reveal{from{visibility:hidden}to{visibility:visible}}"+
+    "@media(prefers-reduced-motion:reduce){html.nx-portal-booting:has(body[data-portal][data-server-page])::before{animation:none;background:#6540ac}}";
+  document.head.appendChild(portalBootStyle);
+  var portalReleased=false,portalFailsafe=0;
+  function portalRelease(){
+    if(portalReleased)return;
+    portalReleased=true;clearTimeout(portalFailsafe);
+    de.classList.remove("nx-portal-booting");
+    if(document.body?.matches("[data-portal][data-server-page]"))performance.mark("nx:portal-revealed");
+    if(document.body?.matches("[data-portal][data-server-page]")){
+      // Cross-document snapshots showed the preceding page while the portal
+      // was mounting. Disable just that navigation effect in portal pages.
+      var stableNavigation=document.createElement("style");
+      stableNavigation.id="nx-portal-stable-navigation";
+      stableNavigation.textContent="@view-transition{navigation:none}";
+      document.head.appendChild(stableNavigation);
+    }
+  }
+  function portalPaintReady(){
+    // All synchronous DOMContentLoaded handlers (including view refinements)
+    // finish before the next frame; the second frame avoids partial paint.
+    requestAnimationFrame(function(){requestAnimationFrame(portalRelease);});
+    if(document.body?.matches("[data-portal][data-server-page]")) {
+      performance.mark("nx:portal-dom-ready");
+      // Diagnostic only: do not delay visible content for fonts or late styles.
+      var styles=[].map.call(document.querySelectorAll('link[rel="stylesheet"]'),function(link){
+        if(link.sheet)return Promise.resolve();
+        return new Promise(function(resolve){link.addEventListener('load',resolve,{once:true});link.addEventListener('error',resolve,{once:true});});
+      });
+      if(document.fonts)styles.push(document.fonts.ready);
+      Promise.all(styles).then(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){performance.mark("nx:portal-styles-settled");});});});
+    }
+  }
+  document.addEventListener("DOMContentLoaded",portalPaintReady,{once:true});
+  // If a resource stalls or page initialization fails, never leave a blank screen.
+  // CSS also releases at 250ms if a synchronous script blocks the main thread.
+  portalFailsafe=setTimeout(portalRelease,250);
+  window.addEventListener("pageshow",function(event){if(event.persisted){portalRelease();de.classList.remove("nx-portal-booting");}});
+  function skipPortalCrossFade(event){
+    if(!document.body?.matches("[data-portal][data-server-page]") || !event.viewTransition)return;
+    // Skipping intentionally rejects ready; consume that expected rejection.
+    event.viewTransition.ready.catch(function(){});
+    event.viewTransition.skipTransition();
+  }
+  window.addEventListener("pageswap",skipPortalCrossFade);
+  window.addEventListener("pagereveal",skipPortalCrossFade);
   var i18n = (NX.i18n = { lang: lang, rtl: lang === "ar", missing: {}, dict: {} });
 
   i18n.set = function (l) {
@@ -33,17 +106,18 @@
   /* ---- stylesheets -> rtl copies, Arabic font ---- */
   function fixLink(l) {
     if (l.tagName !== "LINK" || l.rel !== "stylesheet") return;
+    if (l.hasAttribute("data-nx-logical")) return;
     var h = l.getAttribute("href") || "";
-    if (/^https?:/.test(h) || /\.rtl\.css/.test(h) || !/\.css(\?|$)/.test(h)) return;
-    l.setAttribute("href", h.replace(/\.css/, ".rtl.css"));
+    if (/^(?:https?:|\/\/)/.test(h) || /(?:\.rtl|rtl-extra)\.css/.test(h) || !/\.css(\?|$)/.test(h)) return;
+    l.setAttribute("href", l.dataset.nxRtlHref || NX.versionedAsset(h.replace(/\.css/, ".rtl.css")));
   }
   new MutationObserver(function (ms) {
     ms.forEach(function (m) { m.addedNodes.forEach(fixLink); });
   }).observe(de, { childList: true, subtree: true });
   [].forEach.call(document.querySelectorAll("link"), fixLink);
   document.write(
-    '<link rel="stylesheet" href="' + base + '../css/rtl-extra.css?v=20261212-brand3">' +
-    '<script src="' + base + 'i18n-ar.js?v=20261223-calendar6"><\/script>'
+    '<link rel="stylesheet" href="' + NX.versionedAsset('/shared/css/rtl-extra.css?v=20261212-brand3') + '">' +
+    '<script src="' + NX.versionedAsset('/shared/js/i18n-ar.js?v=20261224-venueflow15') + '"><\/script>'
   );
 
   /* ---- Intl / dates: Arabic words, Latin digits ---- */
@@ -116,7 +190,13 @@
       if (t !== v) n.nodeValue = t;
       return;
     }
-    if (n.nodeType !== 1 || SKIP.test(n.nodeName) || n.hasAttribute("data-no-i18n")) return;
+    if (n.nodeType !== 1 || n.hasAttribute("data-no-i18n")) return;
+    if (n.nodeName === "TEXTAREA") {
+      // Localize hints only. Text content and draft values belong to the user.
+      if(n.placeholder)n.placeholder=tr(n.placeholder);
+      return;
+    }
+    if (SKIP.test(n.nodeName)) return;
     ATTR.forEach(function (a) {
       var v = n.getAttribute(a);
       if (v) { var t = tr(v); if (t !== v) n.setAttribute(a, t); }
@@ -144,5 +224,4 @@
   }
   i18n.walk = function (n) { walk(n || document.body); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.addEventListener("load", function () { walk(document.body); });
 })();

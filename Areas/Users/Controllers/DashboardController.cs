@@ -45,4 +45,42 @@ public sealed class DashboardController(NexusDbContext db,IUserProfileService pr
   catch(Exception ex)when(ex is SqlException or DbUpdateException||ex.GetBaseException()is SqlException){logger.LogWarning(ex,"Member dashboard unavailable.");Response.StatusCode=503;model=new(){LoadError="Your dashboard is temporarily unavailable. Please refresh in a moment."};}
   return View(model);
  }
+
+ // A six-month, personal-only view by scheduled service date. No new records or migration.
+ [HttpGet]
+ public async Task<IActionResult> MonthlyActivity(CancellationToken ct)
+ {
+  if(!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var userId))return Forbid();
+  var stamp=User.FindFirstValue("nexus_security_stamp");
+  if(string.IsNullOrEmpty(stamp)||!await db.Users.AsNoTracking().AnyAsync(u=>u.Id==userId&&u.Role=="user"&&u.Status=="active"&&u.SecurityStamp==stamp,ct))return Forbid();
+  var today=DateOnly.FromDateTime(BookingTime.JordanNow);
+  var currentMonth=new DateOnly(today.Year,today.Month,1);
+  var first=currentMonth.AddMonths(-5);var end=currentMonth.AddMonths(1);var utc=DateTime.UtcNow;
+  try
+  {
+   var workspace=await db.Bookings.AsNoTracking()
+    .Where(b=>b.UserId==userId&&b.Payer=="user"&&b.CompanyId==null&&b.BookingDate>=first&&b.BookingDate<end
+      &&(b.Status=="pending"||b.Status=="approved"||b.Status=="confirmed"||b.Status=="completed")
+      &&(b.PaymentStatus=="paid"||b.PaymentStatus=="unpaid"||b.PaymentStatus=="invoiced")
+      &&!(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=utc)
+      &&!(b.Status=="approved"&&b.PaymentStatus!="paid"&&b.PayBy!=null&&b.PayBy<=utc))
+    .GroupBy(b=>new {b.BookingDate.Year,b.BookingDate.Month})
+    .Select(g=>new {g.Key.Year,g.Key.Month,Count=g.Count()}).ToListAsync(ct);
+   var experts=await db.Consultations.AsNoTracking()
+    .Where(c=>c.UserId==userId&&c.Payer=="user"&&c.CompanyId==null&&c.SessionDate>=first&&c.SessionDate<end
+      &&(c.Status=="requested"||c.Status=="approved"||c.Status=="confirmed"||c.Status=="completed")
+      &&(c.PaymentStatus=="paid"||c.PaymentStatus=="unpaid"||c.PaymentStatus=="invoiced")
+      &&!(c.Status=="approved"&&c.PaymentStatus!="paid"&&c.PayBy!=null&&c.PayBy<=utc))
+    .GroupBy(c=>new {c.SessionDate.Year,c.SessionDate.Month})
+    .Select(g=>new {g.Key.Year,g.Key.Month,Count=g.Count()}).ToListAsync(ct);
+   var months=Enumerable.Range(0,6).Select(i=>first.AddMonths(i)).Select(m=>new {
+    Month=m.ToString("yyyy-MM",System.Globalization.CultureInfo.InvariantCulture),
+    Spaces=workspace.FirstOrDefault(x=>x.Year==m.Year&&x.Month==m.Month)?.Count??0,
+    Sessions=experts.FirstOrDefault(x=>x.Year==m.Year&&x.Month==m.Month)?.Count??0
+   }).ToArray();
+   return Json(new {Months=months});
+  }
+  catch(Exception ex)when(ex is SqlException or DbUpdateException||ex.GetBaseException()is SqlException)
+  {logger.LogWarning(ex,"Member monthly activity unavailable.");return StatusCode(503);}
+ }
 }

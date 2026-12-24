@@ -19,7 +19,16 @@ public sealed class FinancialsController(AdminFinancialService finance, ILogger<
     public async Task<IActionResult> Index(AdminFinancialQuery query, CancellationToken ct)
     {
         if (!ModelState.IsValid) return BadRequest();
-        try { return View(await finance.ListAsync(Actor, Stamp, query, ct)); }
+        try
+        {
+            if(Request.Query["download"]=="pdf")
+            {
+                if(!int.TryParse(Request.Query["invoiceId"],out var invoiceId)||invoiceId<=0)return BadRequest();
+                var pdf=await finance.InvoicePdfAsync(Actor,Stamp,invoiceId,ct);
+                return pdf is null?NotFound():File(pdf,"application/pdf",$"NEXUS-Invoice-{invoiceId}.pdf");
+            }
+            return View(await finance.ListAsync(Actor, Stamp, query, ct));
+        }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
     }
@@ -68,7 +77,27 @@ public sealed class FinancialsController(AdminFinancialService finance, ILogger<
     public async Task<IActionResult> Details(int id, string kind = "payouts", bool partial = false, CancellationToken ct = default)
     {
         if (id <= 0 || kind is not ("payouts" or "topups" or "invoices")) return BadRequest();
-        try { var page = await finance.DetailsAsync(Actor, Stamp, id, kind, ct); return page is null ? NotFound() : partial ? PartialView("_Details", page) : View(page); }
+        try
+        {
+            var page=await finance.DetailsAsync(Actor,Stamp,id,kind,ct);
+            if(page is null)return NotFound();
+            if(Request.Query["download"]=="pdf")
+            {
+                if(page.Record is not {} item)return NotFound();
+                if(kind=="invoices"&&item.InvoiceId is int invoiceId)
+                {
+                    var invoice=await finance.InvoicePdfAsync(Actor,Stamp,invoiceId,ct);
+                    return invoice is null?NotFound():File(invoice,"application/pdf",$"NEXUS-Invoice-{invoiceId}.pdf");
+                }
+                var title=kind=="payouts"?"Payout record":"Wallet credit record";
+                var facts=new List<(string Label,string Value)>{("Record",item.DisplayReference),("Account role",item.Role),("Requested",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(item.CreatedAt))};
+                if(item.ResolvedAt.HasValue)facts.Add(("Resolved",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(item.ResolvedAt)));
+                if(kind=="payouts")facts.Add(("Method",item.Reference??"Not recorded"));
+                var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create(title,item.DisplayReference,item.Name,item.Status,facts,new List<(string Label,decimal Amount)>{(title,item.Amount)},item.Amount,item.Currency,"Administrative ledger record. Status reflects the saved record, not independent evidence of a bank transfer.");
+                return File(bytes,"application/pdf",$"NEXUS-{item.DisplayReference}.pdf");
+            }
+            return partial?PartialView("_Details",page):View(page);
+        }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex, partial); }
     }

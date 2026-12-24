@@ -28,6 +28,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             SpaceId = s.Id,
             SpaceStatus = s.Status,
             Date = b.BookingDate,
+            CreatedAt = b.CreatedAt,
             Start = b.StartTime,
             End = b.EndTime,
             Duration = b.DurationType,
@@ -45,6 +46,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             Retained = b.CancelPenalty,
             CancelReason = b.CancellationReason,
             ReviewBy=b.ReviewBy, PayBy = b.PayBy,
+            NoShowRecoveryEligible=b.NoShowRecoveryEligible, NoShowDeadline=b.NoShowDeadline, NoShowRecoveredAt=b.NoShowRecoveredAt,
             Version = b.RowVersion
         };
     private IQueryable<OwnerDeskRequest> OwnedServices(int owner) =>
@@ -140,14 +142,15 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             var rows = FilterServices(owner, q);
             page.Count = await rows.CountAsync(ct);
             q.Page = Math.Clamp(q.Page, 1, page.Pages);
-            page.Services = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((q.Page - 1) * 12).Take(12).ToListAsync(ct);
+            page.Services = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((q.Page - 1) * 6).Take(6).ToListAsync(ct);
         }
         else
         {
             var rows = FilterBookings(owner, q);
             page.Count = await rows.CountAsync(ct);
             q.Page = Math.Clamp(q.Page, 1, page.Pages);
-            page.Bookings = await rows.OrderByDescending(b => b.Date).ThenByDescending(b => b.Start).ThenByDescending(b => b.Id).Skip((q.Page - 1) * 12).Take(12).ToListAsync(ct);
+            var ordered = q.When is "upcoming" or "today" ? rows.OrderBy(b => b.Date).ThenBy(b => b.Start).ThenBy(b => b.Id) : rows.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id);
+            page.Bookings = await ordered.Skip((q.Page - 1) * 6).Take(6).ToListAsync(ct);
         }
 
         return page;
@@ -263,7 +266,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             "approve" => "Booking approved. The guest can now pay.",
             "decline" => "Booking declined. The customer has been notified.",
             "cancel" => "Booking cancelled. Any eligible member payment has been refunded to their wallet.",
-            "noshow" => "No-show recorded. Half the payment has been refunded to the member wallet.",
+            "noshow" => "No-show recorded. The member has 24 hours to choose a replacement; no refund has been made yet.",
             "progress" => "Desk service is now in progress.",
             _ => "Desk service completed. The customer has been notified."
         };
@@ -272,7 +275,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
     public async Task<List<OwnerReservation>> ExportAsync(int owner, OwnerBookingsQuery q, CancellationToken ct)
     {
         q.Normalize();
-        return await FilterBookings(owner, q).OrderByDescending(b => b.Date).ThenByDescending(b => b.Id).Take(2000).ToListAsync(ct);
+        return await FilterBookings(owner, q).OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id).Take(2000).ToListAsync(ct);
     }
 
     private static string Hash(OwnerDeskRequest service) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { service.Id, service.BookingId, service.Service, service.Unit, service.Note, service.Status, service.CreatedAt }))));

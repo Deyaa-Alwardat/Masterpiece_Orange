@@ -1,0 +1,35 @@
+@using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels
+@model CompanyBookingPage
+@{var filter=Model.Directory.Filters;}
+<div class="cb-picker-body">
+    <form method="get" asp-action="Index" class="cb-filters cb-discovery-filters">
+        <div class="cb-field"><label for="cbSearch">Search workspaces</label><input id="cbSearch" name="q" value="@filter.Q" maxlength="80" type="search" placeholder="Name, area or city"/></div>
+        <div class="cb-field"><label for="cbCity">Governorate</label><select name="city" id="cbCity"><option value="">All governorates</option>@foreach(var city in JordanGovernorates.All){<option value="@city.Key" selected="@(filter.City==city.Key)">@city.Name</option>}</select></div>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <div class="cb-results-line"><span><b data-no-i18n>@Model.Directory.Count</b> <span>Workspaces</span></span>@if(!string.IsNullOrEmpty(filter.Q)||!string.IsNullOrEmpty(filter.City)){<a class="cb-inline-link" asp-action="Index">Clear filters</a>}</div>
+    @if(Model.Directory.Items.Count==0){<div class="cb-empty"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><h3>No workspaces match these filters</h3><p>Try another governorate or search term.</p><a class="btn btn-ghost" asp-action="Index">Clear filters</a></div>}
+    <div class="cb-spaces cb-discovery-cards">
+    @foreach(var item in Model.Directory.Items){
+        var selected=Model.Workspace?.Space.Id==item.Id;
+        <article class="cb-space @(selected?"selected":"")">
+            <div class="cb-discovery-media">
+                @if(item.CoverImageId.HasValue){<img src="@Url.Action("Photo","Spaces",new{area="Spaces",id=item.CoverImageId})" alt="" loading="lazy" decoding="async" />}
+                else{<div class="cb-discovery-placeholder" aria-hidden="true"><svg class="i"><use href="#i-grid"/></svg></div>}
+            </div>
+            <div class="cb-discovery-info">
+                <h3 data-no-i18n dir="auto">@item.Name</h3>
+                <p data-no-i18n dir="auto">@item.Area · @item.City</p>
+                <span class="cb-discovery-type"><b data-no-i18n>@item.Units</b> <span>Listed units</span></span>
+                <span class="cb-badge cb-discovery-approval" data-instant="@(item.Instant?"true":"false")">@(item.Instant?"Instant approval":"Owner approval required")</span>
+            </div>
+            <div class="cb-space-bottom">
+                <div class="cb-discovery-price"><small>From</small><b dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(item.Price)</b><small>/ day</small></div>
+                @if(selected){<a class="btn btn-primary" asp-action="Index" asp-route-space="@item.Id" asp-fragment="availability">Selected</a>}
+                else{<a class="btn btn-ghost" asp-action="Index" asp-route-space="@item.Id" asp-fragment="availability">Select workspace <svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>}
+            </div>
+        </article>
+    }
+    </div>
+    @if(Model.Directory.Pages>1){<nav class="cb-pagination" aria-label="Workspace pages">@if(filter.Page>1){<a class="btn btn-ghost" asp-route-q="@filter.Q" asp-route-city="@filter.City" asp-route-page="@(filter.Page-1)">Previous</a>}<span data-no-i18n>@filter.Page / @Model.Directory.Pages</span>@if(filter.Page<Model.Directory.Pages){<a class="btn btn-ghost" asp-route-q="@filter.Q" asp-route-city="@filter.City" asp-route-page="@(filter.Page+1)">Next</a>}</nav>}
+</div>

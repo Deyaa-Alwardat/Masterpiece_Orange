@@ -14,7 +14,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             table.HasCheckConstraint("CK_bookings_payer", "payer IN ('user', 'company')");
             table.HasCheckConstraint("CK_bookings_discount_amount_rule", "discount_amount >= 0");
             table.HasCheckConstraint("CK_bookings_duration_type", "duration_type IN ('daily', 'hourly')");
-            table.HasCheckConstraint("CK_bookings_status", "status IN ('pending', 'approved', 'confirmed', 'completed', 'cancelled')");
+            table.HasCheckConstraint("CK_bookings_status", "status IN ('pending', 'approved', 'confirmed', 'completed', 'cancelled', 'no_show_grace')");
             table.HasCheckConstraint("CK_bookings_base_fee_rule", "base_fee >= 0");
             table.HasCheckConstraint("CK_bookings_service_fee_rule", "service_fee >= 0");
             table.HasCheckConstraint("CK_bookings_addons_fee_rule", "addons_fee >= 0");
@@ -59,6 +59,10 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         entity.HasIndex(x=>x.ReviewBy).HasFilter("[status] = 'pending'").HasDatabaseName("IX_bookings_review_by");
         entity.Property(x => x.PayBy).HasColumnName("pay_by").HasColumnType("datetime2");
         entity.Property(x => x.PaidAt).HasColumnName("paid_at").HasColumnType("datetime2");
+        entity.Property(x => x.NoShowRecoveryEligible).HasColumnName("no_show_recovery_eligible").HasDefaultValue(false);
+        entity.Property(x => x.NoShowDeadline).HasColumnName("no_show_deadline").HasColumnType("datetime2");
+        entity.Property(x => x.NoShowRecoveredAt).HasColumnName("no_show_recovered_at").HasColumnType("datetime2");
+        entity.HasIndex(x => x.NoShowDeadline).HasFilter("[status] = 'no_show_grace'").HasDatabaseName("IX_bookings_no_show_deadline");
         entity.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("datetime2").IsRequired().HasDefaultValueSql("SYSUTCDATETIME()");
         entity.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).HasConstraintName("FK_bookings_user_id").OnDelete(DeleteBehavior.NoAction);
         entity.HasOne<Company>().WithMany().HasForeignKey(x => x.CompanyId).HasConstraintName("FK_bookings_company_id").OnDelete(DeleteBehavior.NoAction);

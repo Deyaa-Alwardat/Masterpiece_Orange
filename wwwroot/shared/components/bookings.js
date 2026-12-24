@@ -262,9 +262,7 @@
             ${!o.company ? `<div class="field cpn-box"><label class="lb" for="consultCoupon">Discount code <small>(optional)</small></label><div class="cpn-row"><input id="consultCoupon" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Enter a code"><button class="btn btn-ghost" type="button" id="consultCouponApply">Apply</button></div><div class="cpn-msg" id="consultCouponMsg" role="status" aria-live="polite"></div></div>` : ""}
             <div class="field"><span class="lb">Payment method</span><div class="pay-opts">
               ${o.company ? `<label class="pay"><input type="radio" name="consultPayMethod" value="invoice" checked><span><b>Company invoice · month-end billing</b><small>Company accounts have no wallet</small></span></label>` : `
-              <label class="pay"><input type="radio" name="consultPayMethod" value="wallet"${walletInsufficient ? " disabled" : " checked"}><span><b>NEXUS wallet</b><small>Available balance: ${NX.jod(wallet.balance)}</small></span></label>`}
-              <label class="pay payment-unavailable"><input type="radio" name="consultPayMethod" value="card" disabled><span><b>Bank card · hosted checkout</b><small>External provider not connected · unavailable</small></span></label>
-            </div></div>
+              <label class="pay"><input type="radio" name="consultPayMethod" value="wallet"${walletInsufficient ? " disabled" : " checked"}><span><b>NEXUS wallet</b><small>Available balance: ${NX.jod(wallet.balance)}</small></span></label>`}            </div></div>
             ${walletInsufficient && !o.company ? `<div class="banner" role="status"><span>Insufficient wallet balance. You need ${NX.jod(rec.fee - wallet.balance)} more. <a href="${fundsLink}">Add funds</a></span></div>` : ""}
             <p class="hint">${o.company ? "Added to your month-end invoice. Card details are never requested or stored." : "Wallet transactions are simulated. Card details are never requested or stored."}</p>
             <div class="note" id="consultPayError" role="alert" hidden></div>

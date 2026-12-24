@@ -11,6 +11,8 @@ public sealed record MemberReport(int Days,string Kind,string Payment,DateOnly F
     public decimal Paid=>Breakdown.Sum(x=>x.Paid);
     public decimal Unpaid=>Breakdown.Sum(x=>x.Unpaid);
     public int Count=>Breakdown.Sum(x=>x.Count);
+    public int Page { get; init; } = 1;
+    public int Pages => Math.Max(1,(int)Math.Ceiling(Count/8d));
 }
 public sealed record MemberReportRow(int Id,string Kind,DateOnly Date,string Name,string Status,string Payment,DateTime? PayBy,decimal Total)
 {
@@ -21,7 +23,7 @@ public sealed record MemberReportRow(int Id,string Kind,DateOnly Date,string Nam
 
 public sealed class MemberReportsService(NexusDbContext db)
 {
-    public async Task<MemberReport> LoadAsync(int userId,string stamp,int days,string kind,string payment,DateTime now,bool export,CancellationToken ct)
+    public async Task<MemberReport> LoadAsync(int userId,string stamp,int days,string kind,string payment,DateTime now,bool export,CancellationToken ct,int page=1)
     {
         if(days is not (7 or 30 or 90 or 365)||kind is not ("all" or "spaces" or "sessions")||payment is not ("all" or "paid" or "unpaid"))
             throw new ArgumentOutOfRangeException();
@@ -48,9 +50,11 @@ public sealed class MemberReportsService(NexusDbContext db)
             g.Sum(r=>r.Payment=="paid"?r.Total:0m),g.Sum(r=>r.Payment=="unpaid"||r.Payment=="invoiced"?r.Total:0m))).ToListAsync(ct);
         var groups=(kind=="all"?new[]{"spaces","sessions"}:new[]{kind})
             .Select(k=>breakdown.SingleOrDefault(x=>x.Key==k)??new BuyerReportKind(k,0,0,0)).ToArray();
-        var items=await rows.OrderByDescending(r=>r.Date).ThenBy(r=>r.Kind).ThenByDescending(r=>r.Id)
-            .Take(export?501:8).Select(r=>new MemberReportRow(r.Id,r.Kind,r.Date,r.Name,r.Status,r.Payment,r.PayBy,r.Total)).ToListAsync(ct);
-        return new(days,kind,payment,from,through,groups,items.Take(export?500:8).ToArray(),export&&items.Count>500);
+        page=Math.Clamp(page,1,Math.Max(1,(int)Math.Ceiling(groups.Sum(x=>x.Count)/8d)));
+        var ordered=rows.OrderByDescending(r=>r.Date).ThenBy(r=>r.Kind).ThenByDescending(r=>r.Id);
+        var window=export?ordered.Take(501):ordered.Skip((page-1)*8).Take(8);
+        var items=await window.Select(r=>new MemberReportRow(r.Id,r.Kind,r.Date,r.Name,r.Status,r.Payment,r.PayBy,r.Total)).ToListAsync(ct);
+        return new(days,kind,payment,from,through,groups,items.Take(export?500:8).ToArray(),export&&items.Count>500){Page=page};
     }
 }
 

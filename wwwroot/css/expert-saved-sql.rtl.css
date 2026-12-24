@@ -65,3 +65,23 @@ html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-card-actions 
 html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-card-actions form .btn:hover{color:var(--err);border-color:var(--err)}
 html:root body.nx-unified[data-server-page="expert-saved"] #pg :is(a,button,input):focus-visible{outline-color:var(--es-brand)}
 @media(max-width:760px){html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls{flex-direction:column;align-items:stretch;padding:11px;gap:8px}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls nav a{justify-content:flex-start;flex:none;padding:6px 8px}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls input{width:100%;flex:1}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-top{padding:14px;align-items:stretch;flex-direction:column}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls+.mb-empty:not([role="alert"]){grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;padding:14px;gap:4px 11px}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls+.mb-empty:not([role="alert"])>.i{width:42px;height:42px;padding:10px}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-controls+.mb-empty:not([role="alert"]) .btn{grid-column:1/-1;grid-row:3;width:100%;margin-top:9px;justify-self:stretch}html:root body.nx-unified[data-server-page="expert-saved"] #pg .ms-grid{grid-template-columns:1fr}}
+
+/* Saved workspaces: left-aligned filter row, compact cards, actual result count. */
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls{
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;padding:10px 12px;gap:9px;margin-block-end:12px;
+}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls nav a[aria-current=page]{background:var(--violet-bg);color:var(--violet-t);border:1px solid color-mix(in srgb,var(--violet-t) 24%,var(--line))}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls form{flex:0 1 440px;display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:0}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .es-search-field{position:relative;display:flex;min-width:0;flex:1}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .es-search-field>.i{position:absolute;inset-inline-start:12px;inset-block-start:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--violet-t);pointer-events:none}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .es-search-field input{width:100%;min-height:42px;padding-inline-start:38px!important;font-size:14px!important}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls .es-result-count{display:flex!important;gap:5px;align-items:center;flex:0 1 auto;margin:0 0 0 auto;font-size:12px!important;color:var(--muted);white-space:normal}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls+.mb-empty{padding:17px!important;gap:5px 13px}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls+.mb-empty h2{font-size:18px!important;line-height:1.35}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls+.mb-empty p{font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-card{padding:15px!important;border-radius:13px;min-height:0}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-card h3{font-size:17px!important;margin:9px 0 3px}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-card .ms-context{font-size:13px!important;margin-block-end:8px}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-card .ms-price strong{font-size:24px!important}
+html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-card .ms-card-actions{padding-block-start:9px}
+@media(max-width:760px){html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls form{flex:0 1 auto;width:100%}html:root body[data-server-page="expert-saved"] .pg-main #pg .ms-controls .es-result-count{margin:0}}

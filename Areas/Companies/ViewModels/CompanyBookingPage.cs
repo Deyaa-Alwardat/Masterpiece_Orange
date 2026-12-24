@@ -23,6 +23,9 @@ public sealed class CompanyBookingPage
     public bool ComplimentaryWaterIncluded { get; set; }
     public string? SpaceName { get; set; }
     public string? InvoiceNumber { get; set; }
+    public int? InvoiceId { get; set; }
+    public string? InvoiceStatus { get; set; }
+    public bool InvoicePaymentPending { get; set; }
     public List<string> ReceiptUnits { get; set; } = [];
     public List<CompanyRecentReservation> Recent { get; set; } = [];
 }

@@ -37,7 +37,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         {
             Profile = await profiles.GetProfileAsync(userId, ct), AiReady = await ai.IsReadyAsync(ct), ModelName = ai.Model, Window = (await WorkspaceBookingRules.RatesAsync(db, ct)).AdvanceDays,
             History = await db.AiQueries.AsNoTracking().Where(q => q.UserId == userId && q.Purpose == "day_plan" && q.Status == "completed")
-                .OrderByDescending(q => q.Id).Take(6).Select(q => new DayPlanHistory(q.Id, q.Prompt, q.CreatedAt)).ToListAsync(ct)
+                .OrderByDescending(q => q.CreatedAt).ThenByDescending(q => q.Id).Take(6).Select(q => new DayPlanHistory(q.Id, q.Prompt, q.CreatedAt)).ToListAsync(ct)
         };
     }
 

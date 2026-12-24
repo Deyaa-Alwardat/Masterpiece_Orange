@@ -69,10 +69,20 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
   const copy=document.createElement('div');copy.className='ob-empty-copy';const heading=empty.querySelector('h3'),description=empty.querySelector('p');if(heading)copy.append(heading);if(description)copy.append(description);empty.querySelector('.ob-empty-symbol')?.after(copy);
   empty.querySelector('a')?.insertAdjacentHTML('beforeend',icon('arrow-r'));
  }
- root.querySelectorAll('.ob-card').forEach((card,i)=>{
+ const cards=root.querySelector('.ob-cards');const service=filters?.querySelector('[name=tab]')?.value==='services';
+ const rows=[...cards?.querySelectorAll(':scope>.ob-card')||[]];
+ const make=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el;};
+ for(const [i,card] of rows.entries()){
   card.style.setProperty('--ob-order',Math.min(i,5));
-  const space=card.querySelector('.ob-space');space?.insertAdjacentHTML('afterbegin',icon('building'));
-  const action=card.querySelector('[data-owner-details]');action?.querySelector('span[aria-hidden]')?.remove();action?.insertAdjacentHTML('beforeend',icon('arrow-r'));
- });
+  const head=card.querySelector('header'),ref=head?.querySelector('.ob-ref'),status=head?.querySelector('.ob-status'),name=card.querySelector('h3'),space=card.querySelector('.ob-space'),facts=card.querySelector('dl'),footer=card.querySelector('footer'),action=footer?.querySelector('[data-owner-details]');
+  if(!ref||!status||!name||!space||!facts||!footer||!action)continue;
+  const key=make('div','ob-row-key');key.append(ref,status);
+  const person=make('div','ob-row-person'),identity=make('span','ob-row-icon');identity.setAttribute('aria-hidden','true');identity.innerHTML=icon(service?'coffee':'user');
+  const copy=make('div','ob-row-copy');copy.append(name,space);person.append(identity,copy);
+  const date=make('dl','ob-row-date'),payment=make('dl','ob-row-payment');const entries=[...facts.children];date.append(...entries.slice(0,2));payment.append(...entries.slice(2));
+  const oldIcon=action.querySelector('svg');oldIcon?.remove();action.textContent=t('View details');action.insertAdjacentHTML('beforeend',icon('arrow-r'));action.setAttribute('aria-label',t('View details')+' '+ref.textContent);
+  card.replaceChildren(key,person,date,payment,footer);
+ }
+ if(cards&&rows.length){cards.classList.add('ob-row-list');const head=make('div','ob-row-header');head.setAttribute('aria-hidden','true');for(const label of (service?['Reference / status','Service / guest','Unit / booking','Booking date','Action']:['Reference / status','Guest / workspace','Date & time','Payment / total','Action'])){const span=make('span');span.textContent=t(label);head.append(span);}cards.prepend(head);window.NXRecordPaging?.scan();}
  const close=document.querySelector('[data-ob-close]');if(close)close.innerHTML=icon('close');
 }));

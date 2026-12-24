@@ -76,3 +76,142 @@ html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-columns{grid-
 @media(max-width:900px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-columns{grid-template-columns:1fr}html:root body.nx-unified[data-page="user-dashboard"] .pg-main{padding:16px 16px 72px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome{flex-direction:column;align-items:stretch;padding:18px;background:linear-gradient(var(--nx-ref-photo-veil),var(--nx-ref-photo-veil)),url("/assets/about/empty-workspace.jpg") center/cover}html[dir="rtl"] body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome{background:linear-gradient(var(--nx-ref-photo-veil),var(--nx-ref-photo-veil)),url("/assets/about/empty-workspace.jpg") center/cover}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome>div:first-child{max-width:100%}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat{grid-template-columns:minmax(0,1fr) 28px;grid-template-rows:40px auto 1fr;padding:14px!important;gap:8px!important;min-height:132px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>.nx-ref-metric-icon{display:grid;width:28px;height:28px;border-radius:8px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>strong{font-size:26px!important}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel{padding:15px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .nx-ref-member-task{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .md-task-link{grid-column:2/-1;min-height:36px}html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .md-empty{grid-template-columns:36px minmax(0,1fr)}html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .md-empty>.btn{grid-column:2/-1}}
 html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-wallet-only{grid-template-columns:minmax(0,1fr)}
+
+/* Company reference: compact editorial dashboard, role-specific information unchanged. */
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome{min-height:142px;padding:20px 24px;margin-block-end:14px;border-radius:16px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome h2{font-size:28px!important;margin-block-end:7px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome .md-owner-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:48%}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome .md-owner-actions .btn{border-radius:10px;min-height:42px;padding:8px 14px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stats{gap:12px;margin-block-end:14px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat{min-height:114px;grid-template-rows:auto auto auto;gap:6px 10px!important;padding:16px!important;border-radius:16px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>span{font-size:13.5px;line-height:1.35}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>strong{font-size:27px!important;line-height:1.15;margin:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>small{font-size:12px;line-height:1.35;margin:0;color:var(--violet-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed{border-color:color-mix(in srgb,var(--amber-t) 24%,var(--line));background:var(--panel)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed>strong{color:var(--amber-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention{display:flex;align-items:center;gap:12px;margin-block-end:18px;padding:12px 16px;border:1px solid var(--line);border-inline-start:3px solid var(--amber-t);background:var(--panel);border-radius:12px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention>.i{width:22px;height:22px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention strong{font-size:14px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention p{font-size:12px;margin:2px 0 0;line-height:1.45}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention>.btn{min-height:38px;padding:7px 13px;font-size:13px;border-radius:9px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday{margin:14px 0 20px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday>h2{font-size:20px!important;margin-block-end:12px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:16px;align-items:start;overflow:visible;background:transparent;border:0;border-radius:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside{display:grid;gap:16px;min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel{min-width:0;padding:18px;border:1px solid var(--nx-ref-border);border-radius:16px;background:var(--panel);box-shadow:none}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel>header{margin:0 0 12px;gap:8px;align-items:center}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel>header h2{font-size:19px!important;line-height:1.4;margin:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel>header>a{font-size:13px;font-weight:600;color:var(--violet-t);white-space:nowrap}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-summary{display:grid;gap:8px;padding:12px 13px;margin:0 0 10px;background:var(--fill);border:1px solid var(--line);border-radius:10px}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-summary-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--muted)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-track{display:flex;height:7px;gap:3px;overflow:hidden;border-radius:6px;background:var(--line)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-track>span{border-radius:6px;min-width:0;background:var(--violet-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-track>[data-tone="success"]{background:var(--mint-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-track>[data-tone="pending"]{background:var(--amber-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-track>[data-tone="danger"]{background:var(--err)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11.5px;color:var(--muted)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend b{font-weight:600;color:var(--text)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend i{display:block;width:7px;height:7px;border-radius:50%;background:var(--violet-t);flex:none}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend [data-tone="success"]{background:var(--mint-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend [data-tone="pending"]{background:var(--amber-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .md-reservation-legend [data-tone="danger"]{background:var(--err)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;margin:0;min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>div{min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation .md-res-icon{width:38px;height:38px;border-radius:10px;color:var(--violet-t);background:var(--violet-bg)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation .md-res-icon .i{width:19px;height:19px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation h3{font-size:15px;line-height:1.4;margin:0 0 3px;overflow-wrap:anywhere}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation p{font-size:12px;line-height:1.4;margin:0 0 3px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation .md-time{font-size:12px;line-height:1.4}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>.mb-badge{font-size:11.5px;white-space:normal;text-align:center;max-width:120px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>.btn{min-height:36px;padding:7px 10px;font-size:12px;border-radius:9px;white-space:nowrap}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .nx-ref-member-task{grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;padding:11px 0;align-items:start}
+html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .nx-ref-member-task>.i{width:34px;height:34px;padding:8px;border-radius:10px;grid-row:1/3}
+html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .nx-ref-member-task>div h3{font-size:14px;line-height:1.4}
+html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .nx-ref-member-task>div p{font-size:12px;line-height:1.4;margin:3px 0 0}
+html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .nx-ref-member-task>strong{justify-self:end;font-size:13px;padding:4px 8px}
+html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card .md-task-link{grid-column:2/-1;display:inline-flex;min-height:34px;justify-self:start;padding:6px 11px;font-size:12px;border-radius:8px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside .md-wallet-only{display:block;margin:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside .md-activity .md-activity-row{gap:9px;padding:10px 0;grid-template-columns:34px minmax(0,1fr) auto}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside .md-activity .md-transaction-icon{width:34px;height:34px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside .md-activity .md-activity-amount{font-size:13px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside .md-activity .mb-eyebrow{display:none}
+@media(max-width:1100px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card{grid-template-columns:minmax(0,1fr) minmax(290px,.8fr)}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>.btn{grid-column:2/-1;justify-self:start}}
+@media(max-width:900px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card{grid-template-columns:minmax(0,1fr)}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome .md-owner-actions{max-width:none}}
+@media(max-width:620px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome{min-height:0;padding:17px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome .md-owner-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-welcome .md-owner-actions .btn{min-width:0;min-height:42px;white-space:normal;padding:8px;font-size:12px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat{min-height:112px;padding:12px!important;gap:5px!important}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>strong{font-size:22px!important}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>span{font-size:12px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat>.nx-ref-metric-icon{width:28px;height:28px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-dashboard-aside{grid-template-columns:1fr}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-workday-card .md-panel{padding:14px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation{grid-template-columns:34px minmax(0,1fr);gap:6px 9px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>.mb-badge{grid-column:2;justify-self:start;max-width:100%;order:3}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-reservation>.btn{grid-column:2;justify-self:start;margin:0;order:4;min-height:36px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-attention>.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html:root body.nx-unified[data-page="user-dashboard"] .md-workday-card *{animation:none!important;transition:none!important}}
+
+/* Payment attention metric: readable on the same neutral surface as its siblings. */
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed {color:var(--text)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed>span:first-child{color:var(--text)!important}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed>small{color:var(--violet-t)!important}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed>.nx-ref-metric-icon{color:var(--amber-t)!important;background:color-mix(in srgb,var(--amber-t) 13%,var(--panel))}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main .md-stat.md-action-needed>strong{color:var(--amber-t)!important}
+
+
+/* Upcoming schedule: date groups, actual local start times and clear next actions. */
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-next-card>header{align-items:center;margin-block-end:6px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-next-card>header h2{font-size:20px!important;line-height:1.35!important}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12.5px;margin:0 0 14px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda{display:grid;gap:10px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-day{min-width:0;padding:0 0 4px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-day .md-agenda-date{display:flex;align-items:center;gap:8px;padding:9px 12px;margin:0;background:var(--fill);border-radius:8px;color:var(--text);font-size:13px!important;font-weight:650!important}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-day .md-agenda-date::before{content:"";inline-size:7px;block-size:7px;border-radius:50%;background:var(--violet-t);flex:none}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-reservation.md-agenda-event{grid-template-columns:54px 32px minmax(0,1fr) minmax(90px,auto) auto;align-items:center;gap:9px;padding:13px 2px;margin:0;border:0;border-block-end:1px solid var(--line);min-height:68px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-day .md-agenda-event:last-child{border-block-end:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-time{grid-column:1;font-size:14px!important;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums;align-self:center}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.md-res-icon{grid-column:2;width:32px;height:32px;border-radius:9px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.md-res-icon .i{width:16px;height:16px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>div h3{font-size:15px!important;line-height:1.4!important;margin:0 0 3px;font-weight:650!important}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>div p{font-size:12px!important;line-height:1.4!important;color:var(--muted);margin:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.mb-badge{font-size:11.5px!important;white-space:normal;max-width:118px;line-height:1.35;padding:5px 7px;justify-self:start}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.btn{grid-column:auto;min-height:34px;justify-self:end;font-size:12px!important;white-space:nowrap;padding:6px 9px;border-radius:8px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:12px;padding:12px;margin-block-start:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan:hover{background:var(--violet-bg);border-color:var(--violet-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan strong{display:block;font-size:14px;line-height:1.4;color:var(--text)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan small{display:block;margin-top:3px;font-size:12px!important;color:var(--muted);line-height:1.4}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan-arrow{color:var(--violet-t)}
+html[dir="rtl"] body.nx-unified[data-page="user-dashboard"] #pg .md-agenda-plan-arrow{transform:scaleX(-1)}
+@media(max-width:1250px){
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-reservation.md-agenda-event{grid-template-columns:49px 30px minmax(0,1fr) auto;gap:6px 8px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.mb-badge{grid-column:3;grid-row:2}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.btn{grid-column:4;grid-row:1/3;align-self:center}
+}
+@media(max-width:620px){
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-reservation.md-agenda-event{grid-template-columns:45px 28px minmax(0,1fr);gap:6px 8px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.md-res-icon{width:28px;height:28px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.mb-badge{grid-column:3;grid-row:2}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-event>.btn{grid-column:3;grid-row:3;justify-self:start}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-agenda-plan{gap:8px;padding:10px}
+}
+
+
+/* Monthly booking activity, grouped columns with explicit counts and a true zero baseline. */
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-block:18px 22px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity>header{display:flex;justify-content:space-between;gap:12px;align-items:start;margin:0 0 10px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity>header h2{font-size:21px!important;line-height:1.35!important;margin:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity>header p{font-size:13px!important;color:var(--muted);margin:3px 0 0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity>header a{font-size:13px;font-weight:600;color:var(--violet-t);white-space:nowrap;margin-block-start:4px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-current{display:grid;gap:2px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-current strong{font-size:32px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-current span{font-size:13px;color:var(--muted)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-legend{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:12px;font-weight:500}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-legend span{display:flex;align-items:center;gap:6px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-legend i{width:10px;height:10px;border-radius:3px;background:#6540ac;flex:none}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-legend i[data-tone=expert]{background:#ad94e5}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-chart{display:grid;grid-template-columns:27px minmax(0,1fr);gap:8px;min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-axis{display:flex;flex-direction:column;justify-content:space-between;height:160px;padding:0 0 0;color:var(--muted);font-size:11px;text-align:end}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-plot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%);background-size:100% 160px;background-repeat:no-repeat}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-group{display:grid;grid-template-rows:160px auto;gap:8px;min-width:0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-columns{height:160px;display:flex;align-items:end;justify-content:center;gap:5px;padding-inline:4px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-column{height:100%;width:min(25px,38%);display:flex;align-items:end;position:relative;min-width:8px}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-bar{height:var(--bar-height);min-height:0;width:100%;border-radius:5px 5px 0 0;background:#6540ac;position:relative;display:block}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-column[data-tone=expert] .md-monthly-bar{background:#ad94e5}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-bar>b{position:absolute;inset-block-end:calc(100% + 3px);inset-inline:0;text-align:center;color:var(--text);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-label{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.4;white-space:normal}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-current-month .md-monthly-label{font-weight:700;color:var(--violet-t)}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-caption{font-size:11.5px!important;line-height:1.5!important;color:var(--muted);margin:12px 0 0}
+html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-unavailable{padding:16px;color:var(--muted);background:var(--fill);border-radius:10px;font-size:13px}
+@media(max-width:620px){html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-activity{padding:14px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-top{align-items:start;flex-direction:column;gap:10px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-plot{gap:3px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-chart{grid-template-columns:20px minmax(0,1fr);gap:3px}html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-columns{gap:3px;padding-inline:0}html:root body.nx-unified[data-page="user-dashboard"] .pg-main #pg .md-monthly-label{font-size:10px}}

@@ -23,7 +23,55 @@ public sealed class OrganisationController(CompanyOrganisationService pages,ILog
         {
             var model = await pages.InvoiceAsync(Actor, Stamp, id, ct);
             if (model is null) return NotFound();
-            if ((method == "paypal" && model.PayPalSandboxReady) || (model.DemoPaymentsEnabled && method is ("card" or "cliq")))
+            if (Request.Query["download"] == "pdf")
+            {
+                if (model.Invoice is not { } invoice || invoice.Status == "draft") return NotFound();
+                var pdfStatus = invoice.Status == "paid" ? "Paid" :
+                    model.Attempts.Any(p => p.Status == "pending") || model.PayPalInProgress ? "Payment under review" :
+                    invoice.Status == "issued" ? "Unpaid - issued" :
+                    invoice.Status == "overdue" ? "Unpaid - overdue" : CompanyDashboardPage.StatusLabel(invoice.Status);
+                var facts = new List<(string Label,string Value)> {
+                    ("Invoice number",invoice.InvoiceNumber),
+                    ("Issued",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.IssuedAt)),
+                    ("Invoice due date",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.DueAt)),
+                    ("Billing period",invoice.PeriodStart.ToString("yyyy-MM-dd")+" to "+invoice.PeriodEnd.ToString("yyyy-MM-dd"))
+                };
+                if(invoice.PaidAt.HasValue) facts.Add(("Paid on",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(invoice.PaidAt)));
+                if(model.PromotionDiscount>0) facts.Add(("Discount included",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Money(model.PromotionDiscount,invoice.Currency)));
+                var charges = new List<(string Label, decimal Amount)>();
+                var reservations = HttpContext.RequestServices.GetRequiredService<CompanyBookingsService>();
+                foreach (var line in model.Lines)
+                {
+                    var kind = line.BookingId.HasValue ? "spaces" : "sessions";
+                    var reservationId = line.BookingId ?? line.ConsultationId;
+                    var detail = reservationId.HasValue ? await reservations.DetailsAsync(Actor, Stamp, reservationId.Value, kind, ct) : null;
+                    if(detail?.Detail is not { } r)
+                    {
+                        charges.Add((line.Description,line.Amount));
+                        continue;
+                    }
+                    facts.Add(("Reservation "+r.Reference, r.Name));
+                    facts.Add(("Visit", r.Date.ToString("yyyy-MM-dd")+(r.Start.HasValue?" / "+r.Start.Value.ToString("HH:mm")+(r.End.HasValue?" - "+r.End.Value.ToString("HH:mm"):"")+" (Amman)":"")));
+                    if(r.People.HasValue) facts.Add(("People",r.People.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    if(detail.Units.Count>0) facts.Add(("Reserved units",string.Join(", ",detail.Units)));
+                    if(detail.Services.Count>0) facts.Add(("Add-ons",string.Join(", ",detail.Services)));
+                    if(!r.PaymentStatus.Equals("paid",StringComparison.OrdinalIgnoreCase)&&r.PayBy.HasValue&&r.Status=="approved") facts.Add(("Payment deadline",NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(r.PayBy)));
+                    facts.Add(("Invoice line memo",line.Description));
+                    // Only itemise current reservation charges if they still reconcile exactly with the immutable invoice line.
+                    if(r.Total==line.Amount && r.Base+r.Fee+r.Addons-r.Discount==line.Amount)
+                    {
+                        var prefix=model.Lines.Count>1?r.Reference+" / ":"";
+                        charges.Add((prefix+"Base price",r.Base));
+                        charges.Add((prefix+"Service fee",r.Fee));
+                        if(kind=="spaces") charges.Add((prefix+"Add-ons",r.Addons));
+                        if(r.Discount>0) charges.Add((prefix+"Discount",-r.Discount));
+                    }
+                    else charges.Add((line.Description,line.Amount));
+                }
+                var bytes = NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Company invoice",invoice.InvoiceNumber,model.Account.CompanyName,pdfStatus,facts,charges,invoice.Total,invoice.Currency,"Generated from the NEXUS company invoice record. Payment status is based on the current saved invoice.");
+                return File(bytes,"application/pdf",$"NEXUS-Company-Invoice-{invoice.Id}.pdf");
+            }
+            if ((method == "paypal" && model.PayPalSandboxReady) || (model.DemoPaymentsEnabled && method == "cliq"))
                 ViewData["ReviewMethod"] = method;
             return View(model);
         }

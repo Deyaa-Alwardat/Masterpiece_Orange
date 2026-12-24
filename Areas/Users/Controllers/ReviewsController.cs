@@ -35,7 +35,7 @@ public sealed class ReviewsController(NexusDbContext db,UserReviewService review
  private async Task<MemberReviewsPage> LoadAsync(int page,CancellationToken ct)
  {
   var model=new MemberReviewsPage { Page=Math.Clamp(page,1,1000),Profile=await profiles.GetProfileAsync(UserId,ct) };
-  var rows=await db.Reviews.AsNoTracking().Where(r=>r.AuthorId==UserId).OrderByDescending(r=>r.Id).Skip((model.Page-1)*12).Take(13)
+  var rows=await db.Reviews.AsNoTracking().Where(r=>r.AuthorId==UserId).OrderByDescending(r=>r.CreatedAt).ThenByDescending(r=>r.Id).Skip((model.Page-1)*12).Take(13)
    .Select(r=>new MemberReviewRow(r.Id,r.BookingId.HasValue ? db.Spaces.Where(s=>db.Bookings.Any(b=>b.Id==r.BookingId&&b.SpaceId==s.Id)).Select(s=>s.Name).FirstOrDefault()??"Workspace" : db.Users.Where(u=>db.Experts.Any(e=>e.UserId==u.Id&&db.Consultations.Any(c=>c.Id==r.ConsultationId&&c.ExpertId==e.Id))).Select(u=>u.Name).FirstOrDefault()??"Expert",r.BookingId.HasValue?"spaces":"sessions",r.BookingId??r.ConsultationId??0,r.Rating,r.Comment,r.CreatedAt)).ToListAsync(ct);
   model.HasNext=rows.Count>12;model.Reviews=rows.Take(12).ToList();
   var now=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));var today=DateOnly.FromDateTime(now);var time=TimeOnly.FromDateTime(now);

@@ -24,7 +24,7 @@ internal static class MemberOperationsAssistant
         if (H(@"(?:كم+|قديش|اديش|شو عدد|ايش عدد|احصي|how many|count(?: of)?|number of)") && bookings &&
             !H(@"كم\s+(?:بدي ادفع|دفعت|تكلفه|سعر)|هالحجز|this (?:booking|session)|room capacity|بانتظار|ناطر|موافق|await|pending|to pay")) return "count";
         if (H(@"بانتظار|ناطر|لسا|بعد|بدها|بده|بحاجه|شو ضل|ايش ضل|لازم|عالق|await|need|pending|stuck|still|which|what is left|anything") &&
-            H(@"موافق|مراجع|قبل الدفع|confirmed by|approv|review")) return "approval";
+            H(@"موافق|مراجع|القبول|قبول|ينقبل|قبل الدفع|confirmed by|approv|review")) return "approval";
         if (H(@"شو|ايش|كم|قديش|في اشي|اي حجز|لازم|لسا|ضلت|unpaid|which|do i have|what|need") &&
             H(@"ادفع|بانتظار الدفع|مش مدفوع|بدها دفع|بده دفع|علي دفع|دفعه علي|unpaid|to pay|awaiting payment|payment due"))
             return "payment";

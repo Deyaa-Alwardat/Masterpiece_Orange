@@ -23,6 +23,23 @@ document.addEventListener('DOMContentLoaded', () => {
   summary.append(header,grid);const notice=page.querySelector('p.ew-notice');(notice||overview).after(summary);
  }
 
+    // Balance, related metrics and deductions belong together; payout methods follow.
+    if(!owner){
+      const methods=page.querySelector('[data-payout-method-summary]'),stats=page.querySelector('.ew-stats'),reconciliation=page.querySelector('.ew-reconciliation');
+      if(methods&&stats)methods.before(stats);
+      if(methods&&reconciliation)methods.before(reconciliation);
+      if(reconciliation&&!reconciliation.querySelector('.ew-breakdown-heading')){
+        const h=document.createElement('h3');h.className='ew-breakdown-heading';h.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg>';
+        const label=document.createElement('span');label.textContent=t('Completed earnings breakdown');h.append(label);reconciliation.prepend(h);
+      }
+      const search=page.querySelector('#ewSearch');
+      if(search&&!search.closest('.ew-searchbox')){
+        const wrap=document.createElement('span');wrap.className='ew-searchbox';
+        wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
+        search.before(wrap);wrap.append(search);
+      }
+
+    }
     // Expert wallet matches the same existing select component used by owner reports.
     if(!owner){
       document.body.dataset.themedControls='';

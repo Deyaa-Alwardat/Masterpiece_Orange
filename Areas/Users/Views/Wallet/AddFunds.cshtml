@@ -4,13 +4,11 @@
     var methods = new[]
     {
         (Provider: "paypal", Name: "PayPal", Description: Model.PayPalSandbox ? "Sandbox account · Test payment" : "Secure payment with PayPal"),
-        (Provider: "card", Name: "Visa / Mastercard", Description: "Pay by card"),
         (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Instant bank transfer")
     };
 }
 
-@if(Model.Form.ReservationId.HasValue){<a class="mb-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId" asp-route-kind="@Model.Form.Kind">← <span>Back to reservation</span></a>}
-else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
+<nav class="company-payment-back member-document-nav">@if(Model.Form.ReservationId.HasValue){<a class="btn btn-ghost nx-pay-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId" asp-route-kind="@Model.Form.Kind">← <span>Back</span></a><a class="btn btn-ghost nx-invoice-file" asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Form.ReservationId" asp-route-kind="@Model.Form.Kind" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Summary PDF</span></a>}else{<a class="btn btn-ghost nx-pay-back" asp-action="Index">← <span>Back</span></a>}</nav>
 @if (ViewData["WorkspaceBooking"] is MemberBookingDetails) {
 @await Html.PartialAsync("~/Views/Shared/_ReservationProgress.cshtml", 4)
 } else {
@@ -54,7 +52,7 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
 
         <ul class="mw-assurances">
             <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>Payment history saved in your account</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>Card and PayPal details stay with the payment provider</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check-c" /></svg><span>PayPal details stay with the payment provider</span></li>
         </ul>
     </section>
 
@@ -130,7 +128,7 @@ else{<a class="mb-back" asp-action="Index">← <span>Back to wallet</span></a>}
                 <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg>
             </button>
             @if (Model.PayPalEnabled && !Model.PayPalReady) { <p class="mb-notice" role="status">PayPal is not configured yet. Contact platform support.</p> }
-            @if (Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">Card and CliQ options are local educational simulations. PayPal uses its separate verified checkout.</p> }
+            @if (Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">CliQ is a simulated bank transfer. PayPal uses its separate verified checkout.</p> }
         </form>
     </section>
 </div>

@@ -13,5 +13,7 @@ public interface IBookingWorkflowService
     Task<BookingResponse?> DeclineAsync(int bookingId, int actorId, bool isAdmin, CancellationToken cancellationToken, byte[]? expectedVersion = null, string? expectedActorStamp = null);
     Task<BookingResponse?> PayFromWalletAsync(int bookingId, int userId, CancellationToken cancellationToken, string? couponCode = null, BookingActionReview? review = null);
     Task<bool> CancelAsync(int bookingId, int userId, bool isAdmin, bool isOwner, CancellationToken cancellationToken, BookingActionReview? review = null, string? expectedActorStamp = null);
+    Task<bool> RecoverNoShowAsync(int bookingId, int userId, string stamp, DateOnly date, TimeOnly? start, CancellationToken cancellationToken);
+    Task ExpireNoShowRecoveriesAsync(CancellationToken cancellationToken);
     Task<bool> MarkNoShowAsync(int bookingId, int actorId, bool isAdmin, CancellationToken cancellationToken, BookingActionReview? review = null, string? expectedActorStamp = null);
 }

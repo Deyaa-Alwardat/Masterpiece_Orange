@@ -8,3 +8,196 @@ body[data-server-page="admin-financials"] .am-dialog>header{position:sticky;inse
 /* Keep confirmation controls still while the pointer crosses their edge. */
 body[data-server-page="admin-financials"] .am-dialog .btn:hover{transform:none}
 #adminFinancialsContent{max-width:1280px;margin:30px auto;padding:20px}
+
+
+/* Admin financial workbench: figures first, active review queues and compact ledgers. */
+html:root body.nx-unified[data-page="admin-financials"] .pg-main .pg-head{margin-bottom:16px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro{padding:11px 15px!important;margin:0 0 14px!important;min-height:0!important;border-radius:11px;background:var(--panel);display:flex;gap:12px;align-items:center;justify-content:space-between}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro>:is(.am-eyebrow,h2,p:not(.am-note)){display:none!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro>.am-note{font-size:12px!important;line-height:1.45!important;margin:0!important;color:var(--muted)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics{gap:12px;margin:0 0 14px!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics .am-panel{display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:auto auto auto;align-content:start;gap:4px 10px;padding:14px 15px!important;min-height:106px;border-radius:13px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics section>span:first-child{grid-area:1/1;font-size:13px!important;font-weight:600;line-height:1.35!important;color:var(--muted)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics strong{grid-area:2/1;font-size:28px!important;line-height:1.2!important;letter-spacing:-.02em;margin:1px 0!important;color:var(--text);font-weight:700}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics section:nth-child(2) strong{color:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics section>small{grid-area:3/1/4/3;font-size:12px!important;line-height:1.4!important;margin:4px 0 0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics strong small{font-size:12px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metric-icon{grid-area:1/2/3/3;width:40px;height:40px;border-radius:10px;background:var(--violet-bg);color:var(--violet-t);display:grid;place-items:center}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metric-icon .i{width:20px;height:20px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics section:nth-child(2) .af-metric-icon{background:var(--mint-bg);color:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics section:nth-child(3) .af-metric-icon{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:15px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:0 0 14px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix h3{font-size:17px!important;line-height:1.35!important;margin:0 0 9px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-mix-bar{height:13px;border-radius:7px;background:var(--fill-2);overflow:hidden;display:flex;border:1px solid var(--line)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-mix-bar i{height:100%;width:var(--af-percent);background:var(--violet-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-mix-bar i:last-child{background:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dt{font-size:12px!important;color:var(--muted);line-height:1.35!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd{font-size:16px!important;line-height:1.4!important;margin:3px 0 0;font-weight:650}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div:last-child dd{color:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:last-child{border-inline-start:1px solid var(--line);padding-inline-start:15px;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-inbox-summary{display:flex;flex-wrap:wrap;gap:7px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a{border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:7px;font-size:13px!important;color:var(--text)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a b{background:var(--fill);color:var(--muted);border-radius:6px;padding:3px 6px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a[data-urgent=true] b{background:var(--amber-bg);color:var(--amber-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a:hover{border-color:var(--violet-t);background:var(--violet-bg)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix-note{font-size:12px!important;line-height:1.45!important;color:var(--muted);margin:8px 0 0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs{display:flex;align-items:center;gap:5px!important;padding:4px!important;margin:0 0 13px!important;background:var(--fill);border:1px solid var(--line);border-radius:10px;width:max-content;max-width:100%}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs>.btn{min-height:42px!important;gap:6px;font-size:13px!important;padding:8px 11px!important;border-radius:8px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs>.btn .i{width:17px;height:17px;flex:none}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs>.btn[aria-current=page]{background:var(--nx-ref-primary,#6540ac);color:#fff;border-color:transparent}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs>.btn[aria-current=page] .i{color:#fff!important;stroke:currentColor!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters{display:flex;align-items:end;gap:10px!important;padding:13px 15px!important;margin:0 0 15px!important;border-radius:13px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters>div{min-width:140px;flex:1}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters>div:first-of-type{flex:1.7;min-width:220px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters label{font-size:13px!important;margin:0 0 5px!important;line-height:1.35!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters :is(input:not([type=hidden]),select,.wd-control-trigger){width:100%;min-height:43px!important;padding:9px 11px!important;border-radius:9px;border:1px solid var(--line-2);background:var(--panel);font-size:14px!important;line-height:1.4!important;color:var(--text)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-searchwrap{position:relative;display:block;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-searchwrap #financeSearch{padding-inline-start:39px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-searchwrap svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--violet-t);pointer-events:none}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters>.btn{min-height:43px!important;font-size:13px!important;padding:8px 13px!important;border-radius:9px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-heading{margin:0 0 10px!important;gap:9px;align-items:center}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-heading h2{font-size:20px!important;margin:0 auto 0 0;line-height:1.35}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-heading>.btn{min-height:38px;font-size:13px!important;padding:7px 11px!important;border-radius:8px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-heading>span{font-size:13px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records .am-card{padding:14px 16px!important;border-radius:13px!important;animation:none;gap:7px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records .af-row{display:grid!important;grid-template-columns:80px minmax(0,1.15fr) minmax(95px,.65fr) minmax(0,1fr) 100px 150px;gap:10px 12px;align-items:center;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-card[data-nx-page-hidden]{display:none!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row h3{font-size:15px!important;line-height:1.35!important;margin:0 0 3px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row p,html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row time{font-size:12px!important;line-height:1.4!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row .af-amount{font-size:17px!important;line-height:1.35!important;margin:0!important;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row footer{padding:0!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row footer>.btn{min-height:39px!important;font-size:12px!important;line-height:1.3!important;padding:8px 10px!important;border-radius:8px;color:var(--violet-t);white-space:normal;text-align:center}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row .am-badge{font-size:12px!important;line-height:1.35!important;justify-self:start}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary{margin:9px 0 4px;padding:10px 0;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary>div{background:var(--fill);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary>div:last-child{background:var(--mint-bg);border-color:color-mix(in srgb,var(--mint-t) 22%,var(--line))}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary>div:last-child dd{color:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row h3{font-size:17px!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row footer{padding-top:9px!important;margin:0!important;display:flex;justify-content:flex-end}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row footer .btn{width:auto;min-height:38px;font-size:13px!important}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog{width:min(780px,calc(100vw - 24px));border-radius:15px}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog>header{padding:13px 17px!important;background:var(--panel);border-bottom:1px solid var(--line)}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog>header h2{font-size:20px!important}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog #afDialogBody{padding:16px 18px!important}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:12px 0!important}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-facts>div{display:grid;gap:4px;background:var(--fill);border:1px solid var(--line);border-radius:9px;padding:10px 12px!important;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-facts dt{font-size:12px!important;line-height:1.35}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-facts dd{font-size:14px!important;line-height:1.4;max-width:none;text-align:start}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-edit :is(select,.wd-control-trigger,textarea){width:100%;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);font-size:14px!important;min-height:44px}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-edit{gap:11px;margin:12px 0!important}
+html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-note{font-size:13px!important;line-height:1.5!important}
+@media(max-width:1050px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records .af-row{grid-template-columns:65px minmax(0,1fr) 95px 105px 120px;gap:8px}.af-row .af-context{grid-column:2;grid-row:2}}
+@media(max-width:700px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{grid-template-columns:minmax(0,1fr)}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:last-child{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:11px}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters>div,html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters>div:first-of-type{min-width:100%}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records .af-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row .af-context{grid-column:1;grid-row:auto}html:root body.nx-unified[data-page="admin-financials"] .am-dialog .am-facts{grid-template-columns:minmax(0,1fr)}}
+
+
+
+/* Focus the financial workbench on action and readable reconciliation. */
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro{padding:9px 13px!important;margin:0 0 12px!important;min-height:0!important;background:var(--panel);border-radius:9px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro .am-note{font-size:12px!important;line-height:1.4!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro .btn{min-height:37px!important;font-size:13px!important;padding:7px 11px!important;border-radius:8px;white-space:normal}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics{gap:12px!important;margin:0 0 11px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics .am-panel{min-height:97px!important;padding:12px 15px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr);gap:16px;padding:13px 16px!important;margin:0 0 12px!important;border-radius:13px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix h3{font-size:16px!important;line-height:1.35!important;margin:0 0 6px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-mix-bar{display:none!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-body{display:grid;grid-template-columns:85px minmax(0,1fr);gap:11px;align-items:center;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring{display:grid;place-items:center;width:85px;height:85px;border-radius:50%;position:relative;background:conic-gradient(var(--mint-t) 0 var(--af-cut,0%),var(--violet-t) var(--af-cut,0%) 100%)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring:before{content:"";position:absolute;inset:15%;border-radius:50%;background:var(--panel)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring strong{position:relative;color:var(--mint-t);font-size:16px!important;line-height:1.15!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring.is-empty{background:var(--fill-2)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div{padding:8px 10px;background:var(--fill);border:1px solid var(--line);border-radius:8px;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div:last-child{background:var(--mint-bg);border-color:color-mix(in srgb,var(--mint-t) 25%,var(--line))}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dt{font-size:12px!important;line-height:1.3!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dt:before{content:"";display:inline-block;width:7px;height:7px;background:var(--violet-t);border-radius:50%;margin-inline-end:5px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div:last-child dt:before{background:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd{font-size:16px!important;line-height:1.3!important;margin:4px 0 0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd small{display:block;font-size:11px!important;font-weight:500;color:var(--muted);margin-top:2px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-mix-note{font-size:12px!important;margin:5px 0 0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix .af-inbox-summary{display:grid;gap:6px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px!important;border-radius:9px;border-color:color-mix(in srgb,var(--amber-t) 20%,var(--line));background:var(--panel);font-size:14px!important;font-weight:600}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a b{font-size:13px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-review-count{font-size:23px!important;color:var(--amber-t);font-weight:700;margin-inline-end:5px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs{width:min(950px,100%)!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs>.btn{display:flex;justify-content:center;gap:7px;white-space:normal;font-size:13px!important;line-height:1.35!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-docs{padding:14px 16px!important;border-radius:13px;margin:0 0 16px!important;background:var(--panel)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-docs>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 5px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-docs>header h2{font-size:19px!important;line-height:1.3!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-docs>header span{font-size:12px!important;color:var(--muted)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-description,html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-queue-description{font-size:13px!important;line-height:1.45!important;color:var(--muted);margin:0 0 12px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list{display:grid;gap:0!important;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article,html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list .af-invoice-head{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(85px,.65fr) minmax(100px,.65fr) 110px;gap:10px;align-items:center;min-width:0;padding:10px 12px!important;background:var(--panel);border:0;border-top:1px solid var(--line);border-radius:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list .af-invoice-head{border-top:0;background:var(--fill);color:var(--muted);font-size:12px;font-weight:650}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>div{display:grid;gap:3px;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>div strong{font-size:14px!important;color:var(--text);line-height:1.35}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>div span{font-size:12px!important;color:var(--muted);line-height:1.4}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>.am-badge{justify-self:start;font-size:12px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>strong{font-size:14px!important;line-height:1.35}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>.btn{font-size:12px!important;min-height:36px!important;padding:7px 8px!important;border-radius:8px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article:hover{background:var(--fill)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-row footer>.btn{font-size:13px!important}
+@media(max-width:900px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{grid-template-columns:minmax(0,1fr)}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:last-child{padding-inline-start:0;border-inline-start:0;border-top:1px solid var(--line);padding-top:10px}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list .af-invoice-head{display:none!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-list article>.btn{grid-column:2;grid-row:2}.af-recon-body{grid-template-columns:70px minmax(0,1fr)!important}.af-recon-ring{width:70px!important;height:70px!important}}
+
+
+
+/* Give financial sections breathing room; expand the analytical graphic. */
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-intro{margin-block-end:19px!important;padding:12px 15px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics{gap:16px!important;margin-block-end:20px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-metrics .am-panel{min-height:113px!important;padding:16px 17px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{gap:24px!important;padding:18px 19px!important;margin-block-end:19px!important;min-height:167px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:first-child{min-width:0;display:grid;align-content:start;gap:7px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix h3{font-size:18px!important;line-height:1.35!important;margin:0 0 7px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-body{grid-template-columns:116px minmax(0,1fr)!important;gap:16px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring{width:116px!important;height:116px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring strong{font-size:21px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl{gap:11px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div{padding:12px 13px!important;min-height:84px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dt{font-size:13px!important;line-height:1.4!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd{font-size:19px!important;line-height:1.3!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd small{font-size:12px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:last-child{padding-inline-start:20px;display:grid;gap:6px;align-content:start}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-inbox-summary a{padding:12px 14px!important;min-height:46px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-tabs{margin-block-end:17px!important;padding:5px!important;gap:7px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-filters{padding:15px 17px!important;gap:13px!important;margin-block-end:21px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-heading{margin:0 0 13px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-invoice-docs{margin-block-end:22px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-empty{padding:22px!important;border-radius:13px}
+@media(max-width:900px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{gap:14px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix>div:last-child{padding-inline-start:0!important;padding-top:12px}}
+@media(max-width:600px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix{padding:14px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-body{grid-template-columns:90px minmax(0,1fr)!important;gap:9px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-recon-ring{width:90px!important;height:90px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dl>div{padding:9px 8px!important;min-height:0}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-mix dd{font-size:15px!important}}
+
+/* Compact paid revenue ledger; one clear record, figures and optional full breakdown. */
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records:has(.af-revenue-row){gap:16px!important;grid-template-columns:minmax(0,1fr)!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records>.af-revenue-row{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important;padding:17px 20px!important;min-height:0!important;border-radius:14px;border:1px solid var(--line-2)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-top{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--violet-bg);color:var(--violet-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-icon .i{width:22px;height:22px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-id{min-width:0;display:grid;gap:4px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-id h3{font-size:17px!important;line-height:1.35!important;margin:0!important;overflow-wrap:anywhere}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--muted)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-meta :is(p,time,.am-reference){font-size:12px!important;line-height:1.4!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-meta .am-reference{font-weight:700;color:var(--violet-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-top .am-badge{font-size:12px!important;line-height:1.4!important;padding:6px 9px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-top .am-badge[data-state=confirmed]{color:var(--mint-t);background:var(--mint-bg);border-color:color-mix(in srgb,var(--mint-t) 20%,var(--line))}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-top .am-badge[data-state=cancelled]{color:var(--err);background:var(--pink-bg)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary{border:0!important;padding:0!important;margin:0!important;gap:12px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary>div{min-height:69px;padding:10px 12px!important;border-radius:10px;gap:4px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary dt{font-size:12px!important;line-height:1.35!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary dd{font-size:19px!important;line-height:1.3!important;margin:0!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bar{display:flex;height:10px;border-radius:7px;overflow:hidden;background:var(--fill);gap:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-provider-segment{background:var(--violet-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-platform-segment{background:var(--mint-t)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom footer{display:flex;justify-content:flex-end;margin:0!important;padding:0!important;border:0!important;grid-column:2;grid-row:1}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom footer .btn{min-height:39px;padding:8px 12px!important;font-size:13px!important;border-radius:9px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-detail{margin:0!important;min-width:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-detail summary{padding:9px 11px!important;border:1px solid var(--line-2);background:var(--panel);border-radius:8px;font-size:13px!important;color:var(--violet-t);line-height:1.4}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-detail[open]{grid-column:1/-1;grid-row:2}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-lines{padding:12px!important;display:grid;gap:4px;border-radius:10px}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-lines>div{padding:6px 0!important;border-block-end:1px solid var(--line)}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-lines>div:last-child{border:0}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-lines :is(dt,dd){font-size:13px!important}
+html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-bottom .af-revenue-note{font-size:12px!important;line-height:1.5!important}
+@media(max-width:600px){html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .am-records>.af-revenue-row{padding:13px!important;gap:10px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary{gap:6px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary>div{padding:8px 7px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-revenue-row .af-revenue-summary dd{font-size:14px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-id h3{font-size:15px!important}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-top{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}html:root body.nx-unified[data-page="admin-financials"] .pg-main #pg .af-ledger-icon{width:34px;height:34px}}

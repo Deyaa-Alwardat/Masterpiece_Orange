@@ -1,6 +1,19 @@
 document.addEventListener('DOMContentLoaded',()=>{
  const NX=window.NX,pg=NX.Portal.init({role:'user',page:'user-pass',title:'NEXUS Pass',sub:'Your points, personal coupons and rewards, in one place.'});if(!pg)return;
  const content=document.getElementById('passContent');if(!content)return;pg.replaceChildren(...Array.from(content.childNodes));content.remove();
+ const nav=pg.querySelector('.mp-section-nav'),overview=pg.querySelector('.mp-savings-overview');
+ const activeTab=new URL(nav?.querySelector('[aria-current="page"]')?.href||location.href,location.href).searchParams.get('tab')||'rewards';
+ pg.dataset.passTab=activeTab;if(nav&&overview)overview.before(nav);
+ if(activeTab!=='rewards'){
+   const balance=overview?.querySelector('.mp-balance-number');
+   if(balance){balance.setAttribute('role','group');balance.setAttribute('aria-label',NX.i18n.t('points available'));}
+ }
+ if(activeTab==='history'){
+   const icons=['star','receipt','clock'];
+   pg.querySelectorAll('.mp-history-stats>div').forEach((card,i)=>{const el=document.createElement('span');el.className='mp-history-icon';el.setAttribute('aria-hidden','true');el.innerHTML=NX.ic(icons[i]);card.prepend(el);});
+   pg.querySelectorAll('.mp-ledger>article').forEach(row=>{let amount=row.querySelector(':scope > b');if(!amount)return;const value=Number(amount.textContent.trim());row.dataset.pointsChange=value>0?'positive':value<0?'negative':'neutral';const icon=document.createElement('span');icon.className='mp-ledger-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=NX.ic(value>0?'plus':'receipt');row.prepend(icon);});
+ }
+ pg.querySelectorAll('.mp-section-head + .mb-empty,.mp-history-stats + .mb-empty').forEach(empty=>{if(empty.querySelector('.mp-empty-icon'))return;const span=document.createElement('span');span.className='mp-empty-icon';span.setAttribute('aria-hidden','true');span.innerHTML=NX.ic(activeTab==='coupons'?'receipt':activeTab==='history'?'clock':'star');empty.prepend(span);});
  const t=text=>NX.i18n.t(text);
  const status=document.getElementById('passCopyStatus');
  document.querySelectorAll('[data-copy-pass-code]').forEach(button=>button.addEventListener('click',async()=>{

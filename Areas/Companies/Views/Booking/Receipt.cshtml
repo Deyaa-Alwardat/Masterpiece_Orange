@@ -1,4 +1,71 @@
 @model CompanyBookingPage
-@{Layout="_Layout";var booking=Model.Receipt!;}
-<section class="cb-panel cb-standalone"><span class="cb-eyebrow">REQUEST SAVED</span><h2>Your company reservation</h2><h3 data-no-i18n dir="auto">@Model.SpaceName</h3><p class="cb-badge"><span>@CompanyDashboardPage.StatusLabel(booking.Status)</span> · <span>@CompanyDashboardPage.StatusLabel(booking.PaymentStatus)</span></p><dl class="cb-facts"><div><dt>Reference</dt><dd data-no-i18n>B-@booking.Id</dd></div><div><dt>Company</dt><dd dir="auto" data-no-i18n>@Model.CompanyName</dd></div><div><dt>Visit date</dt><dd dir="ltr" data-no-i18n>@booking.BookingDate.ToString("yyyy-MM-dd")</dd></div><div><dt>Booking type</dt><dd>@(Model.ReceiptSchedule?.DurationType=="hourly"?"By the hour":"Full day")</dd></div>@if(Model.ReceiptSchedule?.DurationType=="hourly"){<div><dt>Amman time</dt><dd dir="ltr" data-no-i18n>@Model.ReceiptSchedule.StartTime?.ToString("HH:mm") – @Model.ReceiptSchedule.EndTime?.ToString("HH:mm")</dd></div>}<div><dt>People</dt><dd data-no-i18n>@Model.ReceiptPeople</dd></div><div><dt>Desks &amp; rooms</dt><dd dir="auto" data-no-i18n>@string.Join(", ",Model.ReceiptUnits)</dd></div>@if(Model.InvoiceNumber is not null){<div><dt>Invoice</dt><dd data-no-i18n>@Model.InvoiceNumber</dd></div>}@if(booking.PayBy.HasValue){<div><dt>Payment deadline · Amman time</dt><dd dir="ltr" data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(booking.PayBy.Value,DateTimeKind.Utc),TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")).ToString("yyyy-MM-dd HH:mm")</dd></div>}</dl><dl class="cb-price">@if(Model.ComplimentaryWaterIncluded){<div><dt>Bottled water</dt><dd>Included free</dd></div>}<div><dt>Base price</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.BaseFee)</dd></div><div><dt>Service fee</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.ServiceFee)</dd></div><div><dt>Add-ons</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.AddonsFee)</dd></div>@if(booking.BaseFee+booking.ServiceFee+booking.AddonsFee>booking.TotalFee){<div><dt>Before discount</dt><dd data-no-i18n>@CompanyDashboardPage.Money(booking.BaseFee+booking.ServiceFee+booking.AddonsFee)</dd></div><div><dt>Promotion discount</dt><dd data-no-i18n>−@CompanyDashboardPage.Money(booking.BaseFee+booking.ServiceFee+booking.AddonsFee-booking.TotalFee)</dd></div>}<div class="total"><dt>@(booking.BaseFee+booking.ServiceFee+booking.AddonsFee>booking.TotalFee?"After discount":"Total")</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.TotalFee)</dd></div></dl>
- <p class="cb-note">@(booking.Status=="pending"?"Your request is waiting for the workspace owner. No payment has been taken.":booking.Status=="approved"?"Provider approval is recorded. Your visit is not confirmed until the company invoice is settled before the deadline.":"This is the latest saved reservation status. Refresh the page to check for updates.")</p><div class="cb-actions"><a class="btn btn-primary" asp-action="Index">Book another workspace</a><a class="btn btn-ghost" href="/Companies/Dashboard">Company dashboard</a></div></section>
+@{
+    Layout="_Layout";
+    var booking=Model.Receipt!;
+    var expired=booking.Status=="approved" && booking.PayBy.HasValue && booking.PayBy<=DateTime.UtcNow;
+    var paid=booking.PaymentStatus=="paid" || Model.InvoiceStatus=="paid";
+    var awaitingReview=Model.InvoicePaymentPending && !paid;
+    var awaitingPayment=booking.Status=="approved" && !expired && !paid && !awaitingReview && Model.InvoiceStatus is ("issued" or "overdue");
+    var status=awaitingReview?"Awaiting review":expired?"Payment expired":CompanyDashboardPage.StatusLabel(booking.Status);
+    var beforeDiscount=booking.BaseFee+booking.ServiceFee+booking.AddonsFee;
+    var discount=Math.Max(0,beforeDiscount-booking.TotalFee);
+    var deadline=booking.PayBy.HasValue?TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(booking.PayBy.Value,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan): (DateTime?)null;
+}
+<div class="cb-receipt-page">
+    <nav class="cb-rp-nav" aria-label="Reservation navigation">
+        <a asp-controller="Bookings" asp-action="Index" asp-route-group="all" class="cb-rp-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg> <span>Team bookings</span></a>
+        <a asp-action="Index" class="btn btn-ghost cb-rp-new">Book another workspace</a>
+    </nav>
+    <header class="cb-rp-heading">
+        <div class="cb-rp-identity">
+            <span class="cb-rp-icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span>
+            <div><span class="cb-rp-ref"><span>Reservation</span> <b data-no-i18n>B-@booking.Id</b></span>
+                <h2 data-no-i18n dir="auto">@Model.SpaceName</h2>
+                <p><span>Booking for</span> <b data-no-i18n dir="auto">@Model.CompanyName</b></p>
+            </div>
+        </div>
+        <span class="cb-rp-status" data-state="@(expired&&!awaitingReview?"expired":awaitingReview?"review":booking.Status)"><span class="cb-rp-status-dot" aria-hidden="true"></span>@status</span>
+    </header>
+
+    <div class="cb-rp-grid">
+        <section class="cb-panel cb-rp-details" aria-labelledby="cb-rp-details-title">
+            <header><h3 id="cb-rp-details-title">Booking information</h3></header>
+            <dl class="cb-rp-facts">
+                <div><dt>Visit date</dt><dd><time data-no-i18n datetime="@booking.BookingDate.ToString("yyyy-MM-dd")">@booking.BookingDate.ToString("dd MMM yyyy",System.Globalization.CultureInfo.InvariantCulture)</time></dd></div>
+                <div><dt>Booking type</dt><dd>@(Model.ReceiptSchedule?.DurationType=="hourly"?"By the hour":"Full day") @if(Model.ReceiptSchedule?.DurationType=="hourly"){<small class="cb-rp-hourline"><span dir="ltr" data-no-i18n>@Model.ReceiptSchedule.StartTime?.ToString("HH:mm") - @Model.ReceiptSchedule.EndTime?.ToString("HH:mm")</span> <span>Amman time</span></small>}</dd></div>
+                <div><dt>People</dt><dd data-no-i18n>@Model.ReceiptPeople</dd></div>
+                <div><dt>Selected units</dt><dd data-no-i18n>@Model.ReceiptUnits.Count</dd></div>
+            </dl>
+            @if(Model.ReceiptUnits.Count>0){
+                <section class="cb-rp-units"><h4>Desks &amp; rooms</h4><ul>@foreach(var unit in Model.ReceiptUnits){<li><svg class="i" aria-hidden="true"><use href="#i-check-c"/></svg><span data-no-i18n dir="auto">@unit</span></li>}</ul></section>
+            }
+            @if(Model.ComplimentaryWaterIncluded){<div class="cb-rp-included"><svg class="i" aria-hidden="true"><use href="#i-check-c"/></svg><span>Bottled water</span><strong>Included free</strong></div>}
+            <footer><a asp-controller="Bookings" asp-action="Details" asp-route-id="@booking.Id" asp-route-kind="spaces" class="btn btn-ghost cb-rp-manage">Manage reservation <svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a></footer>
+        </section>
+
+        <aside class="cb-panel cb-rp-payment" aria-labelledby="cb-rp-payment-title">
+            <header><h3 id="cb-rp-payment-title">Payment summary</h3>@if(Model.InvoiceNumber is not null){<span data-no-i18n class="cb-rp-invoice">@Model.InvoiceNumber</span>}</header>
+            <div class="cb-rp-total">
+                <span>@(paid?"Amount paid":awaitingPayment?"Amount due":"Reservation total")</span>
+                <strong dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.TotalFee)</strong>
+            </div>
+            <div class="cb-rp-action" data-state="@(paid?"paid":awaitingReview?"review":awaitingPayment?"payment":expired?"expired":"other")">
+                <h4>@(paid?"Invoice paid":awaitingReview?"Awaiting review":awaitingPayment?"Payment required":expired?"Payment expired":booking.Status=="pending"?"Awaiting approval":"Reservation status")</h4>
+                <p>@(paid?"This invoice has been settled.":awaitingReview?"A payment is in progress or under review. Do not pay again.":awaitingPayment?"The workspace owner approved your request. Pay the invoice to confirm your visit.":expired?"The payment deadline has passed. Review the latest invoice status.":booking.Status=="pending"?"Wait for the workspace owner to approve the request before paying.":"Review the latest reservation status.")</p>
+                @if(awaitingPayment && deadline.HasValue){<div class="cb-rp-deadline"><span>Pay by</span><time dir="ltr" data-no-i18n>@deadline.Value.ToString("dd MMM, HH:mm",System.Globalization.CultureInfo.InvariantCulture)</time><small>Amman time</small></div>}
+                @if(Model.InvoiceId is int invoiceId){
+                    <a class="btn @(awaitingPayment?"btn-primary":"btn-ghost") cb-rp-pay-button" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoiceId"><span>@(awaitingPayment?"Continue to payment":"View invoice")</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
+                }
+            </div>
+            <details class="cb-rp-breakdown">
+                <summary><span>Cost breakdown</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></summary>
+                <dl>
+                    <div><dt>Base price</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.BaseFee)</dd></div>
+                    <div><dt>Service fee</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.ServiceFee)</dd></div>
+                    <div><dt>Add-ons</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(booking.AddonsFee)</dd></div>
+                    @if(discount>0){<div><dt>Before discount</dt><dd dir="ltr" data-no-i18n>@CompanyDashboardPage.Money(beforeDiscount)</dd></div><div class="cb-rp-discount"><dt>Promotion discount</dt><dd dir="ltr" data-no-i18n>-@CompanyDashboardPage.Money(discount)</dd></div>}
+                </dl>
+            </details>
+        </aside>
+    </div>
+</div>

@@ -6,8 +6,8 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 public sealed class StartTestPayment
 {
     public Guid RequestId { get; set; } = Guid.NewGuid();
-    [Required, RegularExpression("^(card|cliq|paypal)$")]
-    public string Provider { get; set; } = "card";
+    [Required, RegularExpression("^(cliq|paypal)$")]
+    public string Provider { get; set; } = "cliq";
     [Range(typeof(decimal), "1", "2000")]
     public decimal Amount { get; set; } = 25m;
     [Range(1, int.MaxValue)] public int? ReservationId { get; set; }

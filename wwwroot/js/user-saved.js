@@ -5,6 +5,22 @@ document.addEventListener('DOMContentLoaded', () => {
  const content = document.getElementById('savedContent');
  if (!page || !content) return;
  page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('saved-mounted');
+ if(expert){
+  const search=page.querySelector('#savedSearch'),controls=page.querySelector('.ms-controls'),count=page.querySelector('.ms-result-count');
+  if(search&&!search.closest('.es-search-field')){const wrap=document.createElement('div');wrap.className='es-search-field';wrap.innerHTML=NX.ic('search');search.before(wrap);wrap.append(search);}
+  if(controls&&count&&!controls.contains(count)){controls.append(count);count.classList.add('es-result-count');}
+ }
+ if(!expert){
+  const ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en,top=page.querySelector('.ms-top'),controls=page.querySelector('.ms-controls'),count=page.querySelector('.ms-result-count'),search=page.querySelector('#savedSearch');
+  const kind=page.querySelector('.ms-controls nav a[aria-current="page"]')?.href?.includes('kind=experts')?'experts':'spaces';
+  const title=top?.querySelector('h2');if(title)title.textContent=tr('Your private shortlist','قائمتك المفضلة');
+  const note=top?.querySelector('p');if(note)note.textContent=tr('Keep the workspaces and experts you want to come back to.','احتفظ بالمساحات والخبراء الذين تريد العودة إليهم.');
+  if(top?.querySelector('.btn')&&!top.querySelector('.btn .i')){const icon=document.createElement('span');icon.className='ms-action-icon';icon.innerHTML=NX.ic('plus');top.querySelector('.btn').prepend(icon);}
+  if(controls&&count){const row=document.createElement('div');row.className='ms-control-row';while(controls.firstChild)row.append(controls.firstChild);controls.append(row,count);const order=document.createElement('span');order.className='ms-newest';order.textContent=tr('Newest saved first','الأحدث حفظًا أولًا');count.append(order);}
+  if(search){search.placeholder=tr('Name, area or specialty','الاسم أو المنطقة أو التخصص');const field=document.createElement('div');field.className='ms-search-field';field.innerHTML=NX.ic('search');search.before(field);field.append(search);}
+  const empty=page.querySelector('.ms-controls + .mb-empty');if(empty){empty.classList.add('ms-empty-state');const h=empty.querySelector('h2'),p=empty.querySelector('p'),action=empty.querySelector('a');if(search?.value.trim()){if(action){action.href=location.pathname+'?kind='+kind;action.textContent=tr('Clear search','مسح البحث');}}else{if(h)h.textContent=kind==='experts'?tr('No saved experts yet','لا يوجد خبراء محفوظون بعد'):tr('No saved workspaces yet','لا توجد مساحات محفوظة بعد');if(p)p.textContent=kind==='experts'?tr('Save an expert from their profile to find them here later.','احفظ خبيرًا من ملفه لتجده هنا لاحقًا.'):tr('Save a workspace from its details page to find it here later.','احفظ مساحة من صفحة تفاصيلها لتجدها هنا لاحقًا.');}}
+  page.querySelectorAll('.ms-card-actions>a').forEach(a=>{a.textContent=tr('View details','عرض التفاصيل');});
+ }
  const dialog = document.getElementById('savedConfirm'), confirm = document.getElementById('savedConfirmRemove');
  if (!dialog || !confirm || typeof dialog.showModal !== 'function') return;
  let form = null, opener = null, submitting = false;

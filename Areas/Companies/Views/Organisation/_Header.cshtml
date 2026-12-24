@@ -2,5 +2,40 @@
 @if(TempData["OrganisationNotice"] is string notice){<p class="cs-notice" role="status">@notice</p>}
 @if(TempData["OrganisationError"] is string error){<p class="cb-alert" role="alert">@error</p>}
 @if(Model.Error is not null){<p class="cb-alert" role="alert">@Model.Error</p>}
-<nav class="cb-actions"><a class="btn btn-ghost" href="/Companies/Settings">Settings &amp; support</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Team">Team contacts</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Invoices">Company invoices</a><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></nav>
+@if(ViewData["CompanyInvoiceCheckout"] is true)
+{
+    var invoice=Model.Invoice;
+    var line=Model.Lines.Count==1?Model.Lines[0]:null;
+    var reservationId=line?.BookingId??line?.ConsultationId;
+    var kind=line?.BookingId.HasValue==true?"spaces":"sessions";
+    <nav class="company-payment-back">
+        @if(invoice is not null && Model.PayPalPayment is not null)
+        {
+            @if(Model.PayPalPayment.Status=="pending" && Model.PayPalPayment.OrderId is null && Model.PayPalPayment.CaptureId is null)
+            {
+                <form class="nx-pay-back-form" asp-controller="PayPal" asp-action="Check" method="post" data-unstarted-checkout="true"><input type="hidden" name="id" value="@Model.PayPalPayment.Id"/><input type="hidden" name="abandon" value="true"/><button class="btn btn-ghost nx-pay-back" type="submit" aria-label="Back to payment methods"><svg class="i" aria-hidden="true"><use href="#i-arrow-l"/></svg><span>Back</span></button></form>
+            }
+            else {<a class="btn btn-ghost nx-pay-back" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoice.Id" aria-label="Back to invoice"><svg class="i" aria-hidden="true"><use href="#i-arrow-l"/></svg><span>Back</span></a>}
+        }
+        else if(invoice is not null && ViewData["ReviewMethod"] is string && Model.Token is not null)
+        {
+            <a class="btn btn-ghost nx-pay-back" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoice.Id" aria-label="Back to payment methods"><svg class="i" aria-hidden="true"><use href="#i-arrow-l"/></svg><span>Back</span></a>
+        }
+        else if(reservationId is int id)
+        {
+            <a class="btn btn-ghost nx-pay-back" asp-controller="Bookings" asp-action="Details" asp-route-id="@id" asp-route-kind="@kind" aria-label="Back to reservation"><svg class="i" aria-hidden="true"><use href="#i-arrow-l"/></svg><span>Back</span></a>
+        }
+        else
+        {
+            <a class="btn btn-ghost nx-pay-back" asp-controller="Organisation" asp-action="Invoices" aria-label="Back to company invoices"><svg class="i" aria-hidden="true"><use href="#i-arrow-l"/></svg><span>Back</span></a>
+        }
+        @if(invoice is not null && invoice.Status!="draft"){
+            <a class="btn btn-ghost nx-invoice-file" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@invoice.Id" asp-route-download="pdf" aria-label="Download invoice PDF"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Invoice PDF</span></a>
+        }
+    </nav>
+}
+else
+{
+    <nav class="cb-actions"><a class="btn btn-ghost" href="/Companies/Settings">Settings &amp; support</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Team">Team contacts</a><a class="btn btn-ghost" asp-controller="Organisation" asp-action="Invoices">Company invoices</a><a class="btn btn-ghost" href="/Companies/Profile">Company profile</a></nav>
+}
 @if(!Model.Account.CanBook && Model.Error is null){<p class="cb-alert">An approved linked company is required to manage team contacts and invoices.</p>}

@@ -50,7 +50,7 @@ internal static class AssistantBookingCounts
     internal static async Task AddDatesAsync(AssistantReply reply, IQueryable<Item> query, string role, bool ar, CancellationToken ct, IQueryable<Item>? additional = null)
     {
         string T(string en,string arabic)=>ar?arabic:en;
-        var items=await query.OrderBy(x=>x.Date).ThenBy(x=>x.Time).ThenBy(x=>x.Session).ThenBy(x=>x.Id).Take(9).ToListAsync(ct);
+        var items=await query.OrderBy(x=>x.Date).ThenBy(x=>x.Time).ThenBy(x=>x.Id).Take(9).ToListAsync(ct);
         if (additional is not null)
         {
             items.AddRange(await additional.OrderBy(x=>x.Date).ThenBy(x=>x.Time).ThenBy(x=>x.Id).Take(9).ToListAsync(ct));

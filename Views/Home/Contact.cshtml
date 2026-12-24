@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" />
     <link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" />
     <link rel="stylesheet" href="/shared/components/footer.css?v=20261212-logo-mail1" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="/css/contact.css?v=20261214-contact-direct1" />
     <link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" />
   <link rel="stylesheet" href="/css/public-ui-polish.css?v=20261223-public2" />
@@ -56,7 +55,7 @@
             <div class="contact-channels" aria-label="Contact information">
               <div class="contact-direct-email"><span class="contact-email-label">Email NEXUS</span><a id="contactDirectEmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nexus%40nexus.jo" target="_blank" rel="noopener noreferrer" data-no-i18n>nexus@nexus.jo</a><div class="contact-direct-actions"><a id="contactOpenGmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nexus%40nexus.jo" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-mail" /></svg><span>Write in Gmail</span></a><button type="button" id="contactCopyAddress"><svg class="i" aria-hidden="true"><use href="#i-clipboard" /></svg><span>Copy email</span></button></div><p id="contactCopyResult" role="status"></p></div>
               <div class="contact-channel contact-location">
-                <span class="contact-channel-icon contact-location-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                <span class="contact-channel-icon contact-location-icon"><i class="bi bi-geo-alt" aria-hidden="true"><svg class="i"><use href="#i-pin"/></svg></i></span>
                 <span><strong>Amman, Jordan</strong></span>
               </div>
             </div>
@@ -93,7 +92,7 @@
                 <label for="contactMessage">Message</label>
                 <textarea id="contactMessage" name="message" rows="4" minlength="10" maxlength="1200" placeholder="How can we help?" required></textarea>
               </div>
-              <button class="contact-submit" type="submit">Send message <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+              <button class="contact-submit" type="submit">Send message <i class="bi bi-arrow-up-right" aria-hidden="true"><svg class="i"><use href="#i-external"/></svg></i></button>
               <p class="contact-form-note" id="contactFormStatus" aria-live="polite"></p>
             </form>
           </section>

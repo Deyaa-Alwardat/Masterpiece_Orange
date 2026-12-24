@@ -104,6 +104,8 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     const heading=document.querySelector('.pg-title h1'), sub=document.querySelector('.pg-title p');
     if(name&&heading){heading.textContent=name.textContent;heading.setAttribute('data-no-i18n','');}
     if(location&&sub){sub.textContent=location.textContent;sub.setAttribute('data-no-i18n','');}
+    const status=workspace.querySelector('.os-heading .oi-status');if(backLink&&status){const toolbar=document.createElement('div');toolbar.className='owner-editor-toolbar';backLink.before(toolbar);toolbar.append(backLink,status);workspace.querySelector('.os-heading')?.classList.add('owner-editor-duplicate-heading');}
+    const coverSection=workspace.querySelector('.os-cover-section');if(coverSection?.querySelector('.os-cover-gallery'))coverSection.classList.add('owner-cover-ready');
   }
   if(document.querySelector('.settings-save-bar,.profile-form-footer,.os-navigation'))document.body.classList.add('owner-has-savebar');
   const actions = document.getElementById('pgActions');
@@ -147,7 +149,10 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
           breakdown.replaceChildren();counts.forEach((count,index)=>{const item=document.createElement('span');item.innerHTML=NX.ic(['building','building','users'][index]);item.append(count,document.createTextNode(' '+t(labels[index])));breakdown.append(item);});
         }
       }
-      const manage=card.querySelector('.sp-cta');if(manage)manage.setAttribute('aria-label',t('Manage workspace')+' '+card.querySelector('h3').textContent);
+      const name=card.querySelector('h3')?.textContent||'';
+      const manage=card.querySelector('.sp-cta');if(manage)manage.setAttribute('aria-label',t('Manage workspace')+' '+name);
+      const preview=card.querySelector('.os-card-actions a[href*="/Spaces/Spaces/Details/"]');if(preview){const target=new URL(preview.href,location.origin);target.searchParams.set('ownerPreview','true');preview.href=target.href;preview.setAttribute('aria-label',t('Preview')+' '+name);preview.insertAdjacentHTML('afterbegin',NX.ic('eye'));}
+
     });
     const q=new URLSearchParams(location.search);
     const empty=document.querySelector('.oi-list .oi-empty');
@@ -157,24 +162,7 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       if(link){link.href='/Owners/Inventory';link.textContent=t('Clear filters');link.className='btn btn-secondary';}
     }
   }
-  if(page==='owner-messages'){
-    document.body.classList.add('owner-messages-studio');
-    const inbox=document.querySelector('#mmInbox'), empty=inbox?.querySelector('.mm-empty-pane'), listEmpty=inbox?.querySelector('.mm-list-empty');
-    const toolbar=inbox?.querySelector('.mm-toolbar');
-    if(toolbar){const status=toolbar.querySelector('p');if(status){status.classList.add('owner-inbox-status');const copy=status.querySelector('span:not(.mm-sql-dot)');if(copy)copy.textContent=t('Your workspace inbox');}}
-    if(empty){
-      const heading=empty.querySelector('h2');if(heading)heading.textContent=t('Keep every guest in the loop');
-      const copy=empty.querySelector('p');if(copy)copy.textContent=t('Open a conversation to discuss arrival times, booking details or workspace needs.');
-      const link=empty.querySelector('.mm-text-link');if(link){link.classList.add('btn','btn-secondary');link.insertAdjacentHTML('afterbegin',NX.ic('calendar'));link.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));}
-      const note=document.createElement('span');note.className='owner-inbox-note';note.innerHTML=NX.ic('lock');note.append(document.createTextNode(t('Conversations are saved to your account.')));empty.append(note);
-    }
-    if(listEmpty&&!inbox.querySelector('#mmThread')){
-      inbox.classList.add('owner-inbox-empty');
-      const filtered=!!new URLSearchParams(location.search).get('q')||new URLSearchParams(location.search).get('unread')==='true';
-      if(!filtered){const detail=listEmpty.querySelector('p');if(detail)detail.textContent=t('Your guest conversations will appear here.');}
-    }
-    const close=document.querySelector('#mmStartDialog [data-mm-close]');if(close)close.innerHTML=NX.ic('close');
-  }
+  /* Messages use the shared Company-aligned inbox and thread presentation. */
   if (page === 'owner-bookings') action('My spaces','/Owners/Inventory');
   const earnings = document.getElementById('odEarnings'), source = document.getElementById('od-chart-data');
   if (earnings && source) {
@@ -192,25 +180,21 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       });header.append(periods);
       earnings.classList.add('owner-chart');
       function draw(months) {
-        const data=points.slice(-months), width=640,height=238,left=46,right=20,top=18,bottom=37;
+        const data=points.slice(-months);
         if(!data.length){earnings.textContent=t('Earnings will appear after your first completed booking.');return;}
-        const maximum=Math.max(1,...data.map(p=>p.value)),minimum=Math.min(0,...data.map(p=>p.value));
-        const y=v=>top+(maximum-v)/(maximum-minimum)*(height-top-bottom);
-        const x=i=>left+i*(width-left-right)/Math.max(1,data.length-1);
-        const coordinates=data.map((p,i)=>x(i)+','+y(p.value)).join(' ');
-        const ticks=Array.from({length:5},(_,i)=>minimum+(maximum-minimum)*i/4);
-        const money=n=>new Intl.NumberFormat('en-JO',{maximumFractionDigits:2}).format(n);
-        let svg='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(t('Net earnings in JOD'))+'"><defs><linearGradient id="ownerEarningsFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7751ee" stop-opacity=".18"/><stop offset="1" stop-color="#7751ee" stop-opacity="0"/></linearGradient></defs>';
-        ticks.forEach(v=>svg+='<line class="owner-grid" x1="'+left+'" x2="'+(width-right)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(left-10)+'" y="'+(y(v)+4)+'" text-anchor="end">'+money(v)+'</text>');
-        svg+='<polygon points="'+left+','+y(minimum)+' '+coordinates+' '+x(data.length-1)+','+y(minimum)+'" fill="url(#ownerEarningsFill)"/><polyline class="owner-line" points="'+coordinates+'"/>';
-        data.forEach((p,i)=>{svg+='<circle class="owner-point" cx="'+x(i)+'" cy="'+y(p.value)+'" r="4" tabindex="0"><title>'+esc(p.label+': '+money(p.value)+' JOD')+'</title></circle><text x="'+x(i)+'" y="'+(height-10)+'" text-anchor="middle">'+esc(p.label)+'</text>';});
-        svg+='</svg>';
-        const total=data.reduce((sum,p)=>sum+p.value,0);
-        const empty = data.every(point => point.value === 0);
-        if (empty) {
-          svg = '<div class="owner-chart-empty"><span class="owner-empty-icon">'+NX.ic('wallet')+'</span><h3>'+esc(t('Your earnings start here'))+'</h3><p>'+esc(t('Completed, paid bookings will build your earnings history.'))+'</p><a class="btn btn-secondary" href="/Owners/Bookings">'+esc(t('View bookings'))+NX.ic('arrow-go')+'</a></div>';
+        const max=Math.max(0,...data.map(p=>p.value)),min=Math.min(0,...data.map(p=>p.value)),range=max-min;
+        const money=n=>Number(n).toFixed(2);
+        const chart=document.createElement('div');chart.className='od-month-chart'+(data.every(p=>p.value===0)?' is-zero':'');chart.style.gridTemplateColumns='repeat('+data.length+',minmax(0,1fr))';chart.setAttribute('aria-label',t('Net earnings in JOD'));
+        for(const point of data){
+          const column=document.createElement('div');column.className='od-month-column';
+          const value=document.createElement('b');value.textContent=money(point.value);value.dir='ltr';
+          const track=document.createElement('div');track.className='od-month-track';track.setAttribute('aria-hidden','true');
+          const zero=range?max/range*100:100,bar=document.createElement('span');bar.style.height=(range?Math.abs(point.value)/range*100:0)+'%';bar.style.top=(range?(point.value>=0?zero-point.value/range*100:zero):100)+'%';if(point.value<0)bar.classList.add('od-negative');
+          track.append(bar);const label=document.createElement('span');label.className='od-month-label';label.textContent=point.label;column.append(value,track,label);chart.append(column);
         }
-        earnings.innerHTML=svg+(empty?'':'<p class="owner-chart-note" role="status">'+esc(t('Net earnings')+': '+money(total)+' JOD')+'</p>')+'<details><summary>'+esc(t('View chart data'))+'</summary><table><caption class="sr">'+esc(t('Net earnings in JOD'))+'</caption><thead><tr><th scope="col">'+esc(t('Month'))+'</th><th scope="col">JOD</th></tr></thead><tbody>'+data.map(p=>'<tr><th scope="row">'+esc(p.label)+'</th><td>'+money(p.value)+'</td></tr>').join('')+'</tbody></table></details>';
+        const total=data.reduce((sum,p)=>sum+p.value,0);const note=document.createElement('p');note.className='owner-chart-note';note.setAttribute('role','status');note.textContent=data.every(p=>p.value===0)?t('No completed earnings yet')+' · '+money(total)+' JOD':t('Net earnings')+': '+money(total)+' JOD';
+        const details=document.createElement('details');details.innerHTML='<summary>'+esc(t('View chart data'))+'</summary><table><caption class="sr">'+esc(t('Net earnings in JOD'))+'</caption><thead><tr><th scope="col">'+esc(t('Month'))+'</th><th scope="col">JOD</th></tr></thead><tbody>'+data.map(p=>'<tr><th scope="row">'+esc(p.label)+'</th><td>'+money(p.value)+'</td></tr>').join('')+'</tbody></table>';
+        earnings.replaceChildren(chart,note,details);
       }
       draw(6);
     } catch { /* Keep the server-rendered fallback if chart data is unavailable. */ }
@@ -247,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       if(label){const head=document.createElement('div');head.className='owner-balance-heading';head.innerHTML=NX.ic('wallet');label.before(head);head.append(label);}
       if(badge){badge.insertAdjacentHTML('afterbegin',NX.ic('shield'));balance.append(badge);}if(intro&&intro!==balance)intro.hidden=true;
     }
+    const financialStats=document.querySelector('.ew-stats'),payoutMethods=document.querySelector('.ew-payout-method-summary');if(financialStats&&payoutMethods)payoutMethods.before(financialStats);
     document.querySelectorAll('.ew-stats>section').forEach((card,i)=>card.style.setProperty('--finance-order',i));
     const formula=document.querySelector('.ew-reconciliation');if(formula){formula.querySelectorAll(':scope>div').forEach((item,i)=>{const label=item.querySelector('span');if(label)label.insertAdjacentHTML('afterbegin',NX.ic(['receipt','wallet','check-c'][i]));});const details=document.createElement('details');details.className='owner-finance-breakdown';const summary=document.createElement('summary');summary.innerHTML=NX.ic('receipt');const label=document.createElement('span');label.textContent=t('How completed earnings are calculated');summary.append(label);summary.insertAdjacentHTML('beforeend',NX.ic('chev-d'));formula.before(details);details.append(summary,formula);}
     const ledger=document.querySelector('.ew-ledger'),tabs=ledger?.querySelectorAll('.ew-ledger-heading nav a');
@@ -267,7 +252,36 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     }
     document.querySelectorAll('.ew-filters select,.ew-draft select').forEach(select=>select.dataset.nxSelect='');
     if(NX.FormControls)NX.FormControls.enhance();else{const css=document.createElement('link');css.rel='stylesheet';css.href='/shared/components/form-controls.css';document.head.append(css);const script=document.createElement('script');script.src='/js/workspace-controls.js';document.body.append(script);}
-    document.querySelectorAll('.ew-record').forEach((card,i)=>card.style.setProperty('--finance-order',Math.min(i,5)));
+
+    if(overview&&financialStats){
+      const summary=document.createElement('div');summary.className='owner-finance-summary';overview.before(summary);summary.append(overview,financialStats);
+    }
+    if(ledger&&payoutMethods){
+      const details=document.createElement('details');details.className='owner-payout-methods-disclosure';const label=document.createElement('summary');label.innerHTML=NX.ic('wallet');const title=document.createElement('strong');title.textContent=t('Payout methods');label.append(title);const status=payoutMethods.querySelector('.ew-method-summary-badge');if(status)label.append(status);label.insertAdjacentHTML('beforeend',NX.ic('chev-d'));details.append(label,payoutMethods);ledger.after(details);
+      const formulaDetails=document.querySelector('.owner-finance-breakdown');if(formulaDetails)details.after(formulaDetails);
+      payoutMethods.querySelector('header h3')?.setAttribute('hidden','');
+    }
+    document.querySelectorAll('.ew-record').forEach((card,i)=>{
+      card.style.setProperty('--finance-order',Math.min(i,5));
+      const head=card.querySelector('header'),foot=card.querySelector('footer'),note=foot?.querySelector(':scope>span');if(head&&note){note.className='owner-finance-record-note';head.querySelector(':scope>div')?.append(note);}
+      if(foot){foot.classList.add('owner-finance-record-actions');foot.querySelector('.nx-invoice-file span')?.replaceChildren(document.createTextNode(t('Statement PDF')));}
+    });
+
+
+    const recordList=ledger?.querySelector('.ew-records'),recordRows=[...recordList?.querySelectorAll('.ew-record')||[]];
+    if(recordRows.length){
+      recordList.classList.add('owner-finance-ledger-table');
+      const forEarnings=recordRows[0].querySelector('.ew-amounts');
+      const columnHead=document.createElement('div');columnHead.className='owner-finance-columns';columnHead.setAttribute('aria-hidden','true');
+      for(const label of (forEarnings?['Booking','Gross','Deductions','Net earnings','Actions']:['Payout','Requested amount','Actions'])){const span=document.createElement('span');span.textContent=t(label);columnHead.append(span);}
+      if(!forEarnings)recordList.classList.add('owner-finance-payout-table');
+      recordList.prepend(columnHead);
+      for(const record of recordRows){
+        const header=record.querySelector('header'),ref=header?.querySelector('.ew-reference'),state=header?.querySelector('.ew-status');
+        if(ref&&state){const row=document.createElement('div');row.className='owner-finance-ref-state';ref.before(row);row.append(ref,state);}
+        const pdf=record.querySelector('.nx-invoice-file');if(pdf){pdf.setAttribute('aria-label',t('Download booking statement PDF'));pdf.title=t('Download booking statement PDF');const text=pdf.querySelector('span');if(text)text.textContent='PDF';}
+      }
+    }
     const close=document.querySelector('[data-ew-close]');if(close)close.innerHTML=NX.ic('close');
   }
   if(page==='owner-feedback'){
@@ -395,6 +409,9 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       }
     }
     const metrics = [...document.querySelectorAll('#pg .g4 .stat')];
+    const metricLinks=[['/Owners/Inventory','View spaces'],['/Owners/Bookings?status=pending','View requests'],['/Owners/Bookings?when=today&status=confirmed','View today'],['/Owners/Financials','View earnings']];
+    metrics.forEach((card,i)=>{const entry=metricLinks[i];if(!entry)return;const a=document.createElement('a');a.className='od-kpi-link';a.href=entry[0];a.textContent=t(entry[1]);a.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));card.append(a);});
+
     if (Number(metrics[1]?.querySelector('strong')?.textContent.trim()) > 0) {
       metrics[1].classList.add('needs-attention');
     }
@@ -417,7 +434,11 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
         grid.className = 'owner-workday-panels';
         grid.append(requests,guests,services);
         workday.append(heading,grid);
-        analytics.before(workday);
+        analytics.after(workday);
+        const earningPanel=document.getElementById('odEarnings').closest('section');
+        const totals=document.createElement('div');totals.className='od-income-totals';
+        snapshot.querySelectorAll(':scope>.row').forEach(row=>{const label=row.querySelector('span'),amount=row.querySelector('b');if(label&&amount){const tile=document.createElement('div');tile.append(label.cloneNode(true),amount.cloneNode(true));totals.append(tile);}});
+        if(totals.children.length)earningPanel.querySelector('#odEarnings').before(totals);
         const breakdown = document.createElement('details');
         breakdown.className = 'owner-financial-breakdown';
         const summary = document.createElement('summary');
@@ -425,6 +446,7 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
         breakdown.append(summary,snapshot);
         document.getElementById('odEarnings').closest('section').append(breakdown);
         spaces.classList.add('owner-space-list');
+        const spaceHeader=spaces.querySelector('.panel-h'),manage=document.createElement('a');manage.className='od-spaces-link';manage.href='/Owners/Inventory';manage.textContent=t('Manage my spaces');manage.insertAdjacentHTML('beforeend',NX.ic('arrow-r'));spaceHeader?.append(manage);
         lower.before(spaces);
         lower.remove();
         const schedule = document.createElement('a');

@@ -65,7 +65,7 @@
         <div class="afr-table-wrap" role="region" aria-label="Recent reservations" tabindex="0"><table class="afr-table br-table"><thead><tr><th scope="col">Reservation</th><th scope="col">Service date</th><th scope="col">Payment</th><th scope="col">Total</th></tr></thead>
         <tbody>@foreach(var row in Model.Rows){<tr><th scope="row"><a class="afr-ledger" asp-controller="Bookings" asp-action="Details" asp-route-id="@row.Id" asp-route-kind="@row.Kind" data-no-i18n>@row.Reference · @row.Name</a></th>
             <td data-no-i18n>@row.Date.ToString("dd MMM yyyy")</td><td><span>@row.PaymentLabel</span></td><td data-no-i18n>@Money(row.Total)</td></tr>}</tbody></table></div>
-        @if(Model.Count>Model.Rows.Count){<p class="afr-muted afr-footnote">Showing the latest 8. The summary includes all matches.</p>}</section>
+        @if(Model.Pages>1){<nav class="mb-pagination" aria-label="Report pages">@if(Model.Page>1){<a asp-action="Index" asp-route-days="@Model.Days" asp-route-kind="@Model.Kind" asp-route-payment="@Model.Payment" asp-route-page="@(Model.Page-1)">Previous</a>}<span>Page <b data-no-i18n>@Model.Page</b> / <b data-no-i18n>@Model.Pages</b></span>@if(Model.Page<Model.Pages){<a asp-action="Index" asp-route-days="@Model.Days" asp-route-kind="@Model.Kind" asp-route-payment="@Model.Payment" asp-route-page="@(Model.Page+1)">Next</a>}</nav>}</section>
     }
 </div>
 <partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/member-report.js?v=20261222-buyer-reports"></script>

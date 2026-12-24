@@ -29,6 +29,7 @@ else
         }
         @if (item.Available) { <div class="ms-price"><strong data-no-i18n>@MemberBookingItem.Money(item.Price) <small>JOD</small></strong><span>@(Model.Kind == "spaces" ? "/ day" : "/ hour")</span></div><p class="ms-rating"><svg class="i"><use href="#i-star" /></svg>@if (item.Rating.HasValue) { <strong data-no-i18n>@item.Rating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</strong> } else { <span>Not rated yet</span> }</p> }
         @if (!Model.WithExperts && item.Available) { <p class="es-availability-note">Check current availability on the workspace page.</p> }
+        @if(Model.WithExperts){<p class="ms-saved-date"><span>Saved · Amman time</span><time data-no-i18n datetime="@DateTime.SpecifyKind(item.SavedAt,DateTimeKind.Utc).ToString("O")">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.SavedAt,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("dd MMM yyyy HH:mm")</time></p>}
         <div class="ms-card-actions">
         @if (item.Available)
         {

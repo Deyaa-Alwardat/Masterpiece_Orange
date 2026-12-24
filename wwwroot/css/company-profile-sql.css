@@ -2,3 +2,215 @@
 body[data-server-page="company-profile"] .pg-main{min-width:0;padding-bottom:64px}#companyProfileContent{max-width:1280px;margin:28px auto;padding:20px}.cp-intro,.cp-card{padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--panel);min-width:0}.cp-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;background:radial-gradient(ellipse at top right,#7c5cff28,transparent 65%),var(--panel)}.cp-intro h2{font-size:clamp(26px,2.8vw,36px);line-height:1.4;margin:12px 0}.cp-intro p,.cp-card p{color:var(--muted);font-size:16px;line-height:1.8}.cp-intro .btn{flex-shrink:0}.cp-eyebrow{font-size:13px;letter-spacing:.1em;color:var(--cyan-t);font-weight:700}.cp-tabs{display:flex;gap:10px;margin:24px 0}.cp-tabs a{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--fill);font-size:15px;font-weight:600}.cp-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}.cp-stack{display:grid;gap:24px;min-width:0}.cp-account{position:sticky;top:100px}.cp-account h2{font-size:23px;line-height:1.6;overflow-wrap:anywhere}.cp-account>p{overflow-wrap:anywhere}.cp-avatar{display:grid;place-items:center;width:88px;height:88px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#7c5cff33,#29d6f022);margin:22px 0}.cp-avatar img{width:100%;height:100%;object-fit:cover;border-radius:24px}.cp-avatar .i{width:36px;height:36px;color:var(--cyan-t)}.cp-status{display:inline-block;padding:6px 10px;border:1px solid var(--line);background:var(--fill);color:var(--violet-t);border-radius:9px;font-size:14px}.cp-account>a{font-size:15px;color:var(--cyan-t)}.cp-card>header{display:flex;gap:16px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:24px}.cp-card h2{font-size:24px;line-height:1.5;margin:0}.cp-card>header p{margin:6px 0 0}.cp-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:var(--cyan-t);background:#29d6f018;flex-shrink:0}.cp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.cp-field{display:grid;gap:9px;min-width:0}.cp-wide{grid-column:1/-1}.cp-field label{font-size:15px;font-weight:600}.cp-field input:not([type=checkbox]),.cp-field select,.cp-field textarea{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--text);padding:12px 14px;font:inherit;font-size:16px}.cp-field textarea{resize:vertical;line-height:1.8}.cp-field>span{font-size:14px;color:var(--err);line-height:1.7}.cp-field .cp-small,.cp-small{font-size:14px;color:var(--muted);line-height:1.8;margin:0}.cp-checkbox{display:flex;align-items:center;gap:10px}.cp-checkbox input{width:18px;height:18px;accent-color:#7c5cff}.cp-card fieldset{padding:0;border:0;min-width:0}.cp-card fieldset:disabled{opacity:.7}.cp-card form footer{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:22px;margin-top:26px}.cp-card footer>span{font-size:14px;color:var(--muted)}.cp-card footer>div{display:flex;gap:12px}.cp-notice{padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--fill);color:var(--muted);font-size:15px;line-height:1.8;margin-bottom:22px;overflow-wrap:anywhere}.cp-notice.error{color:var(--err);background:var(--pink-bg)}.cp-notice.success{color:var(--mint-t);background:var(--mint-bg)}.cp-notice a{color:var(--cyan-t);text-decoration:underline}.cp-notice ul{padding-inline-start:22px}.cp-identity-note{display:flex;align-items:start;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#7c5cff10;font-size:15px!important;margin-top:24px}.cp-identity-note .i{color:var(--violet-t);flex-shrink:0;margin-top:5px}.cp-empty{padding:30px;text-align:center}.cp-skip{position:fixed;inset-block-start:-100px;inset-inline-start:20px;z-index:2000;padding:12px;background:var(--panel);color:var(--text)}.cp-skip:focus{inset-block-start:12px}body[data-server-page="company-profile"] :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--cyan-t);outline-offset:3px}body[data-server-page="company-profile"] .nx-chat-launcher{display:none}.cp-card{animation:cp-enter .3s ease both}@keyframes cp-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@media(max-width:1100px){.cp-grid{grid-template-columns:minmax(0,1fr)}.cp-account{position:static}.cp-intro{align-items:stretch;flex-direction:column}}@media(max-width:760px){.cp-card,.cp-intro{padding:22px}.cp-fields{grid-template-columns:minmax(0,1fr)}.cp-tabs a{flex:1;text-align:center;padding:12px 10px}.cp-card footer{flex-direction:column;align-items:stretch!important}.cp-card footer>div{display:grid;grid-template-columns:minmax(0,1fr)}.cp-field input[type=file]{font-size:14px}.cp-card h2{font-size:22px}}@media(prefers-reduced-motion:reduce){.cp-card{animation:none}}
 
 .cp-tabs{flex-wrap:wrap}.cp-card summary{cursor:pointer;font-size:16px;font-weight:600;padding:10px 0}.cp-card details[open] summary{margin-bottom:20px}
+
+/* Company profile: compact identity summary and section navigation. */
+html:root body[data-server-page="company-profile"] #pg{max-width:1120px;margin-inline:auto}
+html:root body[data-server-page="company-profile"] .cp-intro{display:none}
+html:root body[data-server-page="company-profile"] .cp-grid{display:block}
+html:root body[data-server-page="company-profile"] .cp-card{min-width:0;padding:22px 26px;border-radius:16px;animation:none}
+html:root body[data-server-page="company-profile"] .cp-account.cp-summary{position:static;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;margin:0 0 16px}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-avatar{width:64px;height:64px;margin:0;border-radius:16px;background:var(--violet-bg,#7c5cff15);color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-avatar .i{width:28px;height:28px;color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-avatar img{border-radius:16px}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-identity{min-width:0}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-eyebrow{display:block;font-size:11px;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+html:root body[data-server-page="company-profile"] .cp-summary h2{font-size:21px;line-height:1.35;margin:0 0 3px;overflow-wrap:anywhere}
+html:root body[data-server-page="company-profile"] .cp-summary p{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-summary-actions{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:13px;line-height:1.35;font-weight:650;border-radius:999px;white-space:normal}
+html:root body[data-server-page="company-profile"] .cp-status[data-state="approved"]{background:var(--mint-bg,#e4f7ed);color:var(--mint-t,#08754b);border-color:transparent}
+html:root body[data-server-page="company-profile"] .cp-status[data-state="pending"]{background:var(--amber-bg,#fff4d7);color:var(--amber-t,#875500);border-color:transparent}
+html:root body[data-server-page="company-profile"] .cp-status[data-state="suspended"]{background:var(--pink-bg,#ffe5e7);color:var(--err,#ab2535);border-color:transparent}
+html:root body[data-server-page="company-profile"] .cp-summary .btn{font-size:13px;padding:7px 10px;min-height:36px;display:inline-flex;gap:7px;align-items:center}
+html:root body[data-server-page="company-profile"] .cp-summary .cp-signin{grid-column:2/-1;font-size:12px;color:var(--muted);margin-top:-7px}
+html:root body[data-server-page="company-profile"] .cp-tabs{margin:0 0 16px;padding:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--fill);border:1px solid var(--line);border-radius:13px}
+html:root body[data-server-page="company-profile"] .cp-tabs a{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;min-height:43px;padding:8px 10px;font-size:14px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:9px;line-height:1.35}
+html:root body[data-server-page="company-profile"] .cp-tabs a[aria-current="page"]{background:var(--panel);border-color:var(--line);box-shadow:0 1px 3px #22163a14;color:var(--violet-t);font-weight:700}
+html:root body[data-server-page="company-profile"] .cp-tabs a:hover{color:var(--violet-t);background:var(--panel)}
+html:root body[data-server-page="company-profile"] .cp-tabs .i{width:17px;height:17px;flex:0 0 auto}
+html:root body[data-server-page="company-profile"] .cp-stack{display:block}
+html:root body[data-server-page="company-profile"] .cp-stack > section[hidden]{display:none!important}
+html:root body[data-server-page="company-profile"] .cp-card>header{gap:12px;padding-bottom:14px;margin-bottom:18px;align-items:center}
+html:root body[data-server-page="company-profile"] .cp-icon{width:40px;height:40px;border-radius:10px;background:var(--violet-bg,#7c5cff14);color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] .cp-card>header h2{font-size:21px;line-height:1.3}
+html:root body[data-server-page="company-profile"] .cp-card>header p{font-size:14px;line-height:1.45;margin:4px 0 0}
+html:root body[data-server-page="company-profile"] .cp-fields{gap:15px 20px}
+html:root body[data-server-page="company-profile"] .cp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+html:root body[data-server-page="company-profile"] .cp-field label{font-size:14px;line-height:1.4;font-weight:650}
+html:root body[data-server-page="company-profile"] .cp-field :is(input:not([type=checkbox]),select,textarea){min-height:43px;border-radius:9px;padding:9px 12px;font-size:14px;background:var(--panel);box-sizing:border-box}
+html:root body[data-server-page="company-profile"] .cp-field textarea{min-height:90px;resize:vertical}
+html:root body[data-server-page="company-profile"] .cp-field input[type=file]{padding:6px;min-height:44px}
+html:root body[data-server-page="company-profile"] .cp-field input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--fill);color:var(--violet-t);border-radius:7px;font:inherit;font-weight:600;padding:6px 10px;margin-inline-end:10px;cursor:pointer}
+html:root body[data-server-page="company-profile"] .cp-field .cp-small{font-size:12px;line-height:1.5}
+html:root body[data-server-page="company-profile"] .cp-field>span:empty{display:none}
+html:root body[data-server-page="company-profile"] .cp-card form footer{margin-top:18px;padding-top:14px;gap:12px}
+html:root body[data-server-page="company-profile"] .cp-card footer>span{font-size:13px}
+html:root body[data-server-page="company-profile"] .cp-card footer .btn{min-height:42px;padding:9px 15px;border-radius:9px;font-size:14px}
+html:root body[data-server-page="company-profile"] .cp-card footer .btn:disabled{opacity:.6;cursor:not-allowed}
+html:root body[data-server-page="company-profile"] .cp-identity-note{padding:12px 14px;margin:17px 0 0;border-radius:10px;font-size:13px!important;line-height:1.6;background:var(--fill)}
+html:root body[data-server-page="company-profile"] .cp-card details>summary{padding:12px 14px;background:var(--fill);border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] .cp-card details[open]>summary{margin-bottom:16px}
+html:root body[data-server-page="company-profile"] :is(a,button,input,select,textarea):focus-visible{outline-color:var(--violet-t)}
+@media(max-width:760px){
+ html:root body[data-server-page="company-profile"] .cp-card{padding:16px}
+ html:root body[data-server-page="company-profile"] .cp-account.cp-summary{grid-template-columns:48px minmax(0,1fr);gap:12px}
+ html:root body[data-server-page="company-profile"] .cp-summary .cp-avatar{width:48px;height:48px;border-radius:12px}
+ html:root body[data-server-page="company-profile"] .cp-summary .cp-summary-actions{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ html:root body[data-server-page="company-profile"] .cp-summary .cp-signin{grid-column:1/-1;margin:0}
+ html:root body[data-server-page="company-profile"] .cp-tabs a{flex-direction:column;gap:5px;font-size:12px;padding:7px 4px;min-height:58px}
+ html:root body[data-server-page="company-profile"] .cp-card footer>div{display:flex;flex-wrap:wrap;justify-content:flex-end}
+ html:root body[data-server-page="company-profile"] .cp-card footer>div>.btn{flex:1 1 auto}
+}
+/* Align the content with the portal heading; the section selector is a compact control. */
+html:root body[data-server-page="company-profile"] #pg{max-width:1280px;margin-inline:0}
+html:root body[data-server-page="company-profile"] #pg .cp-account.cp-summary{padding:18px 22px;gap:12px 16px}
+html:root body[data-server-page="company-profile"] #pg .cp-tabs{display:flex!important;width:max-content;max-width:100%;box-sizing:border-box}
+html:root body[data-server-page="company-profile"] #pg .cp-tabs a{padding-inline:17px}
+html:root body[data-server-page="company-profile"] #pg .cp-summary-actions a .i{width:15px;height:15px}
+@media(max-width:760px){
+ html:root body[data-server-page="company-profile"] #pg .cp-account.cp-summary{padding:15px}
+ html:root body[data-server-page="company-profile"] #pg .cp-tabs{width:100%}
+ html:root body[data-server-page="company-profile"] #pg .cp-tabs a{min-width:0;flex:1;padding-inline:4px}
+}
+/* Company profile identity, with a direct representative-photo control. */
+html:root body[data-server-page="company-profile"] #pg .cp-account.cp-company-summary{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) auto;align-items:center;gap:12px 20px}
+html:root body[data-server-page="company-profile"] #pg .cp-business-identity{min-width:0;align-self:center}
+html:root body[data-server-page="company-profile"] #pg .cp-business-identity h2{font-size:26px;font-weight:750;line-height:1.25;margin:2px 0 6px}
+html:root body[data-server-page="company-profile"] #pg .cp-business-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+html:root body[data-server-page="company-profile"] #pg .cp-business-meta .i{width:16px;height:16px;color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] #pg .cp-representative{display:flex;align-items:center;gap:12px;min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:20px}
+html:root body[data-server-page="company-profile"] #pg .cp-representative .cp-avatar{flex:0 0 auto;width:56px;height:56px}
+html:root body[data-server-page="company-profile"] #pg .cp-representative .cp-identity h2{font-size:17px}
+html:root body[data-server-page="company-profile"] #pg .cp-representative .cp-identity>p{font-size:12px}
+html:root body[data-server-page="company-profile"] #pg .cp-company-summary .cp-signin{grid-column:1/-1;margin:0;border-top:1px solid var(--line);padding-top:10px;font-size:12px}
+html:root body[data-server-page="company-profile"] #pg .cp-change-photo{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--violet-t);font:inherit;font-size:12px;font-weight:650;padding:5px 0 0;cursor:pointer;line-height:1.4}
+html:root body[data-server-page="company-profile"] #pg .cp-change-photo:hover{text-decoration:underline}
+html:root body[data-server-page="company-profile"] #pg .cp-change-photo .i{width:15px;height:15px}
+@media(max-width:1000px){
+ html:root body[data-server-page="company-profile"] #pg .cp-account.cp-company-summary{grid-template-columns:minmax(0,1fr) auto}
+ html:root body[data-server-page="company-profile"] #pg .cp-company-summary .cp-representative{grid-column:1/-1;grid-row:2;border-inline-start:0;border-top:1px solid var(--line);padding-inline-start:0;padding-top:12px}
+ html:root body[data-server-page="company-profile"] #pg .cp-company-summary .cp-summary-actions{grid-column:2;grid-row:1;align-items:flex-end;flex-direction:column}
+}
+@media(max-width:540px){
+ html:root body[data-server-page="company-profile"] #pg .cp-account.cp-company-summary{gap:12px 8px}
+ html:root body[data-server-page="company-profile"] #pg .cp-business-identity h2{font-size:21px}
+ html:root body[data-server-page="company-profile"] #pg .cp-summary-actions .btn{font-size:12px;padding:6px 8px}
+ html:root body[data-server-page="company-profile"] #pg .cp-representative .cp-identity h2{font-size:16px}
+}
+
+/* A single company identity banner, and an integrated, focused profile editor. */
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-banner{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr) auto;gap:15px;align-items:center;
+ padding:17px 22px;margin-bottom:16px;border-radius:15px;background:var(--panel);border-color:var(--line);
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-mark{
+ display:grid;place-items:center;width:64px;height:64px;border-radius:14px;background:var(--violet-bg,#ede7f7);color:var(--violet-t)
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-mark .i{width:30px;height:30px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-identity h2{font-size:27px!important;line-height:1.2;margin:0 0 5px;font-weight:750}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-identity .cp-eyebrow{font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-meta{font-size:14px;line-height:1.4;gap:7px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-summary-actions{display:flex;flex-direction:row;gap:12px;align-items:center;justify-content:flex-end}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-summary-actions .btn{min-height:39px;padding:8px 13px;border-radius:9px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-summary-actions .cp-status{font-size:13px;padding:6px 10px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-tabs{
+ display:flex!important;width:100%;margin:0;border:1px solid var(--line);border-radius:14px 14px 0 0;
+ padding:5px 12px;gap:8px;background:var(--panel);box-sizing:border-box;
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-tabs a{
+ min-height:44px;min-width:0;padding:9px 17px;display:flex;align-items:center;justify-content:center;gap:8px;
+ font-size:14px;border-radius:9px;border-color:transparent;background:transparent;color:var(--muted)
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-tabs a[aria-current="page"]{
+ background:var(--violet-bg,#ede7f7)!important;color:var(--violet-t)!important;border-color:transparent;box-shadow:none;font-weight:700
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card{border-radius:0 0 14px 14px;border-top:0;padding:20px 23px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card>header{margin-bottom:17px;padding-bottom:12px;gap:11px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card>header h2{font-size:20px;line-height:1.35}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-layout{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr);gap:20px;align-items:start}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo{
+ min-width:0;border:1px solid var(--line);background:var(--fill);border-radius:12px;padding:16px;
+ display:flex;flex-direction:column;gap:11px;align-items:center;text-align:center
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-representative{
+ display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;border:0;min-width:0;width:100%
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-avatar{
+ width:80px;height:80px;display:grid;place-items:center;margin:0;border:1px solid var(--line);border-radius:18px;background:var(--violet-bg,#ede7f7);color:var(--violet-t)
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-avatar .i{width:36px;height:36px;color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-avatar img{border-radius:18px;width:100%;height:100%;object-fit:cover}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-identity{min-width:0;width:100%}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-eyebrow{font-size:10px;letter-spacing:.05em;color:var(--muted)}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo h2{font-size:18px;line-height:1.4;margin:5px 0;overflow-wrap:anywhere}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-identity>p{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-change-photo{
+ display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:37px;padding:8px 12px;
+ margin-top:12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:13px;color:var(--violet-t);font-weight:650
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input{position:relative;gap:7px;width:100%;min-width:0;align-items:center}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input>label:not(.cp-checkbox),
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input input[type=file]{
+ position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;
+ clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0!important;
+}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input .cp-selected-photo{font-size:12px;color:var(--violet-t);overflow-wrap:anywhere;max-width:100%;margin:0}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input .cp-selected-photo:empty{display:none}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-small{font-size:12px;line-height:1.5;margin:0;color:var(--muted)}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-signin{border-top:1px solid var(--line);padding-top:9px;margin:0;font-size:11px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-fields{gap:14px 18px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-field label{font-size:14px;line-height:1.35}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-field :is(input:not([type=checkbox]),textarea,select){min-height:43px;padding:9px 11px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-field textarea{min-height:112px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-card form footer{margin-top:17px;padding-top:14px}
+@media(max-width:880px){
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-layout{grid-template-columns:minmax(0,1fr)}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo{align-items:start;text-align:start}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-representative{flex-direction:row;gap:13px;text-align:start;align-items:center}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-photo-input{align-items:start}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-banner{grid-template-columns:52px minmax(0,1fr);padding:15px;gap:12px}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-mark{width:52px;height:52px}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-summary-actions{grid-column:1/-1;grid-row:auto;justify-content:space-between;flex-wrap:wrap}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-tabs a{flex:1;min-height:46px;padding-inline:8px;font-size:12px}
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card{padding:16px}
+}
+
+/* Keep the photo area proportionate to the editable details. */
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-layout{grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:18px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo{padding:14px;gap:8px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-representative{gap:7px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-avatar{width:65px;height:65px;border-radius:15px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-identity h2{font-size:17px!important;line-height:1.35!important;margin:3px 0!important}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-identity>p{font-size:12px!important;line-height:1.4!important;margin:0!important}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-eyebrow{font-size:11px!important;line-height:1.3!important;margin:0}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-small{font-size:12px!important;line-height:1.45!important;margin:0!important}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-signin{font-size:11px!important;line-height:1.5!important;padding-top:8px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-photo .cp-change-photo{margin-top:9px;min-height:36px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card>header{padding-bottom:10px;margin-bottom:13px}
+html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-stack>.cp-card>header p{font-size:14px!important;line-height:1.45!important;margin:4px 0 0!important}
+@media(max-width:880px){html:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-personal-layout{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:881px){
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor #company-details .cp-fields .cp-wide:has(#CompanyEdit_Name),
+ html:root body[data-server-page="company-profile"] #pg.cp-profile-editor #company-details .cp-fields .cp-wide:has(#CompanyEdit_MonthlyBudget){grid-column:auto}
+}
+html[dir="rtl"]:root body[data-server-page="company-profile"] #pg.cp-profile-editor .cp-business-identity h2{text-align:right}
+/* Same selected values, native MVC submission and the NEXUS dropdown visual language. */
+html:root body[data-server-page="company-profile"] #pg .cp-field select[hidden]{display:none!important}
+html:root body[data-server-page="company-profile"] #pg .cp-field :is(.wd-control-trigger,.wd-combo-input){
+ display:flex;align-items:center;min-width:0;width:100%;height:44px;min-height:44px;
+ box-sizing:border-box;padding:9px 12px;border:1px solid var(--line-2);border-radius:10px;
+ color:var(--text);background:var(--panel);font:400 15px/1.5 var(--f-body);text-align:start;box-shadow:none;
+}
+html:root body[data-server-page="company-profile"] #pg .cp-field .wd-control-trigger>.i{width:15px;height:15px;color:var(--violet-t);flex:none}
+html:root body[data-server-page="company-profile"] #pg .cp-field .wd-combo-input{display:block;padding-inline-end:40px!important}
+html:root body[data-server-page="company-profile"] #pg .cp-field .wd-combo-arrow{width:32px;height:34px;color:var(--violet-t)}
+html:root body[data-server-page="company-profile"] #pg .cp-field :is(.wd-control-trigger,.wd-combo-input)[aria-expanded=true],
+html:root body[data-server-page="company-profile"] #pg .cp-field :is(.wd-control-trigger,.wd-combo-input):focus-visible{border-color:var(--violet-t);outline:0!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 14%,transparent)}
+html:root body[data-server-page="company-profile"] .wd-select-options{background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--violet-t) 28%,var(--line));border-radius:12px;box-shadow:0 16px 42px #20143e25;padding:6px}
+html:root body[data-server-page="company-profile"] .wd-select-options>button{min-height:42px;padding:9px 12px;font:400 15px/1.45 var(--f-body);border-radius:8px}
+html:root body[data-server-page="company-profile"] .wd-select-options>button[aria-selected=true],
+html:root body[data-server-page="company-profile"] .wd-select-options>button.is-current{background:var(--violet-bg);color:var(--violet-t);font-weight:650}
+html:root body[data-server-page="company-profile"] .wd-select-options>button:focus-visible{outline:1px solid var(--violet-t);outline-offset:-1px}
+html:root body[data-server-page="company-profile"] .wd-select-options .wd-option-empty{font-size:13px;color:var(--muted);padding:10px;margin:0}
+html:root body[data-server-page="company-profile"] .wd-control-popover{animation:none!important;opacity:1!important;transform:none!important}
+html:root body[data-server-page="company-profile"]:has(.wd-control-popover) :is(#nxChatOpen,.nx-chat-launcher){visibility:hidden!important}

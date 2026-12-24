@@ -33,7 +33,35 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
             .SingleOrDefaultAsync(ct) ?? throw new PayPalException("Invoice not found.");
 
     private static string Key(Guid id) => "paypal-company-" + id.ToString("N");
-    private static bool Terminal(string? state) => state is "VOIDED";
+    private enum OrderAction { Wait, Close, Review, Capture, Verify }
+
+    // Recheck both deadlines after network I/O. A late receipt is evidence for
+    // finance, not permission to reopen a checkout or settle an invoice.
+    private static bool CanSettle(PayPalPayment payment, DateTime? payBy, DateTime now) =>
+        payment.Status == "pending" && payment.CreatedAt.AddMinutes(30) > now && payBy > now;
+
+    // Absence of a receipt is not evidence that an approved order was never captured.
+    private static OrderAction DecideOrder(JsonElement order, PayPalPayment payment, bool expired, bool canCapture)
+    {
+        if (order.ValueKind != JsonValueKind.Object ||
+            !order.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != payment.OrderId ||
+            !order.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String)
+            throw new PayPalException("PayPal could not verify this order. Do not pay again.");
+
+        var state = status.GetString();
+        if (state == "COMPLETED") return OrderAction.Verify;
+        var reviewing = payment.Status == "review";
+        var noPaymentReported = order.TryGetProperty("purchase_units", out var units) &&
+            units.ValueKind == JsonValueKind.Array && units.GetArrayLength() == 1 &&
+            units[0].ValueKind == JsonValueKind.Object &&
+            units[0].TryGetProperty("custom_id", out var reference) && reference.ValueKind == JsonValueKind.String &&
+            reference.GetString() == payment.Id.ToString("N") && !units[0].TryGetProperty("payments", out _);
+        if (noPaymentReported && (state == "VOIDED" || !reviewing && expired && (state is "CREATED" or "SAVED")))
+            return OrderAction.Close;
+        if (reviewing) return OrderAction.Wait;
+        if (expired) return OrderAction.Review;
+        return state == "APPROVED" && canCapture && noPaymentReported ? OrderAction.Capture : OrderAction.Wait;
+    }
     private async Task<Booking?> EligibleBooking(CompanyInvoice invoice, CancellationToken ct)
     {
         if (invoice.Status is not ("issued" or "overdue") || invoice.Currency != "JOD" || invoice.Total is < 1 or > 2000) return null;
@@ -44,8 +72,14 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
             b.Payer == "company" && b.Status == "approved" && b.PaymentStatus == "invoiced" && b.TotalFee == invoice.Total, ct);
     }
 
-    public async Task<bool> CanStartAsync(int invoiceId, CancellationToken ct) =>
-        Enabled && await db.CompanyInvoiceLines.AnyAsync(l => l.InvoiceId == invoiceId && l.BookingId != null, ct);
+    public async Task<bool> CanStartAsync(int invoiceId, CancellationToken ct)
+    {
+        if (!Enabled) return false;
+        var invoice = await db.CompanyInvoices.AsNoTracking().SingleOrDefaultAsync(i => i.Id == invoiceId, ct);
+        if (invoice is null) return false;
+        var booking = await EligibleBooking(invoice, ct);
+        return booking?.PayBy is DateTime deadline && deadline > DateTime.UtcNow;
+    }
 
     public async Task<PayPalPayment?> ReadAsync(int actor, string stamp, Guid id, CancellationToken ct)
     {
@@ -98,8 +132,7 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         if (!await Companies(actor, stamp).ContainsAsync(invoice.CompanyId, ct)) throw new UnauthorizedAccessException();
         var payment = await Payments.SingleAsync(p => p.Id == id, ct);
         var booking = await EligibleBooking(invoice, ct);
-        if (payment.Status != "pending" || payment.CreatedAt.AddMinutes(30) <= DateTime.UtcNow ||
-            booking?.PayBy is not DateTime due || due <= DateTime.UtcNow)
+        if (!CanSettle(payment, booking?.PayBy, DateTime.UtcNow))
             throw new PayPalException("This checkout is no longer payable. Check its status.");
         if (payment.OrderId is null)
         {
@@ -108,6 +141,26 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         }
         await tx.CommitAsync(ct);
         return payment.OrderId;
+    }
+
+    // Going back may release a local checkout only before any external PayPal order exists.
+    public async Task<int> AbandonUnstartedAsync(int actor, string stamp, Guid id, CancellationToken ct)
+    {
+        var visible=await ReadAsync(actor,stamp,id,ct)??throw new PayPalException("Checkout not found.");
+        await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var invoice=await InvoiceAsync(visible.CompanyInvoiceId!.Value,ct);
+        if(!await Companies(actor,stamp).ContainsAsync(invoice.CompanyId,ct))throw new UnauthorizedAccessException();
+        var current=await Payments.SingleAsync(p=>p.Id==id && p.CompanyInvoiceId==invoice.Id,ct);
+        if(current.UserId!=actor||current.SecurityStamp!=stamp||current.Environment!=options.Mode||current.MerchantId!=options.MerchantId)throw new UnauthorizedAccessException();
+        if(current.Status=="expired"){await tx.CommitAsync(ct);return invoice.Id;}
+        if(current.Status!="pending"||current.OrderId is not null||current.CaptureId is not null)
+            throw new PayPalException("This checkout already has a PayPal order. Check its payment status before changing methods.");
+        var attempt=await db.PaymentAttempts.SingleAsync(a=>a.InvoiceId==invoice.Id&&a.IdempotencyKey==Key(current.Id)&&a.Provider==Provider,ct);
+        if(attempt.Status!="pending")throw new PayPalException("The payment status changed. Check the invoice.");
+        ClosePending(current,attempt,DateTime.UtcNow);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return invoice.Id;
     }
 
     public async Task ConfirmAsync(int actor, string stamp, Guid id, bool capture, CancellationToken ct)
@@ -129,36 +182,49 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         if (actor.HasValue && !await Companies(actor.Value, stamp!).ContainsAsync(invoice.CompanyId, ct)) throw new UnauthorizedAccessException();
         var payment = await Payments.SingleAsync(p => p.Id == visible.Id && p.CompanyInvoiceId == invoice.Id, ct);
         if (payment.Environment != options.Mode || payment.MerchantId != options.MerchantId) throw new PayPalException("Wrong PayPal merchant or environment.");
-        if (payment.Status != "pending") return;
+        var reviewing = payment.Status == "review" && payment.OrderId is not null;
+        if ((payment.Status != "pending" && !reviewing) || payment.CaptureId is not null) return;
         var key = Key(payment.Id);
         var attempt = await db.PaymentAttempts.SingleAsync(a => a.IdempotencyKey == key && a.InvoiceId == invoice.Id && a.Provider == Provider, ct);
+        if (attempt.Status != "pending" || attempt.ExternalPaymentId is not null) return;
         var booking = await EligibleBooking(invoice, ct);
         var now = DateTime.UtcNow;
-        var expired = payment.CreatedAt.AddMinutes(30) <= now || booking?.PayBy is not DateTime due || due <= now;
         if (payment.OrderId is null)
         {
-            if (expired) { ClosePending(payment, attempt, now); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
+            if (!CanSettle(payment, booking?.PayBy, now)) { ClosePending(payment, attempt, now); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
             else if (actor.HasValue) throw new PayPalException("Open PayPal before checking for payment.");
             return;
         }
 
         using var order = await gateway.SendAsync(HttpMethod.Get, "v2/checkout/orders/" + payment.OrderId, null, null, ct);
-        var state = order.RootElement.GetProperty("status").GetString();
-        if (Terminal(state) || expired && (state is "CREATED" or "SAVED"))
+        // The deadline can pass during the provider GET. Only the initiating user may capture.
+        now = DateTime.UtcNow;
+        var action = DecideOrder(order.RootElement, payment, !CanSettle(payment, booking?.PayBy, now),
+            capture && actor == payment.UserId && payment.SecurityStamp == stamp && payment.AmountJod == invoice.Total);
+        if (action == OrderAction.Close)
         {
             ClosePending(payment, attempt, now); await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return;
         }
+        if (action == OrderAction.Review)
+        {
+            // Keep the pending attempt as the invoice lock. A later GET may supply a verified receipt.
+            payment.Status = "review";
+            db.AuditLog.Add(new AuditLog { ActorId = payment.UserId, Action = "company_paypal_review",
+                Detail = $"Expired sandbox checkout for company invoice {invoice.Id}. Capture unconfirmed; payment remains blocked for reconciliation." });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return;
+        }
+        if (action == OrderAction.Wait)
+        {
+            if (actor.HasValue && !reviewing) throw new PayPalException("PayPal has not confirmed payment. Check the existing checkout before retrying.");
+            return;
+        }
         JsonDocument? captured = null;
-        var wasEligible = !expired && attempt.Status == "pending" && payment.AmountJod == invoice.Total;
         try
         {
-            if (state != "COMPLETED")
+            if (action == OrderAction.Capture)
             {
-                if (!capture || !wasEligible || state != "APPROVED" || payment.SecurityStamp != stamp)
-                {
-                    if (actor.HasValue) throw new PayPalException("PayPal has not confirmed payment. Check the existing checkout before retrying.");
-                    return;
-                }
                 captured = await gateway.SendAsync(HttpMethod.Post, "v2/checkout/orders/" + payment.OrderId + "/capture", new { }, payment.Id.ToString("N") + "p", ct);
             }
             var captureId = PayPalGateway.VerifyCapture((captured ?? order).RootElement, payment);
@@ -167,7 +233,7 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
             now = DateTime.UtcNow;
             // Never reopen a cancelled/changed invoice after a late or recovered provider receipt.
             if (booking is null || invoice.Total != payment.AmountJod || attempt.Status != "pending" ||
-                (captured is null && (booking.PayBy is not DateTime cutoff || cutoff <= now)))
+                !CanSettle(payment, booking.PayBy, now))
             {
                 payment.Status = "review";
                 db.AuditLog.Add(new AuditLog { ActorId = payment.UserId, Action = "company_paypal_review", Detail = $"Verified sandbox capture needs review for company invoice {invoice.Id}." });

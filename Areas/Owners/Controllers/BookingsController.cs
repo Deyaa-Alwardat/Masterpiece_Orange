@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using System.Text;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -97,22 +97,56 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
         try
         {
             var rows = await bookings.ExportAsync(UserId, query, ct);
-            var csv = new StringBuilder("Reference,Guest,Workspace,Date,Start,End,Status,Payment,Customer total JOD\r\n");
+            using var book = new XLWorkbook();
+            var sheet = book.Worksheets.Add("Reservations");
+            sheet.Style.Font.FontName = "Aptos";
+            sheet.Style.Font.FontSize = 11;
+            var title = sheet.Range("A1:I1").Merge();
+            sheet.Cell("A1").Value = "NEXUS | Workspace reservations";
+            title.Style.Fill.BackgroundColor = XLColor.FromHtml("#29204F");
+            title.Style.Font.FontColor = XLColor.White;
+            title.Style.Font.Bold = true;
+            title.Style.Font.FontSize = 17;
+            sheet.Row(1).Height = 32;
+            sheet.Range("A2:I2").Merge();
+            sheet.Cell("A2").Value = $"Filtered reservations: {rows.Count} | All times in Amman | JOD";
+            sheet.Row(2).Height = 24;
+            string[] headings = ["Reference","Guest","Workspace","Date","Start","End","Status","Payment","Booking total (JOD)"];
+            for (int col = 1; col <= headings.Length; col++) sheet.Cell(4,col).Value = headings[col-1];
+            var header = sheet.Range("A4:I4");
+            header.Style.Fill.BackgroundColor = XLColor.FromHtml("#EDE9F8");
+            header.Style.Font.Bold = true;
+            header.Style.Font.FontColor = XLColor.FromHtml("#29204F");
+            sheet.Row(4).Height = 26;
+            int row = 5;
             foreach (var b in rows)
-                csv.AppendLine(string.Join(',', new[] { b.Reference, b.Guest, b.Space, b.Date.ToString("yyyy-MM-dd"), b.Start?.ToString("HH:mm") ?? "Full day", b.End?.ToString("HH:mm") ?? "", b.StatusLabel, b.PaymentLabel, b.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) }.Select(Cell)));
-            return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray(), "text/csv; charset=utf-8", "NEXUS-workspace-bookings.csv");
+            {
+                sheet.Cell(row,1).SetValue(b.Reference);
+                sheet.Cell(row,2).SetValue(b.Guest);
+                sheet.Cell(row,3).SetValue(b.Space);
+                sheet.Cell(row,4).Value = b.Date.ToDateTime(TimeOnly.MinValue);
+                sheet.Cell(row,5).SetValue(b.Start?.ToString("HH:mm") ?? "Full day");
+                sheet.Cell(row,6).SetValue(b.End?.ToString("HH:mm") ?? "");
+                sheet.Cell(row,7).SetValue(b.StatusLabel);
+                sheet.Cell(row,8).SetValue(b.PaymentLabel);
+                sheet.Cell(row,9).Value = b.Total;
+                if (row % 2 == 0) sheet.Range(row,1,row,9).Style.Fill.BackgroundColor = XLColor.FromHtml("#F6F4FA");
+                sheet.Row(row++).Height = 23;
+            }
+            sheet.Range(5,4,Math.Max(5,row-1),4).Style.DateFormat.Format = "dd mmm yyyy";
+            sheet.Range(5,9,Math.Max(5,row-1),9).Style.NumberFormat.Format = "#,##0.00";
+            double[] widths = [17,27,32,19,14,14,26,24,25];
+            for (int i=1;i<=widths.Length;i++) sheet.Column(i).Width = widths[i-1];
+            sheet.Range(4,1,Math.Max(4,row-1),9).SetAutoFilter();
+            sheet.SheetView.FreezeRows(4);
+            using var output = new MemoryStream();
+            book.SaveAs(output);
+            return File(output.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "NEXUS-workspace-bookings.xlsx");
         }
         catch (Exception ex) when (DatabaseError(ex))
         {
             return Unavailable(ex);
         }
-    }
-
-    private static string Cell(string value)
-    {
-        if ("=+-@".Contains(value.TrimStart().FirstOrDefault()) || value.StartsWith('\t') || value.StartsWith('\r'))
-            value = "'" + value;
-        return "\"" + value.Replace("\"", "\"\"") + "\"";
     }
 
     private IActionResult Unavailable(Exception ex, bool partial = false)

@@ -359,3 +359,44 @@ body.notifications-open #nxChatWidget{visibility:hidden;pointer-events:none}
 .nx-explore-panel a:hover .i { color:var(--violet,#7c5cff); }
 .nx-explore-panel { width:min(600px,calc(100vw - 32px)); gap:1.5rem; }
 @media(max-width:980px) { .nx-explore-panel { width:100%; } }
+
+/* Unified notifications: a quiet surface, distinct unread indicator and compact timeline. */
+html:root body .bell-wrap #bellPop.bell-pop:not([hidden]){display:flex;flex-direction:column;inline-size:min(410px,calc(100vw - 24px));max-block-size:min(72dvh,520px);overflow:hidden;background:var(--panel,var(--bg));border:1px solid var(--line-2);border-radius:16px;box-shadow:0 14px 44px rgba(25,16,45,.18)}
+html:root body .bell-wrap #bellPop .bell-h{flex:none;min-height:48px;padding:12px 16px 5px;color:var(--text);background:var(--panel,var(--bg))}
+html:root body .bell-wrap #bellPop .bell-h>b{font-size:17px!important;font-weight:700}
+html:root body .bell-wrap #bellPop .bell-h [data-bell-close]{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:8px;color:var(--muted);font-size:20px;line-height:1;background:var(--fill)}
+html:root body .bell-wrap #bellPop .bell-tabs{flex:none;align-items:center;gap:4px;padding:8px 12px 12px;border-block-end:1px solid var(--line);background:var(--panel,var(--bg))}
+html:root body .bell-wrap #bellPop .bell-tabs button{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:12px!important;line-height:1.35;font-weight:600;padding:6px 9px;border-radius:8px}
+html:root body .bell-wrap #bellPop .bell-tabs [aria-pressed=true]{color:var(--violet-t);background:var(--violet-bg)}
+html:root body .bell-wrap #bellPop .bell-tabs i{background:var(--violet-bg);color:var(--violet-t);font-size:11px;line-height:1.5;border-radius:6px;padding:1px 5px;margin:0}
+html:root body .bell-wrap #bellPop .bell-tabs [data-bell-all]{color:var(--violet-t);font-size:12px!important;padding:6px 7px;margin-inline-start:auto}
+html:root body .bell-wrap #bellPop .bell-list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+html:root body .bell-wrap #bellPop .bell-i{display:grid;grid-template-columns:34px minmax(0,1fr) 7px;gap:10px;padding:13px 14px;background:var(--panel,var(--bg));border-inline-start:3px solid transparent;border-block-end:1px solid var(--line);align-items:start}
+html:root body .bell-wrap #bellPop .bell-i.unread{background:color-mix(in srgb,var(--violet-bg) 40%,var(--panel));border-inline-start-color:var(--violet-t)}
+html:root body .bell-wrap #bellPop .bell-i:has(.bell-target):hover{background:var(--fill)}
+html:root body .bell-wrap #bellPop .bell-ic{inline-size:34px;block-size:34px;border-radius:10px;color:var(--violet-t);background:var(--violet-bg)}
+html:root body .bell-wrap #bellPop .bell-ic .i{inline-size:17px;block-size:17px}
+html:root body .bell-wrap #bellPop [data-bell-tone=success] .bell-ic{color:var(--mint-t);background:color-mix(in srgb,var(--mint-t) 12%,var(--panel))}
+html:root body .bell-wrap #bellPop [data-bell-tone=warning] .bell-ic{color:var(--err);background:color-mix(in srgb,var(--err) 10%,var(--panel))}
+html:root body .bell-wrap #bellPop .bell-t{gap:4px;min-width:0;justify-items:stretch}
+html:root body .bell-wrap #bellPop .bell-t b{font-size:14px!important;line-height:1.4;font-weight:650;display:block}
+html:root body .bell-wrap #bellPop .bell-t p{font-size:13px!important;line-height:1.5;color:var(--muted);margin:0}
+html:root body .bell-wrap #bellPop .bell-meta{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;margin-top:2px}
+html:root body .bell-wrap #bellPop .bell-meta small{font-size:11.5px!important;color:var(--muted)}
+html:root body .bell-wrap #bellPop .bell-item-actions{margin:0;gap:0}
+html:root body .bell-wrap #bellPop .bell-item-actions button{color:var(--violet-t);font-size:11.5px!important;line-height:1.4;padding:3px 0;font-weight:600}
+html:root body .bell-wrap #bellPop .bell-dot{inline-size:7px;block-size:7px;margin-block-start:7px;background:var(--violet-t);box-shadow:none}
+@media(max-width:700px){html:root body .bell-wrap #bellPop.bell-pop:not([hidden]){position:fixed;inset-inline:12px;inset-block-start:72px;inline-size:auto;max-block-size:min(76dvh,calc(100dvh - 88px))}}
+
+
+/* Shared record pagination, same shape as wallet history. */
+html:root body [data-nx-page-hidden]{display:none!important}
+html:root body nav.nx-record-pages{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:13px 0 0;padding:10px 0 0;border:0;max-width:100%;min-width:0}
+html:root body nav.nx-record-pages[hidden]{display:none!important}
+html:root body nav.nx-record-pages>.nx-page-button{display:inline-flex!important;align-items:center;justify-content:center;border:1px solid var(--line-2,var(--line))!important;border-radius:9px!important;padding:8px 13px!important;min-height:40px!important;background:var(--panel)!important;color:var(--violet-t)!important;font:600 13px/1.35 var(--f-body)!important;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:none!important}
+html:root body nav.nx-record-pages>.nx-page-button:not(:disabled):hover{border-color:var(--violet-t)!important;background:var(--violet-bg)!important}
+html:root body nav.nx-record-pages>.nx-page-button:disabled{background:var(--fill)!important;color:var(--muted)!important;cursor:not-allowed;opacity:.7}
+html:root body nav.nx-record-pages>.nx-page-button:focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
+html:root body nav.nx-record-pages>:is(.nx-page-position,span){font-size:13px!important;font-weight:600;color:var(--text)!important;min-width:70px;text-align:center;white-space:nowrap}
+@media(max-width:620px){html:root body nav.nx-record-pages{justify-content:space-between;gap:6px}html:root body nav.nx-record-pages>.nx-page-button{padding:7px 9px!important;min-height:38px!important}}
+@media print{html:root body [data-nx-page-hidden]{display:revert!important}html:root body nav.nx-record-pages{display:none!important}}

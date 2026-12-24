@@ -1,0 +1,17 @@
+@model CompanyOrganisationPage
+@{
+    var manualOnly = !Model.DemoPaymentsEnabled && !Model.PayPalSandboxReady;
+}
+<div class="cic-reference-body">
+    <form method="post" asp-action="Transfer" class="mw-form" aria-describedby="company-reference-help">
+        <input type="hidden" name="Id" value="@Model.Invoice!.Id" />
+        <input type="hidden" name="Token" value="@Model.Token" />
+        <div class="cb-field cic-reference-field">
+            <label for="bankReference">Payment reference</label>
+            <p id="company-reference-help" class="cic-help">Enter the reference from your completed transfer. This form does not transfer money.</p>
+            <input id="bankReference" name="Reference" minlength="3" maxlength="100" pattern="[A-Za-z0-9][A-Za-z0-9 ._/-]{2,99}" required autocomplete="off" aria-describedby="company-reference-help" />
+        </div>
+        <div class="cic-instruction"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><p>An administrator reviews the reference before marking the invoice paid.</p></div>
+        <button class="btn @(manualOnly?"btn-primary":"btn-secondary")" type="submit">Submit for review</button>
+    </form>
+</div>

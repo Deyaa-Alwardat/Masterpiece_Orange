@@ -1,0 +1,96 @@
+/* In dark mode the selected state must not fall back to a light lavender
+   tile. Reuse the existing brand hue without changing the base palette. */
+html:root:not([data-theme="light"]) {
+  --violet-bg: rgb(124 92 255 / 14%);
+}
+/* Use dark surfaces for the controls over the existing desk photo. */
+html:root:not([data-theme="light"]) .sv-preview :is(.sv-preview-card,.sv-preview-playback) {
+  background:var(--panel);border-color:var(--line-2);color:var(--text);
+}
+html:root:not([data-theme="light"]) .sv-preview .sv-preview-playback:hover {background:var(--panel-2)}
+html:root:not([data-theme="light"]) .sv-preview .sv-preview-request small {color:var(--muted)}
+html:root:not([data-theme="light"]) .sv-preview .sv-preview-route {border-color:var(--line-2)}
+html:root:not([data-theme="light"]) .sv-preview .sv-preview-destination .i {color:var(--mint-t)}
+html:root:not([data-theme="light"]) .sv-preview .sv-preview-icon {
+  background:color-mix(in srgb,var(--service-color) 15%,var(--panel));
+  color:var(--service-color);
+}
+/* Reserve the directory while its public SQL response is pending. */
+body[data-page="experts"] #mmRoot:empty { min-block-size: 100svh; }
+body[data-page="experts"] #mmRoot:empty::before {
+  content:"";display:block;height:clamp(300px,55svh,560px);border-radius:var(--r-lg);
+  border:1px solid var(--line);background:
+    linear-gradient(var(--fill-3),var(--fill-3)) 6% 17% / 34% 1.5rem no-repeat,
+    linear-gradient(var(--fill-2),var(--fill-2)) 8% 32% / 51% 1rem no-repeat,
+    linear-gradient(var(--fill),var(--fill)) center 78% / 92% 30% no-repeat,var(--panel);
+}
+html[dir="rtl"] body[data-page="experts"] #mmRoot:empty::before {transform:scaleX(-1)}
+body:is([data-page="about"],[data-page="contact"]) .bi .i {inline-size:1em;block-size:1em;vertical-align:-.12em}
+body[data-page="about"] .bi-arrow-down .i {transform:rotate(180deg)}
+html[dir="rtl"] body:is([data-page="about"],[data-page="contact"]) .bi-arrow-up-right .i {transform:scaleX(-1)}
+body:has(:is(form,.tools-row,.mt-box) :is(input,textarea,select):focus) #nxChatWidget:not(:focus-within):has(#nxChatPanel[hidden]),
+#nxChatWidget[data-control-overlap]:not(:focus-within):has(#nxChatPanel[hidden]) {visibility:hidden;pointer-events:none}
+body[data-page="contact"] #nxChatWidget .pa-companion-bubble {display:none}
+
+/* Company reference components. Keep these scoped until the portal is approved. */
+body[data-portal="company"] #pg {
+  --nx-control-height:44px;
+  --nx-action-gap:10px;
+}
+body[data-portal="company"] #pg .nx-section-nav {
+  display:flex;flex-wrap:wrap;gap:5px;inline-size:fit-content;max-inline-size:100%;
+  padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);
+  margin-block:0 18px;
+}
+body[data-portal="company"] #pg .nx-section-nav .btn {
+  min-block-size:40px;border-color:transparent;background:transparent;
+  color:var(--muted);box-shadow:none;border-radius:8px;
+}
+body[data-portal="company"] #pg .nx-section-nav .btn:is(:hover,:focus-visible) {
+  background:var(--fill);color:var(--text);
+}
+body[data-portal="company"] #pg .nx-section-nav .btn[aria-current="page"] {
+  background:var(--violet-bg);color:var(--violet-t);
+}
+body[data-portal="company"] #pg .nx-record-search {
+  display:flex;align-items:center;flex-wrap:wrap;gap:var(--nx-action-gap);
+  margin-block:0 14px;color:var(--muted);font-size:14px;
+}
+body[data-portal="company"] #pg .nx-record-search input {
+  flex:1 1 220px;max-inline-size:460px;padding-inline:14px;
+  min-block-size:var(--nx-control-height);border:1px solid var(--line-2);
+  border-radius:10px;background:var(--panel);color:var(--text);
+}
+body[data-portal="company"] #pg .nx-record[hidden],
+body[data-portal="company"] #pg select[data-nx-select][hidden],
+body[data-portal="company"] > a[href="#pg"][hidden] {display:none!important}
+body[data-portal="company"] #pg .nx-record .cb-badge {
+  align-self:flex-start;justify-self:start;inline-size:fit-content;max-inline-size:100%;
+  display:inline-flex;align-items:center;padding:5px 10px;border-radius:8px;
+  background:var(--violet-bg);color:var(--violet-t);font-size:13px;line-height:1.45;
+}
+body[data-portal="company"] #pg .nx-record :is(h3,bdi,.cb-note) {overflow-wrap:anywhere}
+body[data-portal="company"] #pg .nx-record > strong {font-size:19px;font-variant-numeric:tabular-nums}
+body[data-portal="company"] #pg .nx-record footer,
+body[data-portal="company"] #pg .br-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--nx-action-gap)}
+body[data-portal="company"] #pg :is(.nx-record footer .btn,.br-actions .afr-export,.cb-filters .btn,.cb-pagination .btn) {
+  min-block-size:var(--nx-control-height);white-space:normal;text-align:center;
+}
+body[data-portal="company"] #pg :is(.cb-panel > summary,.cb-pagination a,.br-actions a,.cb-back,.cb-dialog button[data-cb-close]) {
+  cursor:pointer;scroll-margin-block:90px 24px;
+}
+body[data-portal="company"] #pg :is(.cb-panel > summary,.cb-filters :is(input,select),.nx-record-search input,.nx-section-nav a,.br-actions a,.cb-back,.nx-invoice-file):focus-visible {
+  outline:2px solid var(--violet-t);outline-offset:3px;
+}
+body[data-portal="company"] #pg .cd-hero .cd-badge {background:var(--mint-bg);color:var(--mint-t)}
+body[data-portal="company"] #pg :is(.cm-picker-menu,.vq-cal-menu,.vq-time-menu,.cb-calendar-menu) {
+  max-inline-size:calc(100vw - 24px);max-block-size:min(72dvh,460px);overflow:auto;overscroll-behavior:contain;
+}
+body[data-portal="company"] #pg .wd-combo-wrap .wd-combo-input {min-block-size:44px;inline-size:100%}
+body[data-portal="company"] #pg :is(.mm-close,.mm-back,.cm-close) {min-inline-size:38px;min-block-size:38px}
+@media(max-width:640px){
+  body[data-portal="company"] #pg .nx-section-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));inline-size:100%}
+  body[data-portal="company"] #pg .nx-section-nav .btn {padding-inline:6px;font-size:13px;white-space:normal;text-align:center}
+  body[data-portal="company"] #pg :is(.nx-record footer,.br-actions) > a {flex:1 1 auto;justify-content:center}
+  body[data-portal="company"] #pg :is(.nx-record-search,.cb-filters,.wd-combo-wrap,.mm-composer) :is(input,textarea,select) {font-size:16px}
+}

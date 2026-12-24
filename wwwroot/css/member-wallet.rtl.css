@@ -517,3 +517,22 @@ body[data-server-page="wallet"] .mw-status-neutral{background:var(--fill-2);colo
 :root:not([data-theme="light"]) body[data-server-page="wallet"] .mw-status-pending{background:#3D321A;color:#FFD280;border-color:#795D2A}
 html:root body[data-server-page="wallet"] #pg .mw-ledger .mw-payments{min-width:700px}
 html:root body[data-server-page="wallet"] #pg .mw-ledger .mw-payments td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Wallet: clear balance hierarchy and five-row ledger pagination. */
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg:has(.mw-overview) #walletBalanceTitle{font-size:17px!important;line-height:1.35!important;font-weight:650!important;color:var(--text)!important;letter-spacing:0!important}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg:has(.mw-overview) .mw-balance-amount{font-size:35px!important;line-height:1.2!important;color:var(--text)!important}
+html:root body[data-server-page="wallet"] .pg-main #pg:has(.mw-overview) .mw-overview{padding:20px 22px;gap:20px;background:linear-gradient(115deg,var(--panel),color-mix(in srgb,var(--panel) 94%,var(--violet-t)))}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-overview-actions p{font-size:13px!important;line-height:1.5!important;color:var(--text)!important}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-ledger th{color:var(--text)!important;font-size:13px!important}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-ledger td{color:var(--text);font-size:14px!important;padding:10px 14px}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-ledger td.mw-credit{color:var(--mint-t,#08705b)}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-ledger td strong{color:var(--text)!important}
+html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg .mw-history-tabs>button:not([aria-selected="true"]){color:var(--text)}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 0 0;margin:0;border:0}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-number{font-size:13px;font-weight:600;color:var(--text);min-width:82px;text-align:center;white-space:nowrap}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button{border:1px solid var(--line-2);border-radius:9px;padding:8px 14px;min-height:40px;background:var(--panel);color:var(--violet-t);font:600 13px/1.35 var(--f-body);cursor:pointer}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button:not(:disabled):hover{border-color:var(--violet-t);background:var(--mw-tint)}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button:disabled{background:var(--fill);color:var(--muted);cursor:not-allowed;opacity:.7}
+html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button:focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
+html:root body[data-server-page="wallet"] #pg :is(.mw-page-controls,.mb-pagination)[hidden]{display:none!important}
+@media(max-width:760px){html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg:has(.mw-overview) .mw-overview{padding:15px;gap:12px}html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-controls{justify-content:space-between;gap:6px}html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button{padding:8px 10px}}

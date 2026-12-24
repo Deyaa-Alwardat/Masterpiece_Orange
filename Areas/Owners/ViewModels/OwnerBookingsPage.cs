@@ -32,6 +32,7 @@ public sealed class OwnerBookingsQuery
             "pending",
             "approved",
             "confirmed",
+            "no_show_grace",
             "completed",
             "cancelled"
         }
@@ -56,7 +57,7 @@ public sealed class OwnerBookingsPage : OwnerBookingsShell
     public int Today { get; set; }
     public int OpenServices { get; set; }
     public int Count { get; set; }
-    public int Pages => Math.Max(1, (Count + 11) / 12);
+    public int Pages => Math.Max(1, (Count + 5) / 6);
     public List<OwnerSpaceChoice> Spaces { get; set; } = [];
     public List<OwnerReservation> Bookings { get; set; } = [];
     public List<OwnerDeskRequest> Services { get; set; } = [];
@@ -71,6 +72,7 @@ public sealed class OwnerReservation
     public int SpaceId { get; set; }
     public string SpaceStatus { get; set; } = "";
     public DateOnly Date { get; set; }
+    public DateTime CreatedAt { get; set; }
     public TimeOnly? Start { get; set; }
     public TimeOnly? End { get; set; }
     public string Duration { get; set; } = "daily";
@@ -88,6 +90,9 @@ public sealed class OwnerReservation
     public decimal Retained { get; set; }
     public string? CancelReason { get; set; }
     public DateTime? ReviewBy { get; set; }
+    public bool NoShowRecoveryEligible { get; set; }
+    public DateTime? NoShowDeadline { get; set; }
+    public DateTime? NoShowRecoveredAt { get; set; }
     public DateTime? PayBy { get; set; }
     public byte[] Version { get; set; } = [];
     public string Reference => "B-" + Id;
@@ -99,7 +104,7 @@ public sealed class OwnerReservation
         "approve" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid" && SpaceStatus == "active" && BookingTime.StartUtc(Date, Start) > DateTime.UtcNow,
         "decline" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid",
         "cancel" => Status is "approved" or "confirmed" && !(CompanyBooking && Payment == "paid") && !(Payment == "paid" && Ended),
-        "noshow" => Status is "confirmed" or "completed" && !CompanyBooking && Payment == "paid" && PaymentMethod == "wallet" && Total > 0 && Ended && !HasReview && BookingTime.JordanNow <= EndsAt.AddHours(24),
+        "noshow" => Status == "confirmed" && NoShowRecoveryEligible && NoShowDeadline == null && NoShowRecoveredAt == null && !CompanyBooking && Payment == "paid" && PaymentMethod == "wallet" && Total > 0 && Ended && !HasReview && BookingTime.JordanNow < EndsAt.AddHours(24),
         _ => false
     };
     public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Status switch
@@ -108,6 +113,7 @@ public sealed class OwnerReservation
         "approved" => PayBy <= DateTime.UtcNow ? "Payment deadline passed" : "Awaiting payment",
         "confirmed" => Payment == "paid" ? "Paid & confirmed" : "Confirmed",
         "completed" => "Completed",
+        "no_show_grace" => "Awaiting rebooking",
         _ => "Cancelled"
     };
     public string PaymentLabel => Payment switch

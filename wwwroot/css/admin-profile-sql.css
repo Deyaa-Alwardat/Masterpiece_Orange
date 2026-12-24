@@ -19,3 +19,52 @@ html[lang="ar"] .admin-profile-skip-ar { display:inline; }
 @media(max-width:1200px) { body[data-server-page="admin-profile"] .user-profile-layout { grid-template-columns:minmax(0,1fr); } body[data-server-page="admin-profile"] .profile-identity { position:static; } }
 @media(max-width:600px) { body[data-server-page="admin-profile"] .profile-form { grid-template-columns:minmax(0,1fr); } body[data-server-page="admin-profile"] .field-wide { grid-column:auto; } body[data-server-page="admin-profile"] .profile-save-actions { flex-wrap:wrap; } }
 @media(prefers-reduced-motion:no-preference) { body[data-server-page="admin-profile"] .profile-section { animation:admin-profile-reveal .3s ease both; } @keyframes admin-profile-reveal { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
+/* Admin account: Company-style editing surface, compact identity and clear security separation. */
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .user-profile-layout{grid-template-columns:minmax(235px,275px) minmax(0,1fr);gap:22px;align-items:start}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg :is(.profile-identity,.profile-section){border-radius:16px;border-color:var(--line-2);box-shadow:0 4px 16px #24154c08;min-width:0}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-cover{height:78px!important;background:linear-gradient(120deg,#50358c,#7857bd)!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .cover-label{inset-block-start:15px;inset-inline-start:16px;color:#fff!important;font-size:11px!important;letter-spacing:.09em}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-body{padding:0 18px 18px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo-wrap{width:76px;height:76px;margin-block:-30px 13px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo{width:76px;height:76px;border-radius:19px;background:linear-gradient(135deg,#7857bd,#53409a);font-size:25px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .photo-edit{width:28px;height:28px;border-radius:9px;background:#6540ac;color:white}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-eyebrow{color:var(--violet-t)!important;font-size:11px!important;letter-spacing:.06em}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-body h2{font-size:21px!important;line-height:1.3!important;margin:5px 0 4px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-email{font-size:13px!important;line-height:1.5!important;margin:0!important;overflow-wrap:anywhere}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-tags{margin-block-start:12px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-tag{font-size:12px!important;padding:5px 8px;background:var(--violet-bg,#ede7f7)!important;color:var(--violet-t)!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-since{font-size:13px!important;margin:10px 0 13px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo-actions{gap:8px;flex-wrap:wrap}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo-actions>.link{display:inline-flex;align-items:center;min-height:35px;padding:7px 11px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--violet-t);font-size:13px!important;font-weight:650;text-decoration:none;cursor:pointer}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo-actions>.link:hover{background:var(--violet-bg,#ede7f7);border-color:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-photo-actions>[hidden]{display:none!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg :is(.photo-help,.photo-feedback,.profile-completion p,.identity-note){font-size:12px!important;line-height:1.5!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-completion{margin-block-start:15px;padding-block-start:14px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-completion>div{font-size:13px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-completion progress{height:8px;margin:9px 0 7px;border-radius:8px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-completion progress::-webkit-progress-value{background:#7654bf}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-note{padding:11px 10px;margin:14px 0 0!important;border-radius:9px;background:var(--fill)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .identity-note .i{color:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-sections{gap:22px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section{padding:20px 23px!important;scroll-margin-block-start:90px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section-head{gap:12px;padding-block-end:14px!important;margin-block-end:17px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section-icon{width:40px;height:40px;flex-basis:40px;border-radius:11px;background:var(--violet-bg,#ede7f7);color:var(--violet-t);border:0}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section-head h2{font-size:21px!important;line-height:1.35!important;margin:0!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section-head p{font-size:14px!important;line-height:1.5!important;margin:3px 0 0!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form{gap:17px 18px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .field>label{font-size:14px!important;line-height:1.4!important;margin-block-end:7px!important;color:var(--text)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .field :is(input,select,textarea,.wd-control-trigger){min-height:45px!important;font-size:15px!important;line-height:1.45!important;padding:10px 12px!important;background:var(--panel)!important;border:1px solid var(--line-2);border-radius:10px;box-shadow:none}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .field input[readonly]{background:var(--fill)!important;color:var(--muted)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .field textarea{min-height:94px!important;height:94px;resize:vertical}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .field :is(input,textarea,select,.wd-control-trigger):focus-visible{outline:none!important;border-color:var(--violet-t)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--violet-t) 15%,transparent)!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form :is(.field-hint,.optional-label,.field-meta small){font-size:12px!important;line-height:1.45!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form .password-input input{padding-inline-end:48px!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .password-toggle{min-width:38px;min-height:38px;color:var(--violet-t)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .password-guidance{padding:12px!important;border-radius:10px;background:var(--fill)}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .password-guidance p{font-size:13px!important;line-height:1.5!important}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form-footer{padding-block-start:14px!important;margin-block-start:0!important;gap:12px}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form-footer .btn{min-height:43px;padding:9px 16px!important;border-radius:9px;font-size:14px!important;white-space:normal}
+html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form-footer .btn-primary:not(:disabled){background:#6540ac;color:#fff;border-color:transparent}
+@media(max-width:1180px){html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .user-profile-layout{grid-template-columns:minmax(210px,240px) minmax(0,1fr);gap:15px}}
+@media(max-width:900px){html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .user-profile-layout{grid-template-columns:minmax(0,1fr);gap:18px}html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-identity{position:static}}
+@media(max-width:600px){html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-section{padding:16px!important}html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form{grid-template-columns:minmax(0,1fr);gap:14px}html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-form-footer{flex-wrap:wrap}html:root body.nx-unified[data-server-page="admin-profile"] .pg-main #pg .profile-save-actions{justify-content:flex-end;width:100%}}

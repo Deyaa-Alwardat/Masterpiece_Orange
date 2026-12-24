@@ -19,6 +19,7 @@ public sealed class CompanyBookingsPage
     public List<string> Services { get; set; } = [];
     public int? InvoiceId { get; set; }
     public string? InvoiceNumber { get; set; }
+    public string? InvoiceStatus { get; set; }
     public bool TransferPending { get; set; }
     public string? CancelToken { get; set; }
 }
@@ -32,6 +33,7 @@ public sealed class CompanyReservationItem
     public string Location { get; set; } = "";
     public string BookedBy { get; set; } = "";
     public DateOnly Date { get; set; }
+    public DateTime CreatedAt { get; set; }
     public TimeOnly? Start { get; set; }
     public TimeOnly? End { get; set; }
     public string Duration { get; set; } = "daily";

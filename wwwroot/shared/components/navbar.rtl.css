@@ -261,3 +261,27 @@ body[data-page="home"] .nav.scrolled .nav-in { background: color-mix(in srgb, va
 .nav .nav-links>a { padding:.6rem .65rem;min-height:40px;display:inline-flex;align-items:center; }
 .mbar .mbar-nav>.mbar-link,.mbar .mbar-out { font-size:.8125rem; }
 @media(max-width:900px){.nav .nav-links>a{font-size:.875rem;}}
+
+/* Shared theme switch: visible before hover, including signed-in bars over the home hero. */
+html:root body :is(.mbar,.topbar,.nav .nav-actions) #themeBtn.theme-btn{
+  color:var(--text);
+  background:var(--panel);
+  border:1px solid var(--line-2);
+  border-radius:11px;
+  box-shadow:none;
+}
+html:root body :is(.mbar,.topbar,.nav .nav-actions) #themeBtn.theme-btn:hover{
+  color:var(--violet-t,var(--text));
+  background:var(--violet-bg,var(--fill-2));
+  border-color:var(--violet-t,var(--line-2));
+}
+html:root body :is(.mbar,.topbar,.nav .nav-actions) #themeBtn.theme-btn:focus-visible{
+  outline:2px solid var(--violet-t,var(--text));
+  outline-offset:2px;
+}
+html:root body :is(.mbar,.topbar,.nav .nav-actions) #themeBtn.theme-btn .i{color:inherit;stroke:currentColor}
+html:root body :is(.mbar-me,.member-account,.nav-me) .avatar:not(.has-img){
+  background:var(--violet-bg,var(--fill-2));
+  color:var(--violet-t,var(--text));
+  border:1px solid var(--line-2);
+}

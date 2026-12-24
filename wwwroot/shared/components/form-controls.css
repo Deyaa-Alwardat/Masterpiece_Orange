@@ -21,3 +21,29 @@
 html[dir="rtl"] .wd-control-trigger,html[dir="rtl"] .wd-select-options>button,html[dir="rtl"] .nx-field :is(input,textarea){font-size:.95rem}
 @keyframes wd-control-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.wd-control-popover{animation:none}.wd-control-trigger{transition:none}}
+
+/* Only controls that opt in gain a real searchable list. */
+.wd-searchable-options{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:8px;max-height:320px}
+.wd-searchable-options .wd-option-search{box-sizing:border-box;flex:none;width:100%;height:40px;min-height:40px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--fill);color:var(--text);font:inherit;font-size:14px;line-height:1.35;outline:0}
+.wd-searchable-options .wd-option-search:focus-visible{border-color:var(--violet-t);outline:1px solid var(--violet-t)}
+.wd-searchable-options .wd-option-list{display:grid;gap:2px;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--violet-t) transparent}
+.wd-searchable-options .wd-option-list>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:39px;padding:8px 9px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;font-size:14px;line-height:1.4;text-align:start;cursor:pointer}
+.wd-searchable-options .wd-option-list>button .i{flex:none;width:15px;height:15px;color:var(--violet-t);visibility:hidden}
+.wd-searchable-options .wd-option-list>button[aria-selected=true]{background:var(--violet-bg);color:var(--violet-t);font-weight:650}
+.wd-searchable-options .wd-option-list>button[aria-selected=true] .i{visibility:visible}
+.wd-searchable-options .wd-option-list>button:is(:hover,:focus-visible){background:var(--violet-bg);color:var(--violet-t);outline:1px solid var(--violet-t);outline-offset:-1px}
+.wd-searchable-options .wd-option-list>button:disabled{opacity:.45;cursor:default}
+.wd-searchable-options .wd-option-list>button[hidden],.wd-searchable-options .wd-option-empty[hidden]{display:none!important}
+.wd-searchable-options .wd-option-empty{font-size:13px;line-height:1.45;color:var(--muted);padding:8px 6px;margin:0}
+
+
+/* The editable field is the search itself; no extra input is shown in the popup. */
+.wd-combo-wrap{position:relative;min-width:0;width:100%}
+.wd-combo-wrap .wd-combo-input{display:block;width:100%;min-width:0;padding-inline-end:37px!important}
+.wd-combo-input::-webkit-search-cancel-button{display:none}
+.wd-combo-arrow{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:32px;height:34px;display:grid;place-items:center;background:transparent;border:0;border-radius:7px;color:var(--violet-t);padding:0;cursor:pointer}
+.wd-combo-arrow .i{width:16px;height:16px;pointer-events:none}
+.wd-combo-arrow:hover{background:var(--violet-bg)}
+.wd-combo-input[aria-expanded=true]{outline:2px solid var(--violet-t);outline-offset:1px}
+.wd-combo-options>button.is-current:not(:disabled){background:var(--violet-bg);color:var(--violet-t);outline:1px solid var(--violet-t);outline-offset:-1px}
+.wd-combo-options>button[hidden],.wd-combo-options>.wd-option-empty[hidden]{display:none!important}

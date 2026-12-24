@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const id = NX.qs("id") || source.initial.space.id;
   const user = NX.Auth.user();
   if(user?.role === "owner")document.body.classList.add("owner-space-preview");
+  const ownerPreview=user?.role==="owner" && NX.qs("ownerPreview")==="true";
   const canBook = !!user && (user.role === "user" || user.role === "company");
   const canSave = canBook || (!!user && user.role === "expert");
   let date = NX.qs("date") && NX.qs("date") >= NX.todayISO ? NX.qs("date") : source.initial.date,
@@ -258,6 +259,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>${scheduleError ? `<p class="err" role="alert">${esc(scheduleError)}</p>` : ""}
       ${pickerCard()}${isRoom() ? roomList() : ""}
     ${servicePicker()}</div>${reviews()}</div><aside class="sticky" id="side">${cta()}</aside></div>`;
+    if(ownerPreview){
+      const nav=document.createElement('div');nav.className='owner-preview-bar';const copy=document.createElement('div');const label=document.createElement('strong');label.textContent=NX.i18n.t('Public workspace preview');const desc=document.createElement('span');desc.textContent=NX.i18n.t('See your published workspace as a visitor. No booking is submitted.');copy.append(label,desc);nav.append(copy);const manage=document.createElement('a');manage.className='btn btn-primary';manage.href='/Owners/Inventory?space='+encodeURIComponent(id);manage.textContent=NX.i18n.t('Manage workspace');nav.append(manage);root.querySelector('.back')?.after(nav);
+      const summary=root.querySelector('#side>.card');if(summary){const h=summary.querySelector('h2');if(h)h.textContent=NX.i18n.t('Preview booking summary');const note=summary.querySelector('.note');if(note)note.textContent=NX.i18n.t('Preview only. Customers can complete a booking from their own accounts.');}
+      root.querySelector('#side>.card:nth-child(2)')?.classList.add('owner-preview-help');
+    }
     document.body.dataset.themedControls="";
     root.querySelectorAll("select").forEach(select=>select.dataset.nxSelect="");
     if(NX.FormControls)NX.FormControls.enhance(root);

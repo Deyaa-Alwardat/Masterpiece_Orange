@@ -52,7 +52,7 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         if (!string.IsNullOrEmpty(query.Kind)) rows = rows.Where(a => a.Kind == query.Kind);
         if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(a => a.Id == id || a.Name.Contains(term) || a.Email.Contains(term) || a.Title != null && a.Title.Contains(term)); }
         page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages);
-        page.Records = await rows.OrderByDescending(a => a.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); return page;
+        page.Records = await rows.OrderByDescending(a => a.Submitted).ThenByDescending(a => a.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); return page;
     }
 
     public async Task<AdminApprovalsPage?> DetailsAsync(int actor, string stamp, int id, CancellationToken ct)
@@ -202,7 +202,10 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         {
             var user = await db.Users.SingleAsync(u => u.Id == applicant, ct);
             if (user.Role == "user") user.Role = state.Request.Kind switch { "space" => "owner", "expert" => "expert", _ => "company" };
-            user.SecurityStamp = Guid.NewGuid().ToString("N");
+            // Publishing a listing does not change an existing owner's identity or permissions.
+            // Keep their live session while still invalidating credentials after a role/eligibility change.
+            if (state.Request.Kind != "space" || state.Applicant.Role != "owner")
+                user.SecurityStamp = Guid.NewGuid().ToString("N");
         }
         var request = await db.ApprovalRequests.SingleAsync(a => a.Id == review.Id, ct);
         request.Status = review.Decision; request.DecidedBy = actor; request.DecidedAt = DateTime.UtcNow;

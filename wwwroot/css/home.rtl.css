@@ -22,11 +22,11 @@ body[data-page="home"] .nav-links a:hover {
   color: #fff;
   background: rgba(255, 255, 255, 0.1);
 }
-body[data-page="home"] .brand,
-body[data-page="home"] .theme-btn {
+body[data-page="home"] .nav .brand,
+body[data-page="home"] .nav .theme-btn {
   color: #fff;
 }
-body[data-page="home"] .theme-btn {
+body[data-page="home"] .nav .theme-btn {
   border-color: rgba(255, 255, 255, 0.25);
 }
 body[data-page="home"] .nav.scrolled .nav-in {
@@ -1459,9 +1459,9 @@ Scoped to NEXUS workspace tickets and adapted to the platform palette. */
 
 /* Leave a real scroll distance even when only three workspaces are listed. */
 #spGrid { --featured-width:calc((100% - 2rem)/2.65); }
-#spGrid[data-count="2"] { --featured-width:58%; }
+#spGrid[data-workspace-count="2"] { --featured-width:58%; }
 @media(max-width:1000px){#spGrid{--featured-width:58%;}}
-@media(max-width:600px){#spGrid,#spGrid[data-count="2"]{--featured-width:86%;}}
+@media(max-width:600px){#spGrid,#spGrid[data-workspace-count="2"]{--featured-width:86%;}}
 
 /* Home hierarchy: start with real options, then explain the supporting features. */
 body[data-page="home"] { --f-body:"IBM Plex Sans","IBM Plex Sans Arabic","Segoe UI",sans-serif;--f-head:var(--f-body);--f-display:"Libre Baskerville","Noto Naskh Arabic",Georgia,serif; }
@@ -1670,14 +1670,7 @@ body[data-page="home"] .hero-v2-copy .hero-v2-description { max-width:43ch;font-
   body[data-page="home"] main p:hover { color:var(--text); }
 }
 /* Pointer events pass through the ring, leaving links, selection and canvas controls intact. */
-.nx-home-pointer { position:fixed;right:0;top:0;width:14px;height:14px;border:1.5px solid var(--violet-t);border-radius:50%;background:transparent;pointer-events:none;z-index:10000;transition:width .16s,height .16s,border-color .16s,background-color .16s; }
-.nx-home-pointer::after { content:'';position:absolute;right:50%;top:50%;width:3px;height:3px;border-radius:50%;background:var(--violet-t);transform:translate(50%, -50%); }
-.nx-home-pointer[hidden] { display:none; }
-.nx-home-pointer.is-interactive { width:34px;height:34px;background:#7c5cff09; }
-.nx-home-pointer.is-reading:not(.is-interactive) { width:22px;height:22px;border-color:var(--cyan-t); }
-.nx-home-pointer.is-pressed { width:12px;height:12px; }
-@media(hover:hover) and (pointer:fine){body[data-page="home"].nx-pointer-on,body[data-page="home"].nx-pointer-on *{cursor:none !important;}}
-@media(prefers-reduced-motion:reduce){.nx-home-pointer{display:none;}body[data-page="home"] main :is(h2,h3,p){transition:none;}}
+@media(prefers-reduced-motion:reduce){body[data-page="home"] main :is(h2,h3,p){transition:none;}}
 
 body[data-page="home"] .hero-v2-copy p:hover { color:var(--h-text); }
 #spGrid .featured-ticket:hover h3:hover { color:inherit;text-decoration-color:#ffffff80; }
@@ -1729,10 +1722,6 @@ body[data-page="home"] #homeExpertPrompt::placeholder { color:var(--muted);opaci
 @media(prefers-reduced-motion:reduce){.expert-compose-field,.expert-examples button,#faq .faq-list details{transition:none;}}
 
 /* Visible text feedback and a filled NEXUS pointer, without moving the content. */
-.nx-home-pointer { border-color:#7c5cff;background:radial-gradient(circle at 30% 25%,#a78bfa80,#7c5cff55 65%,#29d6f040);box-shadow:0 0 14px #7c5cff20; }
-.nx-home-pointer::after { background:#6040d8; }
-.nx-home-pointer.is-reading:not(.is-interactive) { border-color:#7c5cff;background:#7c5cff40; }
-.nx-home-pointer.is-interactive { border-color:#7c5cff;background:#7c5cff40;box-shadow:0 0 0 4px #7c5cff0c; }
 @media(hover:hover) and (pointer:fine){
   body[data-page="home"] :is(main h1,main h2,main h3,main p,.nav-links a,.foot a) { transition:color .2s,text-decoration-color .2s;text-underline-offset:6px; }
   body[data-page="home"] main :is(h1,h2,h3,p):hover { color:var(--violet-t);text-decoration:none; }
@@ -1752,10 +1741,6 @@ body[data-page="home"] #homeExpertPrompt::placeholder { color:var(--muted);opaci
 
 
 /* A larger pointer with brand colours that respond to distance travelled. */
-.nx-home-pointer { --nx-pointer-a:#7c5cff;--nx-pointer-b:#29d6f0;--nx-pointer-angle:0deg;width:30px;height:30px;border:1.5px solid var(--nx-pointer-a);background:conic-gradient(from var(--nx-pointer-angle),color-mix(in srgb,var(--nx-pointer-a) 45%,transparent),color-mix(in srgb,var(--nx-pointer-b) 55%,transparent),#ff5e9c65,color-mix(in srgb,var(--nx-pointer-a) 45%,transparent));box-shadow:0 0 18px color-mix(in srgb,var(--nx-pointer-a) 30%,transparent);transition:width .16s,height .16s,border-color .2s,box-shadow .2s; }
-.nx-home-pointer::after { width:4px;height:4px;background:var(--nx-pointer-a); }
-.nx-home-pointer.is-interactive { width:32px;height:32px;border-color:var(--nx-pointer-a);background:color-mix(in srgb,var(--nx-pointer-a) 10%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--nx-pointer-b) 18%,transparent); }
-.nx-home-pointer.is-pressed { width:24px;height:24px; }
 
 /* Matching hero actions: a clear secondary button without link underlining. */
 body[data-page="home"] .hero-v2-actions { gap:.8rem;align-items:center; }

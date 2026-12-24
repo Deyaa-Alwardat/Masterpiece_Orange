@@ -12,7 +12,6 @@ The photographic assets were created with built-in `image_gen`, with a transpare
 - `wwwroot/assets/nexus-desk-printer-20261215.png`: superseded standalone desk-service illustration. Generated with built-in imagegen; original output `exec-4d173b90-008e-4a6a-992e-7ba97b27836d.png`. The output sheet is a separate CSS element.
 - `wwwroot/assets/nexus-about-member-round-table-20261215.png`: superseded member image with a complete round table and seated posture. Derived from the same About-page member. Original output: `exec-d94e3201-4424-465d-874e-fdf3f0e5409c.png`.
 
-Original outputs remain under `C:/Users/user/.codex/generated_images/01a1ff40-12fa-71c3-9412-8d8ea4b8fdd1/`.
 
 ## Generation prompt set
 

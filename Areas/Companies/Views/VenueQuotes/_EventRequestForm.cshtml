@@ -8,34 +8,48 @@
  var minDate=DateOnly.FromDateTime(BookingTime.JordanNow).AddDays(1).ToString("yyyy-MM-dd");
  var sameHours=form.SameHoursEachDay==true;
 }
-<section class="vq-panel">
- <div class="vq-section-head"><span class="vq-kicker">@(edit?"REQUEST #"+Model.RequestId:"EVENT BRIEF")</span>
-  <h2>@(edit?"Edit event request":"What does your team need?")</h2>
-  <p>@(edit?"Update the same request before it receives its first offer.":"Active workspace owners in the selected city can respond.")</p>
-  <p>Don't include employee names, contact details, or payment information.</p>
+<section class="vq-panel vq-event-editor" id="venue-event-editor">
+ <div class="vq-section-head">
+  <div><h2>@(edit?"Edit event request":"New event request")</h2><p>@(edit?"Update your event details before the first offer.":"Publish your requirements. Matching venues can send their offers.")</p></div>
+  <span class="vq-editor-badge">@(edit?"Editing":"New request")</span>
  </div>
  <form class="vq-form" method="post" asp-area="Companies" asp-controller="VenueQuotes" asp-action="@(edit?"Edit":"Publish")" asp-route-id="@Model.RequestId">
   @if(edit){<input type="hidden" name="briefVersion" value="@Model.BriefVersion">}
   @if(!ViewData.ModelState.IsValid){<div asp-validation-summary="All" class="vq-full vq-alert vq-danger" role="alert"></div>}
-  <label class="vq-full">Event title<input name="Title" value="@form.Title" maxlength="100" minlength="4" required placeholder="e.g. Annual team meeting"></label>
-  <label>City<select name="City" required><option value="">Choose a city</option>@foreach(var city in JordanGovernorates.All){<option value="@city.Name" selected="@(form.City==city.Name)">@city.Name</option>}</select></label>
-  <label>Number of attendees<input name="People" value="@form.People" type="number" min="1" max="100" required></label>
-  <label>Start date<input name="VisitDate" value="@form.VisitDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate" required></label>
-  <label>End date <span class="vq-muted">Optional</span><input name="EndDate" value="@form.EndDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate"></label>
-  <p class="vq-full vq-muted">Leave the end date blank for one day. Both dates are included (up to 7 days).</p>
-  <div class="vq-full vq-time-select"><label><input type="checkbox" name="SameHoursEachDay" value="true" data-vq-same-hours checked="@sameHours"> Same hours each day</label><input type="hidden" name="SameHoursEachDay" value="false"></div>
-  <label>Start time<input name="Starts" value="@form.Starts?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>
-  <label>End time<input name="Ends" value="@form.Ends?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>
-  <p class="vq-full vq-muted">Without the checkmark, the request is for full days. All times are Amman time.</p>
-  <fieldset class="vq-full"><legend>Room setup</legend><div class="vq-options">
-   <label><input type="radio" name="SingleRoom" value="true" checked="@form.SingleRoom"> Everyone in one room</label>
-   <label><input type="radio" name="SingleRoom" value="false" checked="@(!form.SingleRoom)"> Multiple rooms at one space are okay</label>
-  </div></fieldset>
-  <label class="vq-full">What should the offer include? <span class="vq-muted">Optional</span><textarea name="Needs" maxlength="650" rows="3" placeholder="e.g. Projector, coffee and a quiet breakout room">@form.Needs</textarea></label>
-  <div class="vq-full vq-actions">
-   <button class="btn btn-primary" type="submit">@(edit?"Save changes":"Publish event request")</button>
-   @if(edit){<a class="btn btn-ghost" asp-action="Index" asp-route-id="@Model.RequestId">Back to request</a>}
-  </div>
+  <fieldset class="vq-full vq-form-section">
+   <legend><span aria-hidden="true" data-no-i18n>01</span> Event details</legend>
+   <div class="vq-field-grid">
+    <label class="vq-full">Event title<input name="Title" value="@form.Title" maxlength="100" minlength="4" required placeholder="e.g. Annual team meeting"></label>
+    <label>City<select name="City" required><option value="">Choose a city</option>@foreach(var city in JordanGovernorates.All){<option value="@city.Name" selected="@(form.City==city.Name)">@city.Name</option>}</select></label>
+    <label>Number of attendees<input name="People" value="@form.People" type="number" min="1" max="100" required></label>
+   </div>
+  </fieldset>
+  <fieldset class="vq-full vq-form-section">
+   <legend><span aria-hidden="true" data-no-i18n>02</span> Event schedule</legend>
+   <div class="vq-field-grid">
+    <label>Start date<input name="VisitDate" value="@form.VisitDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate" required></label>
+    <label>End date <span class="vq-muted vq-optional">Optional</span><input name="EndDate" value="@form.EndDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate"></label>
+    <p class="vq-full vq-help">Leave end date blank for one day; up to 7 days.</p>
+    <div class="vq-full vq-time-select"><label><input type="checkbox" name="SameHoursEachDay" value="true" data-vq-same-hours checked="@sameHours"><span><strong>Same hours each day</strong><small>Check to choose specific time slots; otherwise the request is for full days.</small></span></label><input type="hidden" name="SameHoursEachDay" value="false"></div>
+    <label data-vq-time-field hidden="@(!sameHours)">Start time<input name="Starts" value="@form.Starts?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>
+    <label data-vq-time-field hidden="@(!sameHours)">End time<input name="Ends" value="@form.Ends?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>
+    <p class="vq-full vq-help" data-vq-time-field hidden="@(!sameHours)">All times are Amman time.</p>
+   </div>
+  </fieldset>
+  <fieldset class="vq-full vq-form-section">
+   <legend><span aria-hidden="true" data-no-i18n>03</span> Space and services</legend>
+   <div class="vq-field-grid">
+    <div class="vq-full vq-room-setup"><strong>Room setup</strong><div class="vq-options">
+     <label><input type="radio" name="SingleRoom" value="true" checked="@form.SingleRoom"><span>Everyone in one room</span></label>
+     <label><input type="radio" name="SingleRoom" value="false" checked="@(!form.SingleRoom)"><span>Multiple rooms at one space are okay</span></label>
+    </div></div>
+    <label class="vq-full">What should the offer include? <span class="vq-muted vq-optional">Optional</span><textarea name="Needs" maxlength="650" rows="3" placeholder="e.g. Projector, coffee and a quiet breakout room">@form.Needs</textarea></label>
+    <p class="vq-full vq-help">Don't include employee names, contact details, or payment information.</p>
+   </div>
+  </fieldset>
+  <footer class="vq-full vq-editor-footer">
+   <div>@if(!edit){<span>Next: compare venue offers</span>}else{<a class="btn btn-ghost" asp-action="Index" asp-route-id="@Model.RequestId">Back to request</a>}</div>
+   <button class="btn btn-primary" type="submit"><span>@(edit?"Save changes":"Publish event request")</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+  </footer>
  </form>
 </section>
-

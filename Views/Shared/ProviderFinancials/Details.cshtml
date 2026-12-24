@@ -1,4 +1,4 @@
 @using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
 @model ProviderFinancialPage
 @{ Layout = "~/Views/Shared/ProviderFinancials/_Layout.cshtml"; }
-<a class="ew-text-link ew-back" asp-action="Index" asp-route-tab="payouts">Back to payout history</a><section class="ew-standalone"><partial name="~/Views/Shared/ProviderFinancials/_Details.cshtml" model="Model" /></section>
+<nav class="company-payment-back member-document-nav"><a class="btn btn-ghost nx-pay-back" asp-action="Index" asp-route-tab="payouts">← <span>Back</span></a>@if(Model.Selected is {} selected){<a class="btn btn-ghost nx-invoice-file" asp-action="Details" asp-route-id="@selected.Id" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Payout PDF</span></a>}</nav><section class="ew-standalone"><partial name="~/Views/Shared/ProviderFinancials/_Details.cshtml" model="Model" /></section>

@@ -1,3 +1,150 @@
 .cm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.cm-card{display:flex;flex-direction:column;margin:0;min-width:0;transition:border-color .2s,box-shadow .2s}.cm-card:hover{border-color:#7c5cff88;box-shadow:0 12px 40px #7c5cff0c}.cm-card header,.cm-card footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cm-card h3{font-size:1.35rem;margin:22px 0;overflow-wrap:anywhere}.cm-time{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.cm-time strong{font-size:2rem;letter-spacing:-.03em;color:var(--text)}.cm-time>span{color:var(--muted)}.cm-agenda{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}.cm-card .cm-agenda{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cm-card footer{margin-top:auto;padding-top:22px;border-top:1px solid var(--border)}.cm-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}.cm-form-grid .cb-field{min-width:0}.cb-field textarea{font:inherit;color:inherit;background:var(--input-bg,transparent);border:1px solid var(--border);border-radius:12px;resize:vertical;width:100%;padding:14px;min-width:0}.cb-field textarea:focus-visible{outline:2px solid #7c5cff;outline-offset:3px}[data-cm-create]>.cb-field{margin:20px 0}.cm-validation.validation-summary-valid{display:none}.cm-attendees{padding-inline-start:24px;overflow-wrap:anywhere;line-height:1.8}.cm-invite,.cm-cancel{padding:20px;border:1px solid var(--border);border-radius:16px;margin-top:22px}.cm-invite summary,.cm-cancel summary{font-weight:700;cursor:pointer;min-height:30px}.cm-invite[open] summary,.cm-cancel[open] summary{margin-bottom:16px}.cm-consent{display:flex;align-items:flex-start;gap:12px;line-height:1.6;margin:18px 0}.cm-consent input{width:20px;height:20px;flex-shrink:0;accent-color:#7c5cff}.cm-success{padding:18px;border:1px solid #15bc9270;border-radius:14px;background:#15bc920d;line-height:1.6}.cm-empty-icon{display:block;font-size:3rem;color:#7c5cff}.cm-card .cb-note{font-size:.95rem}body[data-server-page="company-meetings"] .nx-chat-launcher{display:none}@media(max-width:740px){.cm-grid{grid-template-columns:1fr}.cm-form-grid{grid-template-columns:1fr}.cm-card footer .btn{flex:1;min-width:130px}.cm-invite,.cm-cancel{padding:16px}.cm-time{gap:12px}}@media(prefers-reduced-motion:reduce){.cm-card{transition:none}}
 
 body[data-server-page="company-meetings"] .cb-eyebrow{color:var(--cyan-t,#0e7490)}body[data-server-page="company-meetings"] :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--violet,#7c5cff);outline-offset:3px}
+
+/* Company meeting directory: same visual hierarchy as team reservations. */
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cb-intro{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:2px 0 4px;margin:0 0 14px;background:none;border:0;box-shadow:none;gap:12px}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cb-intro :is(.cb-eyebrow,h2){display:none}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cb-intro p{font-size:13px;color:var(--muted);margin:0}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cb-intro>.btn{min-height:43px;border-radius:9px;padding:9px 14px;font-size:14px}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:none;min-width:0}
+.cm-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cm-kind-tabs{display:inline-flex;flex-wrap:wrap;gap:5px;padding:4px;background:var(--fill);border:1px solid var(--line);border-radius:10px;max-width:100%}
+.cm-kind-tabs button{min-height:37px;padding:7px 11px;border:1px solid transparent;border-radius:7px;color:var(--muted);background:transparent;font-weight:600;font-size:13px;white-space:normal}
+.cm-kind-tabs button[aria-pressed=true]{background:var(--nx-ref-primary,#6840ad);color:#fff;font-weight:650}
+.cm-kind-tabs button:not([aria-pressed=true]):hover{background:var(--violet-bg);color:var(--violet-t)}
+.cm-directory-results{display:flex;justify-content:flex-end;align-items:center;gap:7px;font-weight:500;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.cm-directory-results>b{display:grid;place-items:center;min-width:23px;height:25px;padding:0 6px;background:var(--violet-bg);color:var(--violet-t);font-size:13px;border-radius:6px}
+.cm-directory-results .btn{margin-inline-start:5px;font-size:12px;min-height:34px;border-radius:7px;padding:7px 9px}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel .cb-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,.8fr) auto;align-items:end;gap:10px;padding:0;margin:0;background:none;border:0;min-width:0}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel .cb-field{display:grid;gap:5px;margin:0;width:100%;min-width:0}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel .cb-field[hidden]{display:none!important}
+.cm-directory-panel .cb-field label{font-size:13px;font-weight:650;color:var(--text)}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel :is(input[type=search],select,.wd-control-trigger){min-height:43px;height:43px;width:100%;min-width:0;font-size:14px;padding:9px 11px;background:var(--fill);color:var(--text);border:1px solid var(--line-2);border-radius:9px;box-sizing:border-box;margin:0}
+html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel select[hidden]{display:none!important}
+.cm-directory-panel .cb-filters>.btn{min-height:43px;font-size:13px;border-radius:9px;padding:9px 14px;white-space:normal}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-meeting-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-meeting-list .cm-card{display:grid;grid-template-columns:minmax(240px,1.45fr) minmax(125px,.75fr) minmax(190px,1fr) minmax(120px,.65fr);gap:14px;align-items:center;padding:14px 16px;margin:0;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:none}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-card:hover{border-color:var(--line-2)}
+.cm-row-main{display:grid;min-width:0;gap:6px;align-content:center}
+.cm-row-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.cm-row-kicker>.cb-eyebrow{padding:3px 7px;background:var(--violet-bg);color:var(--violet-t);border-radius:6px;font-size:11px;font-weight:650;line-height:1.45;letter-spacing:0}
+.cm-row-kicker>bdi{font-size:11px;color:var(--muted);font-weight:600}
+html:root body[data-server-page="company-meetings"] .cm-row-main h3{font-size:17px;line-height:1.35;margin:0;color:var(--text);overflow-wrap:anywhere}
+.cm-row-main>p.cm-agenda{font-size:12px;line-height:1.45;margin:0;color:var(--muted)}
+.cm-row-when{display:grid;gap:6px;align-content:center;font-size:13px;min-width:0}
+.cm-row-when>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cm-row-when .i{width:15px;height:15px;color:var(--violet-t);flex:none}
+.cm-row-when .cm-clock-line strong{font-size:15px;font-weight:700}
+.cm-row-when .cm-duration{font-size:12px;color:var(--muted);gap:4px;padding-inline-start:21px}
+.cm-row-status{display:grid;gap:6px;align-content:center;justify-items:start;min-width:0}
+html:root body[data-server-page="company-meetings"] .cm-row-status .cm-row-badge{font-size:12px!important;font-weight:650;padding:4px 8px;border:1px solid var(--line);border-radius:7px;line-height:1.4;background:var(--fill);color:var(--muted);white-space:normal}
+.cm-row-status .cm-row-badge[data-cm-state=scheduled],.cm-row-status .cm-row-badge[data-cm-state=confirmed],.cm-row-status .cm-row-badge[data-cm-state=finished]{color:var(--mint-t)!important;background:var(--mint-bg)!important;border-color:color-mix(in srgb,var(--mint-t) 24%,var(--line))!important}
+.cm-row-status .cm-row-badge[data-cm-state=pending]{color:var(--amber-t)!important;background:var(--amber-bg)!important;border-color:color-mix(in srgb,var(--amber-t) 24%,var(--line))!important}
+.cm-row-status .cm-row-badge[data-cm-state=cancelled]{color:var(--err)!important;background:var(--pink-bg)!important;border-color:color-mix(in srgb,var(--err) 24%,var(--line))!important}
+.cm-row-status>p.cb-note{font-size:12px;line-height:1.4;margin:0;color:var(--muted)}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-row-actions{border:0;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;min-width:0}
+.cm-row-actions .btn{font-size:12px;padding:7px 9px;min-height:37px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:normal}
+.cm-row-actions .btn .i{width:15px;height:15px;flex:none}
+html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-row-actions .cm-join{order:-1}
+html:root body[data-server-page="company-meetings"] #companyMeetingsDialog{width:min(790px,calc(100vw - 24px));max-width:none;border-radius:15px}
+html:root body[data-server-page="company-meetings"] #companyMeetingsDialog>header{padding:14px 16px}
+html:root body[data-server-page="company-meetings"] #companyMeetingsDialog>header h2{font-size:19px}
+html:root body[data-server-page="company-meetings"] #cmDialogBody{padding:15px 18px}
+body[data-server-page="company-meetings"] [data-cm-content]>h2{font-size:22px;margin:0 0 7px}
+body[data-server-page="company-meetings"] [data-cm-create]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+body[data-server-page="company-meetings"] [data-cm-create]>.cb-field{margin:0;min-width:0}
+body[data-server-page="company-meetings"] [data-cm-create]>.cb-field:has([name="Form.Title"]),body[data-server-page="company-meetings"] [data-cm-create]>.cm-form-grid,body[data-server-page="company-meetings"] [data-cm-create]>.cb-alert,body[data-server-page="company-meetings"] [data-cm-create]>p{grid-column:1/-1}
+body[data-server-page="company-meetings"] [data-cm-create]>.cm-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+body[data-server-page="company-meetings"] [data-cm-create] .cb-field label{font-size:13px;font-weight:650;color:var(--text);margin:0 0 5px}
+body[data-server-page="company-meetings"] [data-cm-create] .cb-field :is(input:not([type=hidden]),select,textarea,.wd-control-trigger){min-height:43px;width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line-2);border-radius:9px;background:var(--fill);font:inherit;font-size:14px;color:var(--text);box-sizing:border-box}
+body[data-server-page="company-meetings"] [data-cm-create] .cb-field textarea{min-height:82px;max-height:160px;resize:vertical}
+body[data-server-page="company-meetings"] [data-cm-create] select[hidden]{display:none!important}
+body[data-server-page="company-meetings"] [data-cm-create] p.cb-note{font-size:12px;line-height:1.45;margin:0}
+body[data-server-page="company-meetings"] [data-cm-create]>button{min-height:43px;border-radius:9px;font-size:14px;grid-column:1/-1;justify-self:start;min-width:155px}
+body[data-server-page="company-meetings"] [data-cm-content] .cb-back{font-size:13px;display:inline-flex;margin-top:10px}
+@media(max-width:1120px){html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-meeting-list .cm-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-row-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:650px){
+ html:root body[data-server-page="company-meetings"] #pg.cm-directory .cb-intro{align-items:center;flex-wrap:wrap}
+ html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel{padding:12px}
+ html:root body[data-server-page="company-meetings"] .pg-main .cm-directory-panel .cb-filters{grid-template-columns:minmax(0,1fr);gap:9px}
+ .cm-directory-toolbar{gap:7px}.cm-kind-tabs{width:100%}.cm-kind-tabs button{flex:1;padding:7px 6px;font-size:12px}.cm-directory-results{justify-content:flex-start}
+ html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-meeting-list .cm-card{padding:12px;gap:10px}
+ .cm-row-main{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:9px}
+ html:root body[data-server-page="company-meetings"] #pg.cm-directory .cm-row-actions{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;justify-content:stretch}
+ .cm-row-actions .btn{flex:1;min-width:0}
+ body[data-server-page="company-meetings"] [data-cm-create]{grid-template-columns:minmax(0,1fr);gap:9px}
+ body[data-server-page="company-meetings"] [data-cm-create]>.cm-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-server-page="company-meetings"] [data-cm-create]>.cm-form-grid>.cb-field:last-child{grid-column:1/-1}
+ body[data-server-page="company-meetings"] [data-cm-create]>button{width:100%}
+}
+
+
+/* Shared modal header and clear meeting details / next-step arrangement. */
+html:root body[data-server-page="company-meetings"] #companyMeetingsDialog>.cm-header-back,
+html:root body[data-server-page="company-meetings"] #companyMeetingsDialog>header .cm-header-back{min-height:37px;padding:7px 10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:8px;white-space:nowrap;color:var(--violet-t)}
+.cm-header-back .i{width:16px;height:16px}
+body[data-server-page="company-meetings"] .cm-in-dialog>[data-cm-back],body[data-server-page="company-meetings"] .cm-schedule-content>h2{display:none}
+body[data-server-page="company-meetings"] .cm-schedule-content>p:first-of-type{margin:0 0 12px}
+.cm-detail-refined{display:grid;gap:12px;min-width:0}
+.cm-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--fill);border:1px solid var(--line);border-radius:10px}
+.cm-detail-id{display:grid;gap:5px;min-width:0}
+.cm-detail-id>.cb-eyebrow{color:var(--violet-t);font-weight:650;font-size:11px;letter-spacing:.03em}
+.cm-detail-id h2{font-size:21px!important;line-height:1.4;margin:0!important;color:var(--text);overflow-wrap:anywhere}
+.cm-detail-head .cm-row-badge{padding:4px 8px;border-radius:7px;font-size:12px;font-weight:650;white-space:normal;flex:none;max-width:40%}
+.cm-detail-head .cm-row-badge[data-cm-state=pending]{background:var(--amber-bg);color:var(--amber-t);border-color:var(--amber-t)}
+.cm-detail-head .cm-row-badge[data-cm-state=scheduled],.cm-detail-head .cm-row-badge[data-cm-state=confirmed],.cm-detail-head .cm-row-badge[data-cm-state=finished]{background:var(--mint-bg);color:var(--mint-t);border-color:var(--mint-t)}
+.cm-detail-head .cm-row-badge[data-cm-state=cancelled]{background:var(--pink-bg);color:var(--err);border-color:var(--err)}
+.cm-detail-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);gap:12px;align-items:start;min-width:0}
+.cm-detail-grid>:is(.cm-detail-facts,.cm-detail-next),.cm-detail-agenda{padding:13px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.cm-detail-refined :is(.cm-detail-grid,.cm-detail-agenda) h3{font-size:16px;font-weight:650;color:var(--text);margin:0 0 10px;line-height:1.35}
+html:root body[data-server-page="company-meetings"] .cm-detail-facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 8px;padding:0}
+.cm-detail-fact{min-width:0;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:10px}
+.cm-detail-fact dt{font-size:11.5px;font-weight:550;line-height:1.3;color:var(--muted);margin:0 0 4px}
+.cm-detail-fact dd{margin:0;font-size:14px;font-weight:650;color:var(--text);line-height:1.4;text-align:start;max-width:none!important;overflow-wrap:anywhere}
+.cm-detail-facts>p.cb-note{margin:0;font-size:12px;line-height:1.45}
+.cm-detail-next{display:grid;align-content:start;gap:8px}
+.cm-detail-next>h3{margin:0!important}
+.cm-detail-next>.cb-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cm-detail-next .cm-detail-buttons{display:grid;gap:7px;margin:0}
+.cm-detail-next :is(.cm-manage-booking,.cm-detail-buttons .btn){display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:41px;font-size:13px;border-radius:8px;white-space:normal;padding:8px 10px}
+.cm-manage-booking .i{width:15px;height:15px;flex:none}
+.cm-detail-agenda>p{font-size:14px;line-height:1.55;color:var(--text);margin:0}
+.cm-detail-refined :is(.cm-invite,.cm-cancel){padding:12px 14px;margin:0;border-radius:10px}
+.cm-detail-refined .cm-cancel{border-color:color-mix(in srgb,var(--err) 25%,var(--line))}
+@media(max-width:640px){.cm-detail-grid{grid-template-columns:minmax(0,1fr)}.cm-detail-head{gap:7px;padding:11px}.cm-detail-id h2{font-size:18px!important}.cm-detail-head .cm-row-badge{font-size:11px}.cm-header-back{font-size:11px!important;padding:6px 7px!important}}
+
+
+/* Meeting schedule uses the same violet calendar/time palette with true minute precision. */
+.cm-picker-wrap{display:flex;align-items:center;min-width:0;position:relative}
+html:root body[data-server-page="company-meetings"] [data-cm-create] .cm-picker-wrap input{padding-inline-end:43px!important;cursor:pointer}
+.cm-picker-wrap :is(input[type=date],input[type=time])::-webkit-calendar-picker-indicator{display:none}
+.cm-picker-trigger{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);background:var(--violet-bg);color:var(--violet-t);border:1px solid transparent;border-radius:7px;width:33px;height:33px;padding:0;display:grid;place-items:center}
+.cm-picker-trigger:is(:hover,[aria-expanded=true]){border-color:var(--violet-t)}
+.cm-picker-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:13px;padding:12px;box-shadow:0 12px 36px #130c2b30}
+.cm-picker-head{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:6px;margin-bottom:9px}
+.cm-picker-month{text-align:center;font-size:14px;font-weight:650}
+.cm-picker-nav{width:36px;height:35px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--violet-t);font-size:22px;line-height:1}
+.cm-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cm-cal-weekday{font-size:11px;text-align:center;color:var(--muted);font-weight:600;padding:4px 0}
+.cm-cal-day{display:grid;place-items:center;aspect-ratio:1;border:1px solid transparent;border-radius:8px;color:var(--text);font-size:13px;font-weight:600;padding:0;background:none}
+.cm-cal-day[data-other=true]{visibility:hidden}
+.cm-cal-day:disabled,.cm-picker-nav:disabled,.cm-time-option:disabled,.cm-time-apply:disabled{opacity:.35;cursor:default}
+.cm-cal-day:not(:disabled):hover,.cm-picker-nav:not(:disabled):hover,.cm-time-option:not(:disabled):hover{background:var(--violet-bg);color:var(--violet-t)}
+.cm-cal-day[aria-pressed=true]:not(:disabled),.cm-time-option[aria-pressed=true]:not(:disabled){background:var(--nx-ref-primary,#6840ad);color:white}
+.cm-picker-menu :is(button,input):focus-visible{outline:2px solid var(--violet-t);outline-offset:1px}
+.cm-time-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line);font-size:14px;font-weight:650}
+.cm-time-value{font-size:19px;padding:4px 8px;background:var(--violet-bg);border-radius:7px;color:var(--violet-t)}
+.cm-picker-caption{font-size:12px;color:var(--muted);font-weight:600;margin:8px 0 5px}
+.cm-hour-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.cm-time-option{min-height:34px;padding:4px;border:1px solid var(--line);border-radius:7px;background:var(--fill);font-size:13px;font-weight:600;color:var(--text)}
+.cm-minute-line{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:stretch;direction:ltr}
+.cm-minute-field{width:100%;min-width:0;padding:4px 5px;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:7px;text-align:center;font-size:14px}
+.cm-time-apply{display:block;width:100%;margin-top:10px;background:var(--nx-ref-primary,#6840ad);color:#fff;font-weight:650;font-size:13px;padding:9px 10px;min-height:36px;border:0;border-radius:8px}
+
+
+html:root body[data-server-page="company-meetings"] [data-cm-create] .cm-picker-menu input.cm-minute-field{appearance:textfield;-moz-appearance:textfield;padding:4px 3px!important;text-align:center;direction:ltr;font-size:13px;min-height:34px;height:36px;color:var(--text)}.cm-minute-field::-webkit-inner-spin-button,.cm-minute-field::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body[data-server-page="company-meetings"] .cm-modal-nav{display:flex;align-items:center;gap:7px;flex:none}
+body[data-server-page="company-meetings"] .cm-close-x{display:grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--fill);color:var(--violet-t);font-size:25px;line-height:1;padding:0;cursor:pointer}
+body[data-server-page="company-meetings"] .cm-close-x:hover{background:var(--violet-bg);border-color:var(--violet-t)}
+@media(max-width:500px){body[data-server-page="company-meetings"] .cm-modal-nav{gap:4px}body[data-server-page="company-meetings"] .cm-close-x{width:31px;height:31px;min-width:31px;min-height:31px;font-size:22px}}
