@@ -57,9 +57,13 @@ PayPal supports sandbox and live configuration. Sandbox checkout and simulated p
 
 ## Submission documents
 
-- [NEXUS Technical Documentation (PDF)](docs/submission/NEXUS-Documentation.pdf)
-- [NEXUS Presentation (interactive HTML)](docs/submission/NEXUS-Presentation.html)
-- [Release addendum](docs/submission/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
+- **[01 - Figma](01-Figma/)**: final wireframe, mockups (dark/light), and interactive prototype.
+- **[02 - Presentation](02-Presentation/)**: interactive HTML presentation.
+- **[03 - Documentation](03-Documentation/)**: technical documentation and release addendum.
+
+- [NEXUS Technical Documentation (PDF)](03-Documentation/NEXUS-Documentation.pdf)
+- [NEXUS Presentation (interactive HTML)](02-Presentation/NEXUS-Presentation.html)
+- [Release addendum](03-Documentation/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
 
 ## Source control
 
