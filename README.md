@@ -2,6 +2,18 @@
 
 A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal checkout integration and provider payout workflows.
 
+## Product preview
+
+[![NEXUS home with the workspace model and booking entry points](docs/submission/media/home.jpg)](docs/submission/media/nexus-walkthrough.webm)
+
+**[Watch the walkthrough](docs/submission/media/nexus-walkthrough.webm)** — Explore the home page, workspace directory, expert matching and desk services. The walkthrough is a silent screen recording.
+
+| Browse workspaces | Desk services on mobile |
+| --- | --- |
+| [![Workspace directory with the Jordan map and search filters](docs/submission/media/workspaces.jpg)](docs/submission/media/workspaces.jpg) | [<img src="docs/submission/media/arabic-mobile.jpg" alt="Arabic desk services page with right-to-left navigation on a phone" width="220">](docs/submission/media/arabic-mobile.jpg) |
+
+[Run locally](#run-locally) · [Submission documents](#submission-documents)
+
 ## Project structure
 
 - **Areas/**: features grouped by role, including their controllers, services, view models and views.
