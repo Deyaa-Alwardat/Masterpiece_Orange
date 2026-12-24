@@ -34,9 +34,16 @@ public sealed class ExpertBookingController(ExpertDirectoryService directory, Ne
     }
 
     [HttpGet]
-    public async Task<IActionResult> Catalog(CancellationToken ct)
+    public async Task<IActionResult> Catalog(int? expertId, CancellationToken ct)
     {
-        var experts = await directory.GetPublicAsync(null, null, null, ct);
+        var experts = (await directory.GetPublicAsync(null, null, null, ct)).ToList();
+        // A valid deep link must still work when the expert is outside the main catalog page limit.
+        // The same approved-and-active visibility check applies, never exposing private profiles.
+        if (expertId is > 0 && !experts.Any(e => e.Id == expertId.Value))
+        {
+            var selected = await directory.GetPublicAsync(expertId.Value, ct);
+            if (selected is not null) experts.Add(selected);
+        }
         var ids = experts.Select(e => e.Id).ToArray();
         var availability = await db.ExpertAvailability.AsNoTracking().Where(a => ids.Contains(a.ExpertId))
             .Select(a => new { a.ExpertId, a.Mode, a.SpaceId }).Distinct().ToListAsync(ct);

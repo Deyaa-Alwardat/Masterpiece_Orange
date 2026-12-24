@@ -9,28 +9,17 @@ namespace NEXUS_Masterpiece_Orange.Areas.AI.Controllers;
 [Area("AI")]
 public class ExpertsController(ExpertDirectoryService experts) : Controller
 {
+    // Compatibility endpoints: keep old bookmarks and filter values, but use the shared modern directory.
     [HttpGet]
-    public async Task<IActionResult> Index(string? search, string? city, decimal? maxPrice, CancellationToken ct)
-    {
-        // Show only active expert profiles approved by an administrator.
-        var model = new ExpertSearchPageViewModel
-        {
-            Search = search,
-            City = city,
-            MaxPrice = maxPrice,
-            Experts = await experts.GetPublicAsync(search, city, maxPrice, ct)
-        };
-        return View(model);
-    }
+    public IActionResult Index(string? search, string? city, decimal? maxPrice) =>
+        RedirectToAction("Experts", "Home", new { area = "", search = search?.Trim(), city = city?.Trim(), maxPrice });
 
     [HttpGet]
     public async Task<IActionResult> Details(int id, DateOnly? date, CancellationToken ct)
     {
-        var expert = await experts.GetPublicAsync(id, ct);
-        if (expert is null) return NotFound();
-        var start = date ?? DateOnly.FromDateTime(DateTime.Today);
-        var slots = await experts.GetSlotsAsync(id, start, 7, "online", null, false, ct);
-        return View(new ExpertDetailsPageViewModel { Expert = expert, Slots = slots });
+        // Preserve the former approved-and-active profile visibility check (including 404 for missing experts).
+        if (id < 1 || await experts.GetPublicAsync(id, ct) is null) return NotFound();
+        return RedirectToAction("Experts", "Home", new { area = "", expert = id, date = date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) });
     }
 
     [Authorize(Roles = "user,expert")]

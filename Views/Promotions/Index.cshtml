@@ -12,7 +12,7 @@
     {
         var code=Uri.EscapeDataString(o.Code??"");
         if(Model.Role=="company")return o.SpaceId.HasValue?"/Companies/Booking?space="+o.SpaceId+"&offer="+code:o.ExpertId.HasValue?"/Companies/Experts/Expert?id="+o.ExpertId+"&full=true&offer="+code:"/Companies/Booking";
-        return o.SpaceId.HasValue?"/Spaces/Spaces/Details?id="+o.SpaceId:o.ExpertId.HasValue?"/AI/Experts/Details?id="+o.ExpertId:"/Spaces/Spaces";
+        return o.SpaceId.HasValue?"/Spaces/Spaces/Details?id="+o.SpaceId:o.ExpertId.HasValue?"/Home/Experts?expert="+o.ExpertId:"/Spaces/Spaces";
     }
 }
 <link rel="stylesheet" href="~/css/promotions.css" asp-append-version="true"/>

@@ -8,7 +8,7 @@
     <p class="cs-rating"><span aria-hidden="true">★</span> @if(item.Rating.HasValue) { <bdi data-no-i18n>@item.Rating.Value.ToString("0.0", CultureInfo.InvariantCulture) / 5</bdi> } else { <span>Not rated yet</span> }</p>
     @if (!string.IsNullOrWhiteSpace(item.Description)) { <p class="cs-description" dir="auto" data-no-i18n>@item.Description</p> }
     <p class="cs-availability-note">An active listing does not guarantee an available time. Check availability before booking.</p>
-    <div class="cb-actions">@if(Model.PickerKind == "spaces") { <a class="btn btn-primary" href="/Companies/Booking?space=@item.Id">Book for the team</a> } else { <a class="btn btn-ghost" href="/AI/Experts/Details?id=@item.Id" target="_blank" rel="noopener noreferrer">Open full expert profile ↗</a> }</div>
+    <div class="cb-actions">@if(Model.PickerKind == "spaces") { <a class="btn btn-primary" href="/Companies/Booking?space=@item.Id">Book for the team</a> } else { <a class="btn btn-ghost" href="/Home/Experts?expert=@item.Id">Open expert profile</a> }</div>
     @if (item.IsSaved) { <p class="cs-notice">Already in your saved items.</p> } else { <form method="post" asp-action="Save" data-cs-save><input type="hidden" name="kind" value="@Model.PickerKind"/><input type="hidden" name="id" value="@item.Id"/><button type="submit" class="btn btn-primary">Save</button><p role="status" data-cs-feedback></p></form> }
 }
 <a class="cb-back" asp-action="Browse" asp-route-kind="@Model.PickerKind" data-cs-open>Browse more listings</a><a class="cb-back" asp-action="Index" asp-route-kind="@Model.PickerKind" data-cs-back>Back to saved items</a>

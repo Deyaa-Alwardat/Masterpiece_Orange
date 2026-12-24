@@ -4,15 +4,20 @@ A workspace booking and expert consultation platform built with ASP.NET Core MVC
 
 ## Product preview
 
-[![NEXUS home with the workspace model and booking entry points](docs/submission/media/home.jpg)](docs/submission/media/nexus-walkthrough.webm)
+**[Watch the 13-second walkthrough](docs/submission/media/nexus-walkthrough.webm)** · [Run locally](#run-locally) · [Submission documents](#submission-documents)
 
-**[Watch the walkthrough](docs/submission/media/nexus-walkthrough.webm)** — Explore the home page, workspace directory, expert matching and desk services. The walkthrough is a silent screen recording.
+<p align="center">
+  <a href="docs/submission/media/nexus-walkthrough.webm"><img src="docs/submission/media/home.jpg" alt="Play the NEXUS walkthrough. The opening screen shows the interactive workspace model." width="740"></a>
+</p>
 
-| Browse workspaces | Desk services on mobile |
-| --- | --- |
-| [![Workspace directory with the Jordan map and search filters](docs/submission/media/workspaces.jpg)](docs/submission/media/workspaces.jpg) | [<img src="docs/submission/media/arabic-mobile.jpg" alt="Arabic desk services page with right-to-left navigation on a phone" width="220">](docs/submission/media/arabic-mobile.jpg) |
+<p align="center">
+  <a href="docs/submission/media/product-gallery.jpg"><img src="docs/submission/media/product-gallery.jpg" alt="The desktop workspace directory and the Arabic desk services page on mobile." width="740"></a>
+</p>
 
-[Run locally](#run-locally) · [Submission documents](#submission-documents)
+<p align="center">
+  <a href="docs/submission/media/workspaces.jpg">Workspace directory</a> ·
+  <a href="docs/submission/media/arabic-mobile.jpg">Arabic mobile view</a>
+</p>
 
 ## Project structure
 

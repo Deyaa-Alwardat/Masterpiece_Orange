@@ -7,7 +7,9 @@ window.NX.expertsReady = (async () => {
     if (!response.ok || response.redirected) throw Error(data?.error || (response.status === 429 ? 'Please wait a minute before asking AI again.' : 'This request is unavailable. Sign in again or refresh the latest details.'));
     return data;
   }
-  const catalog = await request('/AI/ExpertBooking/Catalog');
+  const requestedExpertId = Number(NX.qs('expert'));
+  const catalogUrl = '/AI/ExpertBooking/Catalog' + (Number.isSafeInteger(requestedExpertId) && requestedExpertId > 0 ? '?' + new URLSearchParams({ expertId: String(requestedExpertId) }) : '');
+  const catalog = await request(catalogUrl);
   NX.Auth.user = () => catalog.user;
   document.body.dataset.cardRole = catalog.user?.role || 'guest';
   if (catalog.user && document.getElementById('navUser')) {
@@ -22,7 +24,7 @@ window.NX.expertsReady = (async () => {
       (a.mode === 'online' || a.mode === 'space' && catalog.spaces.some(s => s.id === a.spaceId)));
     const locations = catalog.spaces.filter(s => periods.some(p => p.mode === 'space' && p.spaceId === s.id));
     const primary = locations.find(s => s.id === e.homeSpaceId) || locations[0];
-    return { ...e, skills: [...e.skills, ...NX.Ai.detect(e.title + ' ' + e.skills.join(' '))], rate: e.hourlyRate, rating: e.ratingAvg, n: e.sessionsCount, spaceId: primary?.id ?? null,
+    return { ...e, publishedSkills: [...e.skills], skills: [...e.skills, ...NX.Ai.detect(e.title + ' ' + e.skills.join(' '))], rate: e.hourlyRate, rating: e.ratingAvg, n: e.sessionsCount, spaceId: primary?.id ?? null,
       modes: [...new Set(periods.map(a => a.mode))], slots: [], slotCount: 0,
       spaceName: primary?.name || '' };
   });
@@ -51,7 +53,7 @@ window.NX.expertsReady = (async () => {
     return slots.filter(s => all || !s.taken).map(s => ({ ...s, time: s.time.slice(0, 5), label: NX.fmtDate(s.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + s.time.slice(0, 5) }));
   };
   NX.Api.consultAvailability = async id => {
-    const latest = await request('/AI/ExpertBooking/Catalog');
+    const latest = await request('/AI/ExpertBooking/Catalog?' + new URLSearchParams({ expertId: String(id) }));
     const periods = latest.availability.filter(p => p.expertId === Number(id));
     const places = latest.spaces.filter(s => periods.some(p => p.mode === 'space' && p.spaceId === s.id));
     const [online, ...locations] = await Promise.all([

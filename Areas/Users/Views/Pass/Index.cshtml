@@ -102,7 +102,7 @@ else
                         <div><dt>Expires</dt><dd>@if (offer.ExpiresAt.HasValue) { <time data-no-i18n datetime="@offer.ExpiresAt.Value.ToString("yyyy-MM-dd")">@offer.ExpiresAt.Value.ToString("yyyy-MM-dd")</time> } else { <span>No set expiry</span> }</dd></div>
                         @if (offer.MinCompletedBookings > 0) { <div><dt>Completed reservations required</dt><dd data-no-i18n>@offer.MinCompletedBookings</dd></div> }
                         @if (offer.PerUserLimit > 0) { <div><dt>Personal limit</dt><dd data-no-i18n>@offer.PerUserLimit</dd></div> }
-                        @if (offer.SpaceId.HasValue || offer.ExpertId.HasValue) { <div><dt>Selected provider only</dt><dd><a href="@(offer.SpaceId.HasValue ? "/Spaces/Spaces/Details?id=" : "/AI/Experts/Details?id=")@(offer.SpaceId ?? offer.ExpertId)">View provider</a></dd></div> }
+                        @if (offer.SpaceId.HasValue || offer.ExpertId.HasValue) { <div><dt>Selected provider only</dt><dd><a href="@(offer.SpaceId.HasValue ? "/Spaces/Spaces/Details?id=" : "/Home/Experts?expert=")@(offer.SpaceId ?? offer.ExpertId)">View provider</a></dd></div> }
                     </dl>
                     <p>Apply the code on an eligible reservation before confirming payment.</p>
                 </details>

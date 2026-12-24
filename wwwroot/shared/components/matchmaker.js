@@ -221,6 +221,34 @@
         fc.innerHTML='<option value="">All cities</option>'+(nearN?`<option value="near">Near me · ${esc(myCity)} (${nearN})</option>`:"")+Object.keys(cityCount).sort().map(c=>`<option value="${esc(c)}">${esc(c)} (${cityCount[c]})</option>`).join("");
         if(nearN)fc.value="near";
       }
+      // Restore directory filters from compatible legacy URLs without changing ordinary browsing.
+      const initialSearch = publicDirectory ? (NX.qs("search") || "").trim() : "";
+      if (initialSearch) fq.value = initialSearch;
+      const initialCity = publicDirectory ? (NX.qs("city") || "").trim() : "";
+      if (initialCity) {
+        const selectedCity = cityKey(initialCity);
+        if (![...fc.options].some(option => option.value === selectedCity)) fc.append(new Option(initialCity, selectedCity));
+        fc.value = selectedCity;
+      }
+      const rawMaxPrice = publicDirectory ? NX.qs("maxPrice") : null;
+      let maxPrice = rawMaxPrice != null && String(rawMaxPrice).trim() !== "" && Number.isFinite(Number(rawMaxPrice)) ? Number(rawMaxPrice) : null;
+      if (maxPrice !== null) {
+        const priceFilter = document.createElement("button");
+        priceFilter.type = "button";
+        priceFilter.className = "pill";
+        const label = ar ? "الحد الأعلى للسعر" : "Maximum price";
+        priceFilter.textContent = label + ": " + NX.jod(maxPrice) + " ×";
+        priceFilter.setAttribute("aria-label", (ar ? "إزالة فلتر السعر" : "Clear maximum price filter") + ": " + NX.jod(maxPrice));
+        count.before(priceFilter);
+        priceFilter.addEventListener("click", () => {
+          maxPrice = null;
+          priceFilter.remove();
+          const url = new URL(location.href);
+          url.searchParams.delete("maxPrice");
+          history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+          renderList();
+        });
+      }
       const sameCity=e=>!!myCity&&cityKey(e.city)===myCity;
 
       const cityChip = (e) => (e.city ? `<span class="ex-city${sameCity(e) ? " near" : ""}">${ic("pin")}${esc(e.city)}${sameCity(e) ? " · near you" : ""}</span>` : "");
@@ -249,7 +277,7 @@
         const g=govOf(e.city);
         const profileSkills=Array.isArray(e.skills)?e.skills:[];
         const terms=profileSkills.flatMap(s=>NEEDS[s]?[s,NEEDS[s].en,arabicSpecialty[s]||"",NX.i18n.t(NEEDS[s].en)]:[s]);
-        return normSearch([e.name,e.title,e.city,...(g||[]),...(g?["محافظة","governorate"]:[]),...terms].join(" "));
+        return normSearch([e.name,e.title,e.bio,e.city,...(g||[]),...(g?["محافظة","governorate"]:[]),...terms].join(" "));
       }
       function searchMatches(e,value){
         if(!publicDirectory)return !value||NX.norm(e.name+" "+e.title).includes(value);
@@ -274,6 +302,7 @@
           .filter(
             (e) =>
               searchMatches(e,t) &&
+              (maxPrice === null || Number(e.rate) <= maxPrice) &&
               specialtyMatches(e,fn.value) &&
               (!fc.value || (fc.value === "near" ? sameCity(e) : cityKey(e.city) === fc.value)) &&
               (!fw.value || (fw.value.indexOf("space:") === 0 ? e.modes.includes("space") && String(e.spaceId) === fw.value.slice(6) : e.modes.includes(fw.value))) &&
@@ -480,6 +509,7 @@
         const c = { mode: null, spaceId: null, slot: null };
         NX.dlg.open(`${NX.dlg.head("Book a consultation", esc(e.name) + " — " + esc(e.title))}
           <form class="dlg-b" id="cForm" novalidate>
+            ${e.bio || (e.publishedSkills || []).length ? `<details class="field"><summary>Expert profile</summary>${e.bio ? `<p>${esc(e.bio)}</p>` : ""}${(e.publishedSkills || []).length ? `<div class="pills">${e.publishedSkills.map(skill=>`<span class="tag">${esc(skill)}</span>`).join("")}</div>` : ""}</details>` : ""}
             ${co && co.status !== "approved" ? `<div class="banner">${ic("alert")}<span>Your company account is waiting for admin approval. You can browse, but booking unlocks after approval.</span></div>` : ""}
             <div class="field"><span class="lb">Session type</span><div class="c-mode-options" id="cMode" role="group" aria-label="Session type">
               <div><button type="button" class="pill" data-mode="online" aria-pressed="false" aria-describedby="cOnlineState">Online</button><small id="cOnlineState"></small></div>
@@ -664,10 +694,43 @@
         ta.value = q;
         run();
       }
+      // A public profile preview uses only the approved catalog data and read-only slot API.
+      // Booking is still available exclusively through the existing member/company flow.
+      async function openPublicProfile(e) {
+        const t = value => NX.i18n?.t(value) ?? value;
+        const date = NX.qs("date");
+        const next = NX.page("experts", { expert: e.id, ...(/^\d{4}-\d{2}-\d{2}$/.test(date || "") ? { date } : {}) });
+        const modeList = [...new Set(e.modes || [])].map(mode => mode === "online" ? t("Online") : t("In person"));
+        const skills = Array.isArray(e.publishedSkills) ? e.publishedSkills : e.skills || [];
+        let slots = [], slotsUnavailable = false;
+        if ((e.modes || []).includes("online")) {
+          try { slots = await NX.Api.expertSlots(e.id, false, "online"); }
+          catch { slotsUnavailable = true; }
+        }
+        const availability = slotsUnavailable ? t("Availability is temporarily unavailable. Please try again.")
+          : slots.length ? "" : t("No upcoming online times are listed for this week.");
+        const slotMarkup = slots.length ? '<div class="pills">' + slots.slice(0, 12).map(slot => '<span class="tag">' + esc((slot.label || slot.date || "") + " · " + (slot.time || "")) + '</span>').join("") + '</div>' : '<p class="hint">' + esc(availability) + '</p>';
+        const actions = !user
+          ? '<div class="stack"><a class="btn btn-primary btn-block" href="' + esc(NX.Auth.registerUrl(next)) + '">' + esc(t("Create a free account")) + '</a><a class="btn btn-ghost btn-block" href="' + esc(NX.page("login", { role: "user", next })) + '">' + esc(t("I already have an account")) + '</a><a class="btn btn-ghost btn-block" href="' + esc(NX.page("login", { role: "company", next })) + '">' + esc(t("I book for a company")) + '</a></div>'
+          : '<p class="hint">' + esc(t("Switch to a member or company account to book sessions.")) + '</p>';
+        NX.dlg.open(NX.dlg.head(esc(t("Expert profile")), esc(e.name)) + '<div class="dlg-b"><h3>' + esc(e.title || "") + '</h3>'
+          + (e.city ? '<p class="muted">' + esc(e.city) + '</p>' : '') + (e.bio ? '<p>' + esc(e.bio) + '</p>' : '')
+          + (skills.length ? '<div class="pills">' + skills.map(skill => '<span class="tag">' + esc(skill) + '</span>').join("") + '</div>' : '')
+          + '<div class="row"><span>' + esc(t("Base session price")) + '</span><b>' + esc(NX.jod(e.rate)) + '</b></div>'
+          + (modeList.length ? '<p class="muted">' + modeList.map(esc).join(' · ') + '</p>' : '')
+          + '<h3>' + esc(t("Available online times")) + '</h3>' + slotMarkup + actions + '</div>');
+      }
       const pre = NX.qs("expert");
-      if (pre && canBook) {
+      if (pre) {
         const e = experts.find((x) => String(x.id) === pre);
-        if(e){const request=user.role==="company"&&publicDirectory?openCompanyBooking(e,null,NX.qs("offer")||""):openBooking(e);request.catch(error=>NX.toast(error.message||"Could not load available times.",true));}
+        if (e) {
+          if (canBook) {
+            const request = user.role === "company" && publicDirectory ? openCompanyBooking(e, null, NX.qs("offer") || "") : openBooking(e);
+            request.catch(error => NX.toast(error.message || "Could not load available times.", true));
+          } else if (publicDirectory) {
+            openPublicProfile(e).catch(error => NX.toast(error.message || "Could not load expert profile.", true));
+          }
+        }
       }
     },
   };
