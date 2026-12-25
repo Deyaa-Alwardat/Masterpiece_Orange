@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 
@@ -16,7 +17,7 @@ public class WalletTopUpsApiController(WalletTopUpService topUps) : ControllerBa
     public async Task<ActionResult<IReadOnlyList<WalletTopUpResponse>>> Mine(CancellationToken ct) =>
         Ok(await topUps.MineAsync(CurrentUserId(), ct));
 
-    [HttpPost]
+    [HttpPost, EnableRateLimiting("wallet-topup")]
     public async Task<ActionResult<WalletTopUpResponse>> RequestTopUp(CreateWalletTopUpRequest request, CancellationToken ct)
     {
         try

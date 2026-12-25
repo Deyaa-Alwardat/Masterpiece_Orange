@@ -6,7 +6,8 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Services;
 
 public sealed class RegistrationCodes : IDisposable
 {
-    private readonly MemoryCache cache = new(new MemoryCacheOptions());
+    private const long MaxEntries = 50_000;
+    private readonly MemoryCache cache = new(new MemoryCacheOptions { SizeLimit = MaxEntries });
     private readonly object gate = new();
     private sealed record Challenge(string Code) { public int Failures; }
 
@@ -16,8 +17,8 @@ public sealed class RegistrationCodes : IDisposable
         {
             if (cache.TryGetValue(("cooldown", email), out _)) return null;
             var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6", CultureInfo.InvariantCulture);
-            cache.Set(("cooldown", email), true, TimeSpan.FromMinutes(1));
-            cache.Set(("code", email), new Challenge(code), TimeSpan.FromMinutes(2));
+            cache.Set(("cooldown", email), true, new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1) });
+            cache.Set(("code", email), new Challenge(code), new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2) });
             return code;
         }
     }
@@ -35,7 +36,7 @@ public sealed class RegistrationCodes : IDisposable
             }
             cache.Remove(key);
             var ticket = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            cache.Set(("ticket", ticket), email, TimeSpan.FromMinutes(30));
+            cache.Set(("ticket", ticket), email, new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) });
             return ticket;
         }
     }

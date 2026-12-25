@@ -266,7 +266,9 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             "approve" => "Booking approved. The guest can now pay.",
             "decline" => "Booking declined. The customer has been notified.",
             "cancel" => "Booking cancelled. Any eligible member payment has been refunded to their wallet.",
-            "noshow" => "No-show recorded. The member has 24 hours to choose a replacement; no refund has been made yet.",
+            "noshow" => booking?.CompanyBooking == true
+                ? "No-show recorded. The company has 24 hours to choose a replacement; if the deadline expires, a 50% refund request is sent to Admin."
+                : "No-show recorded. The member has 24 hours to choose a replacement; no refund has been made yet.",
             "progress" => "Desk service is now in progress.",
             _ => "Desk service completed. The customer has been notified."
         };

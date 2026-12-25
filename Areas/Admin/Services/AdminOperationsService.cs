@@ -84,6 +84,7 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
             "approve" => "Approve this request using its current details. Company reservations are added to the company invoice; personal reservations still need payment.",
             "reject" => "Decline this unpaid request. No payment will be taken.",
             "cancel" => "Cancel this reservation. Verified personal wallet payments are refunded in full. Unpaid company invoice lines are removed only when no transfer is pending.",
+            "noshow" when kind == "bookings" && item.CompanyId.HasValue => "Confirm the company did not attend. They have 24 hours to renew the paid reservation at no extra charge; if the deadline expires, 50% is retained and a 50% refund request is sent to Admin Support for manual refund via the original payment method.",
             "noshow" when kind == "bookings" => "Confirm the member did not attend. They have 24 hours to renew the paid reservation at no extra charge; only if the deadline expires will half the verified wallet payment be retained and the remainder returned.",
             "noshow" => "Record that the customer did not attend. Half the verified wallet payment is retained and the remainder is returned to the same customer's wallet.",
             _ => "Complete this paid reservation after its end time. Loyalty points are synchronized once."
@@ -104,10 +105,12 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
         if (item.Status == "confirmed" && item.Payment == "paid" && item.HasEnded)
         {
             var withinReportWindow = item.Kind == "bookings" && item.NoShowRecoveryEligible && item.Date.HasValue &&
-                !item.CompanyId.HasValue && item.Method == "wallet" && BookingTime.JordanNow < item.BookingEnd.AddHours(24);
+                (item.CompanyId.HasValue || item.Method == "wallet") && BookingTime.JordanNow < item.BookingEnd.AddHours(24);
             if (!withinReportWindow) actions.Add("complete");
-            if (!item.CompanyId.HasValue && item.Method == "wallet" &&
-                (item.Kind != "bookings" || withinReportWindow && item.NoShowDeadline == null && item.NoShowRecoveredAt == null)) actions.Add("noshow");
+            if (item.Kind == "bookings" && withinReportWindow && item.NoShowDeadline == null && item.NoShowRecoveredAt == null)
+                actions.Add("noshow");
+            else if (item.Kind != "bookings" && !item.CompanyId.HasValue && item.Method == "wallet")
+                actions.Add("noshow");
         }
         return actions;
     }
@@ -203,14 +206,26 @@ public sealed class AdminOperationsService(NexusDbContext db, IDataProtectionPro
 
     private async Task ChangeReservationAsync(int actor, string stamp, Review review, AdminManagementRecord item, CancellationToken ct)
     {
-        // A refund requires a matching stored wallet debit, not just a paid status flag.
+        // A refund requires a matching stored payment record, not just a paid status flag.
         if (review.Action is "cancel" or "noshow" && item.Payment == "paid")
         {
-            var ledger = db.WalletTransactions.Where(w => w.UserId == item.UserId &&
-                (item.Kind == "bookings" ? w.BookingId == item.Id : w.ConsultationId == item.Id));
-            var debit = await ledger.Where(w => w.Type == (item.Kind == "bookings" ? "booking" : "consultation") && w.Method == "wallet").SumAsync(w => (decimal?)w.Amount, ct) ?? 0;
-            if (debit != -item.Total || await ledger.AnyAsync(w => w.Type == "refund", ct))
-                throw new AdminOperationException("The payment ledger needs finance review before a refund can be created.");
+            if (item.Kind == "bookings" && item.CompanyId.HasValue)
+            {
+                var invoices = await (from line in db.CompanyInvoiceLines.AsNoTracking()
+                                      join invoice in db.CompanyInvoices.AsNoTracking() on line.InvoiceId equals invoice.Id
+                                      where line.BookingId == item.Id && invoice.CompanyId == item.CompanyId.Value
+                                      select new { invoice.Status, line.Amount }).ToListAsync(ct);
+                if (invoices.Count != 1 || invoices[0].Status != "paid" || invoices[0].Amount != item.Total)
+                    throw new AdminOperationException("The company invoice payment needs finance review before opening no-show recovery.");
+            }
+            else
+            {
+                var ledger = db.WalletTransactions.Where(w => w.UserId == item.UserId &&
+                    (item.Kind == "bookings" ? w.BookingId == item.Id : w.ConsultationId == item.Id));
+                var debit = await ledger.Where(w => w.Type == (item.Kind == "bookings" ? "booking" : "consultation") && w.Method == "wallet").SumAsync(w => (decimal?)w.Amount, ct) ?? 0;
+                if (debit != -item.Total || await ledger.AnyAsync(w => w.Type == "refund", ct))
+                    throw new AdminOperationException("The payment ledger needs finance review before a refund can be created.");
+            }
         }
         if (review.Action == "approve" && (!await db.Users.AnyAsync(u => u.Id == item.UserId && u.Status == "active", ct) ||
             item.CompanyId.HasValue && !await db.Companies.AnyAsync(c => c.Id == item.CompanyId && c.Status == "approved", ct)))

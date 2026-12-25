@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NEXUS_Masterpiece_Orange.Areas.Admin.Services;
 using NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
 
@@ -27,7 +28,7 @@ public class AdminApiController(AdminManagementService admin, NEXUS_Masterpiece_
     public async Task<IActionResult> GetOffers(CancellationToken ct) => Ok(await loyalty.GetAdminOffersAsync(ct));
 
     // Add a new offer to the database catalog.
-    [HttpPost("offers")]
+    [HttpPost("offers"), EnableRateLimiting("admin-api-write")]
     public async Task<IActionResult> CreateOffer(NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SaveOfferRequest request, CancellationToken ct)
     {
         try { await loyalty.SaveOfferAsync(null, request, ct); return StatusCode(StatusCodes.Status201Created); }
@@ -35,7 +36,7 @@ public class AdminApiController(AdminManagementService admin, NEXUS_Masterpiece_
     }
 
     // Update offer terms without editing code or the database schema.
-    [HttpPut("offers/{id:int}")]
+    [HttpPut("offers/{id:int}"), EnableRateLimiting("admin-api-write")]
     public async Task<IActionResult> UpdateOffer(int id, NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SaveOfferRequest request, CancellationToken ct)
     {
         try { await loyalty.SaveOfferAsync(id, request, ct); return NoContent(); }
@@ -81,7 +82,7 @@ public class AdminApiController(AdminManagementService admin, NEXUS_Masterpiece_
     public async Task<ActionResult<IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Common.ViewModels.SupportTicketResponse>>> GetSupportTickets(CancellationToken cancellationToken) =>
         Ok(await tickets.GetOpenAsync(cancellationToken));
 
-    [HttpPut("support/tickets/{ticketId:int}")]
+    [HttpPut("support/tickets/{ticketId:int}"), EnableRateLimiting("admin-api-write")]
     public async Task<IActionResult> RespondToSupportTicket(int ticketId, NEXUS_Masterpiece_Orange.Areas.Common.ViewModels.RespondSupportTicketRequest request, CancellationToken cancellationToken)
     {
         try
@@ -96,7 +97,7 @@ public class AdminApiController(AdminManagementService admin, NEXUS_Masterpiece_
     public async Task<ActionResult<IReadOnlyList<NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SubscriptionPlanResponse>>> GetSubscriptionPlans(CancellationToken cancellationToken) =>
         Ok(await subscriptions.GetPlansAsync(activeOnly: false, cancellationToken));
 
-    [HttpPut("subscription-plans/{code}")]
+    [HttpPut("subscription-plans/{code}"), EnableRateLimiting("admin-api-write")]
     public async Task<IActionResult> SaveSubscriptionPlan(string code, NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.SaveSubscriptionPlanRequest request, CancellationToken cancellationToken)
     {
         try

@@ -6,7 +6,7 @@ using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
 namespace NEXUS_Masterpiece_Orange.Areas.Common.Services;
 
-public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment environment)
+public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment environment, ILogger<VerificationDocumentService>? logger = null)
 {
     private const long MaximumFileSize = 5 * 1024 * 1024;
     private string PrivateFolder => Path.Combine(environment.ContentRootPath, "App_Data", "VerificationDocuments");
@@ -95,8 +95,8 @@ public class VerificationDocumentService(NexusDbContext db, IWebHostEnvironment 
                 foreach (var item in stored)
                 {
                     try { if (File.Exists(item.Path)) File.Delete(item.Path); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                    { logger?.LogWarning("Could not delete orphaned verification file {FileName}: {ErrorType}.", Path.GetFileName(item.Path), cleanupError.GetType().Name); }
                 }
             }
             throw;

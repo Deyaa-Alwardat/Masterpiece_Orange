@@ -22,30 +22,78 @@
 
 @if (item.Status == "no_show_grace" && item.NoShowDeadline.HasValue)
 {
-    <section class="mb-panel mb-no-show-recovery" aria-label="Missed booking recovery">
-        <span class="mb-badge amber">Awaiting rebooking</span>
-        <h2>Choose a replacement booking</h2>
-        <p>Your workspace was marked as missed. The original payment is reserved. You can choose a new available slot once, with the same workspace, rooms, duration and paid add-ons.</p>
-        <p><strong>Deadline (Amman):</strong> <time data-no-i18n>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.NoShowDeadline.Value,DateTimeKind.Utc),BookingTime.Jordan).ToString("yyyy-MM-dd HH:mm")</time></p>
-        <dl class="mb-price-lines"><div><dt>Additional payment on renewal</dt><dd data-no-i18n>0.00 JOD</dd></div><div><dt>Retained if the deadline expires</dt><dd data-no-i18n>@MemberBookingItem.Money(Math.Round(item.Total*.5m,2)) JOD</dd></div><div><dt>Returned to wallet if the deadline expires</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total-Math.Round(item.Total*.5m,2)) JOD</dd></div></dl>
-        @if(item.CanRecover)
+    var retainedAmount = Math.Round(item.Total * .5m, 2);
+    var refundAmount = item.Total - retainedAmount;
+    var deadlineUtc = DateTime.SpecifyKind(item.NoShowDeadline.Value, DateTimeKind.Utc);
+    var deadlineAmman = TimeZoneInfo.ConvertTimeFromUtc(deadlineUtc, BookingTime.Jordan);
+    <section class="nx-ns-card" aria-label="Missed booking recovery">
+        <div class="nx-ns-head">
+            <span class="nx-ns-pill">Awaiting rebooking · 24h grace window</span>
+            <span class="nx-ns-timer" data-ns-countdown="@deadlineUtc.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z" data-no-i18n>Deadline: @deadlineAmman.ToString("dd MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture)</span>
+        </div>
+        <h2 class="nx-ns-title">Missed your booking? Renew it once at no extra cost.</h2>
+        <p class="nx-ns-lead">Your workspace was reported as missed. Nothing has been deducted or refunded yet — your original payment is safely held until <strong data-no-i18n>@deadlineAmman.ToString("yyyy-MM-dd HH:mm") (Amman)</strong>.</p>
+        <ol class="nx-ns-steps" aria-label="No-show recovery steps">
+            <li class="nx-ns-step is-done">
+                <span class="nx-ns-step-num" aria-hidden="true">✓</span>
+                <div><strong>1. No-show reported</strong><small>The space owner recorded that the booking was missed.</small></div>
+            </li>
+            <li class="nx-ns-step is-active">
+                <span class="nx-ns-step-num" aria-hidden="true">2</span>
+                <div><strong>2. 24-hour renewal window</strong><small>Pick a new date below before <span data-no-i18n>@deadlineAmman.ToString("dd MMM, HH:mm")</span>.</small></div>
+            </li>
+            <li class="nx-ns-step">
+                <span class="nx-ns-step-num" aria-hidden="true">3</span>
+                <div><strong>3. Final outcome</strong><small>Renewed for 0.00 JOD extra, or 50% refunded to your wallet.</small></div>
+            </li>
+        </ol>
+        <div class="nx-ns-outcomes">
+            <div class="nx-ns-outcome nx-ns-outcome--renew">
+                <span class="nx-ns-outcome-tag">Option A · Renew now</span>
+                <strong data-no-i18n>0.00 JOD extra</strong>
+                <p>Same workspace, desks/rooms, duration, and paid add-ons move to your new slot automatically.</p>
+            </div>
+            <div class="nx-ns-outcome nx-ns-outcome--expire">
+                <span class="nx-ns-outcome-tag">Option B · If window expires</span>
+                <dl class="nx-ns-amounts">
+                    <div><dt>Retained no-show fee (50%)</dt><dd data-no-i18n>@MemberBookingItem.Money(retainedAmount) JOD</dd></div>
+                    <div><dt>Auto-refund to wallet (50%)</dt><dd data-no-i18n>@MemberBookingItem.Money(refundAmount) JOD</dd></div>
+                </dl>
+            </div>
+        </div>
+        @if (item.CanRecover)
         {
-            <form asp-action="RecoverNoShow" method="post" class="mb-action-form mb-no-show-form">
-                <input type="hidden" name="id" value="@item.Id" />
-                <label for="replacementDate">New booking date</label><input type="date" id="replacementDate" name="date" min="@BookingTime.JordanNow.ToString("yyyy-MM-dd")" required />
-                @if(item.Duration=="hourly" && item.StartTime.HasValue && item.EndTime.HasValue)
-                {
-                    <label for="replacementStart">New start time</label><input type="time" id="replacementStart" name="start" step="1800" required />
-                    <p>Duration stays the same: <span data-no-i18n>@((item.EndTime.Value-item.StartTime.Value).TotalMinutes) min</span></p>
-                }
-                <button type="submit" class="btn btn-primary">Confirm replacement</button>
-            </form>
-            <p class="mb-policy">Availability is checked before confirmation. If your original workspace is unavailable, contact support before the deadline.</p>
+            <div class="nx-ns-form-box">
+                <h3>Choose your replacement date</h3>
+                <form asp-action="RecoverNoShow" method="post" class="mb-no-show-form">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <div class="nx-ns-form-grid">
+                        <div class="nx-ns-field">
+                            <label for="replacementDate">New booking date</label>
+                            <input type="date" id="replacementDate" name="date" min="@BookingTime.JordanNow.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        @if (item.Duration == "hourly" && item.StartTime.HasValue && item.EndTime.HasValue)
+                        {
+                            <div class="nx-ns-field">
+                                <label for="replacementStart">New start time (<span data-no-i18n>@((item.EndTime.Value - item.StartTime.Value).TotalMinutes) min</span>)</label>
+                                <input type="time" id="replacementStart" name="start" step="1800" required />
+                            </div>
+                        }
+                    </div>
+                    <div class="nx-ns-form-actions">
+                        <button type="submit" class="btn btn-primary">Confirm replacement · 0.00 JOD extra</button>
+                    </div>
+                    <p class="nx-ns-form-note">Real-time availability is checked before confirming. Renewal is allowed once per paid booking. If your workspace is unavailable, contact support before the deadline.</p>
+                </form>
+            </div>
         }
-        else { <p>The recovery deadline has passed. The wallet outcome is being processed. Refresh the reservation to see the latest status.</p> }
+        else
+        {
+            <p class="nx-ns-form-note"><strong>The 24-hour renewal window has passed.</strong> Your 50% wallet refund is being processed automatically. Refresh this page shortly to view the final receipt.</p>
+        }
     </section>
 }
-@if(item.NoShowRecoveredAt.HasValue && item.Status=="confirmed"){<div class="mb-notice" role="status"><strong>Replacement booked</strong><p>The original payment was retained for this new date. No additional payment was taken.</p></div>}
+@if(item.NoShowRecoveredAt.HasValue && item.Status=="confirmed"){<section class="nx-ns-card nx-ns-card--ok" role="status"><div class="nx-ns-head"><span class="nx-ns-pill nx-ns-pill--mint">Replacement confirmed</span></div><h2 class="nx-ns-title">Your missed booking has been renewed</h2><p class="nx-ns-lead">Your original wallet payment covers this new date. No additional charge was made.</p></section>}
 @if (item.Duration == "daily") { <p class="mb-policy">@if(item.StartTime.HasValue){<span data-no-i18n>@item.StartTime.Value.ToString("HH:mm") – @item.EndTime?.ToString("HH:mm") (Amman). </span>}Daily reservations use the opening time saved with your booking; older reservations keep their original 09:00 start.</p> }
 @if (Model.ActionError is not null) { <div class="mb-notice error" role="alert">@Model.ActionError</div> }
 <div class="mb-detail-grid"><div class="mb-detail-main"><partial name="_Card" model="item" />
@@ -56,7 +104,7 @@
 @if (item.Kind == "sessions" && item.Mode == "online" && item.Status == "confirmed" && item.PaymentStatus == "paid") { <div class="mb-meeting"><svg class="i"><use href="#i-video" /></svg><div><strong>Your online session</strong><p>Joining opens 15 minutes before the session and closes when it ends.</p></div>@if (item.CanJoin) { <a class="btn btn-primary" asp-action="Join" asp-route-id="@item.Id" target="_blank" rel="noopener noreferrer">Join meeting</a> }</div> }
 </section>
 @if(item.Kind=="sessions"){ @await Component.InvokeAsync("SessionAssistant",new{id=item.Id}) }
-<section class="mb-panel"><header><span class="mb-eyebrow">KNOW BEFORE YOU CANCEL</span><h2>Cancellation policy</h2></header><p class="mb-policy"><span>Paid reservations receive a full wallet refund when cancelled at least</span> <strong data-no-i18n>@Model.CancellationHours</strong> <span>hours before the start. Later cancellations before the start retain 50% of the paid total. Reservations cannot be cancelled after they start.</span></p><p class="mb-policy">Unpaid requests can be cancelled before the start without a wallet charge. Company bookings are managed by the company.</p><a class="mb-text-link" href="/Users/Settings?section=support"><span>Need help? Contact support</span><svg class="i"><use href="#i-arrow-r" /></svg></a></section>
+<section class="mb-panel"><header><span class="mb-eyebrow">KNOW BEFORE YOU CANCEL</span><h2>Cancellation &amp; no-show policy</h2></header><ul class="nx-ns-policy-list"><li><strong>Standard cancellation:</strong> Full wallet refund when cancelled at least <strong data-no-i18n>@Model.CancellationHours</strong> hours before start. Later cancellations before start retain 50%.</li><li><strong>After start:</strong> Reservations cannot be cancelled once they start. Unpaid requests can be cancelled before start at no charge.</li>@if(item.Kind=="spaces"){<li><strong>Missed booking (no-show):</strong> For paid personal wallet bookings, you get a <strong>24-hour renewal window</strong> to rebook once at 0.00 JOD extra. If not renewed in time, <strong>50% is retained</strong> and <strong>50% is automatically returned</strong> to your wallet.</li>}else{<li><strong>Missed expert session:</strong> If reported as a no-show after the session ends, <strong>50% is retained</strong> and <strong>50% is returned</strong> to your wallet for paid wallet bookings.</li>}</ul><a class="mb-text-link" href="/Users/Settings?section=support"><span>Need help? Contact support</span><svg class="i"><use href="#i-arrow-r" /></svg></a></section>
 </div><aside class="mb-detail-side"><section class="mb-panel mb-price-panel"><header><span class="mb-eyebrow">PAYMENT SUMMARY</span><h2>A clear breakdown.</h2></header><dl class="mb-price-lines"><div><dt>Base price</dt><dd data-no-i18n>@MemberBookingItem.Money(item.BaseFee) JOD</dd></div><div><dt>Service fee</dt><dd data-no-i18n>@MemberBookingItem.Money(item.ServiceFee) JOD</dd></div>@if (item.Kind == "spaces") { <div><dt>Add-ons</dt><dd data-no-i18n>@MemberBookingItem.Money(item.AddonsFee) JOD</dd></div> }@if (item.Discount > 0) { <div><dt>Discount</dt><dd data-no-i18n>−@MemberBookingItem.Money(item.Discount) JOD</dd></div> }<div class="total"><dt>Total</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total) JOD</dd></div></dl><span class="mb-badge @(item.PaymentStatus == "paid" ? "mint" : "muted")">@item.PaymentLabel</span>
 @if (item.PaidAt.HasValue) { <p class="mb-policy"><span>Paid on</span> <time class="mb-timestamp" datetime="@item.PaidAt.Value.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(item.PaidAt.Value, DateTimeKind.Utc), BookingTime.Jordan).ToString("dd MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture)</time></p> }
 @if (item.HasRefundOutcome) { <dl class="mb-price-lines mb-refund-summary"><div><dt>Original paid total</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Total) JOD</dd></div><div><dt>Retained fee</dt><dd data-no-i18n>@MemberBookingItem.Money(item.Penalty) JOD</dd></div><div><dt>Returned to wallet</dt><dd data-no-i18n>@MemberBookingItem.Money(item.RecordedWalletRefund) JOD</dd></div></dl> @if (!item.RefundMatchesRecord) { <p class="mb-policy">The recorded wallet refund does not match the saved cancellation amount. Contact support.</p> } }

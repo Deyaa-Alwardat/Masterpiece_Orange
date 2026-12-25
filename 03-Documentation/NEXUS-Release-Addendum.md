@@ -3,7 +3,7 @@
 This note accompanies the original graduation-project documentation dated 23 December 2026. The original document is preserved; where its version or setup language predates the submission build, use the following release information.
 
 ## Database and setup
-The release candidate includes 39 Entity Framework Core migrations for SQL Server. The primary local database is `NexusWorkspaceCodeFirstDb`. Keep local records and credentials private; the reusable project is distributed with source, migrations, and schema rather than a populated database. Apply migrations to the intended database; use the schema script only on a new, empty database.
+The release candidate includes 40 Entity Framework Core migrations for SQL Server. The primary local database is `NexusWorkspaceCodeFirstDb`. Keep local records and credentials private; the reusable project is distributed with source, migrations, and schema rather than a populated database. Apply migrations to the intended database; use the schema script only on a new, empty database.
 
 ## Booking fees and discounts
 Standard Member and Company bookings use a 6% customer service fee. New Company Venue Offers use 12%; previously issued offers retain their quoted rate. The 8% Space Owner and 10% Expert commissions are deducted from the provider's base charge. Provider-funded discounts come from the provider's share.

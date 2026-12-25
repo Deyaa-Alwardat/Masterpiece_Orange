@@ -104,7 +104,8 @@ public sealed class OwnerReservation
         "approve" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid" && SpaceStatus == "active" && BookingTime.StartUtc(Date, Start) > DateTime.UtcNow,
         "decline" => Status == "pending" && !(ReviewBy<=DateTime.UtcNow) && Payment == "unpaid",
         "cancel" => Status is "approved" or "confirmed" && !(CompanyBooking && Payment == "paid") && !(Payment == "paid" && Ended),
-        "noshow" => Status == "confirmed" && NoShowRecoveryEligible && NoShowDeadline == null && NoShowRecoveredAt == null && !CompanyBooking && Payment == "paid" && PaymentMethod == "wallet" && Total > 0 && Ended && !HasReview && BookingTime.JordanNow < EndsAt.AddHours(24),
+        "noshow" => Status == "confirmed" && NoShowRecoveryEligible && NoShowDeadline == null && NoShowRecoveredAt == null &&
+            Payment == "paid" && (CompanyBooking || PaymentMethod == "wallet") && Total > 0 && Ended && !HasReview && BookingTime.JordanNow < EndsAt.AddHours(24),
         _ => false
     };
     public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Status switch

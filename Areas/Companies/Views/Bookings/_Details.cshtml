@@ -13,6 +13,116 @@
    <div><span class="ct-single-ref" data-no-i18n>@item.Reference</span><h2 data-no-i18n dir="auto">@item.Name</h2><p>@if(item.Kind=="spaces"){<span data-no-i18n dir="auto">@item.Location</span>}else{<span>@item.Location</span>}</p></div>
    <span class="cb-badge nx-request-status" data-status="@(item.Expired?"expired":item.Status)">@status</span>
   </header>
+  @if(item.Kind=="spaces" && item.Status=="no_show_grace" && item.NoShowDeadline.HasValue){
+   var retainedAmount=Math.Round(item.Total*.5m,2);
+   var refundAmount=item.Total-retainedAmount;
+   var deadlineUtc=DateTime.SpecifyKind(item.NoShowDeadline.Value,DateTimeKind.Utc);
+   var deadlineAmman=TimeZoneInfo.ConvertTimeFromUtc(deadlineUtc,NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan);
+   <section class="nx-ns-card" aria-label="Company missed booking recovery">
+    <div class="nx-ns-head">
+     <span class="nx-ns-pill">Awaiting rebooking · 24h grace window</span>
+     <span class="nx-ns-timer" data-ns-countdown="@deadlineUtc.ToString("yyyy-MM-ddTHH:mm:ss.fff")Z" data-no-i18n>Deadline: @deadlineAmman.ToString("dd MMM, HH:mm",System.Globalization.CultureInfo.InvariantCulture)</span>
+    </div>
+    <h2 class="nx-ns-title">Missed this company booking? Renew it once at no extra cost.</h2>
+    <p class="nx-ns-lead">The space owner reported a no-show. No fee has been retained yet — your original company payment stays held until <strong data-no-i18n>@deadlineAmman.ToString("yyyy-MM-dd HH:mm") (Amman)</strong>.</p>
+    <ol class="nx-ns-steps" aria-label="Company no-show recovery steps">
+     <li class="nx-ns-step is-done">
+      <span class="nx-ns-step-num" aria-hidden="true">✓</span>
+      <div><strong>1. No-show reported</strong><small>The workspace owner recorded the missed reservation.</small></div>
+     </li>
+     <li class="nx-ns-step is-active">
+      <span class="nx-ns-step-num" aria-hidden="true">2</span>
+      <div><strong>2. 24-hour renewal window</strong><small>Select a replacement date before <span data-no-i18n>@deadlineAmman.ToString("dd MMM, HH:mm")</span>.</small></div>
+     </li>
+     <li class="nx-ns-step">
+      <span class="nx-ns-step-num" aria-hidden="true">3</span>
+      <div><strong>3. Admin refund request</strong><small>If not renewed, a 50% refund request goes to Admin/Finance.</small></div>
+     </li>
+    </ol>
+    <div class="nx-ns-outcomes">
+     <div class="nx-ns-outcome nx-ns-outcome--renew">
+      <span class="nx-ns-outcome-tag">Option A · Renew now</span>
+      <strong data-no-i18n>0.00 JOD extra</strong>
+      <p>Keep the same workspace, desks/rooms, duration, and add-ons on a new available date.</p>
+     </div>
+     <div class="nx-ns-outcome nx-ns-outcome--expire">
+      <span class="nx-ns-outcome-tag">Option B · If window expires</span>
+      <dl class="nx-ns-amounts">
+       <div><dt>Retained no-show fee (50%)</dt><dd data-no-i18n>@CompanyDashboardPage.Money(retainedAmount)</dd></div>
+       <div><dt>Refund request to Admin (50%)</dt><dd data-no-i18n>@CompanyDashboardPage.Money(refundAmount)</dd></div>
+      </dl>
+     </div>
+    </div>
+    @if(item.CanRecover){
+     <div class="nx-ns-form-box">
+      <h3>Choose a replacement date</h3>
+      <form method="post" asp-action="RecoverNoShow">
+       <input type="hidden" name="id" value="@item.Id"/>
+       <div class="nx-ns-form-grid">
+        <div class="nx-ns-field">
+         <label for="companyReplacementDate">New booking date</label>
+         <input type="date" id="companyReplacementDate" name="date" min="@NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.JordanNow.ToString("yyyy-MM-dd")" required/>
+        </div>
+        @if(item.Duration=="hourly" && item.Start.HasValue && item.End.HasValue){
+         <div class="nx-ns-field">
+          <label for="companyReplacementStart">New start time (<span data-no-i18n>@((item.End.Value-item.Start.Value).TotalMinutes) min</span>)</label>
+          <input type="time" id="companyReplacementStart" name="start" step="1800" required/>
+         </div>
+        }
+       </div>
+       <div class="nx-ns-form-actions">
+        <button type="submit" class="btn btn-primary">Confirm replacement · 0.00 JOD extra</button>
+       </div>
+       <p class="nx-ns-form-note">Company bookings can be renewed once per paid reservation. Availability is checked before confirming.</p>
+      </form>
+     </div>
+    }else{
+     <p class="nx-ns-form-note"><strong>The 24-hour renewal window has passed.</strong> A 50% refund request is being created for Admin/Finance review. Refresh shortly to track your request number.</p>
+    }
+   </section>
+  }
+  @if(item.NoShowRecoveredAt.HasValue && item.Status=="confirmed"){
+   <section class="nx-ns-card nx-ns-card--ok" role="status">
+    <div class="nx-ns-head"><span class="nx-ns-pill nx-ns-pill--mint">Replacement confirmed</span></div>
+    <h2 class="nx-ns-title">Your company booking has been renewed</h2>
+    <p class="nx-ns-lead">Your original company payment covers the new date with no additional charge.</p>
+   </section>
+  }
+  @if(item.CancelReason=="noshow" && item.Status=="cancelled"){
+   var ticketState=Model.RefundTicketStatus switch{"answered"=>"Answered","closed"=>"Closed",_=>"Open · Under review"};
+   var pillClass=Model.RefundTicketStatus switch{"closed"=>"nx-ns-pill--mint","answered"=>"nx-ns-pill--cyan",_=>"nx-ns-pill"};
+   var step2Done=Model.RefundTicketStatus is "answered" or "closed";
+   var step3Done=Model.RefundTicketStatus=="closed";
+   <section class="nx-ns-card nx-ns-card--refund" aria-label="Admin refund request status">
+    <div class="nx-ns-head">
+     <span class="nx-ns-pill @pillClass">@(Model.RefundTicketId.HasValue?$"Refund request #{Model.RefundTicketId} · {ticketState}":"Closed after 24h no-show window")</span>
+    </div>
+    <h2 class="nx-ns-title">50% refund request sent to Admin &amp; Finance</h2>
+    <p class="nx-ns-lead">Because the 24-hour renewal window expired without rebooking, 50% is retained and our finance team reviews the 50% refund back to your original payment method (PayPal / bank transfer).</p>
+    <ol class="nx-ns-steps" aria-label="Refund request steps">
+     <li class="nx-ns-step is-done">
+      <span class="nx-ns-step-num" aria-hidden="true">✓</span>
+      <div><strong>1. Request sent</strong><small>Created automatically after the 24h window ended.</small></div>
+     </li>
+     <li class="nx-ns-step @(step2Done?"is-done":"is-active")">
+      <span class="nx-ns-step-num" aria-hidden="true">@(step2Done?"✓":"2")</span>
+      <div><strong>2. Admin verification</strong><small>Finance verifies the original PayPal / transfer payment.</small></div>
+     </li>
+     <li class="nx-ns-step @(step3Done?"is-done":step2Done?"is-active":"")">
+      <span class="nx-ns-step-num" aria-hidden="true">@(step3Done?"✓":"3")</span>
+      <div><strong>3. Refund settled</strong><small>50% refunded via original method and ticket closed.</small></div>
+     </li>
+    </ol>
+    <dl class="nx-ns-amounts">
+     <div><dt>Original paid total</dt><dd data-no-i18n>@CompanyDashboardPage.Money(item.Total)</dd></div>
+     <div><dt>Retained no-show fee (50%)</dt><dd data-no-i18n>@CompanyDashboardPage.Money(item.Penalty)</dd></div>
+     <div><dt>Requested refund (50%)</dt><dd data-no-i18n>@CompanyDashboardPage.Money(Math.Max(0,item.Total-item.Penalty))</dd></div>
+    </dl>
+    @if(!string.IsNullOrWhiteSpace(Model.RefundTicketReply)){
+     <div class="nx-ns-reply"><small>Latest update from Admin</small><p dir="auto" data-no-i18n>@Model.RefundTicketReply</p></div>
+    }
+   </section>
+  }
   <div class="ct-single-grid">
     <section class="cb-panel ct-booking-info">
      <h3>Booking information</h3>
@@ -28,7 +138,14 @@
      @if(item.Kind=="sessions"){ @await Component.InvokeAsync("SessionAssistant",new{id=item.Id}) }
      @if(Model.CancelToken is not null){<details class="ct-single-cancel ct-cancel"><summary>Cancel reservation</summary><p>This cancels the reservation for your company and removes its unpaid invoice charge. No personal wallet refund is created.</p><p class="cb-note">Confirm within 5 minutes. Changes to the reservation or payment require another review.</p><form method="post" asp-action="Cancel" data-ct-cancel><input type="hidden" name="Id" value="@item.Id"/><input type="hidden" name="Kind" value="@item.Kind"/><input type="hidden" name="Token" value="@Model.CancelToken"/><label class="ct-consent"><input type="checkbox" required/><span>I confirm cancellation of this company reservation.</span></label><button type="submit" class="btn ct-danger">Confirm cancellation</button></form></details>}
      else if(Model.TransferPending){<p class="ct-single-note">An invoice transfer is under review; try cancelling after it is resolved.</p>}
-     else if(paid&&item.Status is not("cancelled" or "declined")){<p class="ct-single-note">Paid company reservations require an administrator invoice credit before cancellation.</p>}
+     else if(paid&&item.Status is not("cancelled" or "declined" or "no_show_grace")){<p class="ct-single-note">Paid company reservations require an administrator invoice credit before cancellation.</p>}
+     @if(item.Kind=="spaces"){
+      <div class="ct-single-line"><span>No-show policy</span></div>
+      <ul class="nx-ns-policy-list">
+       <li><strong>24-hour renewal window:</strong> If a paid company workspace booking is marked as missed, you can renew it once within 24 hours for <strong>0.00 JOD extra</strong>.</li>
+       <li><strong>If not renewed in time:</strong> <strong>50% is retained</strong> and a <strong>50% refund request</strong> is automatically sent to Admin/Finance for refund via your original payment method.</li>
+      </ul>
+     }
     </section>
     <aside class="cb-panel ct-payment-info">
       <header><h3>Payment summary</h3>@if(Model.InvoiceNumber is not null){<span data-no-i18n>@Model.InvoiceNumber</span>}</header>

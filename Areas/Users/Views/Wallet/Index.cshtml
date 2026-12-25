@@ -28,6 +28,16 @@ else { <div class="mw-table-wrap" tabindex="0" role="region" aria-label="Wallet 
 }
 </tbody></table></div></section>
 }
+@if (Model.JoPaccHistory.Count > 0)
+{
+<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>JoPACC CliQ Sandbox payments</h2></div></header>
+<div class="mw-table-wrap" tabindex="0" role="region" aria-label="JoPACC CliQ payments"><table><caption class="sr">JoPACC CliQ payments</caption><thead><tr><th>Reference</th><th>Alias</th><th><span>Date &amp; time</span><small class="mw-column-note">Amman time</small></th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var row in Model.JoPaccHistory)
+{
+<tr><td data-no-i18n>@row.TransactionReference</td><td data-no-i18n>@row.DebtorAlias</td><td><partial name="_WalletDate" model="row.CreatedAt" /></td><td data-no-i18n>@row.Amount.ToString("F2") JOD</td><td><partial name="_WalletPaymentStatus" model="row.Status" /></td><td><a href="/Payments/JoPacc/Checkout/@row.Id">@(row.Status == "pending" ? "Confirm payment" : "View receipt")</a></td></tr>
+}
+</tbody></table></div></section>
+}
 @if (Model.SimulationEnabled || Model.Payments.Count > 0)
 {
 <section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>Payment history</h2><p>Simulated payments only. Pending checkouts expire after 10 minutes.</p></div></header>

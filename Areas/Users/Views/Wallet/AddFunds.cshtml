@@ -4,7 +4,8 @@
     var methods = new[]
     {
         (Provider: "paypal", Name: "PayPal", Description: Model.PayPalSandbox ? "Sandbox account · Test payment" : "Secure payment with PayPal"),
-        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Instant bank transfer")
+        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "JoPACC Sandbox · Domestic bank transfer"),
+        (Provider: "card", Name: "Test Card · Sandbox Demo", Description: "Demo card form · No real money")
     };
 }
 
@@ -92,7 +93,7 @@
 
             <fieldset class="mw-methods">
                 <legend class="sr">Payment method</legend>
-                @foreach (var method in methods.Where(m => m.Provider == "paypal" ? Model.PayPalEnabled : Model.SimulationEnabled))
+                @foreach (var method in methods.Where(m => m.Provider == "paypal" ? Model.PayPalEnabled : m.Provider == "cliq" ? (Model.JoPaccEnabled || Model.SimulationEnabled) : Model.SimulationEnabled))
                 {
                     <label class="mw-method mw-method-@method.Provider">
                         <input type="radio" name="Provider" value="@method.Provider" checked="@(method.Provider == Model.Form.Provider)" disabled="@(method.Provider == "paypal" && !Model.PayPalReady)" />
@@ -123,12 +124,17 @@
                 <p class="mb-footnote">From 1 to 2,000 JOD per payment.</p>
             }
 
-            <button type="submit" class="btn btn-primary" disabled="@(!Model.SimulationEnabled && !Model.PayPalReady)">
+            <label class="mw-label" for="cliqAlias">CliQ Sandbox Alias / Mobile (for JoPACC CliQ only)</label>
+            <div class="mw-amount-field" style="margin-bottom:14px">
+                <input id="cliqAlias" name="DebtorAlias" type="text" maxlength="60" value="0790000000" placeholder="0790000000, 0790000002 (pending), or 0790000001 (decline)" autocomplete="off" dir="ltr" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" disabled="@(!Model.SimulationEnabled && !Model.JoPaccEnabled && !Model.PayPalReady)">
                 <span>Continue to checkout</span>
                 <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg>
             </button>
             @if (Model.PayPalEnabled && !Model.PayPalReady) { <p class="mb-notice" role="status">PayPal is not configured yet. Contact platform support.</p> }
-            @if (Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">CliQ is a simulated bank transfer. PayPal uses its separate verified checkout.</p> }
+            @if (Model.JoPaccEnabled || Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">JoPACC CliQ uses bank-transfer aliases (0790000000 / 0790000002 / 0790000001). Test Card is a separate sandbox demo form — never enter real card numbers.</p> }
         </form>
     </section>
 </div>

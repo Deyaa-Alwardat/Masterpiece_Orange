@@ -15,7 +15,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 
 [Area("Users"), Authorize(Roles = "user")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class WalletController(NexusDbContext db, SimulatedPaymentService payments, PaymentVerificationService verification, PayPalPaymentService paypal, PayPalOptions paypalOptions, IUserProfileService profiles, MemberBookingsService reservations,
+public sealed class WalletController(NexusDbContext db, SimulatedPaymentService payments, PaymentVerificationService verification, PayPalPaymentService paypal, PayPalOptions paypalOptions, JoPaccCliQService jopacc, IUserProfileService profiles, MemberBookingsService reservations,
     ILogger<WalletController> logger) : Controller
 {
     [HttpGet]
@@ -33,6 +33,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
                 Transactions = transactions.Take(15).ToList(),
                 Balance = await db.WalletTransactions.Where(x => x.UserId == UserId).SumAsync(x => (decimal?)x.Amount, ct) ?? 0m,
                 PayPalHistory = await db.Set<NEXUS_Masterpiece_Orange.Core.Entities.Payments.PayPalPayment>().AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20).ToListAsync(ct),
+                JoPaccHistory = await db.JoPaccTransactions.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20).ToListAsync(ct),
                 Payments = await db.SimulatedPayments.AsNoTracking().Where(x => x.UserId == UserId).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20).ToListAsync(ct)
             };
             return await PageAsync("Index", model, ct);
@@ -43,10 +44,10 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     [HttpGet]
     public async Task<IActionResult> AddFunds(int? reservationId, string kind = "spaces", CancellationToken ct = default)
     {
-        if (!payments.Enabled && !paypalOptions.Enabled) return NotFound();
+        if (!payments.Enabled && !paypalOptions.Enabled && !jopacc.Enabled) return NotFound();
         try
         {
-            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : "cliq" } };
+            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : jopacc.Enabled ? "cliq" : "card" } };
             if (reservationId.HasValue)
             {
                 if (kind is not ("spaces" or "sessions")) return NotFound();
@@ -66,7 +67,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(8192)]
     public async Task<IActionResult> Start(StartTestPayment form, CancellationToken ct)
     {
-        if (!payments.Enabled && !paypalOptions.Enabled) return NotFound();
+        if (!payments.Enabled && !paypalOptions.Enabled && !jopacc.Enabled) return NotFound();
         if (!ModelState.IsValid) return BadRequest("Choose a payment method and an amount from 1 to 2,000 JOD.");
         try
         {
@@ -75,10 +76,16 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
                 var providerPayment = await paypal.StartAsync(UserId, Stamp, form, ct);
                 return RedirectToAction("Checkout", "PayPal", new { id = providerPayment.Id });
             }
+            if (form.Provider == "cliq" && jopacc.Enabled)
+            {
+                var alias = string.IsNullOrWhiteSpace(form.DebtorAlias) ? "0790000000" : form.DebtorAlias.Trim();
+                var cliqTx = await jopacc.InitiateAsync(UserId, Stamp, form.RequestId, alias, form.Amount, form.ReservationId, form.Kind, null, null, ct);
+                return RedirectToAction("Checkout", "JoPacc", new { area = "Payments", id = cliqTx.Id });
+            }
             var result = await payments.StartAsync(UserId, form, ct);
             return RedirectToAction(nameof(Checkout), new { id = result.Id });
         }
-        catch (Exception ex) when (ex is PaymentSimulationException or PayPalException or ValidationException)
+        catch (Exception ex) when (ex is PaymentSimulationException or PayPalException or JoPaccException or ValidationException)
         { TempData["WalletError"] = ex.Message; return RedirectToAction(nameof(AddFunds), new { form.ReservationId, form.Kind }); }
         catch (Exception ex) when (DatabaseError(ex)) { return ActionFailed(ex); }
     }
@@ -101,7 +108,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
                 var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create("Payment record","PAY-"+result.Id,profile?.Name??"NEXUS member",result.Status,facts,new List<(string Label,decimal Amount)>{(purpose,result.Amount)},result.Amount,"JOD","Recorded simulation payment. This document is not evidence of an external transfer.");
                 return File(bytes,"application/pdf",$"NEXUS-Payment-{result.Id}.pdf");
             }
-            return await PageAsync("Checkout", new MemberWalletPage { Title = result.Status == "pending" ? "Confirm your payment" : "Payment result", Subtitle = result.Status == "pending" ? "Review your method and amount before confirming." : "Your payment status and receipt in one place.", Payment = result, Verification = result.Provider=="card" && result.Status=="pending" ? null : await verification.ViewAsync(UserId, Stamp, result, ct) }, ct);
+            return await PageAsync("Checkout", new MemberWalletPage { Title = result.Status == "pending" ? "Confirm your payment" : "Payment result", Subtitle = result.Status == "pending" ? "Review your method and amount before confirming." : "Your payment status and receipt in one place.", Payment = result, Verification = await verification.ViewAsync(UserId, Stamp, result, ct) }, ct);
         }
         catch (PaymentSimulationException) { return NotFound(); }
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
@@ -139,6 +146,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
     {
         page.Profile = await profiles.GetProfileAsync(UserId, ct);
         page.SimulationEnabled = payments.Enabled;
+        page.JoPaccEnabled = jopacc.Enabled;
         page.PayPalEnabled = paypalOptions.Enabled; page.PayPalReady = paypalOptions.Ready; page.PayPalSandbox = paypalOptions.Sandbox;
         return View(view, page);
     }

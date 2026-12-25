@@ -1110,6 +1110,169 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Payments.JoPaccTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("int")
+                        .HasColumnName("booking_id");
+
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ConfirmationId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("confirmation_id");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<int?>("ConsultationId")
+                        .HasColumnType("int")
+                        .HasColumnName("consultation_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreditorIban")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("creditor_iban");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("DebtorAlias")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("debtor_alias");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("error_message");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<string>("MessageId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("PurposeCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("purpose_code");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("request_id");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubscriptionPlanCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("subscription_plan_code");
+
+                    b.Property<string>("TransactionReference")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("transaction_reference");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.Property<int?>("WalletTransactionId")
+                        .HasColumnType("int")
+                        .HasColumnName("wallet_transaction_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("ConsultationId");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.HasIndex("TransactionReference")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_jopacc_transactions_reference");
+
+                    b.HasIndex("WalletTransactionId");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("IX_jopacc_transactions_status_created");
+
+                    b.HasIndex("UserId", "RequestId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_jopacc_transactions_user_request");
+
+                    b.ToTable("jopacc_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_jopacc_amount", "[amount] BETWEEN 1 AND 2000");
+
+                            t.HasCheckConstraint("CK_jopacc_currency", "[currency] = 'JOD'");
+
+                            t.HasCheckConstraint("CK_jopacc_status", "[status] IN ('pending','succeeded','failed','cancelled','expired')");
+
+                            t.HasCheckConstraint("CK_jopacc_target", "([booking_id] IS NULL OR [consultation_id] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Offer", b =>
                 {
                     b.Property<int>("Id")
@@ -1135,15 +1298,15 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasDefaultValue("public")
                         .HasColumnName("audience");
 
-                    b.Property<int?>("CreatedByProviderUserId")
-                        .HasColumnType("int")
-                        .HasColumnName("created_by_provider_user_id");
-
                     b.Property<string>("Code")
                         .HasMaxLength(30)
                         .IsUnicode(false)
                         .HasColumnType("varchar(30)")
                         .HasColumnName("code");
+
+                    b.Property<int?>("CreatedByProviderUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("created_by_provider_user_id");
 
                     b.Property<string>("Description")
                         .HasMaxLength(300)
@@ -1253,8 +1416,6 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_offers_applies_to", "applies_to IN ('space', 'consultation', 'any')");
 
-                            t.HasCheckConstraint("CK_offers_recipient", "recipient_role IN ('user', 'company', 'both')");
-
                             t.HasCheckConstraint("CK_offers_audience", "audience IN ('public', 'member', 'reward')");
 
                             t.HasCheckConstraint("CK_offers_discount_type", "discount_type IN ('percent', 'fixed')");
@@ -1262,6 +1423,8 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                             t.HasCheckConstraint("CK_offers_discount_value_rule", "discount_value > 0");
 
                             t.HasCheckConstraint("CK_offers_provider_type", "provider_type IN ('nexus', 'owner')");
+
+                            t.HasCheckConstraint("CK_offers_recipient", "recipient_role IN ('user', 'company', 'both')");
                         });
                 });
 
@@ -2902,6 +3065,174 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                     b.ToTable("amenities", (string)null);
                 });
 
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueOffer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AddonPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Addons")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("nvarchar(1200)");
+
+                    b.Property<decimal>("BasePrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Commission")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Fee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Hours")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Included")
+                        .IsRequired()
+                        .HasMaxLength(650)
+                        .HasColumnType("nvarchar(650)");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Rooms")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("nvarchar(1200)");
+
+                    b.Property<decimal?>("ServiceFeeRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("ServiceIds")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.Property<int>("SpaceId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("UnitIds")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("SpaceId");
+
+                    b.HasIndex("RequestId", "SpaceId")
+                        .IsUnique();
+
+                    b.ToTable("company_venue_offers", (string)null);
+                });
+
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AcceptedOfferId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BookingIds")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("Ends")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Needs")
+                        .IsRequired()
+                        .HasMaxLength(650)
+                        .HasColumnType("nvarchar(650)");
+
+                    b.Property<int>("People")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("SingleRoom")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly?>("Starts")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly>("VisitDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("WithdrawnAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("City", "VisitDate");
+
+                    b.HasIndex("CompanyId", "VisitDate");
+
+                    b.ToTable("company_venue_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_company_venue_request_people", "[People] BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("CK_company_venue_request_schedule", "([Starts] IS NULL AND [Ends] IS NULL) OR ([Starts] IS NOT NULL AND [Ends] IS NOT NULL AND [Ends] > [Starts])");
+                        });
+                });
+
             modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -4051,6 +4382,40 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasConstraintName("FK_coupons_user_id");
                 });
 
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Payments.JoPaccTransaction", b =>
+                {
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.AI.Consultation", null)
+                        .WithMany()
+                        .HasForeignKey("ConsultationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.CompanyInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.WalletTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("WalletTransactionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Offer", b =>
                 {
                     b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.AI.Expert", null)
@@ -4480,6 +4845,41 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasConstraintName("FK_thread_participants_user_id");
                 });
 
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueOffer", b =>
+                {
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.Space", null)
+                        .WithMany()
+                        .HasForeignKey("SpaceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest", b =>
+                {
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.ServiceRequest", b =>
                 {
                     b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Booking", null)
@@ -4650,73 +5050,6 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_user_preferences_user_id");
                 });
-            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest", b =>
-            {
-                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-                b.Property<int>("CompanyId").HasColumnType("int");
-                b.Property<string>("Title").IsRequired().HasMaxLength(100).HasColumnType("nvarchar(100)");
-                b.Property<string>("City").IsRequired().HasMaxLength(60).HasColumnType("nvarchar(60)");
-                b.Property<DateOnly>("VisitDate").HasColumnType("date");
-                b.Property<DateOnly?>("EndDate").HasColumnType("date");
-                b.Property<string>("BookingIds").HasMaxLength(100).HasColumnType("nvarchar(100)");
-                b.Property<TimeOnly?>("Starts").HasColumnType("time");
-                b.Property<TimeOnly?>("Ends").HasColumnType("time");
-                b.Property<int>("People").HasColumnType("int");
-                b.Property<bool>("SingleRoom").HasColumnType("bit");
-                b.Property<string>("Needs").IsRequired().HasMaxLength(650).HasColumnType("nvarchar(650)");
-                b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
-                b.Property<DateTime?>("WithdrawnAt").HasColumnType("datetime2");
-                b.Property<int?>("AcceptedOfferId").HasColumnType("int");
-                b.Property<int?>("BookingId").HasColumnType("int");
-                b.HasKey("Id");
-                b.HasIndex("CompanyId", "VisitDate");
-                b.HasIndex("City", "VisitDate");
-                b.HasIndex("BookingId");
-                b.ToTable("company_venue_requests", null, t=>{
-                    t.HasCheckConstraint("CK_company_venue_request_people","[People] BETWEEN 1 AND 100");
-                    t.HasCheckConstraint("CK_company_venue_request_schedule","([Starts] IS NULL AND [Ends] IS NULL) OR ([Starts] IS NOT NULL AND [Ends] IS NOT NULL AND [Ends] > [Starts])");
-                });
-            });
-            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest", b =>
-            {
-                b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.Company",null).WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.NoAction).IsRequired();
-                b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Payments.Booking",null).WithMany().HasForeignKey("BookingId").OnDelete(DeleteBehavior.NoAction);
-            });
-            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueOffer", b =>
-            {
-                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-                b.Property<int>("RequestId").HasColumnType("int");
-                b.Property<int>("SpaceId").HasColumnType("int");
-                b.Property<int>("OwnerId").HasColumnType("int");
-                b.Property<string>("UnitIds").IsRequired().HasMaxLength(240).HasColumnType("nvarchar(240)");
-                b.Property<string>("ServiceIds").IsRequired().HasMaxLength(240).HasColumnType("nvarchar(240)");
-                b.Property<string>("Rooms").IsRequired().HasMaxLength(1200).HasColumnType("nvarchar(1200)");
-                b.Property<string>("Addons").IsRequired().HasMaxLength(1200).HasColumnType("nvarchar(1200)");
-                b.Property<string>("Included").IsRequired().HasMaxLength(650).HasColumnType("nvarchar(650)");
-                b.Property<int>("Capacity").HasColumnType("int");
-                b.Property<string>("Hours").IsRequired().HasMaxLength(250).HasColumnType("nvarchar(250)");
-                b.Property<decimal>("BasePrice").HasPrecision(10,2).HasColumnType("decimal(10,2)");
-                b.Property<decimal>("Fee").HasPrecision(10,2).HasColumnType("decimal(10,2)");
-                b.Property<decimal?>("ServiceFeeRate").HasPrecision(5,2).HasColumnType("decimal(5,2)");
-                b.Property<decimal>("AddonPrice").HasPrecision(10,2).HasColumnType("decimal(10,2)");
-                b.Property<decimal>("Commission").HasPrecision(10,2).HasColumnType("decimal(10,2)");
-                b.Property<decimal>("Total").HasPrecision(10,2).HasColumnType("decimal(10,2)");
-                b.Property<DateTime>("ExpiresAt").HasColumnType("datetime2");
-                b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
-                b.HasKey("Id");
-                b.HasIndex("RequestId", "SpaceId").IsUnique();
-                b.HasIndex("OwnerId");
-                b.HasIndex("SpaceId");
-                b.ToTable("company_venue_offers");
-            });
-            modelBuilder.Entity("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueOffer", b =>
-            {
-                b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.CompanyVenueRequest",null).WithMany().HasForeignKey("RequestId").OnDelete(DeleteBehavior.NoAction).IsRequired();
-                b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Spaces.Space",null).WithMany().HasForeignKey("SpaceId").OnDelete(DeleteBehavior.NoAction).IsRequired();
-                b.HasOne("NEXUS_Masterpiece_Orange.Core.Entities.Users.User",null).WithMany().HasForeignKey("OwnerId").OnDelete(DeleteBehavior.NoAction).IsRequired();
-            });
 #pragma warning restore 612, 618
         }
     }

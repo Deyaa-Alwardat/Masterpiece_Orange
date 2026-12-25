@@ -21,7 +21,7 @@ public sealed class PaymentVerificationService(NexusDbContext db, SimulatedPayme
     private void Enabled() { if (!payments.Enabled) throw new PaymentSimulationException("Payment simulation is available only in Development."); }
     private async Task<User> Actor(int id, string stamp, CancellationToken ct) => await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id && u.Role == "user" && u.Status == "active" && u.SecurityStamp == stamp, ct) ?? throw new PaymentSimulationException("Sign in again before continuing.");
     private async Task<SimulatedPayment> Locked(int user, int id, string stamp, CancellationToken ct) => await db.SimulatedPayments.FromSqlInterpolated($"SELECT * FROM dbo.simulated_payments WITH (UPDLOCK,HOLDLOCK) WHERE id={id} AND user_id={user} AND security_stamp={stamp}").SingleOrDefaultAsync(ct) ?? throw new PaymentSimulationException("This checkout is unavailable.");
-    private static void Pending(SimulatedPayment p) { if(p.Provider=="card")throw new PaymentSimulationException("Card payment is no longer available. Choose another method."); if (p.Status != "pending" || p.ExpiresAt <= DateTime.UtcNow) throw new PaymentSimulationException("This checkout expired or was already completed. Start a new payment."); }
+    private static void Pending(SimulatedPayment p) { if (p.Status != "pending" || p.ExpiresAt <= DateTime.UtcNow) throw new PaymentSimulationException("This checkout expired or was already completed. Start a new payment."); }
     public async Task<DemoVerificationView?> ViewAsync(int user, string stamp, SimulatedPayment payment, CancellationToken ct)
     {
         Enabled(); await Actor(user, stamp, ct);
@@ -69,7 +69,6 @@ public sealed class PaymentVerificationService(NexusDbContext db, SimulatedPayme
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var actor = await Actor(user, stamp, ct); var payment = await Locked(user, form.Id, stamp, ct);
         if (payment.Status != "pending") { await tx.CommitAsync(ct); return null; } // Idempotent response after success/cancel.
-        if(payment.Provider=="card")throw new PaymentSimulationException("Card payment is no longer available. Choose another method.");
         if (payment.ExpiresAt <= DateTime.UtcNow) { payment.Status = "expired"; payment.CompletedAt = DateTime.UtcNow; await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return "Checkout expired. Start a new payment."; }
         var v = await db.SimulatedPaymentVerifications.SingleOrDefaultAsync(v => v.PaymentId == payment.Id, ct) ?? throw new PaymentSimulationException("Payment verification is required.");
         Match(v, form.Nonce);
@@ -124,13 +123,14 @@ public sealed class PaymentVerificationService(NexusDbContext db, SimulatedPayme
     {
         if (provider == "card")
         {
-            var number = (form.CardNumber ?? "").Replace(" ", "").Replace("-", "");
-            var masked = number switch { "4242424242424242" => "Visa •••• 4242", "5555555555554444" => "Mastercard •••• 4444", "4000000000000002" => "Visa •••• 0002", _ => throw new PaymentSimulationException("Use a supplied demo card number. Real payment details are not accepted.") };
-            if (string.IsNullOrWhiteSpace(form.Cardholder) || form.Cardholder.Trim().Length < 2 || form.Cardholder.Length > 70) throw new PaymentSimulationException("Enter a demo cardholder name.");
-            if (form.Cvv != "123") throw new PaymentSimulationException("Use demo security code 123. Never enter a real CVV.");
-            if (!DateTime.TryParseExact(form.Expiry, "MM/yy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiry)) throw new PaymentSimulationException("Enter a future expiry as MM/YY.");
-            var now = BookingTime.JordanNow; if (expiry.Year * 12 + expiry.Month < now.Year * 12 + now.Month || expiry.Year > now.Year + 15) throw new PaymentSimulationException("Use a future demo expiry date.");
-            return new(masked, number == "4000000000000002" ? "failed" : "succeeded");
+            // Only the demo scenario reaches the server. It cannot charge a real card.
+            return form.DemoCardScenario switch
+            {
+                "visa" => new("Visa •••• 4242", "succeeded"),
+                "mastercard" => new("Mastercard •••• 4444", "succeeded"),
+                "declined" => new("Visa •••• 0002", "failed"),
+                _ => throw new PaymentSimulationException("Use one of the supplied test card scenarios. Real card details are not accepted.")
+            };
         }
         if (form.DemoPin != "1234") throw new PaymentSimulationException("Use demo approval code 1234, never your real wallet or bank PIN.");
         return provider switch

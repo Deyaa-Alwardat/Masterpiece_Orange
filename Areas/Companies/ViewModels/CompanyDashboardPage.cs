@@ -30,7 +30,7 @@ public sealed class CompanyDashboardPage
     public List<CompanyInvoiceCard> Invoices { get; set; } = [];
     public static string StatusLabel(string value) => value switch
     {
-        "confirmed" => "Confirmed", "completed" => "Completed", "cancelled" => "Cancelled",
+        "confirmed" => "Confirmed", "completed" => "Completed", "cancelled" => "Cancelled", "no_show_grace" => "Awaiting rebooking",
         "pending" or "requested" => "Awaiting approval", "approved" => "Awaiting payment", "declined" => "Declined",
         "paid" => "Paid", "unpaid" => "Unpaid", "invoiced" => "Invoiced", "refunded" => "Refunded",
         "issued" => "Issued", "overdue" => "Overdue", "draft" => "Draft", _ => "Unavailable"

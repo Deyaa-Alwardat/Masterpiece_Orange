@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 
@@ -22,7 +23,7 @@ public class LoyaltyApiController(LoyaltyService loyalty) : ControllerBase
         Ok(await loyalty.GetSnapshotAsync(CurrentUserId(), ct));
 
     // Check a coupon before the member submits payment.
-    [HttpPost("offers/validate"), Authorize(Roles = "user")]
+    [HttpPost("offers/validate"), Authorize(Roles = "user"), EnableRateLimiting("coupon-validate")]
     public async Task<ActionResult<OfferValidationResponse>> Validate(ValidateOfferRequest request, CancellationToken ct)
     {
         try { return Ok(await loyalty.ValidateCodeAsync(CurrentUserId(), request, ct)); }
@@ -30,7 +31,7 @@ public class LoyaltyApiController(LoyaltyService loyalty) : ControllerBase
     }
 
     // Exchange points for a single-use personal coupon.
-    [HttpPost("pass/redeem/{offerId:int}"), Authorize(Roles = "user")]
+    [HttpPost("pass/redeem/{offerId:int}"), Authorize(Roles = "user"), EnableRateLimiting("loyalty-redeem")]
     public async Task<ActionResult<CouponResponse>> Redeem(int offerId, CancellationToken ct)
     {
         try { return Ok(await loyalty.RedeemAsync(CurrentUserId(), offerId, ct)); }

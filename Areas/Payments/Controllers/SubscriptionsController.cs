@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 
@@ -17,7 +18,7 @@ public class SubscriptionsController(SubscriptionService subscriptions) : Contro
             Subscriptions = await subscriptions.MineAsync(CurrentUserId(), ct)
         });
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("subscriptions")]
     public async Task<IActionResult> Subscribe(SubscribeRequest request, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -34,7 +35,7 @@ public class SubscriptionsController(SubscriptionService subscriptions) : Contro
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("subscriptions")]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
         var changed = await subscriptions.CancelAtPeriodEndAsync(id, CurrentUserId(), ct);

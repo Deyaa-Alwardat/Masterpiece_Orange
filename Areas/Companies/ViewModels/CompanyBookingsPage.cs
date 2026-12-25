@@ -22,6 +22,10 @@ public sealed class CompanyBookingsPage
     public string? InvoiceStatus { get; set; }
     public bool TransferPending { get; set; }
     public string? CancelToken { get; set; }
+    public int? RefundTicketId { get; set; }
+    public string? RefundTicketStatus { get; set; }
+    public string? RefundTicketReply { get; set; }
+    public DateTime? RefundTicketCreatedAt { get; set; }
 }
 
 public sealed class CompanyReservationItem
@@ -47,14 +51,19 @@ public sealed class CompanyReservationItem
     public decimal Addons { get; set; }
     public decimal Discount {get;set;}
     public decimal Total { get; set; }
+    public decimal Penalty { get; set; }
     public string? CancelReason { get; set; }
     public DateTime? ReviewBy { get; set; }
+    public bool NoShowRecoveryEligible { get; set; }
+    public DateTime? NoShowDeadline { get; set; }
+    public DateTime? NoShowRecoveredAt { get; set; }
     public DateTime? PayBy { get; set; }
     public byte[] Version { get; set; } = [];
     public DateTime StartsAt => BookingTime.StartUtc(Date, Start);
     public bool Expired => Status == "approved" && PayBy.HasValue && PayBy <= DateTime.UtcNow;
+    public bool CanRecover => Kind == "spaces" && Status == "no_show_grace" && NoShowRecoveryEligible && NoShowDeadline > DateTime.UtcNow && NoShowRecoveredAt == null;
     public bool CanCancel => !(Status=="pending"&&ReviewBy<=DateTime.UtcNow) && (Status is "pending" or "requested" or "approved" or "confirmed") && (PaymentStatus is "unpaid" or "invoiced") && StartsAt > DateTime.UtcNow;
-    public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Expired ? "Payment expired" : CompanyDashboardPage.StatusLabel(Status);
+    public string StatusLabel => CancelReason=="timeout"?"Review expired":Status=="pending"&&ReviewBy<=DateTime.UtcNow?"Review deadline passed":Expired ? "Payment expired" : CancelReason=="noshow"&&Status=="cancelled"?"Closed (no-show)":CompanyDashboardPage.StatusLabel(Status);
     public string PaymentLabel => PaymentStatus switch { "paid" => "Paid", "invoiced" => "Unpaid company invoice", "refunded" => "Refunded", _ => "Not charged" };
 }
 

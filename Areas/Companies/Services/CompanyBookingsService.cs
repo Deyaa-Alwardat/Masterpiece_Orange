@@ -25,7 +25,7 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         return from b in db.Bookings.AsNoTracking()
                join s in db.Spaces on b.SpaceId equals s.Id
                where b.Payer == "company" && allowed.Any(co => co.Id == b.CompanyId)
-               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", CreatedAt = b.CreatedAt, Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, Discount=b.DiscountAmount, CancelReason=b.CancellationReason, ReviewBy=b.ReviewBy, PayBy = b.PayBy, Version = b.RowVersion };
+               select new CompanyReservationItem { Id = b.Id, Kind = "spaces", Name = s.Name, Location = s.Area + " · " + s.City, BookedBy = b.BookedBy ?? "Company representative", CreatedAt = b.CreatedAt, Date = b.BookingDate, Start = b.StartTime, End = b.EndTime, Duration = b.DurationType, People = b.People, Topic = null, Status = b.Status, PaymentStatus = b.PaymentStatus, Base = b.BaseFee, Fee = b.ServiceFee, Addons = b.AddonsFee, Total = b.TotalFee, Discount=b.DiscountAmount, Penalty=b.CancelPenalty, CancelReason=b.CancellationReason, ReviewBy=b.ReviewBy, NoShowRecoveryEligible=b.NoShowRecoveryEligible, NoShowDeadline=b.NoShowDeadline, NoShowRecoveredAt=b.NoShowRecoveredAt, PayBy = b.PayBy, Version = b.RowVersion };
     }
 
     private IQueryable<CompanyReservationItem> Filter(int actorId, string stamp, MemberBookingsQuery filter)
@@ -64,6 +64,22 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         {
             page.Units = await (from link in db.BookingUnits join unit in db.Units on link.UnitId equals unit.Id where link.BookingId == id select unit.Name ?? unit.Code).ToListAsync(ct);
             page.Services = await (from link in db.BookingServices join service in db.Services on link.ServiceId equals service.Id where link.BookingId == id select service.Name).ToListAsync(ct);
+            if (item.CancelReason == "noshow")
+            {
+                var subjectPrefix = $"Company no-show refund: B-{id} ";
+                var ticket = await db.SupportTickets.AsNoTracking()
+                    .Where(t => t.Category == "No-show refund" && t.Subject.StartsWith(subjectPrefix) && db.Users.Any(u => u.Id == t.UserId && u.CompanyId == account.CompanyId))
+                    .OrderByDescending(t => t.Id)
+                    .Select(t => new { t.Id, t.Status, t.Reply, t.CreatedAt })
+                    .FirstOrDefaultAsync(ct);
+                if (ticket is not null)
+                {
+                    page.RefundTicketId = ticket.Id;
+                    page.RefundTicketStatus = ticket.Status;
+                    page.RefundTicketReply = ticket.Reply;
+                    page.RefundTicketCreatedAt = ticket.CreatedAt;
+                }
+            }
         }
         var invoice = await (from line in db.CompanyInvoiceLines join i in db.CompanyInvoices on line.InvoiceId equals i.Id where i.CompanyId == account.CompanyId && (kind == "spaces" ? line.BookingId == id : line.ConsultationId == id) orderby i.Id descending select new { i.Id, i.InvoiceNumber, i.Status }).FirstOrDefaultAsync(ct);
         page.InvoiceId = invoice?.Id;

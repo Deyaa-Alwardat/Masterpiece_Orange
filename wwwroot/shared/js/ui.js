@@ -12,7 +12,7 @@
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
   NX.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  NX.norm = (s) => String(s).toLowerCase().replace(/[â€‘–—]/g, "-").replace(/\s+/g, " ");
+  NX.norm = (s) => String(s).toLowerCase().replace(/[\u2011–—]/g, "-").replace(/\s+/g, " ");
   NX.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const now = new Date();
   NX.todayISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000)

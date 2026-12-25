@@ -66,6 +66,7 @@ public class NexusDbContext(DbContextOptions<NexusDbContext> options) : DbContex
     public DbSet<PaymentAttempt> PaymentAttempts => Set<PaymentAttempt>();
     public DbSet<SimulatedPaymentVerification> SimulatedPaymentVerifications => Set<SimulatedPaymentVerification>();
     public DbSet<SimulatedPayment> SimulatedPayments => Set<SimulatedPayment>();
+    public DbSet<JoPaccTransaction> JoPaccTransactions => Set<JoPaccTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -4,7 +4,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
 
 public sealed class AdminFinancialQuery
 {
-    [Required, RegularExpression("^(payouts|revenue|topups|invoices)$")] public string Tab { get; set; } = "payouts";
+    [Required, RegularExpression("^(payouts|revenue|topups|invoices|jopacc)$")] public string Tab { get; set; } = "payouts";
     [StringLength(100)] public string? Search { get; set; }
     [Required, RegularExpression("^(all|pending|resolved)$")] public string State { get; set; } = "all";
     [Range(1, 1000000)] public int Page { get; set; } = 1;
@@ -51,6 +51,7 @@ public sealed class AdminFinancialRecord
 }
 public sealed record FinanceFact(string Label, string? Value);
 public sealed record AdminInvoiceDocumentItem(int Id,string Number,string Company,string Status,decimal Total,string Currency,DateTime? IssuedAt);
+public sealed record AdminJoPaccItem(int Id, string TransactionReference, string UserName, string DebtorAlias, decimal Amount, string Currency, string Status, string Mode, string? MessageId, string? ConfirmationId, string? ErrorCode, string? ErrorMessage, DateTime CreatedAt, DateTime? ConfirmedAt);
 public sealed class AdminFinancialPage
 {
     public string Name { get; set; } = "";
@@ -71,6 +72,11 @@ public sealed class AdminFinancialPage
     public int InvoiceDocumentCount { get; set; }
     public int InvoiceDocumentPages => Math.Max(1,(InvoiceDocumentCount+9)/10);
     public List<AdminRevenueItem> Ledger { get; set; } = [];
+    public List<AdminJoPaccItem> JoPaccTransactions { get; set; } = [];
+    public decimal JoPaccSucceededVolume { get; set; }
+    public int JoPaccSucceededCount { get; set; }
+    public int JoPaccPendingCount { get; set; }
+    public int JoPaccFailedCount { get; set; }
     public AdminFinancialRecord? Record { get; set; }
     public List<FinanceFact> Facts { get; set; } = [];
     public List<FinanceFact> Lines { get; set; } = [];

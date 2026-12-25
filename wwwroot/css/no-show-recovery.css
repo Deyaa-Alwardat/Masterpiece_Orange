@@ -1,0 +1,368 @@
+/* NEXUS — No-show 24h recovery & refund tracker (shared by Member & Company portals).
+   Uses only core NEXUS design tokens and CSS logical properties for dark/light and LTR/RTL parity. */
+
+.nx-ns-card {
+  position: relative;
+  margin-block: 16px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--amber-t) 32%, var(--line));
+  border-inline-start: 4px solid var(--amber-t);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--amber) 9%, transparent), transparent 48%),
+    var(--panel);
+  color: var(--text);
+}
+
+.nx-ns-card--refund {
+  border-color: color-mix(in srgb, var(--cyan-t) 30%, var(--line));
+  border-inline-start-color: var(--cyan-t);
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 48%),
+    var(--panel);
+}
+
+.nx-ns-card--ok {
+  border-color: color-mix(in srgb, var(--mint-t) 34%, var(--line));
+  border-inline-start-color: var(--mint-t);
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--mint) 8%, transparent), transparent 48%),
+    var(--panel);
+}
+
+.nx-ns-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-block-end: 10px;
+}
+
+.nx-ns-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--amber-bg);
+  color: var(--amber-t);
+  border: 1px solid color-mix(in srgb, var(--amber-t) 28%, transparent);
+}
+
+.nx-ns-pill--cyan {
+  background: var(--cyan-bg);
+  color: var(--cyan-t);
+  border-color: color-mix(in srgb, var(--cyan-t) 28%, transparent);
+}
+
+.nx-ns-pill--mint {
+  background: var(--mint-bg);
+  color: var(--mint-t);
+  border-color: color-mix(in srgb, var(--mint-t) 28%, transparent);
+}
+
+.nx-ns-pill--err {
+  background: var(--pink-bg);
+  color: var(--err);
+  border-color: color-mix(in srgb, var(--err) 28%, transparent);
+}
+
+.nx-ns-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  background: var(--fill-2);
+  color: var(--text);
+  border: 1px solid var(--line-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-ns-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.nx-ns-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+/* 3-step visual progress tracker */
+.nx-ns-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-ns-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+}
+
+.nx-ns-step-num {
+  flex: 0 0 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+  background: var(--fill-2);
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+}
+
+.nx-ns-step strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.nx-ns-step small {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.nx-ns-step.is-done {
+  border-color: color-mix(in srgb, var(--mint-t) 30%, var(--line));
+  background: color-mix(in srgb, var(--mint-bg) 45%, var(--fill));
+}
+
+.nx-ns-step.is-done .nx-ns-step-num {
+  background: var(--mint-bg);
+  color: var(--mint-t);
+  border-color: color-mix(in srgb, var(--mint-t) 45%, transparent);
+}
+
+.nx-ns-step.is-active {
+  border-color: color-mix(in srgb, var(--amber-t) 48%, var(--line));
+  background: color-mix(in srgb, var(--amber-bg) 52%, var(--fill));
+}
+
+.nx-ns-step.is-active .nx-ns-step-num {
+  background: var(--amber-bg);
+  color: var(--amber-t);
+  border-color: var(--amber-t);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 18%, transparent);
+}
+
+/* Outcome comparison cards */
+.nx-ns-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 14px 18px;
+}
+
+.nx-ns-outcome {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.nx-ns-outcome--renew {
+  border-color: color-mix(in srgb, var(--mint-t) 28%, var(--line));
+}
+
+.nx-ns-outcome--expire {
+  border-color: color-mix(in srgb, var(--amber-t) 28%, var(--line));
+}
+
+.nx-ns-outcome-tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-block-end: 6px;
+}
+
+.nx-ns-outcome--renew .nx-ns-outcome-tag { color: var(--mint-t); }
+.nx-ns-outcome--expire .nx-ns-outcome-tag { color: var(--amber-t); }
+
+.nx-ns-outcome strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-ns-outcome p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.nx-ns-amounts {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.nx-ns-amounts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.nx-ns-amounts dt { color: var(--muted); }
+.nx-ns-amounts dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Renewal form */
+.nx-ns-form-box {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+}
+
+.nx-ns-form-box h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.nx-ns-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 12px 14px;
+}
+
+.nx-ns-field {
+  display: grid;
+  gap: 6px;
+}
+
+.nx-ns-field label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.nx-ns-field input[type="date"],
+.nx-ns-field input[type="time"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  color-scheme: inherit;
+}
+
+.nx-ns-field input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--focus);
+}
+
+.nx-ns-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.nx-ns-form-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.nx-ns-reply {
+  margin-block-start: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+}
+
+.nx-ns-reply small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--cyan-t);
+  margin-block-end: 4px;
+}
+
+.nx-ns-reply p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+/* Policy list clarity */
+.nx-ns-policy-list {
+  margin: 12px 0 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.nx-ns-policy-list strong { color: var(--text); }
+
+@media (max-width: 720px) {
+  .nx-ns-steps,
+  .nx-ns-outcomes,
+  .nx-ns-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nx-ns-card {
+    padding: 16px;
+  }
+  .nx-ns-form-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

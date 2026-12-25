@@ -94,7 +94,7 @@ if (['messages', 'expert-messages', 'owner-messages', 'company-messages'].includ
       const button = form.querySelector('button[type=submit]');
       const label = button.querySelector('span'), previousLabel = label.textContent;
       const draftFocus = form.id === 'mmSendForm';
-      button.disabled = true; form.setAttribute('aria-busy', 'true'); label.textContent = text('Sendingâ€¦');
+      button.disabled = true; form.setAttribute('aria-busy', 'true'); label.textContent = text('Sending…');
       const timeout = new AbortController(), timer = setTimeout(() => timeout.abort(), 20000);
       try {
         const response = await fetch(form.action, {method: 'POST', body: payload, credentials: 'same-origin', cache: 'no-store', signal: timeout.signal});
@@ -187,7 +187,7 @@ if (['messages', 'expert-messages', 'owner-messages', 'company-messages'].includ
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   });
 } else {
-/* NEXUS â€” user: inbox & messages */
+/* NEXUS — user: inbox & messages */
 document.addEventListener("DOMContentLoaded", () => {
   const NX = window.NX;
   const pg = NX.Portal.init({

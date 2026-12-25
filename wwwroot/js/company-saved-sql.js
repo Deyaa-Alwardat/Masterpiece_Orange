@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  dialog.querySelector('[data-cs-close]').addEventListener('click',close);dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  async function open(url,trigger){
   if(busy)return;busy=true;
-  if(!dialog.open){lastFocus=trigger;body.textContent=t('Loading saved listingsâ€¦');dialog.showModal()}
+  if(!dialog.open){lastFocus=trigger;body.textContent=t('Loading saved listings…');dialog.showModal()}
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),20000);
   try{const response=await fetch(url,{headers:{'X-Nexus-Partial':'company-saved'},credentials:'same-origin',signal:abort.signal});if(response.redirected||![200,503].includes(response.status))throw Error();const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),node=parsed.querySelector('[data-cs-content]');if(!node)throw Error();body.replaceChildren(document.importNode(node,true));NX.i18n.walk?.(body);dialog.scrollTop=0}
   catch{body.textContent=t('The listings are unavailable. Close this window and refresh your saved items.')}

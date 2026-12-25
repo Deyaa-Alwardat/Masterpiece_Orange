@@ -62,6 +62,10 @@
                 <h2 id="company-payment-title">@(Model.PayPalInProgress ? "PayPal checkout in progress" : pending ? "Awaiting review" : paid ? "Invoice paid" : reviewing ? "Review payment" : manualOnly ? "Submit a payment reference" : Model.Token is null ? "Payment unavailable" : "Choose how to pay")</h2>
                 @if(!manualOnly){<p>@(Model.PayPalInProgress ? "Resume or check this payment. Do not start another." : pending ? "Your reference is under review. Do not pay again." : paid ? "This invoice has been settled." : reviewing ? "Confirm the selected payment method." : Model.Token is null ? "Payment is unavailable for this invoice." : "Select a method to continue.")</p>}
             </div>
+            @if (TempData["JoPaccError"] is string jopaccErr)
+            {
+                <p class="cb-alert" role="alert">@jopaccErr</p>
+            }
             @if (Model.OpenPayPalCheckoutId is Guid checkoutId)
             {
                 <a class="btn btn-primary" asp-controller="PayPal" asp-action="Checkout" asp-route-id="@checkoutId">Resume PayPal</a>
@@ -73,6 +77,18 @@
                     <div class="cic-picked-method"><span class="nx-paypal-wordmark" data-no-i18n>PayPal</span><strong>PayPal Sandbox</strong></div>
 
                     <button type="submit" class="btn btn-primary">Continue to PayPal Sandbox</button>
+                </form>
+            }
+            else if (reviewing && selected.Provider == "cliq")
+            {
+                <form method="post" asp-area="Payments" asp-controller="JoPacc" asp-action="Start" class="mw-form">
+                    <input type="hidden" name="RequestId" value="@Guid.NewGuid()" />
+                    <input type="hidden" name="InvoiceId" value="@invoice.Id" />
+                    <input type="hidden" name="Amount" value="@invoice.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                    <div class="cic-picked-method"><partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="selected.Provider" /><span><strong>@selected.Name</strong><small class="cic-selected-mode">JoPACC Domestic CliQ Sandbox</small></span></div>
+                    <label class="mw-label" for="companyCliqAlias">CliQ Sandbox Alias / Mobile</label>
+                    <input id="companyCliqAlias" name="DebtorAlias" type="text" maxlength="60" value="0790000000" required autocomplete="off" dir="ltr" placeholder="0790000000, 0790000002, or 0790000001" />
+                    <button type="submit" class="btn btn-primary">Pay @total @invoice.Currency via JoPACC CliQ</button>
                 </form>
             }
             else if (reviewing)

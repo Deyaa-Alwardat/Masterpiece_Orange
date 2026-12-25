@@ -117,7 +117,7 @@ public sealed class MemberMessagesService(NexusDbContext db)
                 }
 
             ).Take(100).ToListAsync(ct);
-            return guests.Select(g => new MemberMessageContact("guests:" + g.BookingId, g.Name, g.SpaceName + " Â· B-" + g.BookingId)).ToList();
+            return guests.Select(g => new MemberMessageContact("guests:" + g.BookingId, g.Name, g.SpaceName + " · B-" + g.BookingId)).ToList();
         }
 
         if (role == "expert")
@@ -135,7 +135,7 @@ public sealed class MemberMessagesService(NexusDbContext db)
                 }
 
             ).Take(100).ToListAsync(ct);
-            return clients.Select(c => new MemberMessageContact("clients:" + c.Id, c.Name, "Session Â· S-" + c.Id)).ToList();
+            return clients.Select(c => new MemberMessageContact("clients:" + c.Id, c.Name, "Session · S-" + c.Id)).ToList();
         }
 
         var spaces = await (
@@ -166,7 +166,7 @@ public sealed class MemberMessagesService(NexusDbContext db)
             }
 
         ).Take(50).ToListAsync(ct);
-        return spaces.Select(x => new MemberMessageContact("spaces:" + x.Id, x.Name, x.Context + " Â· B-" + x.Id)).Concat(experts.Select(x => new MemberMessageContact("sessions:" + x.Id, x.Name, x.Context + " Â· S-" + x.Id))).ToList();
+        return spaces.Select(x => new MemberMessageContact("spaces:" + x.Id, x.Name, x.Context + " · B-" + x.Id)).Concat(experts.Select(x => new MemberMessageContact("sessions:" + x.Id, x.Name, x.Context + " · S-" + x.Id))).ToList();
     }
 
     public async Task<MemberMessageContact?> OwnerBookingContactAsync(int ownerId, int bookingId, CancellationToken ct)
@@ -178,7 +178,7 @@ public sealed class MemberMessagesService(NexusDbContext db)
             join space in db.Spaces on b.SpaceId equals space.Id
             join guest in db.Users on b.UserId equals guest.Id
             where b.Id == bookingId && space.OwnerId == ownerId && guest.Id != ownerId && guest.Status == "active" && (guest.Role == "user" || guest.Role == "company")
-            select new MemberMessageContact("guests:" + b.Id, guest.Name, space.Name + " Â· B-" + b.Id)).SingleOrDefaultAsync(ct);
+            select new MemberMessageContact("guests:" + b.Id, guest.Name, space.Name + " · B-" + b.Id)).SingleOrDefaultAsync(ct);
     }
 
     public async Task<int> StartAsync(int userId, MemberStartMessage form, CancellationToken ct, string role = "user", string? expectedStamp = null)
@@ -325,7 +325,17 @@ public sealed class MemberMessagesService(NexusDbContext db)
 
         ).ToListAsync(ct);
         foreach (var recipient in recipients)
-            db.Notifications.Add(new Notification { UserId = recipient.Id, Type = "request", Title = "New message", Body = "Open Messages to read this conversation.", Href = recipient.Role == "user" ? "/Users/Messages?t=" + threadId : recipient.Role == "expert" ? "/Experts/Messages?t=" + threadId : recipient.Role == "owner" ? "/Owners/Messages?t=" + threadId : "/pages/" + recipient.Role + "-messages.html?t=" + threadId });
+        {
+            var href = recipient.Role switch
+            {
+                "user" => "/Users/Messages?t=" + threadId,
+                "expert" => "/Experts/Messages?t=" + threadId,
+                "owner" => "/Owners/Messages?t=" + threadId,
+                "company" => "/Companies/Messages?t=" + threadId,
+                _ => null
+            };
+            db.Notifications.Add(new Notification { UserId = recipient.Id, Type = "request", Title = "New message", Body = "Open Messages to read this conversation.", Href = href });
+        }
         await db.SaveChangesAsync(ct);
     }
 

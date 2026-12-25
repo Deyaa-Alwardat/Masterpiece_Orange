@@ -45,7 +45,7 @@
                     <a asp-area="Admin" asp-controller="Plans" asp-action="Index">Manage plans</a>
                 }
                 <span class="user-name">Hi, @User.Identity.Name</span>
-                <form asp-area="Users" asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                <form asp-area="Users" asp-controller="Account" asp-action="LogoutConfirmed" method="post" class="inline-form">
                     <button class="nav-button" type="submit">Sign out</button>
                 </form>
             }

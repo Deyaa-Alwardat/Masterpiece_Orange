@@ -1,0 +1,134 @@
+@using System.Globalization
+@using NEXUS_Masterpiece_Orange.Core.Entities.Payments
+@model JoPaccTransaction
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "JoPACC CliQ Sandbox Checkout";
+    var mode = ViewData["JoPaccMode"] as string ?? "Sandbox";
+    var creditorIban = ViewData["JoPaccCreditorIban"] as string ?? "";
+    var creditorAlias = ViewData["JoPaccCreditorAlias"] as string ?? "NEXUS.CO";
+    var pending = Model.Status == "pending";
+    var succeeded = Model.Status == "succeeded";
+    var purpose = Model.InvoiceId.HasValue ? $"Company invoice #{Model.InvoiceId}"
+        : Model.BookingId.HasValue ? $"Workspace reservation B-{Model.BookingId}"
+        : Model.ConsultationId.HasValue ? $"Expert session S-{Model.ConsultationId}"
+        : !string.IsNullOrWhiteSpace(Model.SubscriptionPlanCode) ? $"NEXUS plan {Model.SubscriptionPlanCode}"
+        : "Wallet top-up";
+    var backUrl = Model.InvoiceId.HasValue
+        ? Url.Action("Invoice", "Organisation", new { area = "Companies", id = Model.InvoiceId.Value })
+        : Model.BookingId.HasValue || Model.ConsultationId.HasValue
+            ? Url.Action("Details", "Bookings", new { area = "Users", id = Model.BookingId ?? Model.ConsultationId, kind = Model.BookingId.HasValue ? "spaces" : "sessions" })
+            : !string.IsNullOrWhiteSpace(Model.SubscriptionPlanCode)
+                ? Url.Action("Index", "Subscriptions", new { area = "Payments" })
+                : Url.Action("Index", "Wallet", new { area = "Users" });
+}
+
+<link rel="stylesheet" href="/css/demo-checkout.css?v=20261225-jopacc1" />
+
+<nav class="company-payment-back member-document-nav" style="max-width:1150px;margin:0 auto 12px">
+    <a class="btn btn-ghost nx-pay-back" href="@backUrl">← <span>Back</span></a>
+</nav>
+
+@if (TempData["JoPaccNotice"] is string notice)
+{
+    <div class="dpay-panel" style="max-width:1150px;margin:0 auto 16px;padding:16px 22px;border-color:color-mix(in srgb,var(--amber-t) 45%,var(--line))" role="status">
+        <strong>Pending verification</strong> — @notice
+    </div>
+}
+@if (TempData["JoPaccError"] is string err)
+{
+    <div class="dpay-panel" style="max-width:1150px;margin:0 auto 16px;padding:16px 22px;border-color:color-mix(in srgb,var(--err) 45%,var(--line))" role="alert">
+        <strong style="color:var(--err)">Payment notice</strong> — @err
+    </div>
+}
+
+<ol class="dpay-steps" aria-label="JoPACC CliQ progress" style="max-width:1150px;margin:16px auto 24px">
+    <li>01 · Initiated</li>
+    <li aria-current="@(pending ? "step" : null)">02 · CliQ Confirmation</li>
+    <li aria-current="@(!pending ? "step" : null)">03 · Final Result</li>
+</ol>
+
+<div class="dpay-grid">
+    <section class="dpay-panel">
+        <span class="mw-test-badge">JOPACC CLIQ SANDBOX · @mode</span>
+        @if (pending)
+        {
+            <h2>Confirm CliQ payment</h2>
+            <p>@(mode == "LocalSandbox" ? "This is a local simulated CliQ request. No JoPACC service is contacted and no real money moves." : "Your sandbox request is awaiting payment confirmation.") Verify the status on the server to complete settlement.</p>
+
+            <div class="dpay-demo">
+                <strong>Sandbox Request Details</strong>
+                <dl class="mw-summary">
+                    <div><dt>Debtor Alias / Mobile</dt><dd data-no-i18n>@Model.DebtorAlias</dd></div>
+                    <div><dt>Creditor Alias</dt><dd data-no-i18n>@creditorAlias</dd></div>
+                    <div><dt>Creditor IBAN</dt><dd data-no-i18n>@creditorIban</dd></div>
+                    <div><dt>Message ID</dt><dd data-no-i18n>@(Model.MessageId ?? "—")</dd></div>
+                    <div><dt>Purpose Code</dt><dd data-no-i18n>@Model.PurposeCode</dd></div>
+                </dl>
+                <small>Verification queries the backend JoPACC gateway directly. No frontend response can mark a payment as paid.</small>
+            </div>
+
+            <form asp-action="Confirm" method="post" class="dpay-form" data-jopacc-confirm>
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-primary" data-jopacc-submit>Verify &amp; confirm @Model.Amount.ToString("0.00", CultureInfo.InvariantCulture) JOD</button>
+            </form>
+
+            <form asp-action="Cancel" method="post" class="dpay-form" style="margin-top:12px">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="dpay-link">Cancel pending CliQ request</button>
+            </form>
+        }
+        else
+        {
+            <h2 style="color:@(succeeded ? "var(--mint-t)" : "var(--err)")">
+                @(succeeded ? "JoPACC CliQ payment confirmed" : Model.Status == "cancelled" ? "Payment cancelled" : Model.Status == "expired" ? "Payment expired" : "Payment failed")
+            </h2>
+            <p>
+                @(succeeded
+                    ? "The backend verified the JoPACC CliQ confirmation and settled your order."
+                    : Model.ErrorMessage ?? "No funds were settled. You can start a new checkout.")
+            </p>
+            <dl class="mw-summary" style="margin-top:18px">
+                <div><dt>Transaction Reference</dt><dd data-no-i18n>@Model.TransactionReference</dd></div>
+                <div><dt>Message ID</dt><dd data-no-i18n>@(Model.MessageId ?? "—")</dd></div>
+                <div><dt>Confirmation ID</dt><dd data-no-i18n>@(Model.ConfirmationId ?? "—")</dd></div>
+                <div><dt>Status</dt><dd data-no-i18n>@Model.Status.ToUpperInvariant()</dd></div>
+                @if (!string.IsNullOrWhiteSpace(Model.ErrorCode))
+                {
+                    <div><dt>Error Code</dt><dd data-no-i18n>@Model.ErrorCode</dd></div>
+                }
+                @if (Model.ConfirmedAt.HasValue)
+                {
+                    <div><dt>Confirmed At (UTC)</dt><dd data-no-i18n>@Model.ConfirmedAt.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</dd></div>
+                }
+            </dl>
+            <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+                <a class="btn btn-primary" href="@backUrl">Continue</a>
+                @if (User.IsInRole("user"))
+                {
+                    <a class="btn btn-ghost" asp-area="Users" asp-controller="Wallet" asp-action="Index">View Wallet</a>
+                }
+            </div>
+        }
+    </section>
+
+    <aside class="dpay-panel dpay-summary">
+        <span class="mb-eyebrow">ORDER SUMMARY</span>
+        <h2>@purpose</h2>
+        <p>JoPACC Domestic CliQ — @(mode == "LocalSandbox" ? "Local simulation, no money is transferred." : "Sandbox only.")</p>
+        <dl class="mw-summary">
+            <div><dt>Reference</dt><dd data-no-i18n>@Model.TransactionReference</dd></div>
+            <div><dt>Currency</dt><dd data-no-i18n>@Model.Currency</dd></div>
+            <div class="mw-summary-total"><dt>Total</dt><dd data-no-i18n>@Model.Amount.ToString("0.00", CultureInfo.InvariantCulture) <small>@Model.Currency</small></dd></div>
+        </dl>
+        <p>JoPACC CliQ is a domestic bank-transfer rail. Card numbers and CVV are never sent through CliQ.</p>
+        <small>Expires at @Model.ExpiresAt.ToString("HH:mm", CultureInfo.InvariantCulture) UTC. Duplicate submissions are prevented by server-side idempotency.</small>
+    </aside>
+</div>
+
+<script>
+document.querySelector('[data-jopacc-confirm]')?.addEventListener('submit', function () {
+    const btn = this.querySelector('[data-jopacc-submit]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying with JoPACC Sandbox…'; }
+});
+</script>

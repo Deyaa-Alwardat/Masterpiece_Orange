@@ -30,6 +30,16 @@ else
                     <select id="payment-@plan.Code" name="PaymentMethod"><option value="wallet">My wallet</option><option value="invoice">Company invoice</option></select>
                     <button class="button" type="submit">Choose plan</button>
                 </form>
+                @if (plan.Price > 0)
+                {
+                    <form asp-area="Payments" asp-controller="JoPacc" asp-action="Start" method="post" style="margin-top:10px;display:grid;gap:8px">
+                        <input type="hidden" name="RequestId" value="@Guid.NewGuid()" />
+                        <input type="hidden" name="PlanCode" value="@plan.Code" />
+                        <input type="hidden" name="Amount" value="@plan.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                        <input type="hidden" name="DebtorAlias" value="0790000000" />
+                        <button class="button" type="submit">Pay @plan.Price.ToString("0.00") JOD with JoPACC CliQ Sandbox</button>
+                    </form>
+                }
             </article>
         }
     </section>

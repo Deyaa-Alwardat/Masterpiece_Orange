@@ -1,4 +1,4 @@
-/* NEXUS â€” paths & roles.
+/* NEXUS — paths & roles.
    index.html uses <body data-root="">, every file in /pages uses <body data-root="../">.
    All links in JS are built with NX.page() so they work from both locations. */
 (function () {
@@ -121,7 +121,7 @@
     admin: { label: "Admin", login: "login", home: "admin-dashboard", accent: "amber" },
   };
 
-  /** NEXUS logo mark (inline SVG) â€” shared by navbar, footer and portal shell */
+  /** NEXUS logo mark (inline SVG) — shared by navbar, footer and portal shell */
   NX.LOGO =
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38V10L38 38V10" fill="none" stroke="#171b3f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="38" r="7" fill="#7C5CFF"/><circle cx="10" cy="10" r="7" fill="#FFC24B"/><circle cx="38" cy="38" r="7" fill="#29D6F0"/><circle cx="38" cy="10" r="7" fill="#FF5E9C"/></svg>';
 

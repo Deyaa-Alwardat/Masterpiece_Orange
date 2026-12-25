@@ -22,10 +22,7 @@
  else{<a class="btn btn-ghost nx-pay-back" asp-action="Index">← <span>Back</span></a>}
  @if(!pending){<a class="btn btn-ghost nx-invoice-file" asp-action="Checkout" asp-route-id="@payment.Id" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Receipt PDF</span></a>}
 </nav>
-@if(pending && payment.Provider=="card"){
- <section class="dpay-panel"><h2>Card payment is no longer available</h2><a class="btn btn-primary" asp-action="AddFunds" asp-route-reservationId="@(payment.BookingId??payment.ConsultationId)" asp-route-kind="@(payment.BookingId.HasValue?"spaces":"sessions")">Choose another method</a><form asp-action="Cancel" method="post"><input type="hidden" name="Id" value="@payment.Id"/><button type="submit" class="btn btn-ghost">Cancel checkout</button></form></section>
-}
-else if (pending)
+@if (pending)
 {
     var v = Model.Verification;
     var checking = v is not null;
@@ -36,7 +33,7 @@ else if (pending)
         @if (!checking)
         {
             <h2>Enter payment details</h2>
-            <p>Use the supplied demo accounts only. Real card numbers and wallet PINs are not accepted.</p>
+            <p>Use the supplied demo accounts only. Real card numbers and wallet PINs are not accepted. The test card details stay in your browser; only the demo scenario is sent.</p>
             <div class="dpay-demo">
                 <strong>Try a demo account</strong>
                 <div class="dpay-actions">
@@ -59,9 +56,10 @@ else if (pending)
                 <input type="hidden" name="RequestId" value="@Guid.NewGuid()" />
                 @if (payment.Provider == "card")
                 {
-                    <label for="demoHolder">Demo cardholder name</label><input id="demoHolder" name="Cardholder" maxlength="70" required placeholder="NEXUS Demo" autocomplete="off" />
-                    <label for="demoNumber">Demo card number</label><input id="demoNumber" name="CardNumber" inputmode="numeric" maxlength="19" required placeholder="4242 4242 4242 4242" autocomplete="off" dir="ltr" />
-                    <div class="dpay-fields"><div><label for="demoExpiry">Expiry · MM/YY</label><input id="demoExpiry" name="Expiry" inputmode="numeric" maxlength="5" pattern="[0-9]{2}/[0-9]{2}" required placeholder="12/34" autocomplete="off" dir="ltr" /></div><div><label for="demoCvv">Demo security code</label><input id="demoCvv" name="Cvv" type="password" inputmode="numeric" maxlength="3" pattern="123" required placeholder="123" autocomplete="off" /><small>Use 123 only. Never enter a real CVV.</small></div></div>
+                    <input type="hidden" name="DemoCardScenario" value="" />
+                    <label for="demoHolder">Demo cardholder name</label><input id="demoHolder" data-demo-field="Cardholder" maxlength="70" required placeholder="NEXUS Demo" autocomplete="off" />
+                    <label for="demoNumber">Demo card number</label><input id="demoNumber" data-demo-field="CardNumber" inputmode="numeric" maxlength="19" required placeholder="4242 4242 4242 4242" autocomplete="off" dir="ltr" />
+                    <div class="dpay-fields"><div><label for="demoExpiry">Expiry · MM/YY</label><input id="demoExpiry" data-demo-field="Expiry" inputmode="numeric" maxlength="5" pattern="[0-9]{2}/[0-9]{2}" required placeholder="12/34" autocomplete="off" dir="ltr" /></div><div><label for="demoCvv">Demo security code</label><input id="demoCvv" data-demo-field="Cvv" type="password" inputmode="numeric" maxlength="3" pattern="123" required placeholder="123" autocomplete="off" /><small>Use 123 only. Never enter a real CVV.</small></div></div>
                 }
                 else
                 {
@@ -70,8 +68,8 @@ else if (pending)
                     <label for="demoPin">Demo approval code</label><input id="demoPin" name="DemoPin" type="password" inputmode="numeric" maxlength="4" pattern="1234" required placeholder="1234" autocomplete="off" />
                     <small>Use 1234 only. This is a local demo code, never your bank or wallet PIN.</small>
                 }
-                <p class="dpay-error" role="alert" hidden></p>
-                <button type="submit" class="btn btn-primary">Continue to verification →</button>
+                <p class="dpay-error" id="demoPaymentError" role="alert" hidden></p>
+                <button type="submit" class="btn btn-primary" disabled="@(payment.Provider == "card")" data-demo-details-submit>Continue to verification →</button>
             </form>
         }
         else

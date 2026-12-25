@@ -92,6 +92,28 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         page.PendingPayouts = await db.Payouts.CountAsync(p => p.Status == "requested" || p.Status == "approved", ct); page.PendingTopUps = await db.WalletTopUps.CountAsync(t => t.Status == "requested", ct);
         page.PendingInvoices = await db.PaymentAttempts.CountAsync(p => p.Provider == "bank_transfer" && p.InvoiceId != null && p.Status == "pending", ct);
         if (query.Tab == "revenue") { var rows = Ledger(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Ledger = await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        else if (query.Tab == "jopacc")
+        {
+            page.JoPaccSucceededVolume = await db.JoPaccTransactions.Where(t => t.Status == "succeeded").SumAsync(t => (decimal?)t.Amount, ct) ?? 0m;
+            page.JoPaccSucceededCount = await db.JoPaccTransactions.CountAsync(t => t.Status == "succeeded", ct);
+            page.JoPaccPendingCount = await db.JoPaccTransactions.CountAsync(t => t.Status == "pending", ct);
+            page.JoPaccFailedCount = await db.JoPaccTransactions.CountAsync(t => t.Status == "failed" || t.Status == "expired" || t.Status == "cancelled", ct);
+
+            var jRows = from t in db.JoPaccTransactions.AsNoTracking()
+                        join u in db.Users.AsNoTracking() on t.UserId equals u.Id
+                        select new { t.Id, t.TransactionReference, UserName = u.Name, t.DebtorAlias, t.Amount, t.Currency, t.Status, t.Mode, t.MessageId, t.ConfirmationId, t.ErrorCode, t.ErrorMessage, t.CreatedAt, t.ConfirmedAt };
+            if (query.State == "pending") jRows = jRows.Where(t => t.Status == "pending");
+            else if (query.State == "resolved") jRows = jRows.Where(t => t.Status != "pending");
+            if (!string.IsNullOrWhiteSpace(query.Search))
+            {
+                var term = query.Search.Trim();
+                jRows = jRows.Where(t => t.TransactionReference.Contains(term) || t.UserName.Contains(term) || t.DebtorAlias.Contains(term) || (t.MessageId != null && t.MessageId.Contains(term)) || (t.ConfirmationId != null && t.ConfirmationId.Contains(term)));
+            }
+            page.Total = await jRows.CountAsync(ct);
+            query.Page = Math.Clamp(query.Page, 1, page.Pages);
+            page.JoPaccTransactions = await jRows.OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).Skip((query.Page - 1) * 12).Take(12)
+                .Select(t => new AdminJoPaccItem(t.Id, t.TransactionReference, t.UserName, t.DebtorAlias, t.Amount, t.Currency, t.Status, t.Mode, t.MessageId, t.ConfirmationId, t.ErrorCode, t.ErrorMessage, t.CreatedAt, t.ConfirmedAt)).ToListAsync(ct);
+        }
         else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
         if(query.Tab=="invoices")
         {

@@ -1,5 +1,5 @@
 -- NEXUS final database schema for Microsoft SQL Server
--- Generated from the 39 EF Core migrations. Contains no live accounts or
+-- Generated from the 40 EF Core migrations. Contains no live accounts or
 -- business records. Migrations may add built-in lookup/configuration rows.
 -- Each generated idempotent operation has a deferred SQL compilation scope.
 -- In SQL Server Management Studio, create an empty user database, select it
@@ -7,6 +7,14 @@
 -- Default application database: NexusWorkspaceCodeFirstDb.
 -- To use another database name, configure ConnectionStrings:NexusDatabase.
 SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
 IF DB_ID() <= 4
 BEGIN
     RAISERROR('Choose a user database, not a SQL Server system database, before running this script.',16,1);
@@ -3610,6 +3618,128 @@ COMMIT;
 GO
 
 
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE TABLE [jopacc_transactions] (
+        [id] int NOT NULL IDENTITY,
+        [request_id] uniqueidentifier NOT NULL,
+        [transaction_reference] nvarchar(64) NOT NULL,
+        [user_id] int NOT NULL,
+        [company_id] int NULL,
+        [booking_id] int NULL,
+        [consultation_id] int NULL,
+        [invoice_id] int NULL,
+        [subscription_plan_code] nvarchar(30) NULL,
+        [amount] decimal(10,2) NOT NULL,
+        [currency] nvarchar(3) NOT NULL,
+        [status] nvarchar(12) NOT NULL,
+        [mode] nvarchar(20) NOT NULL,
+        [debtor_alias] nvarchar(60) NOT NULL,
+        [creditor_iban] nvarchar(40) NOT NULL,
+        [purpose_code] nvarchar(10) NOT NULL,
+        [message_id] nvarchar(80) NULL,
+        [confirmation_id] nvarchar(80) NULL,
+        [error_code] nvarchar(30) NULL,
+        [error_message] nvarchar(250) NULL,
+        [wallet_transaction_id] int NULL,
+        [created_at] datetime2 NOT NULL,
+        [expires_at] datetime2 NOT NULL,
+        [confirmed_at] datetime2 NULL,
+        [row_version] rowversion NOT NULL,
+        CONSTRAINT [PK_jopacc_transactions] PRIMARY KEY ([id]),
+        CONSTRAINT [CK_jopacc_amount] CHECK ([amount] BETWEEN 1 AND 2000),
+        CONSTRAINT [CK_jopacc_currency] CHECK ([currency] = ''JOD''),
+        CONSTRAINT [CK_jopacc_status] CHECK ([status] IN (''pending'',''succeeded'',''failed'',''cancelled'',''expired'')),
+        CONSTRAINT [CK_jopacc_target] CHECK (([booking_id] IS NULL OR [consultation_id] IS NULL)),
+        CONSTRAINT [FK_jopacc_transactions_users_user_id] FOREIGN KEY ([user_id]) REFERENCES [users] ([id]),
+        CONSTRAINT [FK_jopacc_transactions_companies_company_id] FOREIGN KEY ([company_id]) REFERENCES [companies] ([id]),
+        CONSTRAINT [FK_jopacc_transactions_bookings_booking_id] FOREIGN KEY ([booking_id]) REFERENCES [bookings] ([id]),
+        CONSTRAINT [FK_jopacc_transactions_consultations_consultation_id] FOREIGN KEY ([consultation_id]) REFERENCES [consultations] ([id]),
+        CONSTRAINT [FK_jopacc_transactions_company_invoices_invoice_id] FOREIGN KEY ([invoice_id]) REFERENCES [company_invoices] ([id]),
+        CONSTRAINT [FK_jopacc_transactions_wallet_transactions_wallet_transaction_id] FOREIGN KEY ([wallet_transaction_id]) REFERENCES [wallet_transactions] ([id])
+    );';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_booking_id] ON [jopacc_transactions] ([booking_id]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_company_id] ON [jopacc_transactions] ([company_id]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_consultation_id] ON [jopacc_transactions] ([consultation_id]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_invoice_id] ON [jopacc_transactions] ([invoice_id]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_wallet_transaction_id] ON [jopacc_transactions] ([wallet_transaction_id]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    EXEC(N''CREATE UNIQUE INDEX [UQ_jopacc_transactions_user_request] ON [jopacc_transactions] ([user_id], [request_id]) WHERE [user_id] IS NOT NULL AND [request_id] IS NOT NULL'');';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    EXEC(N''CREATE UNIQUE INDEX [UQ_jopacc_transactions_reference] ON [jopacc_transactions] ([transaction_reference]) WHERE [transaction_reference] IS NOT NULL'');';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    CREATE INDEX [IX_jopacc_transactions_status_created] ON [jopacc_transactions] ([status], [created_at]);';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225160000_AddJoPaccTransactions'
+)
+BEGIN
+    EXEC sys.sp_executesql N'    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N''20261225160000_AddJoPaccTransactions'', N''10.0.12'');';
+END;
+
+COMMIT;
+GO
 
 SET NOEXEC OFF;
 GO

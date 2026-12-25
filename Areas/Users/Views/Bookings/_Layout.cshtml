@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="/css/member-bookings-owner.css?v=20261223-toolbar8" />
     <link rel="stylesheet" href="~/css/member-coupon-journey.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/member-booking-coupon.css" asp-append-version="true" />
-<link rel="stylesheet" href="/css/session-assistant.css?v=20261207-session1"/><link rel="stylesheet" href="/css/request-status-refine.css?v=20261223-2349"/></head><body data-root="/" data-page="user-bookings" data-portal="user" data-server-page="bookings" data-themed-controls="@(Model is MemberBookingsIndex ? "" : null)" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
+<link rel="stylesheet" href="/css/session-assistant.css?v=20261207-session1"/><link rel="stylesheet" href="/css/request-status-refine.css?v=20261223-2349"/><link rel="stylesheet" href="/css/no-show-recovery.css?v=20261225-ns1"/></head><body data-root="/" data-page="user-bookings" data-portal="user" data-server-page="bookings" data-themed-controls="@(Model is MemberBookingsIndex ? "" : null)" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
 <a class="member-skip" href="#pg"><span class="member-skip-en">Skip to content</span><span class="member-skip-ar" lang="ar">انتقل إلى المحتوى</span></a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script><div id="nx-portal"></div>
 <div id="bookingsContent"><noscript><h1>@Model.Title</h1><a href="/Users/Bookings">My bookings</a> · <a href="/Users/Profile">My profile</a> · <a href="/Users/Settings">Settings</a></noscript>
@@ -23,4 +23,4 @@
 @if (TempData["BookingError"] is string error) { <div id="bookingNotice" class="mb-notice error" role="alert" tabindex="-1"><svg class="i"><use href="#i-alert" /></svg><span>@error</span></div> }
 @RenderBody()</div>
 <partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/user-bookings.js?v=bookings-sql-1"></script>
-<script src="/js/session-assistant.js?v=20261207-session1"></script>@if(Model is MemberBookingsIndex){<script src="/js/workspace-controls.js?v=20261223-owner-controls"></script>}</body></html>
+<script src="/js/session-assistant.js?v=20261207-session1"></script><script src="/js/no-show-countdown.js?v=20261225-ns1"></script>@if(Model is MemberBookingsIndex){<script src="/js/workspace-controls.js?v=20261223-owner-controls"></script>}</body></html>

@@ -7,7 +7,7 @@
 <span class="cb-eyebrow">@(m.Kind=="team"?"Team meeting":"Expert session")</span><h2 dir="auto" data-no-i18n>@m.Title</h2><span class="cb-badge">@m.StatusLabel</span>
 <dl><dt>Reference</dt><dd data-no-i18n>@m.Reference</dd><dt>Date</dt><dd data-no-i18n>@m.Date.ToString("yyyy-MM-dd")</dd><dt>Start time</dt><dd data-no-i18n>@m.Time.ToString("HH:mm")</dd><dt>Duration</dt><dd><span data-no-i18n>@m.Duration</span> <span>minutes</span></dd></dl><p class="cb-note">All times use Amman time.</p>
 @if(m.Agenda is not null){<h3>Agenda</h3><p class="cm-agenda" dir="auto" data-no-i18n>@m.Agenda</p>}
-<div class="cb-actions">@if(m.CanJoin(Model.ActorId)){<a asp-action="Join" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join meeting â†—</a>}@if(m.CanCalendar(Model.ActorId)){<a asp-action="Calendar" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-ghost">Add to calendar</a>}</div>
+<div class="cb-actions">@if(m.CanJoin(Model.ActorId)){<a asp-action="Join" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Join meeting ↗</a>}@if(m.CanCalendar(Model.ActorId)){<a asp-action="Calendar" asp-route-id="@m.Id" asp-route-kind="@m.Kind" class="btn btn-ghost">Add to calendar</a>}</div>
 @if(m.HasRoom){<p class="cb-note">Joining opens 15 minutes before the start and closes at the end.</p>}else{<p class="cb-note">The meeting room is unavailable. Contact the organiser.</p>}
 @if(m.Kind=="expert"){
 <p class="cb-note">Confirmation and payment are required to join an expert session.</p>@if(m.BookerId!=Model.ActorId){<p class="cb-note">Only the booking account can join this expert session.</p>}

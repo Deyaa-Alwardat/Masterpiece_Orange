@@ -64,8 +64,22 @@ public sealed class CompletedBookingsWorker(IServiceScopeFactory scopeFactory, I
         foreach (var consultation in consultations) consultation.Status = "completed";
         if (bookings.Count != 0 || consultations.Count != 0) await db.SaveChangesAsync(ct);
 
-        // Award completed activity once for every affected account.
+        // Award completed activity once for every affected account; isolate failures per user.
         var userIds = bookings.Select(item => item.UserId).Concat(consultations.Select(item => item.UserId)).Distinct();
-        foreach (var userId in userIds) await loyalty.SyncPointsAsync(userId, ct);
+        foreach (var userId in userIds)
+        {
+            try
+            {
+                await loyalty.SyncPointsAsync(userId, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                logger.LogWarning(exception, "Could not sync loyalty points for user {UserId}.", userId);
+            }
+        }
     }
 }

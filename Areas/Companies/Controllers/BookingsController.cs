@@ -48,6 +48,23 @@ public sealed class BookingsController(CompanyBookingsService pages, IBookingWor
         catch (Exception ex) when (DatabaseError(ex)) { logger.LogWarning(ex, "Company cancellation result was not confirmed."); TempData["CompanyReservationsError"] = "We could not confirm the result. Reload the reservation before trying again."; }
         return RedirectToAction(nameof(Details), new { id = form.Id, kind = form.Kind });
     }
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("company-booking"), RequestSizeLimit(4096)]
+    public async Task<IActionResult> RecoverNoShow(int id, DateOnly? date, TimeOnly? start, CancellationToken ct)
+    {
+        if (id < 1 || !ModelState.IsValid || !date.HasValue) return BadRequest();
+        try
+        {
+            if (!await bookings.RecoverNoShowAsync(id, UserId, Stamp, date.Value, start, ct)) return NotFound();
+            TempData["CompanyReservationsMessage"] = "Replacement booking confirmed. Your original company payment covers it with no extra charge.";
+        }
+        catch (BookingRuleException ex) { TempData["CompanyReservationsError"] = ex.Message; }
+        catch (Exception ex) when (DatabaseError(ex))
+        {
+            logger.LogWarning(ex, "Company no-show recovery could not be confirmed.");
+            TempData["CompanyReservationsError"] = "The replacement could not be confirmed. Refresh this reservation before retrying.";
+        }
+        return RedirectToAction(nameof(Details), new { id, kind = "spaces" });
+    }
     [HttpGet, EnableRateLimiting("member-booking-export")]
     public async Task<IActionResult> Export(MemberBookingsQuery filter, CancellationToken ct)
     {
