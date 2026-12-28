@@ -1,8 +1,15 @@
 # NEXUS
 
-## Graduation submission
+## Submission documents
 
-**[Open the interactive presentation](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html) | [View technical documentation](https://github.com/Deyaa-Alwardat/Masterpiece_Orange/blob/main/03-Documentation/NEXUS-Documentation.pdf)**
+- [NEXUS Presentation (interactive HTML)](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html)
+- [NEXUS Technical Documentation (PDF)](03-Documentation/NEXUS-Documentation.pdf)
+
+- **[01 - Figma](01-Figma/)**: final wireframe, mockups (dark/light), and interactive prototype.
+- **[02 - Presentation](02-Presentation/)**: interactive HTML presentation.
+- **[03 - Documentation](03-Documentation/)**: technical documentation and release addendum.
+
+- [Release addendum](03-Documentation/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
 
 A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal checkout integration and provider payout workflows.
 
@@ -58,16 +65,6 @@ EF Core entities and migrations define the active database schema. `docs/databas
 The repository ships the database schema and migrations, not live records or backup files. To create the final schema manually in SQL Server Management Studio, select an empty user database and run [NEXUS_Final_Schema.sql](docs/database/NEXUS_Final_Schema.sql). It applies all 40 migrations and does not include account or booking data. Use the [read-only database check](scripts/sql/nexus-main-database.sql) to confirm the main catalog. Company venue requests support multi-day events, comparing offers, editing before the first offer, and withdrawal before acceptance. New Venue Offers include a 12% NEXUS fee paid by the company on the room package and paid add-ons. Standard company and member bookings keep their regular 6% default; owner commission remains separate.
 
 PayPal supports sandbox and live configuration. Sandbox checkout and simulated payment flows do not move real funds. Live checkout requires valid merchant configuration, and live payouts require separate production activation, merchant approval and verified funding. PayPal is disabled by default in the checked-in base settings. Keep provider credentials and environment-specific configuration local. See [PayPal payout integration](docs/PayPal-Payouts.md) and [JoPACC CliQ sandbox and test card checkout](docs/JoPACC-Sandbox.md).
-
-## Submission documents
-
-- **[01 - Figma](01-Figma/)**: final wireframe, mockups (dark/light), and interactive prototype.
-- **[02 - Presentation](02-Presentation/)**: interactive HTML presentation.
-- **[03 - Documentation](03-Documentation/)**: technical documentation and release addendum.
-
-- [NEXUS Technical Documentation (PDF)](03-Documentation/NEXUS-Documentation.pdf)
-- [NEXUS Presentation (interactive HTML)](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html)
-- [Release addendum](03-Documentation/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
 
 ## Source control
 
