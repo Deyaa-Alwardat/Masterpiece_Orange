@@ -1,5 +1,9 @@
 # NEXUS
 
+## Graduation submission
+
+**[Open the interactive presentation](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html) | [View technical documentation](https://github.com/Deyaa-Alwardat/Masterpiece_Orange/blob/main/03-Documentation/NEXUS-Documentation.pdf)**
+
 A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal checkout integration and provider payout workflows.
 
 ## Product preview
