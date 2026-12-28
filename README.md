@@ -2,14 +2,10 @@
 
 ## Submission documents
 
-- [NEXUS Presentation (interactive HTML)](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html)
-- [NEXUS Technical Documentation (PDF)](03-Documentation/NEXUS-Documentation.pdf)
-
-- **[01 - Figma](01-Figma/)**: final wireframe, mockups (dark/light), and interactive prototype.
-- **[02 - Presentation](02-Presentation/)**: interactive HTML presentation.
-- **[03 - Documentation](03-Documentation/)**: technical documentation and release addendum.
-
-- [Release addendum](03-Documentation/NEXUS-Release-Addendum.md): final database, fees, no-show recovery and verification scope.
+- **[Presentation](https://htmlpreview.github.io/?https://raw.githubusercontent.com/Deyaa-Alwardat/Masterpiece_Orange/main/02-Presentation/NEXUS-Presentation.html)**: interactive slides.
+- **[Technical documentation](03-Documentation/NEXUS-Documentation.pdf)**: project design and implementation.
+- **[Figma – UI/UX](01-Figma/)**: wireframes, mockups and prototype.
+- [Release addendum](03-Documentation/NEXUS-Release-Addendum.md): final verification and release notes.
 
 A workspace booking and expert consultation platform built with ASP.NET Core MVC, Entity Framework Core and SQL Server. It provides member, expert, space-owner, company and administrator portals, local AI assistance through Ollama, messaging, notifications, PayPal checkout integration and provider payout workflows.
 
