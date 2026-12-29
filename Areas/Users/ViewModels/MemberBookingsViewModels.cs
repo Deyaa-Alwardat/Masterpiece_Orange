@@ -15,7 +15,8 @@ public sealed class MemberBookingsQuery
     {
         Tab = Tab == "sessions" ? "sessions" : "spaces";
         Group = new[] { "upcoming", "past", "cancelled", "all" }.Contains(Group) ? Group : "upcoming";
-        Status = new[] { "pending", "requested", "approved", "confirmed", "no_show_grace", "completed", "cancelled", "declined", "expired" }.Contains(Status) ? Status : "";
+        Status = new[] { "pending", "requested", "approved", "confirmed", "no_show_grace", "completed", "cancelled", "declined", "expired", "summary" }.Contains(Status) ? Status : "";
+        if(Status=="summary"){Tab="sessions";Group="all";}
         Q = (Q ?? "").Trim();
         if (Q.Length > 80) Q = Q[..80];
         Page = Math.Max(1, Page);
@@ -36,6 +37,7 @@ public sealed class MemberBookingsIndex : MemberBookingsPage
     public IReadOnlyList<MemberBookingItem> Items { get; set; } = [];
     public int SpaceCount { get; set; }
     public int SessionCount { get; set; }
+    public int SessionSummaryCount {get;set;}
     public int UpcomingCount { get; set; }
     public int PaymentCount { get; set; }
     public int RecoveryCount { get; set; }
@@ -55,6 +57,7 @@ public sealed class MemberBookingItem
     public int? SpaceId { get; set; }
     public int? ExpertId { get; set; }
     public bool CompanyBooking { get; set; }
+    public bool HasSessionSummary {get;set;}
     // Hydrated from the existing active-member desk-service eligibility query for this page.
     public bool CanRequestDeskAssistance { get; set; }
     public DateOnly Date { get; set; }

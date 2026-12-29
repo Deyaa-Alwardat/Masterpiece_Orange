@@ -7,7 +7,9 @@
  const heading=(name,kind)=>{const h=document.createElement('h4');h.className='sa-result-heading';h.append(icon(kind),document.createTextNode(name));return h};
  const spark=panel.querySelector('.sa-spark');if(spark){spark.replaceChildren(icon('spark'));}
  const body=panel.querySelector('.sa-published .sa-body'),summary=body?.querySelector('.sa-summary');
- if(summary){
+ if(summary&&body.querySelector('.sa-result-grid')){
+   for(const [selector,label,kind] of [['.sa-result-overview .sa-result-heading',tr('Session summary','ملخص الجلسة'),'summary'],['.sa-result-tasks .sa-result-heading',tr('Action items','المهام المتفق عليها'),'tasks'],['.sa-result-follow .sa-result-heading',tr('Follow-up points','نقاط المتابعة'),'follow']]){const h=body.querySelector(selector);if(h)h.replaceChildren(icon(kind),document.createTextNode(label));}
+ }else if(summary){
    const wrap=document.createElement('div');wrap.className='sa-result-grid';summary.before(wrap);
    const overview=document.createElement('section');overview.className='sa-result-section sa-result-overview';overview.append(heading(tr('Session summary','\u0645\u0644\u062e\u0635 \u0627\u0644\u062c\u0644\u0633\u0629'),'summary'),summary);wrap.append(overview);
    const tasks=body.querySelector('.sa-tasks'),progress=body.querySelector('.sa-progress');

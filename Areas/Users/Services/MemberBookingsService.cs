@@ -26,6 +26,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
             {
                 Id = c.Id, Kind = "sessions", Name = expert.Name, Location = place == null ? "Online session" : place.Name,
                 City = place == null ? "" : place.City, Address = place == null ? null : place.Address, SpaceId = c.SpaceId, ExpertId = e.Id, Commission = c.ExpertCommission,
+                HasSessionSummary = db.ConsultationNotes.Any(n=>n.ConsultationId==c.Id&&n.PublishedJson!=null),
                 CompanyBooking = c.CompanyId != null, Date = c.SessionDate, StartTime = c.SessionTime, Duration = "hourly",
                 Mode = c.Mode, Topic = c.Topic, Status = c.Status, PaymentStatus = c.PaymentStatus, PaymentMethod = c.PaymentMethod,
                 BaseFee = c.BaseFee, ServiceFee = c.ServiceFee, Total = c.TotalFee, Discount = c.DiscountAmount,
@@ -61,7 +62,8 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
                 (x.Date > today || x.Date == today && (filter.Tab == "sessions" ? !canEndToday || x.StartTime > sessionEndedBefore : x.EndTime == null || x.EndTime > time)));
         }
         var utc = DateTime.UtcNow;
-        if (filter.Status == "expired") rows = rows.Where(x => x.Status == "approved" && x.PayBy != null && x.PayBy <= utc);
+        if(filter.Status=="summary")rows=rows.Where(x=>x.HasSessionSummary);
+        else if (filter.Status == "expired") rows = rows.Where(x => x.Status == "approved" && x.PayBy != null && x.PayBy <= utc);
         else if (filter.Status == "approved") rows = rows.Where(x => x.Status == "approved" && x.PaymentStatus == "unpaid" && !x.CompanyBooking && (x.PayBy == null || x.PayBy > utc) &&
             (x.Date > today || x.Date == today && ((x.StartTime??new TimeOnly(9,0))>time)));
         else if (filter.Status.Length > 0) rows = rows.Where(x => x.Status == filter.Status);
@@ -81,6 +83,7 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         var result = new MemberBookingsIndex { Filters = filter };
         result.SpaceCount = await Query(userId, "spaces").CountAsync(ct);
         result.SessionCount = await Query(userId, "sessions").CountAsync(ct);
+        result.SessionSummaryCount = await Query(userId,"sessions").CountAsync(x=>x.HasSessionSummary,ct);
         result.UpcomingCount = await Filter(userId, new() { Tab = filter.Tab }).CountAsync(ct);
         var utc = DateTime.UtcNow;
         result.RecoveryCount = await Query(userId, "spaces").CountAsync(x => x.Status == "no_show_grace" && x.NoShowDeadline > utc, ct);

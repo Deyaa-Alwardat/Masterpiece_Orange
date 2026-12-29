@@ -87,3 +87,16 @@ html:root body #mbWalletReceiptDialog .nx-paper-device{margin-top:12px}
 html:root body #mbWalletReceiptDialog .mb-wallet-receipt-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:12px}
 html:root body #mbWalletReceiptDialog .mb-wallet-receipt-buttons .btn{min-height:42px;font-size:13px!important;border-radius:9px}
 @media(prefers-reduced-motion:reduce){html:root body #mbWalletReceiptDialog .nx-paper-ticket{transform:translateY(0)!important;transition:none!important}}
+
+/* Member session summaries are discoverable from the reservation history. */
+.mb-summary-shortcut{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:12px 0;background:var(--panel)}
+.mb-summary-shortcut-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;background:var(--violet-bg,#ede7fb);color:var(--violet-t,#7251b5);border-radius:11px;font-size:20px}
+.mb-summary-shortcut>div{flex:1;min-width:0;display:grid;gap:3px}
+.mb-summary-shortcut strong{font-size:15px;color:var(--text);font-weight:700}
+.mb-summary-shortcut>div>span{font-size:13px;color:var(--muted);line-height:1.4}
+.mb-summary-shortcut>a{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.mb-summary-shortcut>a b{padding:3px 7px;background:var(--violet-bg,#ede7fb);border-radius:8px;color:var(--violet-t,#7251b5)}
+.mb-summary-shortcut .mb-summary-selected{border-color:var(--violet-t,#7251b5)}
+.mb-table-action .mb-card-actions{flex-wrap:wrap;gap:7px}
+.mb-summary-action{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:630px){.mb-summary-shortcut{flex-wrap:wrap;padding:11px}.mb-summary-shortcut>a{width:100%;justify-content:center}.mb-summary-shortcut>div{flex-basis:calc(100% - 60px)}}
