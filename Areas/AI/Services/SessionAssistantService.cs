@@ -39,6 +39,7 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         var access=await AuthorizeAsync(actor,stamp,id,ct);var note=await ReadAsync(id,ct);
         return new(){Id=id,Version=note is null?"":Convert.ToBase64String(note.RowVersion),IsExpert=access.Expert,
             CanPrepare=access.Eligible&&access.Before,CanEdit=access.Expert&&access.Eligible&&!access.Before,
+            CanDraft=access.Expert&&access.Eligible&&access.Ended,
             CanSummarize=access.Expert&&access.Eligible&&access.Ended&&note?.RawNotes.Trim().Length>=20,
             CanPublish=access.Expert&&access.Eligible&&access.Ended&&note?.RawNotes.Trim().Length>=20,
             CanComplete=!access.Expert&&access.Eligible&&access.Ended&&note?.PublishedJson is not null,
@@ -71,11 +72,23 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         if(!a.Expert||!a.Eligible||!a.Ended||note?.RawNotes.Trim().Length is not >=20)throw new ValidationException("Save the expert's notes first. AI summaries are available after the session ends.");
         var source=Hash(note.RawNotes);var topic=Hash(a.Session.Topic);
         var labeled=ExplicitNoteDraft(note.RawNotes);
-        var draft=labeled??await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct);
+        var draft=labeled??ReconcileExplicitNotes(await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct),note.RawNotes);
         OllamaSessionAssistant.ValidateSource(draft,note.RawNotes);
         a=await AuthorizeAsync(actor,stamp,form.Id,ct);note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);
         if(!a.Expert||!a.Eligible||!a.Ended||note is null||Hash(note.RawNotes)!=source||Hash(a.Session.Topic)!=topic)throw new DbUpdateConcurrencyException();
         note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=labeled is null?ai.Model+":extractive-v1":"provider-labeled:extractive-v1";await SaveAsync(note,a,ct);
+    }
+    // Honor explicit task and follow-up markers in freeform notes. This keeps a model from
+    // misclassifying an explicitly labeled follow-up as an agreed task, without inventing text.
+    private static SessionNoteDraft ReconcileExplicitNotes(SessionNoteDraft draft,string raw)
+    {
+        var statements=Regex.Split(raw,@"(?<=[.!؟؛])\s+|\r?\n").Select(x=>x.Trim()).Where(x=>x.Length is >=5 and <=240).ToArray();
+        var tasks=statements.Where(x=>Regex.IsMatch(x,@"^(?:agreed (?:task|action)|task\s*[:：]|we agreed (?:that|to)|اتفقنا\s+(?:أن|ان|على)|مهم[هة]\s*[:：]|المهم[هة]\s*[:：])",RegexOptions.IgnoreCase)).ToArray();
+        var follow=statements.Where(x=>Regex.IsMatch(x,@"^(?:follow[- ]?up|next session|متابعة|المتابعة|الجلسة القادمة|الجلسه القادمه)\s*(?:[:：]|\s)",RegexOptions.IgnoreCase)).ToArray();
+        bool HasSource(string value,string[] parts)=>parts.Any(p=>p.Contains(value,StringComparison.Ordinal)||value.Contains(p,StringComparison.Ordinal));
+        var verifiedTasks=(tasks.Length>0?tasks:draft.Tasks.Where(t=>!HasSource(t,follow))).Distinct(StringComparer.Ordinal).Take(8).ToArray();
+        var verifiedFollow=(follow.Length>0?follow:draft.FollowUps.Where(t=>!HasSource(t,tasks))).Distinct(StringComparer.Ordinal).Take(5).ToArray();
+        return draft with{Tasks=verifiedTasks,FollowUps=verifiedFollow};
     }
     // Explicit labels authored by the provider, never inferred recommendations.
     private static SessionNoteDraft? ExplicitNoteDraft(string raw)

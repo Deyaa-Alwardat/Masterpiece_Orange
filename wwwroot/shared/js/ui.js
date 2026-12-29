@@ -661,7 +661,7 @@
 
     // Upgrade the existing robot in place; keep human support separate.
     const assistantScript=document.createElement("script");
-    assistantScript.src = NX.versionedAsset(NX.root + "js/platform-assistant.js?v=20261230-shared-time-picker");
+    assistantScript.src = NX.versionedAsset(NX.root + "js/platform-assistant.js?v=20261230-expert-session-summary");
     document.head.appendChild(assistantScript);
 
     /* footer: newsletter and back to top */

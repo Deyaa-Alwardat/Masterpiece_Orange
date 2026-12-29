@@ -288,7 +288,7 @@
     return item;
   }
   function workspaceInput(result,answer){
-    if(!['owner','expert','company'].includes(context?.role)||!answer.inputKind||!answer.conversation||conversation!==answer.conversation)return false;
+    if(!['user','owner','expert','company'].includes(context?.role)||!answer.inputKind||!answer.conversation||conversation!==answer.conversation)return false;
     const t=(en,ar)=>answer.language==='ar'?ar:en;
     const box=node('section','pa-workspace-input');box.dir=answer.language==='ar'?'rtl':'ltr';
     const submit=node('button','pa-workspace-next',t('Continue','\u0645\u062a\u0627\u0628\u0639\u0629'));submit.type='button';submit.disabled=true;submit.dataset.paReplyChoice='';
@@ -333,6 +333,19 @@
       prev.onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);render();};next.onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);render();};render();
     }
     else if(kind==='select'){const sel=choice(t('Select an option','\u0627\u062e\u062a\u0631 \u062e\u064a\u0627\u0631\u0627\u064b'),answer.inputOptions);sel.addEventListener('change',()=>submit.disabled=!sel.value);submit.addEventListener('click',()=>sendValue(sel.value));}
+    else if(kind==='session-notes'){
+      if(context?.role!=='expert')return false;
+      const [id,version]=(answer.inputContext||'').split('|');if(!/^\d+$/.test(id))return false;
+      const wrap=node('label','pa-input-field',t('Private session notes','ملاحظات الجلسة الخاصة')),notes=node('textarea','pa-workspace-select pa-private-notes');notes.rows=6;notes.maxLength=6000;notes.dir='auto';notes.placeholder=t('What was discussed? What tasks and follow-up were agreed?','شو ناقشتوا؟ شو المهام والمتابعة اللي اتفقتوا عليها؟');wrap.append(notes);box.append(wrap);
+      const hint=node('p','pa-time-note',t('Write real notes only. They do not go into the chat history or reach the member.','اكتب الملاحظات الحقيقية فقط. ما رح تنحفظ بسجل الشات أو توصل للمستخدم.'));const feedback=node('p','pa-time-note');feedback.setAttribute('role','status');box.append(hint,feedback);
+      submit.textContent=t('Save private notes','حفظ الملاحظات الخاصة');notes.oninput=()=>submit.disabled=notes.value.trim().length<20;
+      submit.onclick=async()=>{if(busy||submit.disabled||conversation!==answer.conversation)return;const ctx=context;busy=true;submit.disabled=true;send.disabled=true;reset.disabled=true;
+        let saved=false;try{const data=new URLSearchParams({Id:id,Version:version||'',RawNotes:notes.value,Language:answer.language});const response=await fetch('/AI/SessionAssistant/SaveNotes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest',[ctx.header||'RequestVerificationToken']:ctx.token},body:data});if(context!==ctx)return;if(!response.ok){feedback.textContent=response.status===409?t('Notes changed. Keep your text and reopen this session.','الملاحظات تغيرت. احتفظ بنصك وافتح الجلسة من جديد.'):t('Could not save. Keep your text and try again.','ما قدرنا نحفظ الملاحظات. احتفظ بالنص وحاول مرة ثانية.');return;}saved=true;notes.value='';notes.disabled=true;feedback.textContent=t('Private notes saved.','تم حفظ الملاحظات الخاصة.');}
+        catch{feedback.textContent=t('Could not verify the save. Reopen the session before retrying.','تعذّر التحقق من الحفظ. افتح الجلسة قبل المحاولة.');}
+        finally{busy=false;send.disabled=!context;reset.disabled=false;submit.disabled=saved||notes.value.trim().length<20;}
+        if(saved&&context===ctx)sendValue('S-'+id);
+      };
+    }
     else if(kind==='people-number'){
       const n=input(t('Team members','عدد أفراد الفريق'),'number',1,100,1);n.inputMode='numeric';n.placeholder=t('Enter number','اكتب العدد');n.addEventListener('input',()=>submit.disabled=!(n.value!==''&&n.checkValidity()&&Number.isInteger(Number(n.value))));submit.addEventListener('click',()=>sendValue(n.value));
     }

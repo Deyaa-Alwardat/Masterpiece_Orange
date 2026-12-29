@@ -20,7 +20,8 @@ internal static class ExpertSessionAction
     private const string Ref = @"(?<![\p{L}\d])s\s*[-#–—]\s*(?<id>\d{1,10})(?![\p{L}\d])";
     private const string Approve = @"(?:approve|accept|وافق(?:لي)?|اقبل(?:لي)?|أقبل(?:لي)?|اعتمد(?:لي)?|ابروف|اوافق)";
     private const string Decline = @"(?:decline|reject|ارفض(?:لي)?|أرفض(?:لي)?|رفض|ريجكت)";
-    private const string Summarize = @"(?:summarize|summarise|generate(?: a)? summary|create(?: a)? summary|لخص(?:لي)?|الخص(?:لي)?|خلصلي ملخص|اعمل(?:لي)? (?:مسود[هة] )?ملخص|اعملي (?:مسود[هة] )?ملخص|جهز(?:لي)? (?:مسود[هة] )?ملخص|generate(?: a)? (?:private )?draft summary)";
+    private const string Summarize = @"(?:summarize|summarise|generate(?: a)? summary|create(?: a)? summary|لخص(?:لي)?|تلخص(?:لي)?|الخص(?:لي)?|ملخص|خلصلي ملخص|اعمل(?:لي)? (?:مسود[هة] )?ملخص|اعملي (?:مسود[هة] )?ملخص|جهز(?:لي)? (?:مسود[هة] )?ملخص|generate(?: a)? (?:private )?draft summary)";
+    private const string PublishSummary = @"(?:publish|share|send|انشر(?:لي)?|شارك(?:لي)?|ابعث(?:لي)?|ارسل(?:لي)?)\s+(?:the\s+)?(?:ملخص|summary|draft)";
     private sealed record Review(int Id, string Action, string Token, DateTime Expiry);
     private static string Clean(string q)
     {
@@ -36,7 +37,8 @@ internal static class ExpertSessionAction
         var a=Has(q,prefix+Approve+@"(?:\s|$)");
         var b=Has(q,prefix+Decline+@"(?:\s|$)");
         var s=Has(q,prefix+Summarize+@"(?:\s|$)");
-        return (a?1:0)+(b?1:0)+(s?1:0)!=1?null:a?"approve":b?"decline":"summary";
+        var publish=Has(q,prefix+PublishSummary+@"(?:\s|$)");
+        return (a?1:0)+(b?1:0)+(s?1:0)+(publish?1:0)!=1?null:a?"approve":b?"decline":publish?"publish-summary":"summary";
     }
     private static bool IsRefOnly(string q) => Has(q, @"^\s*"+Ref+@"\s*[.?!؟]?$");
     private static int[] Ids(string q) => Regex.Matches(q,Ref,O).Select(m=>int.TryParse(m.Groups["id"].Value,out var id)?id:0).Where(i=>i>0).Distinct().ToArray();
@@ -63,17 +65,31 @@ internal static class ExpertSessionAction
             if(!await db.Users.AsNoTracking().AnyAsync(u=>u.Id==account.Id&&u.Role=="expert"&&u.Status=="active"&&u.SecurityStamp==stamp,ct)) throw new UnauthorizedAccessException();
         }
         Review? Read(string payload){try{return JsonSerializer.Deserialize<Review>(payload);}catch(JsonException){return null;}}
+        void AddDraftCards(AssistantReply reply,SessionNoteDraft draft,int id){
+            reply.Cards.Add(new(T("Session summary","ملخص الجلسة"),draft.Summary,$"S-{id}",null));
+            reply.Cards.Add(new(T("Agreed tasks","المهام المتفق عليها"),draft.Tasks.Length==0?T("No explicit tasks in the notes.","ما في مهام صريحة بالملاحظات."):string.Join("\n",draft.Tasks.Select((x,i)=>$"{i+1}. {x}")),null,null));
+            reply.Cards.Add(new(T("Follow-up points","نقاط المتابعة"),draft.FollowUps.Length==0?T("No explicit follow-up points.","ما في نقاط متابعة صريحة."):string.Join("\n",draft.FollowUps.Select((x,i)=>$"{i+1}. {x}")),null,null));
+        }
         try
         {
             await VerifyActor();
             if(!confirmed)
             {
                 var action=command??Read(prior!.Payload)?.Action;
-                if(action is not ("approve" or "decline" or "summary"))return null;
+                if(action is not ("approve" or "decline" or "summary" or "publish-summary"))return null;
                 var refs=Ids(q);
                 if(refs.Length!=1)
                 {
-                    var tab=action=="summary"?"completed":"requests";
+                    var isSummary=action is "summary" or "publish-summary";
+                    if(isSummary){
+                        var cutoff=NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.JordanNow.AddHours(-1);var day=DateOnly.FromDateTime(cutoff);var time=TimeOnly.FromDateTime(cutoff);
+                        var available=await (from c in db.Consultations.AsNoTracking() join e in db.Experts.AsNoTracking() on c.ExpertId equals e.Id where e.UserId==account.Id&&e.Status=="approved"&&(c.Status=="confirmed"||c.Status=="completed")&&(c.PaymentStatus=="paid"||c.Payer=="company"&&c.PaymentStatus=="invoiced")&&(c.SessionDate<day||c.SessionDate==day&&c.SessionTime<=time) orderby c.SessionDate descending,c.SessionTime descending select new{c.Id,c.Topic,c.SessionDate,c.SessionTime}).Take(12).ToListAsync(ct);
+                        var choose=Reply(available.Count==0?T("There are no eligible ended sessions to summarize yet.","ما عندك جلسات منتهية ومؤهلة للملخص حالياً."):T("Choose an ended session to continue. I only use real expert notes.","اختار جلسة منتهية عشان نكمل. بستخدم ملاحظات الخبير الحقيقية فقط."));
+                        foreach(var session in available){var panel=await notes.LoadAsync(account.Id,stamp,session.Id,ct);if(!panel.CanDraft||action=="publish-summary"&&panel.Draft is null)continue;choose.InputOptions.Add(new($"S-{session.Id} · {session.Topic} · {session.SessionDate:dd/MM/yyyy} {session.SessionTime:HH:mm}",$"S-{session.Id}"));}
+                        if(choose.InputOptions.Count==0){choose.Message=T("No eligible session or unpublished draft is available. Nothing was changed.","ما في جلسة مؤهلة أو مسودة غير منشورة متاحة. ما تغير شيء.");choose.Actions.Add(Queue("completed"));return new(choose);}
+                        choose.InputKind="select";choose.InputContext="session";return new(choose,new AssistantActionDraft(Kind,JsonSerializer.Serialize(new Review(0,action,"",DateTime.UtcNow.AddMinutes(10))),Ready:false));
+                    }
+                    var tab="requests";
                     var list=await pages.ListAsync(account.Id,new ExpertMeetingsQuery{Tab=tab},ct);
                     var r=Reply(T("Which session? Send its exact S- reference. Nothing was changed.","أي جلسة قصدك؟ ابعث رقمها بالضبط S-. ما تغير إشي."));
                     foreach(var i in list.Items.Where(i=>action=="summary"||i.Allows(action))){
@@ -86,15 +102,21 @@ internal static class ExpertSessionAction
                     return new(r,new AssistantActionDraft(Kind,JsonSerializer.Serialize(new Review(0,action,"",DateTime.UtcNow.AddMinutes(5))),Ready:false));
                 }
                 var id=refs[0];
-                var page=await pages.DetailsAsync(account.Id,stamp,id,action=="summary"?null:action,null,ct);
+                var page=await pages.DetailsAsync(account.Id,stamp,id,action is "summary" or "publish-summary"?null:action,null,ct);
                 if(page?.Selected is not {} item)return new(Reply(T("I cannot find this session in your account.","ما لقيت هاي الجلسة بحسابك.")));
                 string token;
-                if(action=="summary")
+                if(action is "summary" or "publish-summary")
                 {
                     var panel=await notes.LoadAsync(account.Id,stamp,id,ct);
-                    if(!panel.IsExpert||!panel.CanSummarize){
-                        var missing=Reply(T("A private draft requires an ended, eligible session and the expert's saved notes (at least 20 characters). Open the session details and save the real notes first. I cannot invent a transcript.","المسودة الخاصة بدها جلسة منتهية ومؤهلة وملاحظاتك المحفوظة (٢٠ حرف على الأقل). افتح التفاصيل واحفظ ملاحظاتك الحقيقية أول. ما بقدر أخترع محضر جلسة."));
-                        missing.Actions.Add(Link(id));return new(missing);
+                    if(!panel.IsExpert||!panel.CanDraft){var unavailable=Reply(T("The session must be eligible and have ended before a summary can be created or shared.","لازم تكون الجلسة مؤهلة وخلص وقتها قبل إنشاء الملخص أو نشره."));unavailable.Actions.Add(Link(id));return new(unavailable);}
+                    if(action=="publish-summary"){
+                        if(panel.Draft is null||!panel.CanPublish){var unavailable=Reply(T("No private draft is ready to share. Generate it first.","ما في مسودة جاهزة للنشر. أنشئ الملخص أول."));unavailable.Suggestions.Add(T($"Summarize session S-{id}",$"لخصلي الجلسة S-{id}"));return new(unavailable);}
+                        var publish=Reply(T("Review these exact points. Confirm only if they accurately reflect the session. The booking member will see the reviewed version; raw notes remain private.","راجع هالنقاط بالضبط. أكّد بس إذا بتطابق الجلسة. الملخص راح يظهر لصاحب الحجز وملاحظاتك الخام بتضل خاصة."),"action-preview");
+                        AddDraftCards(publish,panel.Draft,id);return new(publish,new AssistantActionDraft(Kind,JsonSerializer.Serialize(new Review(id,action,panel.Version,DateTime.UtcNow.AddMinutes(5)))));
+                    }
+                    if(!panel.CanSummarize){
+                        var missing=Reply(T("Write your real notes from this session. Save them privately first; I will then prepare a draft for review.","اكتب شو حكيتم واتفقتم عليه بالجلسة. احفظ الملاحظات بشكل خاص أول، بعدها بجهزلك مسودة للمراجعة."));
+                        missing.InputKind="session-notes";missing.InputContext=id.ToString(CultureInfo.InvariantCulture)+"|"+panel.Version;missing.Actions.Add(Link(id));return new(missing,new AssistantActionDraft(Kind,JsonSerializer.Serialize(new Review(id,"summary",panel.Version,DateTime.UtcNow.AddMinutes(10))),Ready:false));
                     }
                     token=panel.Version;
                 }
@@ -113,7 +135,15 @@ internal static class ExpertSessionAction
                 return new(r2,new AssistantActionDraft(Kind,JsonSerializer.Serialize(new Review(id,action,token,DateTime.UtcNow.AddMinutes(5)))));
             }
             var saved=Read(prior!.Payload);
-            if(saved is null||saved.Id<1||saved.Expiry<=DateTime.UtcNow||saved.Action is not ("approve" or "decline" or "summary"))return new(Reply(T("Review expired. Start again.","انتهت صلاحية المراجعة. ابدأ من جديد.")));
+            if(saved is null||saved.Id<1||saved.Expiry<=DateTime.UtcNow||saved.Action is not ("approve" or "decline" or "summary" or "publish-summary"))return new(Reply(T("Review expired. Start again.","انتهت صلاحية المراجعة. ابدأ من جديد.")));
+            if(saved.Action=="publish-summary"){
+                var panel=await notes.LoadAsync(account.Id,stamp,saved.Id,ct);
+                if(!panel.IsExpert||!panel.CanPublish||panel.Version!=saved.Token||panel.Draft is not {} draftToPublish)throw new DbUpdateConcurrencyException();
+                await notes.PublishAsync(account.Id,stamp,new SessionNoteForm{Id=saved.Id,Version=saved.Token,Summary=draftToPublish.Summary,Tasks=draftToPublish.Tasks,FollowUps=draftToPublish.FollowUps,Language=request.Language},ct);
+                var after=await notes.LoadAsync(account.Id,stamp,saved.Id,ct);
+                if(after.Published is null||after.Revision!=panel.Revision+1||after.Published.Summary!=draftToPublish.Summary)throw new DbUpdateConcurrencyException();
+                var published=Reply(T("The reviewed summary was shared with the booking member. They can view it and track tasks in their session details.","تم نشر الملخص المُراجع لصاحب الحجز. بقدر يشوفه ويتابع المهام بتفاصيل جلسته."),"action-result");published.Actions.Add(Link(saved.Id));return new(published);
+            }
             if(saved.Action=="summary")
             {
                 var panel=await notes.LoadAsync(account.Id,stamp,saved.Id,ct);
@@ -121,11 +151,9 @@ internal static class ExpertSessionAction
                 await notes.SummarizeAsync(account.Id,stamp,new SessionNoteForm{Id=saved.Id,Version=saved.Token,Language=request.Language},ct);
                 var after=await notes.LoadAsync(account.Id,stamp,saved.Id,ct);
                 if(after.Draft is null||after.Revision!=panel.Revision)throw new DbUpdateConcurrencyException();
-                var r=Reply(T("Private draft saved. Review it in session details before sharing. Nothing was published.", "حفظت مسودة خاصة. راجعها بتفاصيل الجلسة قبل المشاركة. ما نشرنا أي إشي."),"action-result");
-                r.Cards.Add(new(T("Private summary draft","مسودة الملخص الخاصة"),after.Draft.Summary,null,Link(saved.Id)));
-                foreach(var task in after.Draft.Tasks)r.Cards.Add(new(T("Agreed task","مهمة متفق عليها"),task,null,null));
-                foreach(var follow in after.Draft.FollowUps)r.Cards.Add(new(T("Follow-up","متابعة"),follow,null,null));
-                r.Actions.Add(Link(saved.Id));return new(r);
+                var r=Reply(T("Private draft saved. Review every point before publishing. Nothing was shared.","حفظت مسودة خاصة. راجع كل نقطة قبل النشر. ما اننشر إشي."),"action-result");
+                AddDraftCards(r,after.Draft,saved.Id);r.Suggestions.Add(T($"Publish summary S-{saved.Id}",$"انشر ملخص الجلسة S-{saved.Id}"));
+                r.Actions.Add(new(T("Edit draft","تعديل المسودة"),$"/Experts/Meetings/Details/{saved.Id}#session-assistant-{saved.Id}"));return new(r);
             }
             await using var transaction=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
             await VerifyActor();

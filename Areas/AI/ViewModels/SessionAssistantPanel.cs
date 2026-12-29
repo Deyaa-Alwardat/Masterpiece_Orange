@@ -23,6 +23,7 @@ public sealed class SessionAssistantPanel
     public bool IsExpert {get;set;}
     public bool CanPrepare {get;set;}
     public bool CanEdit {get;set;}
+    public bool CanDraft {get;set;}
     public bool CanSummarize {get;set;}
     public bool CanPublish {get;set;}
     public bool CanComplete {get;set;}
