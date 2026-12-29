@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
  const NX=window.NX;const pg=NX.Portal.init({role:'user',page:'user-dashboard',title:'Dashboard',sub:'Your next booking, account activity and useful shortcuts.'});if(!pg)return;
  const content=document.getElementById('dashboardContent');if(!content)return;pg.replaceChildren(...Array.from(content.childNodes));content.remove();
+ if(pg.querySelector("[data-nxm-dashboard]"))return;
  // Use the approved Company two-column dashboard composition. Move existing nodes, never clone actions or data.
  const workday=pg.querySelector('.md-workday-card'),task=workday?.querySelector('.md-task-panel'),wallet=pg.querySelector('.md-wallet-only');
  if(workday&&task&&wallet&&!workday.querySelector('.md-dashboard-aside')){

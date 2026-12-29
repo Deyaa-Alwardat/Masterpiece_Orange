@@ -20,6 +20,9 @@ internal static class MemberOperationsAssistant
         bool H(string p)=>Regex.IsMatch(q,p,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
         if (H(@"\b(?:b|bk|s|ex)\s*[-–#]\s*\d|(?:الغي|الغاء|ادفعلي|ادفع عني|احجزلي|cancel|refund|pay for me|book for me)"))
             return null;
+        // Common personal payment questions should not depend on a model classification.
+        if (H(@"\b(?:what|which)\s+payments?\s+(?:are|is)\s+due\b|\bwhat\s+(?:do\s+i\s+owe|is\s+due)\b|\bmy\s+(?:outstanding|due)\s+payments?\b|\bpayments?\s+(?:due|outstanding)\b|\u0627\u0644\u062f\u0641\u0639\u0627\u062a\s+\u0627\u0644\u0645\u0637\u0644\u0648\u0628[\u0629\u0647]\s+\u0645\u0646\u064a|\u0627\u0644\u062f\u0641\u0639\u0627\u062a\s+\u0627\u0644\u0644\u064a\s+\u0639\u0644\u064a|\u0643\u0645\s+\u0639\u0644\u064a\s+\u0627\u062f\u0641\u0639"))
+            return "payment";
         bool bookings=H(@"حجز|حجوز|جلس|استشار|bookings?|reservations?|sessions?");
         if (H(@"(?:كم+|قديش|اديش|شو عدد|ايش عدد|احصي|how many|count(?: of)?|number of)") && bookings &&
             !H(@"كم\s+(?:بدي ادفع|دفعت|تكلفه|سعر)|هالحجز|this (?:booking|session)|room capacity|بانتظار|ناطر|موافق|await|pending|to pay")) return "count";

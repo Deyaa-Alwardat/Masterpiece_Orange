@@ -60,7 +60,7 @@
         e.modes.map((m) => `<span class="tag">${esc(MODES[m].en)}</span>`).join("");
       const heart = (e) =>
         canBook
-          ? `<button class="fav${favs.experts.includes(e.id) ? " on" : ""}" data-fav="${e.id}" type="button" aria-label="Save ${esc(e.name)}" aria-pressed="${favs.experts.includes(e.id)}">${ic("heart")}</button>`
+          ? `<button class="fav${favs.experts.includes(e.id) ? " on" : ""}" data-fav="${e.id}" type="button" aria-label="Save ${esc(e.name)}" aria-pressed="${favs.experts.includes(e.id)}">${ic("heart")}<svg class="i nx-heart-filled" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54Z"/></svg></button>`
           : "";
 
       /* where + when an expert is available (shown on every expert card) */
@@ -105,7 +105,7 @@
           try {
             const result = await NX.Api.matchExperts(text);
             if (my !== token) return;
-            out.innerHTML = `<div class="recommended-heading"><span class="matchmaking-kicker">Ollama AI recommendations</span><h2>Your expert shortlist</h2><p>Specialty fit first, then review reliability and completed sessions. Up to 3 experts; you decide.</p></div>` +
+            out.innerHTML = `<div class="recommended-heading"><span class="matchmaking-kicker">AI recommendations</span><h2>Your expert shortlist</h2><p>Specialty fit first, then review reliability and completed sessions. Up to 3 experts; you decide.</p></div>` +
               (result.matches.length ? result.matches.map(match => {
                 const e = experts.find(expert => expert.id === match.expert.id);
                 return `<article class="match match-real-ai no-tilt" data-expert-id="${esc(e.id)}">${NX.userAvatar ? NX.userAvatar(e) : NX.avatar(e.name)}<div><h3>${esc(e.name)}</h3><div class="sub">${esc(e.title)}</div></div><span class="mt-ai-rank">#${match.rank}</span><div class="mt-ai-facts">${e.rating ? rate(e.rating) : '<span>Not rated yet</span>'}<span>${esc(match.reviewCount ?? 0)} <span>reviews</span></span><span>${esc(e.n)} <span>completed sessions</span></span><b>${NX.jod(e.rate)} <span>/ session</span></b></div><span class="mt-ai-fit">${match.fit === "direct" ? "Direct specialty fit" : "Related specialty — review the scope"}</span><p class="why"><b>Why this expert?</b> <span data-no-i18n>${esc(match.reason)}</span></p><details class="mt-ai-evidence"><summary>Evidence from the public profile</summary>${(match.evidence || []).map(quote => `<q data-no-i18n>${esc(quote)}</q>`).join("")}<small>Profile statements are self-described, not independently verified credentials.</small></details><div class="pills">${e.skills.slice(0,5).map(skill => `<span class="tag">${esc(skill)}</span>`).join('')}</div>${availRow(e)}<div class="m-foot"><span class="muted">You choose. Nothing is booked automatically.</span><button class="btn btn-primary btn-sm" data-consult="${esc(e.id)}" type="button">Review expert & session</button></div></article>`;
@@ -735,3 +735,4 @@
     },
   };
 })();
+

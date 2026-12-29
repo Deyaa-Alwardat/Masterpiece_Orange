@@ -30,23 +30,35 @@ public sealed class ServicesController(DeskServiceRequestService requests, ILogg
     }
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-booking-actions"), RequestSizeLimit(8192)]
-    public async Task<IActionResult> Create(string? reservation, int serviceId, string? note, CancellationToken ct)
+    public async Task<IActionResult> Create(string? reservation, int serviceId, string? note, CancellationToken ct,
+        int? contextBookingId = null, int[]? serviceIds = null)
     {
+        var fromBooking = contextBookingId is > 0;
+        IActionResult Back() => fromBooking
+            ? RedirectToAction("Details", "Bookings", new { area = "Users", id = contextBookingId!.Value, kind = "spaces" }, "booking-assistance")
+            : RedirectToAction(nameof(Index));
+        string errorKey = fromBooking ? "BookingDeskServiceError" : "ServiceError";
+        string messageKey = fromBooking ? "BookingDeskServiceMessage" : "Message";
         var parts = reservation?.Split(':');
+        // Existing single-service forms can still submit serviceId.
+        int[] selected = serviceIds is { Length: > 0 } ? serviceIds : serviceId == 0 ? [] : [serviceId];
         if (!ModelState.IsValid || parts?.Length != 2 || !int.TryParse(parts[0], out var bookingId) ||
-            !int.TryParse(parts[1], out var unitId) || bookingId <= 0 || unitId <= 0 || serviceId <= 0 || note?.Length > 300)
+            !int.TryParse(parts[1], out var unitId) || bookingId <= 0 || unitId <= 0 ||
+            selected.Length == 0 || selected.Any(id => id <= 0) || note?.Length > 300 || (fromBooking && contextBookingId != bookingId))
         {
-            TempData["ServiceError"] = "Choose a reserved desk, a service, and a note of up to 300 characters.";
-            return RedirectToAction(nameof(Index));
+            TempData[errorKey] = "Choose a reserved desk and at least one service. Notes can contain up to 300 characters.";
+            return Back();
         }
         try
         {
-            await requests.CreateAsync(UserId, new CreateServiceRequest { BookingId = bookingId, UnitId = unitId, ServiceId = serviceId, Note = note }, ct, true);
-            TempData["Message"] = "Request sent to the workspace owner.";
+            var created = await requests.CreateBatchAsync(UserId, bookingId, unitId, selected, note, ct, memberActiveOnly: true);
+            TempData[messageKey] = created.Count == 1
+                ? "Request sent to the workspace owner."
+                : "Requests sent to the workspace owner.";
         }
-        catch (InvalidOperationException ex) { TempData["ServiceError"] = ex.Message; }
+        catch (InvalidOperationException ex) { TempData[errorKey] = ex.Message; }
         catch (Exception ex) when (ex is SqlException or DbUpdateException || ex.GetBaseException() is SqlException)
-        { logger.LogWarning(ex, "Member service request could not be confirmed."); TempData["ServiceError"] = "We could not confirm the result. Check your request history before trying again."; }
-        return RedirectToAction(nameof(Index));
+        { logger.LogWarning(ex, "Member service request could not be confirmed."); TempData[errorKey] = "We could not confirm the result. Check your request history before trying again."; }
+        return Back();
     }
 }

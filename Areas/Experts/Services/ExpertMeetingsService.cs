@@ -44,9 +44,9 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
         page.Tab=query.Tab is null?(page.Requests>0?"requests":page.Upcoming>0?"upcoming":page.AwaitingPayment>0?"payment":"upcoming"):ExpertMeetingsPage.NormalTab(query.Tab);
         var filtered=page.Tab switch {"requests"=>all.Where(c=>c.Status=="requested"),"upcoming"=>upcoming,"payment"=>awaitingPayment,"completed"=>all.Where(c=>c.Status=="completed"&&c.PaymentStatus=="paid"),"closed"=>all.Where(c=>c.Status=="declined"||c.Status=="cancelled"),_=>all};
         if(page.Q.Length>0){var reference=page.Q.StartsWith("S-",StringComparison.OrdinalIgnoreCase)?page.Q[2..]:page.Q;int.TryParse(reference,out var id);filtered=filtered.Where(c=>c.Id==id||c.Name.Contains(page.Q)||c.Topic.Contains(page.Q));}
-        page.Total=await filtered.CountAsync(ct);page.Pages=Math.Max(1,(int)Math.Ceiling(page.Total/12d));page.Page=Math.Clamp(query.Page,1,page.Pages);
-        filtered=page.Tab is "upcoming" or "payment"?filtered.OrderBy(c=>c.Date).ThenBy(c=>c.Time).ThenBy(c=>c.Id):filtered.OrderByDescending(c=>c.CreatedAt).ThenByDescending(c=>c.Id);
-        page.Items=await filtered.Skip((page.Page-1)*12).Take(12).ToListAsync(ct);
+        page.Total=await filtered.CountAsync(ct);page.Pages=Math.Max(1,(int)Math.Ceiling(page.Total/4d));page.Page=Math.Clamp(query.Page,1,page.Pages);
+        filtered=filtered.OrderByDescending(c=>c.CreatedAt).ThenByDescending(c=>c.Id);
+        page.Items=await filtered.Skip((page.Page-1)*4).Take(4).ToListAsync(ct);
         var earnings=await payouts.GetMineAsync(userId,"expert",ct);page.EarnedNet=earnings.Items.Where(i=>i.Status=="completed").Sum(i=>i.Net);
         foreach(var item in page.Items)item.Net=earnings.Items.FirstOrDefault(e=>e.Id=="consultation-"+item.Id)?.Net;
         return page;
@@ -86,3 +86,4 @@ public sealed class ExpertMeetingsService(NexusDbContext db, IUserProfileService
         return code is not null&&Regex.IsMatch(code,"^nexus-session-[a-zA-Z0-9-]{20,40}$")?"https://meet.jit.si/"+code:null;
     }
 }
+

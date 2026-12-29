@@ -57,6 +57,21 @@ public sealed class PayPalController(PayPalPaymentService payments, PayPalOption
         return RedirectToAction(nameof(Checkout), new { id });
     }
 
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("member-payments"), RequestSizeLimit(4096)]
+    public async Task<IActionResult> ChangeMethod(Guid id, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || id == Guid.Empty) return BadRequest();
+        try
+        {
+            var payment = await payments.AbandonAsync(UserId, Stamp, id, ct);
+            return RedirectToAction("AddFunds", "Wallet", new { reservationId = payment.BookingId ?? payment.ConsultationId, kind = payment.BookingId.HasValue ? "spaces" : "sessions" });
+        }
+        catch (PayPalException ex) { TempData["WalletError"] = ex.Message; }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or DbUpdateException or System.Text.Json.JsonException)
+        { logger.LogWarning("PayPal method change unavailable: {ErrorType}", ex.GetType().Name); TempData["WalletError"] = "PayPal status could not be verified. Do not start another checkout yet."; }
+        return RedirectToAction(nameof(Checkout), new { id });
+    }
+
     private async Task<IActionResult> ApiAsync(Func<Task<object>> action)
     {
         if (!ModelState.IsValid) return BadRequest(new { error = "Invalid checkout reference." });

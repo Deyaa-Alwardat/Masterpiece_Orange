@@ -82,7 +82,8 @@ public sealed class WorkspaceDirectoryPage : WorkspacePage
     public IReadOnlyDictionary<string,int> GovernorateCounts { get; set; } = new Dictionary<string,int>();
     public int Count { get; set; }
     public decimal PriceCeiling { get; set; } = 100;
-    public int Pages => Math.Max(1, (Count + 8) / 9);
+    public const int PageSize = 4;
+    public int Pages => Math.Max(1, (Count + PageSize - 1) / PageSize);
     public int Window { get; set; } = 30;
 }
 public sealed record WorkspaceServiceOption(int Id, string Name);

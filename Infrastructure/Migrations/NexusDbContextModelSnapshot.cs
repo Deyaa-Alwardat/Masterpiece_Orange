@@ -517,6 +517,10 @@ namespace NEXUS_Masterpiece_Orange.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnName("space_id");
 
+                    b.Property<DateOnly?>("SpecificDate")
+                        .HasColumnType("date")
+                        .HasColumnName("specific_date");
+
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("time")
                         .HasColumnName("start_time");

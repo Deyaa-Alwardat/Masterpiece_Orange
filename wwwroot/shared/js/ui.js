@@ -448,7 +448,7 @@
     /* A single, role-aware directory for public and member navigation. */
     NX.exploreHTML = (role = "guest") => {
       const accounts = {
-        user: [["user-dashboard","Dashboard"],["user-planner","Plan my day"],["user-bookings","My bookings"],["user-messages","Messages"],["user-saved","Saved"],["user-pass","Offers & rewards"],["user-wallet","Wallet & payments"],["user-feedback","My reviews"],["user-profile","My profile"],["user-settings","Settings"],["user-hub","All pages"]],
+        user: [["user-dashboard","Dashboard"],["user-planner","Plan my day"],["user-bookings","My bookings"],["user-messages","Messages"],["user-saved","Saved"],["user-pass","Points"],["user-wallet","Wallet & payments"],["user-feedback","My reviews"],["user-profile","My profile"],["user-settings","Settings"],["user-hub","All pages"]],
         expert: [["expert-dashboard","Dashboard"],["expert-calendar","Calendar"],["expert-meetings","Sessions"],["expert-messages","Messages"],["expert-saved","Saved"],["expert-wallet","Wallet & payments"],["expert-feedback","My reviews"],["expert-profile","My profile"],["expert-settings","Settings"]],
         owner: [["owner-dashboard","Dashboard"],["owner-inventory","My spaces"],["owner-bookings","Reservations"],["owner-messages","Messages"],["owner-financials","Financials"],["owner-feedback","Reviews"],["owner-profile","My profile"],["owner-settings","Settings"]],
         company: [["company-dashboard","Dashboard"],["company-booking","Book for your team"],["company-bookings","My bookings"],["company-meetings","Sessions"],["company-messages","Messages"],["company-saved","Saved"],["company-reports","Reports"],["company-experts","Experts"],["company-feedback","Reviews"],["company-profile","My profile"],["company-settings","Settings"]],
@@ -479,8 +479,14 @@
       const P=NX.page, LOGO=NX.LOGO, shownName=user.name, page=active==="experts"?"user-matchmaking":active;
       const langTip=NX.i18n?.rtl?"Switch language: English":"\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0644\u063a\u0629: \u0627\u0644\u0639\u0631\u0628\u064a\u0629";
       const cur=id=>id===page?' aria-current="page"':"";
-      const main=[["user-dashboard","Dashboard","grid"],["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],["user-planner","Plan my day","spark"],["user-bookings","My bookings","calendar"]];
-      const account=[["user-profile","My profile","user"],["user-wallet","Wallet & invoices","wallet"],["user-pass","NEXUS Rewards","star"],["user-messages","Messages","chat","msg"],["user-promotions","Offers","receipt"],["user-services","Services","zap"],["user-saved","Saved","heart"],["user-reports","Reports","chart"],["user-feedback","My reviews","star"],["user-settings","Settings","settings"],["user-support","Support","help"]];
+      const main=[
+        ["user-dashboard","Dashboard","grid"],
+        ["spaces","Spaces","building"],
+        ["user-matchmaking","Experts","briefcase"],
+        ["user-planner","Plan my day","spark"],
+        ["user-bookings","My bookings","calendar"]
+      ];
+      const account=[["user-profile","My profile","user"],["user-wallet","Wallet & invoices","wallet"],["user-pass","Points","star"],["user-messages","Messages","chat","msg"],["user-services","Desk services","zap"],["user-promotions","Offers","receipt"],["user-saved","Saved","heart"],["user-reports","Reports","chart"],["user-feedback","My reviews","star"],["user-settings","Settings","settings"],["user-support","Support","help"]];
       const link=n=>`<a class="mbar-link" href="${P(n[0])}"${cur(n[0])}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3]?`<b class="side-badge" data-badge="${n[3]}" hidden></b>`:""}</a>`;
       return `<header class="mbar member-navbar" id="mbar"><div class="mbar-in">
         <a class="brand mbar-brand" href="/" aria-label="NEXUS - home">${LOGO}<span class="wordmark">NEXUS</span></a>
@@ -655,7 +661,7 @@
 
     // Upgrade the existing robot in place; keep human support separate.
     const assistantScript=document.createElement("script");
-    assistantScript.src = NX.versionedAsset(NX.root + "js/platform-assistant.js?v=20261224-controls2");
+    assistantScript.src = NX.versionedAsset(NX.root + "js/platform-assistant.js?v=20261230-shared-time-picker");
     document.head.appendChild(assistantScript);
 
     /* footer: newsletter and back to top */
@@ -1293,3 +1299,4 @@ document.addEventListener("DOMContentLoaded", () => {
   script.src=(window.NX?.versionedAsset||((url)=>url))('/shared/js/record-paging.js?v=20261224-pagination1');
   script.defer=true;document.head.append(script);
 })();
+

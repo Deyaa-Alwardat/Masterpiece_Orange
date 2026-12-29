@@ -66,7 +66,7 @@ public sealed class WorkspaceDirectoryService(NexusDbContext db)
             "name" => rows.OrderBy(x => x.Name).ThenBy(x => x.Id),
             _ => rows.OrderByDescending(x => x.Rating).ThenBy(x => x.Id)
         };
-        page.Items = await sorted.Skip((filter.Page - 1) * 9).Take(9).ToListAsync(ct);
+        page.Items = await sorted.Skip((filter.Page - 1) * WorkspaceDirectoryPage.PageSize).Take(WorkspaceDirectoryPage.PageSize).ToListAsync(ct);
         var ids = page.Items.Select(s => s.Id).ToArray();
         var desks = await db.Units.AsNoTracking().Where(u => ids.Contains(u.SpaceId) && u.UnitType == "desk")
             .OrderBy(u => u.Code).Select(u => new { u.SpaceId, Available = !u.IsBlocked && dailyAvailableIds.Contains(u.SpaceId) && !db.BookingUnits.Any(link => link.UnitId == u.Id && db.Bookings.Any(b => b.Id == link.BookingId && b.BookingDate == date && b.Status != "cancelled" && !(b.Status=="pending"&&b.ReviewBy!=null&&b.ReviewBy<=now) && !(b.Status == "approved" && b.PayBy != null && b.PayBy <= now))) }).ToListAsync(ct);

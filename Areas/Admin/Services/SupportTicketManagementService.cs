@@ -9,7 +9,7 @@ public class SupportTicketManagementService(NexusDbContext db)
 {
     public async Task<IReadOnlyList<SupportTicketResponse>> GetOpenAsync(CancellationToken ct) =>
         await db.SupportTickets.AsNoTracking().Where(item => item.Status != "closed")
-            .OrderBy(item => item.CreatedAt).Take(200)
+            .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id).Take(200)
             .Select(item => new SupportTicketResponse(item.Id, item.Category, item.Subject, item.Message, item.Status, item.Reply, item.CreatedAt))
             .ToListAsync(ct);
 

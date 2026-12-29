@@ -456,3 +456,10 @@
 .match-real-ai>.pills,.match-real-ai>.ex-avail{grid-column:1/-1}.match-real-ai .why{line-height:1.8;margin-block:4px}.match-real-ai .m-foot{border-block-start:1px solid var(--line);padding-block-start:14px}.match-real-ai .m-foot>.muted{font-size:var(--text-xs)}
 @media(max-width:500px){.match-real-ai .m-foot .btn{width:100%}.match-real-ai h3{overflow-wrap:anywhere}.match-studio-public #mtOut .match-real-ai{gap:10px}}
 .match-real-ai .mt-ai-fit{grid-column:1/-1;justify-self:start;color:var(--cyan-t);font-size:var(--text-xs);padding:5px 9px;border-radius:8px;border:1px solid var(--line)}.match-real-ai .mt-ai-evidence{grid-column:1/-1;font-size:var(--text-xs);color:var(--muted)}.mt-ai-evidence summary{cursor:pointer}.mt-ai-evidence q{display:block;border-inline-start:2px solid var(--line);padding:8px 12px;margin-block:8px;line-height:1.8;overflow-wrap:anywhere}.mt-ai-evidence small{display:block;line-height:1.6}
+
+/* Show a solid NEXUS rose-purple heart only after the server confirms this expert is saved. */
+html:root body #mmRoot .fav[data-fav] .nx-heart-filled{display:none!important}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"]{color:#c34f9c!important;background:color-mix(in srgb,#c34f9c 9%,var(--panel));}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"] .i:not(.nx-heart-filled){display:none!important}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"] .nx-heart-filled{display:block!important;color:#c34f9c!important;fill:#c34f9c!important;stroke:none!important;width:19px;height:19px}
+html:root body #mmRoot .fav[data-fav][aria-pressed="false"]:hover{color:#c34f9c!important}

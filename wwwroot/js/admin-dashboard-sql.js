@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Translate known audit event codes into readable labels without changing the event.
-    const auditLabels={company_demo_reference_submitted:'Company demo payment reference submitted',admin_approval_approved:'Approval request approved',admin_approval_rejected:'Approval request rejected',verification_submitted:'Verification documents submitted'};
+    const auditLabels={company_demo_reference_submitted:'Company test payment reference submitted',admin_approval_approved:'Approval request approved',admin_approval_rejected:'Approval request rejected',verification_submitted:'Verification documents submitted'};
     page.querySelectorAll('.ad-audit b').forEach(el=>{const original=el.textContent.trim();if(auditLabels[original]){el.title=original;el.removeAttribute('data-no-i18n');el.textContent=NX.i18n.t(auditLabels[original]);}});
 
     // Revenue mix is built from the exact server-rendered SQL totals.

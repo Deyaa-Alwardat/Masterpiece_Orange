@@ -152,7 +152,11 @@ public class ExpertDirectoryService(NexusDbContext db)
                 (first, next) => first.EndTime > next.StartTime).Any(item => item));
         if (overlap) throw new InvalidOperationException("Availability periods for the same day and location cannot overlap.");
 
-        var saved = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id).ToListAsync(ct);
+        var today = DateOnly.FromDateTime(BookingTime.JordanNow);
+        var dated = await db.ExpertAvailability.AsNoTracking().Where(item => item.ExpertId == expert.Id && item.SpecificDate >= today).ToListAsync(ct);
+        if(slots.Any(slot=>dated.Any(d=>d.Weekday==slot.Weekday && d.StartTime<slot.EndTime && slot.StartTime<d.EndTime)))
+            throw new InvalidOperationException("Weekly availability overlaps an existing date-specific period.");
+        var saved = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id && item.SpecificDate == null).ToListAsync(ct);
         db.ExpertAvailability.RemoveRange(saved);
         db.ExpertAvailability.AddRange(slots.Select(item => new ExpertAvailability
         {
@@ -173,7 +177,7 @@ public class ExpertDirectoryService(NexusDbContext db)
     {
         var expertId = await db.Experts.Where(item => item.UserId == userId).Select(item => (int?)item.Id).SingleOrDefaultAsync(ct);
         if (!expertId.HasValue) return [];
-        return await db.ExpertAvailability.AsNoTracking().Where(item => item.ExpertId == expertId)
+        return await db.ExpertAvailability.AsNoTracking().Where(item => item.ExpertId == expertId && item.SpecificDate == null)
             .OrderBy(item => item.Weekday).ThenBy(item => item.StartTime)
             .Select(item => new ExpertAvailabilityResponse(item.Id, item.Weekday, item.StartTime, item.EndTime, item.Mode, item.SpaceId))
             .ToListAsync(ct);
@@ -209,7 +213,7 @@ public class ExpertDirectoryService(NexusDbContext db)
         {
             var date = startDate.AddDays(offset);
             var weekday = (byte)date.DayOfWeek;
-            foreach (var period in availability.Where(item => item.Weekday == weekday))
+            foreach (var period in availability.Where(item => item.Weekday == weekday && (item.SpecificDate == null || item.SpecificDate == date)))
             {
                 for (var ticks = period.StartTime.Ticks; ticks + TimeSpan.TicksPerHour <= period.EndTime.Ticks; ticks += TimeSpan.TicksPerHour)
                 {

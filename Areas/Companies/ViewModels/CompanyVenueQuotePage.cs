@@ -31,6 +31,7 @@ public sealed class CompanyVenueQuotePage
 {
     public bool Owner { get; init; }
     public List<CompanyVenueRequest> Requests { get; set; }=[];
+    public HashSet<int> EligibleRequestIds { get; set; }=[];
     public CompanyVenueRequest? Request { get; set; }
     public string? EditBlockReason { get; set; }
     public VenueRequestEditor? Editor { get; set; }

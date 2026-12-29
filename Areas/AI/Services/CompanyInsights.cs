@@ -134,15 +134,15 @@ internal static partial class CompanyChat
         }
         if(intent==Invoices)
         {
-            var onlyPaid=Has(q,@"مدفوعه|سددناها|\bpaid\b") && !Has(q,@"غير مدفوع|unpaid");
-            var onlyOpen=Has(q,@"مستحق|مفتوح|متاخر|غير مدفوع|open|unpaid|overdue");
+            var onlyPaid=Has(q,@"مدفوعه|سددناها|\bpaid\b") && !Has(q,@"(?:غير|مش|مو|ما)\s*مدفوع|ما\s*اندفع|unpaid|not\s+paid");
+            var onlyOpen=Has(q,@"مستحق|مفتوح|متاخر|(?:غير|مش|مو|ما)\s*مدفوع|ما\s*اندفع|open|unpaid|not\s+paid|overdue");
             var onlyOverdue=Has(q,@"متاخر|overdue");
             var list=onlyPaid?invoices.Where(i=>i.Status=="paid"):onlyOpen?unpaid:invoices;
             if(onlyOverdue) list=list.Where(i=>i.Status=="overdue"||i.DueAt!=null&&i.DueAt<utc);
             var counts=await list.GroupBy(i=>i.Status).Select(g=>new { Status=g.Key,Count=g.Count() }).ToListAsync(ct);
             var count=counts.Sum(g=>g.Count);
-            reply.Message=count==0?T("No matching company invoices.","ما في فواتير لشركتك مطابقة لهالسؤال.")
-                :T($"I found **{count}** company invoices. Up to four are shown below.",$"لقيت **{count}** فواتير لشركتك. بعرض أحدث أربع هون.");
+            var filteredTotal=await list.SumAsync(i=>(decimal?)i.Total,ct)??0m; reply.Message=count==0?T("No matching company invoices.","ما في فواتير لشركتك مطابقة لهالسؤال.")
+                :onlyOpen?T($"Your company has {count} matching unpaid invoices, totaling {filteredTotal:0.00} JOD. Up to four latest are shown below.",$"على شركتك {count} فاتورة غير مدفوعة مطابقة للسؤال، بإجمالي {filteredTotal:0.00} JOD. هاي أحدث أربع."):T($"I found **{count}** company invoices, totaling {filteredTotal:0.00} JOD. Up to four are shown below.",$"لقيت **{count}** فواتير لشركتك بإجمالي {filteredTotal:0.00} JOD. بعرض أحدث أربع هون.");
             foreach(var row in await list.OrderByDescending(i=>i.IssuedAt??i.CreatedAt).ThenByDescending(i=>i.Id).Take(4)
                 .Select(i=>new {i.Id,i.InvoiceNumber,i.Status,i.DueAt,i.Total,i.Currency}).ToListAsync(ct))
             {

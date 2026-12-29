@@ -1,3 +1,4 @@
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
 @using System.Globalization
 @model MemberWalletPage
 @{
@@ -12,10 +13,16 @@
  else{<a class="btn btn-ghost nx-pay-back" href="/Users/Wallet">← <span>Back</span></a>}
  @if(completed){<a class="btn btn-ghost nx-invoice-file" asp-action="Checkout" asp-route-id="@payment.Id" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Receipt PDF</span></a>}
 </nav>
-<div class="dpay-grid nx-paypal-checkout">
+@if (completed)
+{
+    <partial name="~/Views/Shared/_PaymentReceiptMotion.cshtml" model='new PaymentReceiptMotion(payment.CaptureId ?? payment.Id.ToString(), reservationId.HasValue ? "Reservation wallet funding" : "Wallet top-up", "PayPal", payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture), "USD", Model.PayPalSandbox ? "PayPal Sandbox payment verified" : "PayPal payment verified", Model.PayPalSandbox ? "Sandbox only. No real money transferred." : "Verified by PayPal. Wallet funding is separate from reservation confirmation.", "Wallet credit", payment.AmountJod.ToString("F2", CultureInfo.InvariantCulture) + " JOD", payment.CompletedAt, Items: reservationId.HasValue ? new[] { ("Reservation", (payment.BookingId.HasValue ? "B-" : "S-") + reservationId, true) } : null, Rate: "1 JOD = " + payment.UsdPerJod.ToString("0.######", CultureInfo.InvariantCulture) + " USD")' />
+}
+<div class="dpay-grid nx-paypal-checkout @(completed ? "nx-provider-completed" : "")">
     <section class="dpay-panel">
+        @if (!completed) {
         <span class="mw-test-badge">@(Model.PayPalSandbox ? "PAYPAL SANDBOX · No real money" : "PAYPAL · Secure checkout")</span>
-        <h2>@(completed ? "Payment verified" : "Pay securely with PayPal")</h2>
+        <h2>Pay securely with PayPal</h2>
+        }
         @if (completed)
         {
             <p>Your payment was verified with PayPal and credited to your NEXUS wallet.</p>
@@ -30,7 +37,7 @@
         {
             <p>PayPal will open a secure window. NEXUS never receives your card number or PayPal password.</p>
             <p>@(reservationId.HasValue ? "This payment funds your wallet for the selected reservation. Review and confirm the reservation after payment." : "This payment adds funds to your NEXUS wallet.")</p>
-            @if (Model.PayPalReady && payment.CreatedAt.AddMinutes(30) > DateTime.UtcNow)
+            @if (Model.PayPalReady && payment.Status=="pending" && payment.CreatedAt.AddMinutes(30) > DateTime.UtcNow)
             {
                 <div id="nxPayPalCheckout" data-payment="@payment.Id" data-client-id="@Model.PayPalClientId" data-sandbox="@Model.PayPalSandbox.ToString().ToLowerInvariant()" data-usd="@payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture)">
                     @Html.AntiForgeryToken()
@@ -44,9 +51,17 @@
                 @Html.AntiForgeryToken()<input name="id" type="hidden" value="@payment.Id" />
                 <button type="submit" class="btn btn-secondary">Check payment status</button>
             </form>
+            @if(payment.Status=="pending" && payment.CaptureId is null)
+            {
+                <form asp-action="ChangeMethod" method="post" class="nx-paypal-change-method">
+                    <input name="id" type="hidden" value="@payment.Id"/>
+                    <button type="submit" class="btn btn-secondary">Change payment method</button>
+                </form>
+            }
             <p class="mb-footnote">Closed the PayPal window or lost connection? Check the existing payment before trying again. Closing the window does not confirm or cancel a payment.</p>
         }
     </section>
+    @if (!completed) {
     <aside class="dpay-panel dpay-summary">
         <span class="mb-eyebrow">PAYMENT SUMMARY</span><h2>@(reservationId.HasValue ? "Reservation wallet funding" : "Wallet top-up")</h2>
         <dl class="mw-summary">
@@ -60,4 +75,5 @@
         @if (Model.PayPalSandbox) { <p class="mb-footnote">Sandbox transactions use test accounts and do not transfer real money.</p> }
         <small data-no-i18n>@payment.Id</small>
     </aside>
+    }
 </div>

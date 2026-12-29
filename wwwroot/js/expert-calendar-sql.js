@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const remove=row.querySelector('[data-ec-remove]'); remove.hidden=false;
     remove.addEventListener('click',()=>{row.remove();reindex();setDirty();add.focus();});
     update();
+    const refreshers=[day,from,to,mode,place].map(ecEnhance);
+    row.addEventListener('change',()=>refreshers.forEach(refresh=>refresh()));
   }
   function dialog(id, title, body, action=''){
     const modal=document.createElement('dialog');
@@ -143,6 +145,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   mode.addEventListener('change',updateMode);
+  // Only the add-availability dialog gets NEXUS-styled half-hour and session pickers.
+  modal.id="ecAddHours";
+  let ecPicker=null;
+  function ecClosePicker(restore=false){if(!ecPicker)return;const old=ecPicker;ecPicker=null;old.panel.remove();old.button.setAttribute('aria-expanded','false');old.root?.classList.remove('ec-picker-open');if(restore)old.button.focus({preventScroll:true});}
+  function ecTimeLabel(v){const [h,m]=v.split(':').map(Number);return String(h%12||12).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM');}
+  function ecEnhance(field){
+    const root=field.closest('dialog')||field.closest('.ec-period'); const label=field.closest('label');
+    const btn=document.createElement('button');btn.type='button';btn.className='ec-picker-trigger';btn.setAttribute('aria-label',label?.querySelector('span')?.textContent||label?.childNodes[0]?.textContent?.trim()||'Choose an option');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-haspopup','listbox');
+    const copy=document.createElement('span'),icon=document.createElement('span');icon.className='ec-picker-chevron';icon.setAttribute('aria-hidden','true');icon.innerHTML=field.type==='time'?'<svg class="i"><use href="#i-clock"/></svg>':'<svg class="i"><use href="#i-chev-d"/></svg>';btn.append(copy,icon);
+    function refresh(){copy.textContent=field.type==='time'?ecTimeLabel(field.value):tr(field.selectedOptions[0]?.textContent||'Choose a workspace');btn.disabled=field.disabled;}
+    field.after(btn);field.classList.add('ec-picker-native');field.hidden=true;field.addEventListener('input',refresh);field.addEventListener('change',refresh);refresh();
+    function show(){
+      if(btn.disabled)return;if(ecPicker?.button===btn){ecClosePicker(true);return;}ecClosePicker();
+      const panel=document.createElement('div');panel.className='ec-picker-options';panel.setAttribute('role','listbox');const options=field.type==='time'?Array.from({length:field.hasAttribute('max')?47:48},(_,i)=>{const v=String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00');return {value:v,label:ecTimeLabel(v)}}):Array.from(field.options).map(o=>({value:o.value,label:tr(o.textContent),disabled:o.disabled}));
+      const choices=options.map(o=>{const item=document.createElement('button');item.type='button';item.className='ec-picker-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(o.value===field.value));item.disabled=!!o.disabled;item.textContent=o.label;item.addEventListener('click',e=>{e.preventDefault();field.value=o.value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));refresh();ecClosePicker(true);});panel.append(item);return item});
+      btn.after(panel);ecPicker={button:btn,panel,root};btn.setAttribute('aria-expanded','true');root?.classList.add('ec-picker-open');
+      const selected=choices.find(o=>o.getAttribute('aria-selected')==='true')||choices[0];requestAnimationFrame(()=>{if(ecPicker?.panel!==panel)return;selected?.focus({preventScroll:true});if(selected)panel.scrollTop=Math.max(0,selected.offsetTop-panel.clientHeight/2+selected.clientHeight/2);panel.scrollIntoView({block:'nearest',inline:'nearest'});});
+      panel.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=choices.indexOf(document.activeElement);choices[(i+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length]?.focus()}});
+    }
+    btn.addEventListener('click',e=>{e.preventDefault();show()});btn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();show()}});
+    return refresh;
+  }
+  const refreshEcPickers=Array.from(modal.querySelectorAll('[data-ec-from],[data-ec-to],[data-ec-format],[data-ec-location]')).map(ecEnhance);
+  document.addEventListener('pointerdown',e=>{if(ecPicker&&!ecPicker.panel.contains(e.target)&&!ecPicker.button.contains(e.target))ecClosePicker()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ecPicker){e.preventDefault();e.stopPropagation();ecClosePicker(true)}});
+  modal.addEventListener('close',()=>ecClosePicker());
+  mode.addEventListener('change',()=>refreshEcPickers.forEach(f=>f()));
+
 
 
   const failure=modal.querySelector('.ec-add-error');
@@ -184,3 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dirty && !window.confirm(tr('Reloading discards unsaved hours. Continue?'))) event.preventDefault();
   });
 });
+
+
+

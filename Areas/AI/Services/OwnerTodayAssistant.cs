@@ -19,7 +19,7 @@ public static class OwnerTodayAssistant
             .Replace('أ','ا').Replace('إ','ا').Replace('آ','ا').Replace('ى','ي').ToLowerInvariant();
         text = Regex.Replace(text, @"\s+", " ").Trim();
         bool Has(string pattern) => Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        string? focus = Has(@"شو.*(موافقتي|قراري|مراجعتي)|ايش.*(موافقتي|قراري)|(?:طلبات|حجوزات).*(موافقتي|قرار|مراجعتي)|بانتظار موافقتي|what needs my (approval|decision|review)|(?:approval|review) requests|(?:pending|awaiting|waiting).*(approval|decision|review)|my pending requests") ? "decisions"
+        string? focus = Has(@"شو.*(موافقتي|قراري|مراجعتي)|ايش.*(موافقتي|قراري)|(?:طلبات|حجوزات).*(موافقتي|قرار|مراجعتي)|بانتظار موافقتي|(?:الطلبات|طلبات|الحجوزات|حجوزات).{0,30}(?:لازم ارد|بدي ارد|ارد عليها|ناطره ردي|بحاجه ردي|بدها ردي)|what needs my (approval|decision|review)|(?:approval|review) requests|(?:pending|awaiting|waiting).*(approval|decision|review)|my pending requests") ? "decisions"
             : Has(@"طلبات (?:خدمات )?المكاتب(?: المفتوحة)?|طلبات خدمات المكتب|طلبات الخدمات|desk service requests|open desk services|my desk services") ? "services"
             : Has(@"زيارات اليوم|زوار اليوم|حجوزات اليوم|today.?s (?:confirmed )?(visits|guests|bookings)|my visits today|paid bookings today") ? "visits"
             : Has(@"(?:شو|ايش|وش) عندي اليوم|ما الذي لدي اليوم|ملخص اليوم|اعرض يومي|show my day|my day overview|today.?s overview|what (?:do i have|is on my schedule) today") ? "all" : null;

@@ -6,13 +6,13 @@
 }
 <section class="mw-receipt" data-payment-receipt>
     <div class="mw-receipt-brand"><partial name="_PaymentBrand" model="payment.Provider" /><strong>@MemberWalletPage.ProviderName(payment.Provider)</strong></div>
-    <span class="mw-test-badge">SIMULATION ONLY · No real money</span>
+    <span class="mw-test-badge">SANDBOX · No real money</span>
     <div class="mw-receipt-amount" data-no-i18n>@MemberBookingItem.Money(payment.Amount) <small>JOD</small></div>
     <dl class="mw-summary">
         <div><dt>Reference</dt><dd data-no-i18n>TEST-@payment.Id</dd></div>
         <div><dt>Status</dt><dd><partial name="_WalletPaymentStatus" model="payment.Status" /></dd></div>
         <div><dt>Purpose</dt><dd>@purpose</dd></div>
-        @if (Model.Verification is not null) { <div><dt>Demo account</dt><dd data-no-i18n>@Model.Verification.MaskedAccount</dd></div> }
+        @if (Model.Verification is not null) { <div><dt>Test account</dt><dd data-no-i18n>@Model.Verification.MaskedAccount</dd></div> }
         <div><dt>Created (Amman time)</dt><dd><partial name="_WalletDate" model="payment.CreatedAt" /></dd></div>
         @if (payment.CompletedAt is DateTime completed)
         {

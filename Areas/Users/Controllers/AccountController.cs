@@ -540,6 +540,7 @@ public class AccountController(
         }
         // Remove the authentication cookie when the member signs out.
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        Response.Cookies.Delete("Nexus.Chat.Guest", new CookieOptions { Path = "/", Secure = true, SameSite = SameSiteMode.Lax });
         return Redirect("/Users/Account/Login");
     }
 

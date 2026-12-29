@@ -70,10 +70,29 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         var a=await AuthorizeAsync(actor,stamp,form.Id,ct);var note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);
         if(!a.Expert||!a.Eligible||!a.Ended||note?.RawNotes.Trim().Length is not >=20)throw new ValidationException("Save the expert's notes first. AI summaries are available after the session ends.");
         var source=Hash(note.RawNotes);var topic=Hash(a.Session.Topic);
-        var draft=await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct);
+        var labeled=ExplicitNoteDraft(note.RawNotes);
+        var draft=labeled??await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct);
+        OllamaSessionAssistant.ValidateSource(draft,note.RawNotes);
         a=await AuthorizeAsync(actor,stamp,form.Id,ct);note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);
         if(!a.Expert||!a.Eligible||!a.Ended||note is null||Hash(note.RawNotes)!=source||Hash(a.Session.Topic)!=topic)throw new DbUpdateConcurrencyException();
-        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=ai.Model+":extractive-v1";await SaveAsync(note,a,ct);
+        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=labeled is null?ai.Model+":extractive-v1":"provider-labeled:extractive-v1";await SaveAsync(note,a,ct);
+    }
+    // Explicit labels authored by the provider, never inferred recommendations.
+    private static SessionNoteDraft? ExplicitNoteDraft(string raw)
+    {
+        var summary=new List<string>(); var tasks=new List<string>(); var follow=new List<string>();
+        foreach(var line in raw.Split('\n'))
+        {
+            var m=Regex.Match(line.Trim(),@"^(?<label>summary|task|agreed task|follow[- ]?up|recommendation|ملخص|الملخص|مهمة|المهمة|متابعة|توصية|التوصية)\s*[:：]\s*(?<value>.+)$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+            if(!m.Success)continue;
+            var label=m.Groups["label"].Value.ToLowerInvariant();
+            var value=m.Groups["value"].Value.Trim();
+            if(label is "summary" or "ملخص" or "الملخص")summary.Add(value);
+            else if(label is "task" or "agreed task" or "مهمة" or "المهمة")tasks.Add(value);
+            else follow.Add(value);
+        }
+        if(summary.Count!=1||summary[0].Length is <10 or >2000||tasks.Count>8||follow.Count>5||tasks.Concat(follow).Any(x=>x.Length>240))return null;
+        return new(summary[0],tasks.Distinct(StringComparer.Ordinal).ToArray(),follow.Distinct(StringComparer.Ordinal).ToArray());
     }
     public async Task PublishAsync(int actor,string stamp,SessionNoteForm form,CancellationToken ct)
     {

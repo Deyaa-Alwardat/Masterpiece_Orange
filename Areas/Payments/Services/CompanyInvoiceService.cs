@@ -15,7 +15,7 @@ public class CompanyInvoiceService(NexusDbContext db)
     {
         var companyIds = await GetCompanyIdsAsync(userId, ct);
         return await db.CompanyInvoices.AsNoTracking().Where(item => companyIds.Contains(item.CompanyId))
-            .OrderByDescending(item => item.CreatedAt)
+            .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
             .Select(item => new CompanyInvoiceResponse(item.Id, item.InvoiceNumber, item.PeriodStart, item.PeriodEnd,
                 item.Total, item.Currency, item.Status, item.DueAt))
             .ToListAsync(ct);
@@ -56,7 +56,7 @@ public class CompanyInvoiceService(NexusDbContext db)
     public async Task<IReadOnlyList<InvoiceTransferResponse>> PendingTransfersAsync(CancellationToken ct) =>
         await db.PaymentAttempts.AsNoTracking()
             .Where(item => item.Provider == "bank_transfer" && item.InvoiceId != null && item.Status == "pending")
-            .OrderBy(item => item.CreatedAt)
+            .OrderByDescending(item => item.CreatedAt).ThenByDescending(item => item.Id)
             .Select(item => new InvoiceTransferResponse(item.Id, item.InvoiceId!.Value, item.ExternalPaymentId!, item.Amount, item.Status, item.CreatedAt))
             .ToListAsync(ct);
 

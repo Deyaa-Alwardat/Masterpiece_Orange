@@ -91,10 +91,27 @@ public sealed class MemberBookingsService(NexusDbContext db, IDataProtectionProv
         var rows = Filter(userId, filter);
         result.MatchCount = await rows.CountAsync(ct);
         filter.Page = Math.Min(filter.Page, result.Pages);
-        var ordered = filter.Group == "upcoming" ? rows.OrderBy(x => x.Date).ThenBy(x => x.StartTime).ThenBy(x => x.Id)
-            : rows.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id);
+        var ordered = rows.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id);
         result.Items = await ordered.Skip((filter.Page - 1) * 8).Take(8).ToListAsync(ct);
         return result;
+    }
+
+    // Match the Dashboard's future start, active status, and review/payment deadlines.
+    // A failed/expired payment remains visible in history, not as a new upcoming reservation.
+    public Task<List<MemberBookingItem>> AssistantUpcomingAsync(int userId, string tab, CancellationToken ct)
+    {
+        var now=BookingTime.JordanNow;var today=DateOnly.FromDateTime(now);
+        var time=TimeOnly.FromDateTime(now);var utc=DateTime.UtcNow;var dailyStart=new TimeOnly(9,0);
+        var rows=Query(userId,tab).Where(x=>!x.CompanyBooking &&
+            (x.Date>today || x.Date==today && (x.StartTime??dailyStart)>time) &&
+            !(x.Status=="approved" && x.PayBy!=null && x.PayBy<=utc) &&
+            x.PaymentStatus!="refunded");
+        if(tab=="sessions")
+            rows=rows.Where(x=>x.Status=="requested" || x.Status=="approved" || x.Status=="confirmed");
+        else
+            rows=rows.Where(x=>(x.Status=="pending" || x.Status=="approved" || x.Status=="confirmed") &&
+                !(x.Status=="pending" && x.ReviewBy!=null && x.ReviewBy<=utc));
+        return rows.OrderBy(x=>x.Date).ThenBy(x=>x.StartTime).ThenBy(x=>x.Id).Take(500).ToListAsync(ct);
     }
 
     public Task<List<MemberBookingItem>> ExportAsync(int userId, MemberBookingsQuery filter, CancellationToken ct)

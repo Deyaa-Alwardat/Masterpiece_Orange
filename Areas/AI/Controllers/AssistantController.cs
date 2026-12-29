@@ -1,4 +1,8 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,9 +24,22 @@ public sealed class AssistantController(PlatformAssistantService assistant, Assi
         try
         {
             var role = "guest";
-            if (User.Identity?.IsAuthenticated == true) role = (await assistant.AuthorizeAsync(Actor, Stamp, ct)).Role;
+            var session = AssistantSessionScope.Get(HttpContext);
+            var chatScope = Convert.ToHexString(SHA256.HashData(
+                JsonSerializer.SerializeToUtf8Bytes(new { role, session })));
+            DateTimeOffset? sessionExpiresAt = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var account = await assistant.AuthorizeAsync(Actor, Stamp, ct);
+                role = account.Role;
+                // An opaque browser storage scope, never used to authorize a request.
+                var scopeContext = JsonSerializer.SerializeToUtf8Bytes(new { account.Id, role, Stamp, session });
+                chatScope = Convert.ToHexString(SHA256.HashData(scopeContext));
+                var authentication = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                sessionExpiresAt = authentication.Properties?.ExpiresUtc;
+            }
             var token = antiforgery.GetAndStoreTokens(HttpContext);
-            return Json(new { role, actions = PlatformAssistantService.Shortcuts(role), token = token.RequestToken, header = token.HeaderName });
+            return Json(new { role, chatScope, sessionExpiresAt, actions = PlatformAssistantService.Shortcuts(role), token = token.RequestToken, header = token.HeaderName });
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (Exception e) when (e is SqlException or DbUpdateException) { return StatusCode(503, new { error = "Assistant data is temporarily unavailable." }); }
@@ -49,6 +66,14 @@ public sealed class AssistantController(PlatformAssistantService assistant, Assi
         { return StatusCode(503, new { error = "Public NEXUS information is temporarily unavailable." }); }
     }
 
+    [HttpPost, Authorize(Roles = "user,expert,owner,company,admin"), ValidateAntiForgeryToken, EnableRateLimiting("assistant-context")]
+    public async Task<IActionResult> Reset(CancellationToken ct)
+    {
+        try { await assistant.ResetAsync(Actor, Stamp, ct); return NoContent(); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (Exception e) when (e is SqlException or DbUpdateException) { return StatusCode(503, new { error = "Could not reset the assistant. Try again." }); }
+    }
+
     [HttpPost, Authorize(Roles = "user,expert,owner,company,admin"), ValidateAntiForgeryToken, EnableRateLimiting("platform-assistant-ai"), RequestSizeLimit(49152)]
     public async Task<IActionResult> Ask([FromBody] AssistantRequest request, CancellationToken ct)
     {
@@ -57,6 +82,6 @@ public sealed class AssistantController(PlatformAssistantService assistant, Assi
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (System.ComponentModel.DataAnnotations.ValidationException) { return UnprocessableEntity(new { error = "Describe your request more clearly and try again." }); }
         catch (PlannerAiException e) { return StatusCode(503, new { error = e.Message }); }
-        catch (Exception e) when (e is SqlException or DbUpdateException) { return StatusCode(503, new { error = "Assistant data is temporarily unavailable. Nothing has been changed." }); }
+        catch (Exception e) when (e is SqlException or DbUpdateException) { return StatusCode(503, new { error = "Assistant data is temporarily unavailable. I could not confirm whether an action completed. Check its status on the relevant page before trying again." }); }
     }
 }

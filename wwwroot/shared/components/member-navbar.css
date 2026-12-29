@@ -144,7 +144,7 @@ html[data-theme="dark"] body[data-portal="user"][data-server-page="settings"] .m
  html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .member-account-menu .mbar-link {min-height:44px;padding:8px 10px}
 }
 
-/* Five primary journeys; secondary actions stay in Account. */
+/* Primary journeys in the top navigation; secondary actions stay in Account. */
 html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-in{gap:clamp(12px,2vw,28px)}
 @media(min-width:1181px){
 html:root body:is([data-portal="user"],[data-card-role="user"]) .member-navbar .mbar-nav{justify-content:center;gap:9px}

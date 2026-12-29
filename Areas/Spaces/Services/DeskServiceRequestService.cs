@@ -9,9 +9,9 @@ namespace NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 
 public class DeskServiceRequestService(NexusDbContext db)
 {
-    public async Task<IReadOnlyList<ServiceRequestResponse>> GetMineAsync(int userId, CancellationToken ct, bool memberOnly = false)
+    public async Task<IReadOnlyList<ServiceRequestResponse>> GetMineAsync(int userId, CancellationToken ct, bool memberOnly = false, int? bookingId = null)
     {
-        return await Query().Where(item => item.Booking.UserId == userId && (!memberOnly || item.Booking.CompanyId == null))
+        return await Query().Where(item => item.Booking.UserId == userId && (!memberOnly || item.Booking.CompanyId == null) && (!bookingId.HasValue || item.Booking.Id == bookingId.Value))
             .OrderByDescending(item => item.Request.CreatedAt).ThenByDescending(item => item.Request.Id).Take(100)
             .Select(item => new ServiceRequestResponse(item.Request.Id, item.Request.BookingId,
                 item.Request.UnitId, item.Unit.Name ?? item.Unit.Code, item.Request.ServiceId, item.Service.Name,
@@ -20,37 +20,56 @@ public class DeskServiceRequestService(NexusDbContext db)
 
     public async Task<ServiceRequestResponse> CreateAsync(int userId, CreateServiceRequest request, CancellationToken ct, bool memberActiveOnly = false)
     {
+        var created = await CreateBatchAsync(userId, request.BookingId, request.UnitId, [request.ServiceId], request.Note, ct, memberActiveOnly);
+        return created[0];
+    }
+
+    public async Task<IReadOnlyList<ServiceRequestResponse>> CreateBatchAsync(int userId, int bookingId, int unitId,
+        IReadOnlyCollection<int> serviceIds, string? note, CancellationToken ct, bool memberActiveOnly = false)
+    {
+        var selected = serviceIds.Distinct().ToArray();
+        if (selected.Length == 0 || selected.Any(id => id <= 0))
+            throw new DeskServiceRuleException("Select at least one desk service.");
+
         var eligibleBookings = memberActiveOnly ? ActiveMemberBookings(userId) : db.Bookings.AsQueryable();
-        var booking = await eligibleBookings.SingleOrDefaultAsync(item => item.Id == request.BookingId && item.UserId == userId &&
+        var booking = await eligibleBookings.SingleOrDefaultAsync(item => item.Id == bookingId && item.UserId == userId &&
             (item.Status == "confirmed" || item.Status == "completed") && item.PaymentStatus == "paid", ct)
             ?? throw new InvalidOperationException(memberActiveOnly ? "An active paid workspace booking is required for desk services." : "A paid, confirmed booking is required for desk services.");
-        var unitIsBooked = await (from link in db.BookingUnits join unit in db.Units on link.UnitId equals unit.Id where link.BookingId == booking.Id && link.UnitId == request.UnitId && unit.SpaceId == booking.SpaceId select link).AnyAsync(ct);
-        if (!unitIsBooked) throw new InvalidOperationException("This unit is not part of your booking.");
-        var service = await db.Services.SingleOrDefaultAsync(item => item.Id == request.ServiceId && item.Kind == "desk_service", ct)
-            ?? throw new InvalidOperationException("This desk service is unavailable.");
-        var item = new ServiceRequest
+        var unit = await (from link in db.BookingUnits
+            join reserved in db.Units on link.UnitId equals reserved.Id
+            where link.BookingId == booking.Id && link.UnitId == unitId && reserved.SpaceId == booking.SpaceId
+            select new { Label = reserved.Name ?? reserved.Code }).SingleOrDefaultAsync(ct)
+            ?? throw new InvalidOperationException("This unit is not part of your booking.");
+        var services = await db.Services.Where(item => selected.Contains(item.Id) && item.Kind == "desk_service")
+            .ToDictionaryAsync(item => item.Id, item => item.Name, ct);
+        if (services.Count != selected.Length)
+            throw new InvalidOperationException("This desk service is unavailable.");
+
+        var ownerId = await db.Spaces.Where(space => space.Id == booking.SpaceId).Select(space => space.OwnerId).SingleAsync(ct);
+        var createdAt = DateTime.UtcNow;
+        var cleanedNote = Clean(note);
+        var items = selected.Select(serviceId => new ServiceRequest
         {
             BookingId = booking.Id,
-            UnitId = request.UnitId,
-            ServiceId = service.Id,
-            Note = Clean(request.Note),
+            UnitId = unitId,
+            ServiceId = serviceId,
+            Note = cleanedNote,
             Status = "open",
-            CreatedAt = DateTime.UtcNow
-        };
-        db.ServiceRequests.Add(item);
-        var ownerId = await db.Spaces.Where(space => space.Id == booking.SpaceId).Select(space => space.OwnerId).SingleAsync(ct);
+            CreatedAt = createdAt
+        }).ToArray();
+        db.ServiceRequests.AddRange(items);
         db.Notifications.Add(new Notification
         {
             UserId = ownerId,
             BookingId = booking.Id,
             Type = "request",
-            Title = "New desk service request",
-            Body = $"A guest requested {service.Name}."
+            Title = items.Length == 1 ? "New desk service request" : "New desk service requests",
+            Body = items.Length == 1 ? $"A guest requested {services[items[0].ServiceId]}." : "A guest requested multiple desk services."
         });
+        // Persist the whole selection and owner notification together.
         await db.SaveChangesAsync(ct);
-        var unitLabel = await db.Units.Where(unit => unit.Id == item.UnitId).Select(unit => unit.Name ?? unit.Code).SingleAsync(ct);
-        return new ServiceRequestResponse(item.Id, item.BookingId, item.UnitId, unitLabel,
-            item.ServiceId, service.Name, item.Note, item.Status, item.CreatedAt);
+        return items.Select(item => new ServiceRequestResponse(item.Id, item.BookingId, item.UnitId, unit.Label,
+            item.ServiceId, services[item.ServiceId], item.Note, item.Status, item.CreatedAt)).ToArray();
     }
 
     private IQueryable<Core.Entities.Payments.Booking> ActiveMemberBookings(int userId)
@@ -61,12 +80,12 @@ public class DeskServiceRequestService(NexusDbContext db)
         return db.Bookings.Where(b => b.UserId == userId && b.CompanyId == null && b.Status == "confirmed" && b.PaymentStatus == "paid" && b.BookingDate == date && (b.DurationType != "hourly" || (b.StartTime <= time && b.EndTime > time)));
     }
 
-    public async Task<IReadOnlyList<MemberDeskChoice>> MemberChoicesAsync(int userId, CancellationToken ct) =>
+    public async Task<IReadOnlyList<MemberDeskChoice>> MemberChoicesAsync(int userId, CancellationToken ct, int? bookingId = null) =>
         await (from booking in ActiveMemberBookings(userId).AsNoTracking()
                join link in db.BookingUnits.AsNoTracking() on booking.Id equals link.BookingId
                join unit in db.Units.AsNoTracking() on link.UnitId equals unit.Id
                join space in db.Spaces.AsNoTracking() on booking.SpaceId equals space.Id
-               where unit.SpaceId == space.Id
+               where unit.SpaceId == space.Id && (!bookingId.HasValue || booking.Id == bookingId.Value)
                orderby booking.BookingDate, booking.Id, unit.Id
                select new MemberDeskChoice(booking.Id, unit.Id, space.Name, unit.Name ?? unit.Code, booking.BookingDate, booking.StartTime, booking.EndTime)).ToListAsync(ct);
 
@@ -76,7 +95,7 @@ public class DeskServiceRequestService(NexusDbContext db)
     public async Task<IReadOnlyList<ServiceRequestResponse>> GetOwnerQueueAsync(int ownerId, bool isAdmin, CancellationToken ct)
     {
         return await Query().Where(item => item.Request.Status != "done" && (isAdmin || item.Space.OwnerId == ownerId))
-            .OrderBy(item => item.Request.CreatedAt).Take(200)
+            .OrderByDescending(item => item.Request.CreatedAt).ThenByDescending(item => item.Request.Id).Take(200)
             .Select(item => new ServiceRequestResponse(item.Request.Id, item.Request.BookingId,
                 item.Request.UnitId, item.Unit.Name ?? item.Unit.Code, item.Request.ServiceId, item.Service.Name,
                 item.Request.Note, item.Request.Status, item.Request.CreatedAt)).ToListAsync(ct);

@@ -76,9 +76,19 @@ public sealed class JoPaccCliQService(
                 ?? throw new JoPaccException("Invoice not found.");
             if (invoice.Status is not ("issued" or "overdue") || invoice.Total <= 0 || invoice.Currency != "JOD")
                 throw new JoPaccException("This invoice is already paid or unavailable.");
-            if (await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Status == "pending", ct) ||
-                await db.JoPaccTransactions.AnyAsync(t => t.InvoiceId == invoice.Id && t.Status == "pending" && t.ExpiresAt > DateTime.UtcNow, ct))
+            if (await db.PaymentAttempts.AnyAsync(p => p.InvoiceId == invoice.Id && p.Status == "pending", ct))
                 throw new JoPaccException("A payment is already under review for this invoice.");
+            var pendingInvoice = await db.JoPaccTransactions.AsNoTracking()
+                .Where(t => t.InvoiceId == invoice.Id && t.Status == "pending" && t.ExpiresAt > DateTime.UtcNow)
+                .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).FirstOrDefaultAsync(ct);
+            if (pendingInvoice is not null)
+            {
+                if (pendingInvoice.UserId != userId || pendingInvoice.CompanyId != user.CompanyId ||
+                    pendingInvoice.Amount != invoice.Total || pendingInvoice.Currency != "JOD" || pendingInvoice.Mode != options.EffectiveMode)
+                    throw new JoPaccException("An existing CliQ request requires review before starting another payment.");
+                await sqlTx.CommitAsync(ct);
+                return pendingInvoice;
+            }
             resolvedAmount = invoice.Total;
             companyId = user.CompanyId.Value;
             targetInvoiceId = invoice.Id;
@@ -113,9 +123,19 @@ public sealed class JoPaccCliQService(
             resolvedAmount = item.Total;
             bookingId = kind == "spaces" ? item.Id : null;
             consultationId = kind == "sessions" ? item.Id : null;
-            if (await db.JoPaccTransactions.AnyAsync(t => t.UserId == userId && t.Status == "pending" && t.ExpiresAt > DateTime.UtcNow &&
-                ((bookingId.HasValue && t.BookingId == bookingId) || (consultationId.HasValue && t.ConsultationId == consultationId)), ct))
-                throw new JoPaccException("A CliQ payment is already pending for this reservation.");
+            // Resume the same authenticated member's active checkout instead of issuing a second provider request.
+            // The enclosing serializable transaction and user lock stay in place.
+            var pendingReservation = await db.JoPaccTransactions.AsNoTracking()
+                .Where(t => t.UserId == userId && t.Status == "pending" && t.ExpiresAt > DateTime.UtcNow &&
+                    ((bookingId.HasValue && t.BookingId == bookingId) || (consultationId.HasValue && t.ConsultationId == consultationId)))
+                .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).FirstOrDefaultAsync(ct);
+            if (pendingReservation is not null)
+            {
+                if (pendingReservation.Amount != resolvedAmount || pendingReservation.Currency != "JOD" || pendingReservation.Mode != options.EffectiveMode)
+                    throw new JoPaccException("An existing CliQ request requires review before starting another payment.");
+                await sqlTx.CommitAsync(ct);
+                return pendingReservation;
+            }
             description = kind == "spaces" ? $"Workspace booking B-{item.Id}" : $"Expert session S-{item.Id}";
         }
         else if (user.Role != "user")

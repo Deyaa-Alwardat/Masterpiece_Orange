@@ -13,7 +13,7 @@ public sealed class AssistantRequest
     [System.Text.Json.Serialization.JsonIgnore] public bool CountDates { get; set; }
     [StringLength(40)] public string Page { get; set; } = "general";
 }
-public sealed record ExpertSearchDraft(DateOnly? Date, TimeOnly? Time, string? Specialty, string Missing);
+public sealed record ExpertSearchDraft(DateOnly? Date, TimeOnly? Time, string? Specialty, string Missing, string? City = null);
 public sealed record AssistantIntent(string Intent, string Scope, DateOnly? Date, string? Query = null);
 public sealed record AssistantLink(string Label, string Url);
 public sealed record AssistantFact(string Label, string Value);
@@ -40,6 +40,9 @@ public sealed class AssistantReply
     public string Intent { get; set; } = "help";
     public List<string> Steps { get; set; } = [];
     public List<string> Suggestions {get;set;}=[];
+    public string? InputKind { get; set; }
+    public string? InputContext { get; set; }
+    public List<AssistantFact> InputOptions { get; set; } = [];
     public List<AssistantCard> Cards { get; set; } = [];
     public List<AssistantLink> Actions { get; set; } = [];
 }

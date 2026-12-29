@@ -565,3 +565,26 @@ body[data-page="contact"] .contact-direct-actions :is(a,button):focus-visible{ou
 body[data-page="contact"] #contactCopyResult{margin:0;color:var(--mint-t);font-size:.65rem;line-height:1.8}
 body[data-page="contact"] #contactCopyResult:empty{display:none}
 html[dir="rtl"] body[data-page="contact"] :is(.contact-email-label,.contact-direct-actions a,.contact-direct-actions button,#contactCopyResult){font-size:.9rem}
+
+/* Contact subject dropdown: the same violet-accented control as the other NEXUS forms. */
+html:root body[data-page="contact"] #contactTopic[hidden]{display:none!important}
+html:root body[data-page="contact"] .contact-field .wd-select-trigger {
+ box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:47px;padding:.62rem .82rem;
+ border:1px solid var(--line-2,#cbd0e3);border-radius:10px;background:var(--fill,#f6f6fb);color:var(--text,#182243);font:inherit;font-size:var(--text-sm);text-align:start;cursor:pointer;
+}
+html:root body[data-page="contact"] .contact-field .wd-select-trigger[aria-expanded="true"],
+html:root body[data-page="contact"] .contact-field .wd-select-trigger:focus-visible {outline:2px solid #936bd155;outline-offset:2px;border-color:var(--violet-t,#6540ac)}
+html:root body[data-page="contact"] .contact-field #contactTopic:invalid+.wd-select-trigger {color:var(--muted,#7883a1)}
+html:root body[data-page="contact"] .wd-select-trigger>.i{width:17px;height:17px;flex:none;color:var(--muted)}
+html:root body[data-page="contact"] .contact-field .wd-select-options.wd-inline-down{
+ box-sizing:border-box;position:static!important;display:grid;gap:3px;width:100%;max-height:260px;overflow:auto;margin-top:6px;padding:5px;border:1px solid var(--line-2,#cbd0e3);border-radius:10px;background:var(--panel,#fff);color:var(--text,#182243);box-shadow:0 8px 25px #39216215;
+}
+html:root body[data-page="contact"] .wd-select-options>button{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;border:0;border-radius:7px;padding:.55rem .72rem;min-height:40px;background:transparent;color:inherit;font:inherit;font-size:var(--text-sm);cursor:pointer;
+}
+html:root body[data-page="contact"] .wd-select-options>button:not(:disabled):is(:hover,:focus-visible,[aria-selected="true"]){background:var(--violet-bg,#eee6fa);color:var(--violet-t,#6540ac);outline:none}
+html:root body[data-page="contact"] .wd-select-options>button:disabled{opacity:.55;cursor:default}
+html:root body[data-page="contact"] .wd-select-options>button>.i{width:16px;height:16px;opacity:0}
+html:root body[data-page="contact"] .wd-select-options>button[aria-selected="true"]>.i{opacity:1}
+:root[data-theme="light"] body[data-page="contact"] .contact-field .wd-select-trigger{background:rgba(255,255,255,.52);color:#182243;border-color:rgba(94,111,158,.23)}
+:root[data-theme="light"] body[data-page="contact"] .contact-field #contactTopic:invalid+.wd-select-trigger{color:#7883a1}

@@ -34,6 +34,8 @@ public sealed class PlannerController(DayPlanService planner, AssistantHandoff h
                 if (criteria is null) return NotFound();
                 page.Form = criteria;
                 page.PlanId = id;
+                page.BookedDetails=await planner.ReadBookedAsync(UserId,Stamp,id.Value,ct);
+                if(page.BookedDetails is not null){page.SelectedSpaceId=page.BookedDetails.SpaceId;return View("Details",page);}
                 try { await planner.FindAsync(page, UserId, Stamp, false, ct); }
                 catch (ValidationException e) { page.Error = e.Message; }
             }
@@ -55,6 +57,8 @@ public sealed class PlannerController(DayPlanService planner, AssistantHandoff h
             page.Form = criteria;
             page.PlanId = id;
             page.SelectedSpaceId = spaceId;
+            page.BookedDetails=await planner.ReadBookedAsync(UserId,Stamp,id,ct);
+            if(page.BookedDetails is not null){page.SelectedSpaceId=page.BookedDetails.SpaceId;return Request.Headers["X-Requested-With"]=="XMLHttpRequest"?PartialView("_PlanDetails",page):View(page);}
             // Recheck current prices and availability; a saved suggestion is not a hold.
             try { await planner.FindAsync(page, UserId, Stamp, false, ct); }
             catch (ValidationException e) { page.Error = e.Message; }

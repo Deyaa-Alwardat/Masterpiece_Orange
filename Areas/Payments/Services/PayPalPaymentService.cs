@@ -66,6 +66,30 @@ public sealed class PayPalPaymentService(NexusDbContext db, PayPalOptions option
         await tx.CommitAsync(ct); return payment.OrderId;
     }
 
+    public async Task<PayPalPayment> AbandonAsync(int userId, string stamp, Guid id, CancellationToken ct)
+    {
+        await ActiveAsync(userId, stamp, ct);
+        await EnsureEnvironmentAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var payment = await LockedAsync(userId, stamp, id, ct);
+        EnsurePaymentEnvironment(payment);
+        if (payment.SecurityStamp != stamp) throw new PayPalException("Start a new checkout after changing your password.");
+        if (payment.Status == "expired") return payment;
+        if (payment.Status != "pending" || payment.CaptureId is not null || payment.WalletTransactionId is not null)
+            throw new PayPalException("This payment is already confirmed or needs review. Check its status before changing methods.");
+        if (payment.OrderId is not null)
+        {
+            using var order = await gateway.SendAsync(HttpMethod.Get, "v2/checkout/orders/" + payment.OrderId, null, null, ct);
+            if (!CompanyPayPalSandboxService.CanAbandonOrder(order.RootElement, payment))
+                throw new PayPalException("PayPal has not verified this order as unpaid and unapproved. Check its payment status before changing methods.");
+        }
+        payment.Status = "expired";
+        payment.CompletedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return payment;
+    }
+
     public async Task<PayPalPayment> ConfirmAsync(int userId, string stamp, Guid id, bool capture, CancellationToken ct)
     {
         await ActiveAsync(userId, stamp, ct);
@@ -82,6 +106,7 @@ public sealed class PayPalPaymentService(NexusDbContext db, PayPalOptions option
         var payment = await LockedAsync(userId, stamp, id, ct);
         EnsurePaymentEnvironment(payment);
         if (payment.Status == "completed") return payment;
+        if (payment.Status != "pending") throw new PayPalException("This checkout has ended. Choose a new payment method.");
         if (payment.OrderId is null) throw new PayPalException("Start PayPal checkout first.");
         using var order = await gateway.SendAsync(HttpMethod.Get, "v2/checkout/orders/" + payment.OrderId, null, null, ct);
         var state = order.RootElement.GetProperty("status").GetString();

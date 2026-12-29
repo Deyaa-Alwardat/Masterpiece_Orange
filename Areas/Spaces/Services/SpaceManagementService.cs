@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NEXUS_Masterpiece_Orange.Areas.Owners.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
 using NEXUS_Masterpiece_Orange.Core.Entities.Spaces;
@@ -16,7 +17,8 @@ public class SpaceManagementService(NexusDbContext dbContext) : ISpaceManagement
             .Where(space => space.OwnerId == ownerId)
             .OrderByDescending(space => space.CreatedAt)
             .ToListAsync(cancellationToken);
-        return spaces.Select(ToResponse).ToArray();
+        var archived = await WorkspaceRemovalRules.Requests(dbContext).Where(a => a.Status == "approved" && a.SubmittedBy == ownerId).Select(a => a.SpaceId).ToListAsync(cancellationToken);
+        return spaces.Select(s => archived.Contains(s.Id) ? ToResponse(s) with { Status = "archived" } : ToResponse(s)).ToArray();
     }
 
     public async Task<SpaceResponse> CreateAsync(int ownerId, SaveSpaceRequest request, CancellationToken cancellationToken)
@@ -45,10 +47,13 @@ public class SpaceManagementService(NexusDbContext dbContext) : ISpaceManagement
 
     public async Task<SpaceResponse?> UpdateAsync(int ownerId, int spaceId, SaveSpaceRequest request, CancellationToken cancellationToken)
     {
-        // Match both ids before updating so one owner cannot edit another owner's listing.
+        // Match both ids and serialize against removal approval.
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
+        await dbContext.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={ownerId}", cancellationToken);
         var space = await dbContext.Spaces.SingleOrDefaultAsync(
             item => item.Id == spaceId && item.OwnerId == ownerId, cancellationToken);
         if (space is null) return null;
+        if (await WorkspaceRemovalRules.Requests(dbContext).AnyAsync(a => a.SpaceId == space.Id && (a.Status == "pending" || a.Status == "approved"), cancellationToken)) return null;
 
         ApplyChanges(space, request);
         if (space.Status is "active" or "rejected")
@@ -63,6 +68,7 @@ public class SpaceManagementService(NexusDbContext dbContext) : ISpaceManagement
             });
         }
         await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return ToResponse(space);
     }
 

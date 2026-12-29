@@ -10,3 +10,69 @@
 .nx-paypal-check-form{margin-block:1rem}
 .mw-method:has(input:disabled){opacity:.55;cursor:not-allowed}
 @media(max-width:600px){.nx-paypal-checkout .mw-summary>div{gap:.75rem;flex-wrap:wrap}.nx-paypal-checkout .btn{max-width:100%;white-space:normal}}
+
+/* Member PayPal: one centered checkout sheet. Keep the real SDK control and status form. */
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;width:min(100%,910px)!important;max-width:910px!important;margin:10px auto 26px!important;gap:0!important;align-items:stretch!important;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 12px 34px -25px #2017394a;overflow:hidden}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout>.dpay-panel{padding:20px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--panel)!important;min-height:0!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout>.dpay-summary{background:var(--fill)!important;border-inline-start:1px solid var(--line)!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-nexus-brand{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;letter-spacing:1px;color:var(--text)}
+html:root body.mw-paypal-compact #pg .nx-paypal-nexus-brand img{width:30px;height:30px}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mw-test-badge{padding:5px 8px!important;border-radius:7px!important;font-size:11px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout h2{font-size:21px!important;margin:9px 0 8px!important;line-height:1.35}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout p{font-size:13px!important;line-height:1.55!important;margin:7px 0!important;max-width:none}
+html:root body.mw-paypal-compact #pg #nxPayPalCheckout{width:100%;max-width:100%!important;min-height:0!important;margin:15px 0 9px!important}
+html:root body.mw-paypal-compact #pg #nxPayPalButtons{min-height:45px!important}
+html:root body.mw-paypal-compact #pg #nxPayPalMessage{font-size:12px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-check-form{margin-block:13px 5px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-check-form .btn{min-height:38px;border-radius:8px;font-size:12px!important;padding:8px 11px}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mb-footnote{font-size:12px!important;line-height:1.5!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .dpay-summary .mb-eyebrow{display:none!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mw-summary{margin:12px 0 0!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mw-summary>div{padding:11px 0!important;font-size:13px!important;line-height:1.4}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mw-summary .mw-summary-total{border:0!important;border-radius:9px;background:var(--violet-bg)!important;margin:4px 0!important;padding:11px!important;display:flex!important;gap:8px;align-items:center}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout .mw-summary .mw-summary-total dd{font-size:22px!important;font-weight:750;color:var(--violet-t)!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-extra{margin-block-start:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:9px 10px}
+html:root body.mw-paypal-compact #pg .nx-paypal-extra summary{font-size:12px;font-weight:650;color:var(--violet-t);cursor:pointer}
+html:root body.mw-paypal-compact #pg .nx-paypal-extra p,html:root body.mw-paypal-compact #pg .nx-paypal-extra small{font-size:12px!important}
+html:root body.mw-paypal-compact #pg .member-document-nav{max-width:910px!important;margin:0 auto 6px!important;justify-content:flex-end}
+@media(max-width:720px){html:root body.mw-paypal-compact #pg .nx-paypal-checkout{grid-template-columns:minmax(0,1fr)!important}html:root body.mw-paypal-compact #pg .nx-paypal-checkout>.dpay-summary{border-inline-start:0!important;border-block-start:1px solid var(--line)!important}html:root body.mw-paypal-compact #pg .nx-paypal-checkout>.dpay-panel{padding:15px!important}}
+
+/* Native NEXUS payment window; the third-party PayPal element is never replaced. */
+html:root body.mw-paypal-compact #pg .nx-paypal-window{position:fixed;inset:0;margin:auto;width:min(900px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0;box-sizing:border-box;box-shadow:0 24px 65px #12142b55}
+html:root body.mw-paypal-compact #pg .nx-paypal-window::backdrop{background:#18182c85;backdrop-filter:blur(3px)}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;background:var(--panel);border-block-end:1px solid var(--line)}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-head h2{font-size:19px!important;line-height:1.4;margin:0}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-close{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);background:var(--fill);color:var(--text);border-radius:50%;font-size:24px;cursor:pointer;flex:none}
+html:root body.mw-paypal-compact #pg .nx-paypal-window .nx-paypal-checkout{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume{max-width:440px;margin:24px auto;padding:18px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume[hidden]{display:none!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume .btn{margin-block-start:10px}
+@media(max-width:720px){html:root body.mw-paypal-compact #pg .nx-paypal-window{max-height:92dvh}html:root body.mw-paypal-compact #pg .nx-paypal-window-head{padding:10px 14px}}
+
+/* Compact member PayPal review: prioritise total and real PayPal action, disclosures for recovery. */
+html:root body.mw-paypal-compact #pg .nx-paypal-window{width:min(760px,94vw);max-height:88dvh}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-head{padding:12px 18px}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-head h2:focus{outline:none}
+html:root body.mw-paypal-compact #pg .nx-paypal-window-close{width:34px;height:34px;outline-offset:3px;box-shadow:none}
+html:root body.mw-paypal-compact #pg .nx-paypal-window .nx-paypal-checkout{grid-template-columns:minmax(0,1fr) minmax(0,.88fr)!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-window .nx-paypal-checkout>.dpay-panel{padding:20px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-nexus-brand{justify-content:space-between;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+html:root body.mw-paypal-compact #pg .nx-paypal-nexus-brand b{margin-inline-end:auto}
+html:root body.mw-paypal-compact #pg .nx-paypal-nexus-brand .mw-test-badge{margin:0!important;font-size:10px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-checkout h2{font-size:19px!important;margin-block:8px!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-next-step{padding:9px 11px;background:var(--fill);border-radius:8px;border-inline-start:3px solid var(--violet-t)}
+html:root body.mw-paypal-compact #pg .nx-paypal-recovery{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+html:root body.mw-paypal-compact #pg .nx-paypal-recovery summary{font-weight:650;font-size:13px;color:var(--violet-t);cursor:pointer}
+html:root body.mw-paypal-compact #pg .nx-paypal-inline-notice{font-size:13px!important;padding:10px 12px!important;border-radius:8px!important;margin:12px 0!important;line-height:1.5!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume{max-width:420px;margin:22px auto;padding:18px;border-radius:14px}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume h3{font-size:18px;margin:0 0 6px}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume p{font-size:13px;line-height:1.5;margin:0 0 4px;color:var(--muted)}
+@media(max-width:650px){html:root body.mw-paypal-compact #pg .nx-paypal-window .nx-paypal-checkout{grid-template-columns:minmax(0,1fr)!important}html:root body.mw-paypal-compact #pg .nx-paypal-window .nx-paypal-checkout>.dpay-panel{padding:16px!important}html:root body.mw-paypal-compact #pg .nx-paypal-window{max-height:92dvh}}
+
+/* After dismissal retain one recovery action; the information is in the modal only. */
+html:root body.mw-paypal-compact #pg .nx-paypal-resume.nx-paypal-resume-minimal{display:flex;justify-content:flex-end;max-width:760px;padding:0;margin:10px auto;background:transparent;border:0;box-shadow:none}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume-minimal .btn{margin:0}
+html:root body.mw-paypal-compact #pg .nx-paypal-resume-minimal[hidden]{display:none!important}
+
+html:root body.mw-paypal-compact #pg .nx-paypal-change-method{margin:9px 0 0!important}
+html:root body.mw-paypal-compact #pg .nx-paypal-change-method>.btn{width:100%!important;min-height:42px!important;border:1px solid var(--line-2)!important;background:var(--panel)!important;color:var(--violet-t)!important;font-size:13px!important;border-radius:9px!important}

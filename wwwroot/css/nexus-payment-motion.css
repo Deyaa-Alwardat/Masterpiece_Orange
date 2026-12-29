@@ -1,0 +1,463 @@
+/* NEXUS payment studio. Scoped to existing checkout and verified receipt views. */
+.nx-card-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start;gap:20px}
+.nx-live-card-stage{padding-block:10px;min-width:0}
+.nx-live-card{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.58;border-radius:19px;padding:clamp(13px,1.4vw,20px);box-sizing:border-box;color:#fff;background:radial-gradient(ellipse at 100% 42%,#29d6f088,transparent 53%),radial-gradient(ellipse at 5% 100%,#7c5cff88,transparent 58%),linear-gradient(132deg,#060916 0%,#203366 48%,#2a53b6 78%,#273583);border:1px solid #a0b2ff55;box-shadow:0 18px 35px #15153142,inset 0 1px 1px #d2e2ff55;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-width:0;direction:ltr}
+.nx-live-card:before,.nx-live-card:after{content:'';position:absolute;pointer-events:none;z-index:-1;border-radius:50%;border:1px solid #b8d8ff50;transform:rotate(-18deg);width:85%;aspect-ratio:1;right:-48%;top:-25%;box-shadow:0 0 0 18px #94acff18,0 0 0 38px #94acff12,0 0 0 58px #29d6f00e}
+.nx-live-card:after{right:-20%;top:52%;box-shadow:0 0 0 16px #29d6f01c,0 0 0 35px #29d6f018,0 0 0 56px #29d6f008}
+.nx-card-top,.nx-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.nx-card-top strong{font-size:15px;font-weight:850;letter-spacing:2px}.nx-card-top strong span{color:#29d6f0}
+.nx-card-top small,.nx-card-bottom small{font-size:9px;color:#d1def9;letter-spacing:.8px;font-weight:700;display:block}
+.nx-card-chip{height:24px;width:33px;border-radius:5px;background:linear-gradient(152deg,#f9f9ff,#c3cad8 39%,#abb1c5);border:1px solid #dbdeef;position:relative}
+.nx-card-chip:after{content:'';position:absolute;inset:5px 7px;border:1px solid #8d94ab;border-radius:3px}
+.nx-card-digits{font-size:clamp(12px,1.26vw,18px);font-family:ui-monospace,Consolas,monospace;letter-spacing:clamp(.3px,.08vw,1px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx-card-bottom>div:first-child{min-width:0;flex:1}.nx-card-bottom b{font-size:11px;display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-card-bottom>span{font-weight:800;font-size:10px;font-style:italic}.nx-card-caption{font-size:.75rem!important;text-align:center;color:var(--muted,#757b98);margin:13px 0!important}
+.nx-card-form-grid .dpay-form{gap:8px;min-width:0}.nx-card-form-grid .dpay-form input:not([type=hidden]){padding:12px;min-height:44px}.nx-card-form-grid .dpay-fields{gap:8px}.nx-card-form-grid .dpay-fields label{margin-bottom:6px}
+.nx-card-form-grid .dpay-form label{font-size:.82rem}
+.nx-payment-studio .mw-method{border-radius:14px;transition:border-color .2s,box-shadow .2s}.nx-payment-studio .mw-method:has(input:checked){border-color:#7c5cff;box-shadow:0 0 0 2px #7c5cff24}
+/* Keep the surface and the foreground together, even under the wallet portal's #pg rules. */
+html:root body[data-server-page="wallet"] #pg .nx-payment-studio .mw-order-card,
+.nx-invoice-studio .cic-amount,.nx-provider-completed .dpay-summary .mw-summary-total{background:radial-gradient(ellipse at 100% 100%,#3e8bff30,transparent 65%),linear-gradient(125deg,#111735,#322665) #191a40;color:#fff;border:1px solid #7c5cff66;border-radius:19px}
+.nx-invoice-studio .cic-amount :is(span,strong,small),.nx-provider-completed .dpay-summary .mw-summary-total :is(dt,dd,small){color:#fff}
+html:root body[data-server-page="wallet"] #pg .nx-payment-studio .mw-order-card {
+  padding:clamp(18px,2vw,28px);overflow-wrap:anywhere;
+  box-shadow:0 12px 32px -17px #17154899,inset 0 1px #ffffff24;
+  & :is(h3,strong) {color:inherit}
+  & h3 {font-size:clamp(19px,1.5vw,23px);line-height:1.35;margin:12px 0}
+  & .mw-order-icon {display:inline-grid;vertical-align:middle;margin:0;margin-inline-end:10px;background:#ffffff15;color:#c6c1ff;border-color:#d6d0ff40}
+  & .mb-eyebrow {display:inline;color:#d9dbff;vertical-align:middle}
+  & :is(p,.nx-visit span,.nx-visit time,.mw-order-total span,small) {color:#e3e6ff}
+  & .nx-visit {display:grid;gap:5px;line-height:1.5;margin-block:12px}
+  & .nx-visit strong {font-size:17px}
+  & .nx-visit time {margin-top:6px}
+  & .nx-visit :is(time,span[data-no-i18n]) {unicode-bidi:plaintext;text-align:match-parent}
+  & .nx-visit time,& .nx-visit time ~ span[data-no-i18n] {direction:ltr;unicode-bidi:isolate}
+  & .mw-order-total {border-color:#d5d9ff4d;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:15px}
+  & .mw-order-total strong {direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+}
+@media print {
+  html:root body[data-server-page="wallet"] #pg .nx-payment-studio .mw-order-card {
+    background:white;color:#171932;box-shadow:none;
+    & :is(.mw-order-icon,.mb-eyebrow,span,p,time,small) {color:inherit!important}
+  }
+}
+.nx-provider-completed .dpay-summary .mw-summary-total{padding:14px}
+.nx-receipt-motion{max-width:1150px;margin:22px auto 24px;min-width:0;--nx-paper-accent:#7c5cff;--nx-paper-cyan:#29d6f0}
+.nx-receipt-motion [hidden]{display:none!important}
+.nx-receipt-animation{box-sizing:border-box;min-height:465px;padding:25px 16px 16px;text-align:center;background:radial-gradient(ellipse at 50% 72%,#7c5cff16,transparent 65%),var(--panel,#fff);border:1px solid #7c5cff30;border-radius:25px;overflow:hidden;position:relative}
+.nx-receipt-animation h3{font-size:clamp(19px,2vw,26px);margin:14px 0 6px;letter-spacing:-.4px}
+.nx-receipt-check{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mint-t,#168363);font-weight:750;font-size:14px}
+.nx-receipt-tick{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:800;color:#188a69;background:#dff8ed;border:1px solid #99e4c9;flex-shrink:0}
+.nx-paper-device{position:relative;width:min(350px,94%);height:320px;margin:18px auto 0;direction:ltr;isolation:isolate}
+.nx-paper-printer{position:absolute;z-index:3;top:0;left:1%;right:1%;height:66px;border-radius:38px;background:linear-gradient(174deg,#696ba4,#36356e 17%,#25264b 36%,#13152e 63%,#252747 90%,#4a4a77);border:1px solid #777fb9;box-shadow:0 16px 36px #24204640,inset 0 2px 2px #b4bdff65;overflow:hidden;color:#e9edff}
+.nx-paper-printer:before{content:'';position:absolute;inset:4px 7px;border:1px solid #d2d9ff25;border-radius:36px}
+.nx-paper-printer span{position:absolute;top:13px;left:28px;font-size:10px;font-weight:900;letter-spacing:3px}
+.nx-paper-printer i{position:absolute;right:29px;top:17px;width:7px;height:7px;background:#29d6f0;box-shadow:0 0 12px #29d6f0;border-radius:50%}
+.nx-paper-printer b{position:absolute;inset:auto 13% 13px;height:9px;background:linear-gradient(#060916 8%,#070915 45%,#6a7199);border:1px solid #777fb980;border-radius:8px;box-shadow:inset 0 3px 5px #060916}
+.nx-paper-mask{position:absolute;z-index:2;top:48px;left:8%;right:8%;height:258px;overflow:hidden;filter:drop-shadow(0 9px 8px #4b376833)}
+.nx-paper-ticket{height:247px;box-sizing:border-box;background:linear-gradient(#e7e4f5,#fff 24px,#fff 95%,#f4f0ff);color:#151b39;padding:24px 18px 15px;text-align:left;border:1px solid #d0cbe4;border-top:none;border-bottom:none;position:relative;transform:translateY(-105%);transition:transform 1.08s cubic-bezier(.24,.77,.28,1);display:flex;flex-direction:column;justify-content:flex-start}
+.nx-paper-ticket:after{content:'';position:absolute;inset:auto 0 -1px;height:8px;background:linear-gradient(135deg,#e4ddf8 50%,transparent 0) 0 0/11px 11px,linear-gradient(225deg,#e4ddf8 50%,transparent 0) 0 0/11px 11px;transform:rotate(180deg)}
+.nx-paper-emerge .nx-paper-ticket{transform:translateY(0)}
+.nx-paper-ticket header{display:flex;align-items:center;justify-content:space-between;color:#6845d7;margin-bottom:12px}.nx-paper-ticket header b{letter-spacing:3px;font-size:14px}.nx-paper-ticket header span{color:#168a6a;font-size:18px}
+.nx-paper-ticket>strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-paper-ticket>p{font-size:10px;color:#737a96;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:3px 0 7px}
+.nx-paper-ticket>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #d3d0df;padding:9px 0;font-size:11px;line-height:1.3}
+.nx-paper-ticket .nx-paper-sum{text-align:center;margin-top:auto;margin-bottom:10px;font-size:25px;font-weight:850;line-height:1.1}.nx-paper-ticket .nx-paper-sum small{font-size:12px}
+.nx-paper-spark{position:absolute;z-index:1;top:30px;color:#7c5cff;font-size:17px;opacity:0;transform:scale(.3);transition:opacity .5s,transform .6s}
+.nx-paper-spark-left{inset-inline-start:-14px}.nx-paper-spark-right{inset-inline-end:-14px;color:#29b6d9}
+.nx-paper-emerge .nx-paper-spark{opacity:.8;transform:scale(1)}
+.nx-receipt-skip{border:0;background:transparent;color:var(--muted,#696d85);padding:10px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:.8rem}
+.nx-receipt-banner{background:radial-gradient(ellipse at 100% 100%,#3e8bff38,transparent 52%),linear-gradient(128deg,#111735,#322665);color:#fff;border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:15px;min-width:0}
+.nx-receipt-banner .nx-receipt-tick{background:#1d695950;color:#8df4ce;border-color:#72e5ba77;width:45px;height:45px;font-size:23px}
+.nx-receipt-banner b{font-size:clamp(18px,2vw,25px);letter-spacing:-.4px}.nx-receipt-banner p{font-size:.85rem;color:#e0dff5;margin:7px 0 0;line-height:1.5}
+.nx-receipt-document{background:var(--panel,#fff);border:1px solid var(--line,#dfdfe9);border-radius:20px;padding:clamp(19px,3vw,30px);margin-top:18px}
+.nx-receipt-document-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line,#e4e4ed);padding-bottom:16px}
+.nx-receipt-kicker{font-size:.68rem;letter-spacing:1.6px;font-weight:800;color:var(--muted,#737893)}
+.nx-receipt-document-head h2{margin:7px 0 0;font-size:clamp(20px,2.4vw,27px);overflow-wrap:anywhere}
+.nx-receipt-verified{border-radius:30px;padding:8px 13px;background:#dff8ed;color:#167857;font-size:.76rem;font-weight:800;white-space:nowrap}
+.nx-receipt-lines{margin:8px 0 0}.nx-receipt-lines>div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line,#e4e4ef);min-width:0}
+.nx-receipt-lines dt{color:var(--muted,#747991);font-size:.85rem;flex-shrink:0}
+.nx-receipt-lines dd{font-size:.86rem;font-weight:750;margin:0;text-align:end;overflow-wrap:anywhere}
+.nx-receipt-total{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:20px}
+.nx-receipt-total strong{font-size:.9rem}.nx-receipt-total b{font-size:clamp(25px,3vw,34px);letter-spacing:-.7px}.nx-receipt-total small{font-size:13px;letter-spacing:0}
+.nx-verified-actions{margin:16px auto 0!important;max-width:1150px!important;box-shadow:none!important;padding:20px!important}
+.nx-verified-actions .mw-status-heading :is(.mw-status-symbol,.mw-test-badge),.nx-verified-actions .mw-status-amount,.nx-verified-actions .mw-status-method,.nx-verified-actions .mw-status-reference{display:none!important}
+.nx-verified-actions .mw-status-heading h2{font-size:1.2rem!important;margin:0 0 8px!important}
+.nx-invoice-studio .cic-cost-details[open]{padding-bottom:14px}
+@media(max-width:1120px){.nx-card-form-grid{grid-template-columns:1fr}.nx-live-card{max-width:360px;margin:auto}.nx-card-digits{font-size:18px}}
+@media(max-width:600px){.nx-receipt-banner{padding:17px;align-items:flex-start}.nx-receipt-document-head{gap:8px}.nx-receipt-verified{font-size:.68rem;padding:7px 10px}.nx-receipt-lines>div{flex-wrap:wrap;gap:6px}.nx-receipt-lines dd{text-align:start;min-width:0;max-width:100%}.nx-paper-device{width:min(325px,94%)}.nx-receipt-animation{min-height:440px}}
+@media(prefers-reduced-motion:reduce){.nx-paper-ticket,.nx-paper-spark,.nx-payment-studio .mw-method{transition:none!important}}
+@media print{.nx-receipt-animation,.nx-receipt-skip{display:none!important}.nx-receipt-final{display:block!important}}
+.nx-live-card{overflow:clip}
+.nx-paper-ticket>div.nx-paper-sum{display:block;text-align:center}
+.nx-card-form-grid .nx-card-bottom>div:first-child{overflow:hidden}
+@media(max-width:600px){
+.dpay-panel:has(.nx-card-form-grid){padding:16px}
+.dpay-panel:has(.nx-card-form-grid) h2{margin:12px 0 6px}
+.dpay-panel:has(.nx-card-form-grid) .dpay-demo{margin:15px 0;padding:12px}
+.dpay-panel:has(.nx-card-form-grid) .dpay-demo strong{margin-bottom:4px}
+.dpay-panel:has(.nx-card-form-grid) .dpay-actions{gap:6px}
+.dpay-panel:has(.nx-card-form-grid) .dpay-actions .btn{flex:auto;padding-inline:8px}
+}
+/* Use the available checkout column, including in the portal sidebar layout. */
+.dpay-panel:has(.nx-card-form-grid){container-type:inline-size}
+.nx-card-form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:22px}
+.nx-card-form-grid .nx-live-card-stage{container-type:inline-size;align-self:start}
+.nx-live-card-stage .nx-live-card{width:100%;max-width:350px;margin:auto;padding:clamp(12px,5cqi,21px);transition:box-shadow .22s,border-color .22s}
+.nx-live-card-stage .nx-card-digits{font-size:clamp(11px,6cqi,22px);letter-spacing:.035em;line-height:1.35}
+.nx-live-card-stage .nx-card-bottom{gap:6px}
+.nx-live-card-stage .nx-card-bottom small{font-size:clamp(8px,3cqi,10px);letter-spacing:.04em}
+.nx-live-card-stage .nx-card-bottom b{font-size:clamp(10px,4cqi,13px)}
+.nx-live-card-stage .nx-card-bottom>div:nth-child(2){flex:none}
+.nx-live-card[data-active]:not([data-active=""]){box-shadow:0 14px 30px #30147733,0 0 0 3px #8065fb30;border-color:#ad9cff}
+.nx-live-card[data-active="CardNumber"] .nx-card-digits,
+.nx-live-card[data-active="Expiry"] [data-nx-card-expiry],
+.nx-live-card[data-active="Cardholder"] [data-nx-card-holder]{color:#a2fafa;text-shadow:0 0 12px #21d8df70}
+.nx-card-form-grid :is(.dpay-fields,.dpay-fields>div,input){min-width:0}
+.nx-card-form-grid .dpay-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container(max-width:545px){.nx-card-form-grid{grid-template-columns:1fr;gap:0}.nx-live-card-stage{padding-top:0}.nx-card-form-grid .dpay-form{gap:5px}}
+@container(max-width:290px){.nx-card-form-grid .dpay-fields{grid-template-columns:1fr}.nx-card-chip{width:26px;height:17px}}
+.nx-receipt-motion{max-width:760px;margin:16px auto}
+.nx-receipt-final{border:1px solid var(--line,#d9d9ea);border-radius:22px;background:var(--panel,#fff);box-shadow:0 14px 36px -24px #16163050;overflow:hidden}
+.nx-receipt-final .nx-receipt-banner{border-radius:0;padding:20px clamp(16px,4vw,30px)}
+.nx-receipt-final .nx-receipt-banner b{color:#fff;font-size:clamp(18px,2.3vw,22px)}
+.nx-receipt-final .nx-receipt-banner p{color:#e3e3ff;margin:4px 0 0}
+.nx-receipt-final .nx-receipt-document{margin:0;border:0;border-radius:0;padding:clamp(16px,3vw,27px)}
+.nx-receipt-document-head{align-items:center;flex-wrap:wrap}
+.nx-receipt-document-head>div{min-width:0;flex:1 1 200px}
+.nx-receipt-document .nx-receipt-lines>div{align-items:baseline;padding:10px 0}
+.nx-receipt-document .nx-receipt-lines dt{flex:1 1 38%;min-width:0;overflow-wrap:anywhere}
+.nx-receipt-document .nx-receipt-lines dd{min-width:0;max-width:62%;font-variant-numeric:tabular-nums}
+[dir=rtl] .nx-receipt-document dd[dir=ltr]{text-align:left}
+.nx-receipt-items dt{color:inherit}
+.nx-receipt-total{flex-wrap:wrap;margin:0;padding-top:18px;border-top:1px dashed var(--line,#ddd)}
+.nx-receipt-document .nx-receipt-lines:last-of-type>div:last-child{border:0}
+.nx-receipt-document .nx-receipt-total b{font-size:clamp(22px,3vw,30px);color:var(--primary-t,var(--text,inherit))}
+.nx-print-receipt{display:inline-flex;align-items:center;gap:7px;background:transparent;font:inherit;font-size:.875rem;color:inherit;min-height:42px;border:1px solid var(--line,#c3c5dc);border-radius:12px;cursor:pointer;padding:7px 13px}
+.nx-print-receipt:hover{background:#8267f516}
+.nx-print-receipt:focus-visible,.nx-receipt-skip:focus-visible{outline:3px solid #9171fb;outline-offset:2px}
+.nx-paper-ticket .nx-paper-sum{display:block;border:0;padding:6px 0}
+.nx-paper-ticket>div b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-paper-printer i{animation:nx-led .56s ease-in-out alternate 3}
+@keyframes nx-led{from{box-shadow:0 0 2px #2dd6cc}to{background:#94fff1;box-shadow:0 0 12px 4px #29dfd9b3}}
+.nx-paid-stamp{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-block:12px;color:var(--muted);font-size:.9rem}
+.dpay-grid.nx-provider-completed,.mw-status-card.nx-verified-actions{grid-template-columns:minmax(0,1fr)!important;max-width:760px!important;margin-inline:auto}
+.dpay-grid.nx-provider-completed>.dpay-panel{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:16px;border:0;background:none;box-shadow:none}
+.dpay-grid.nx-provider-completed>.dpay-panel p{margin:0}
+.nx-transfer-info{width:100%;text-align:start;overflow-wrap:anywhere}
+.nx-transfer-info summary{font-weight:600;cursor:pointer}
+.nx-verified-actions .mw-status-heading h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+html[dir=rtl] .nx-receipt-motion :is(b,small,span){letter-spacing:normal}
+@media(max-width:600px){
+.nx-receipt-document .nx-receipt-lines>div{display:grid;grid-template-columns:1fr;gap:4px}
+.nx-receipt-document .nx-receipt-lines dd{max-width:100%}
+html[dir=rtl] .nx-receipt-document dd[dir=ltr]{text-align:right}
+.nx-receipt-total{gap:6px}.nx-paper-device{width:100%}
+.dpay-steps:has(+ .dpay-grid .nx-card-form-grid){display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.nx-live-card-stage .nx-live-card{transition:none}.nx-paper-printer i{animation:none}}
+@media print {
+  @page nexus_receipt { size: A4; margin: 16mm 15mm; }
+  html:root:has([data-nx-receipt-motion]):not(:has(#mwReceiptDialog[open])) {
+    background:#fff!important; color:#20223b!important; color-scheme:light!important;
+    margin:0!important; padding:0!important; min-height:0!important;
+  }
+
+  /* Isolate this server-verified receipt from the portal. Other print dialogs keep
+     their normal styles, including the legacy booking receipt dialog. */
+  html:root body:not(:has(#mwReceiptDialog[open])):has([data-nx-receipt-motion]) :not([data-nx-receipt-motion], [data-nx-receipt-motion] *, :has([data-nx-receipt-motion])) {
+    display:none!important;
+  }
+  html:root body:not(:has(#mwReceiptDialog[open])):has([data-nx-receipt-motion]),
+  html:root body:not(:has(#mwReceiptDialog[open])) :has([data-nx-receipt-motion]) {
+    display:block!important; width:auto!important; max-width:none!important;
+    position:static!important; transform:none!important; margin:0!important;
+    padding:0!important; overflow:visible!important; height:auto!important;
+    min-height:0!important; background:white!important; border:0!important; box-shadow:none!important;
+    color-scheme:light;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] {
+    page:nexus_receipt;
+    width:100%!important; max-width:180mm!important; min-width:0!important;
+    margin:0 auto!important; padding:0!important; box-sizing:border-box!important;
+    color:#20223b!important; background:#fff!important;
+    font:11pt/1.55 "Segoe UI", Tahoma, Arial, sans-serif!important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-print-receipt,
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-animation { display:none!important; }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-final,
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-final * {
+    animation:none!important; transform:none!important; box-shadow:none!important;
+    text-shadow:none!important; color:#20223b!important; background:transparent!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-final {
+    display:block!important; overflow:visible!important; margin:0!important;
+    border:1px solid #dadce8!important; border-block-start:3pt solid #6745bb!important;
+    border-radius:2.5mm!important; background:#fff!important; box-sizing:border-box!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-banner {
+    display:flex!important; align-items:flex-start!important; gap:4mm!important;
+    padding:5mm 7mm!important; border-radius:0!important;
+    border-block-end:1px solid #e0d9f0!important; background:#f6f3fc!important;
+    break-inside:avoid;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-banner .nx-receipt-tick {
+    display:grid!important; place-items:center!important; width:9mm!important; height:9mm!important;
+    font-size:15pt!important; flex:none!important; background:#e9f6ef!important;
+    border:1px solid #b3dfc7!important; color:#17734b!important; border-radius:50%!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-banner b { font-size:14pt!important; font-weight:700!important; color:#2e2850!important; }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-banner p {
+    color:#4c5167!important; font-size:9.5pt!important; line-height:1.5!important;
+    margin:1.5mm 0 0!important; overflow-wrap:anywhere!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document {
+    margin:0!important; padding:6mm 7mm!important; border:0!important;
+    border-radius:0!important; background:#fff!important; overflow:visible!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document-head {
+    display:block!important; padding:0 0 4mm!important; margin:0!important;
+    border:0!important; border-block-end:1px solid #d8d9e5!important; break-inside:avoid;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-kicker {
+    display:block!important; color:#593ba5!important; font-size:9pt!important;
+    font-weight:800!important; letter-spacing:.7pt!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document-head h2 {
+    color:#24213c!important; margin:1.5mm 0 0!important; font-size:21pt!important;
+    line-height:1.25!important; overflow-wrap:anywhere!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-lines { margin:2mm 0 0!important; }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-lines > div {
+    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;
+    align-items:start!important; gap:4mm!important; padding:3mm 0!important;
+    border:0!important; border-block-end:1px solid #ecedf3!important; break-inside:avoid;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-lines dt {
+    color:#51566c!important; font-size:10pt!important; font-weight:500!important;
+    min-width:0!important; overflow-wrap:anywhere!important;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-lines dd {
+    color:#21223b!important; font-size:10pt!important; font-weight:650!important; font-variant-numeric:tabular-nums;
+    margin:0!important; min-width:0!important; max-width:none!important;
+    text-align:right!important; overflow-wrap:anywhere!important; word-break:normal!important; white-space:normal!important;
+  }
+  html[dir=rtl]:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-lines dd {
+    text-align:left!important;
+  }
+  html[dir=rtl]:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-kicker { letter-spacing:normal!important; }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-total {
+    display:flex!important; flex-wrap:wrap!important; align-items:center!important;
+    justify-content:space-between!important; gap:3mm!important; margin:4mm 0 0!important;
+    padding:4mm 5mm!important; border:1px solid #e1dbf0!important;
+    border-radius:2mm!important; background:#f6f3fc!important; break-inside:avoid;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-total strong { font-size:11pt!important; font-weight:700!important; color:#37266b!important; }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-document .nx-receipt-total b {
+    color:#4c3196!important; font-size:21pt!important; font-weight:750!important;
+    line-height:1.2!important; letter-spacing:normal!important; font-variant-numeric:tabular-nums;
+  }
+  html:root:not(:has(#mwReceiptDialog[open])) [data-nx-receipt-motion] .nx-receipt-total small { color:#4c3196!important; font-size:10pt!important; }
+}
+.dpay-grid:has(.nx-card-form-grid) .dpay-demo{margin-block:16px;padding:14px 16px}
+.dpay-grid:has(.nx-card-form-grid) .dpay-actions .btn{border:1px solid var(--line,#d3cfe7);border-radius:10px;min-height:42px}
+.dpay-grid:has(.nx-card-form-grid) .dpay-demo strong{margin-bottom:6px}
+.dpay-grid:has(.nx-card-form-grid) .mw-summary-total dd small{display:inline}
+@media(min-width:1000px){.dpay-grid:has(.nx-card-form-grid){grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:20px}
+.dpay-grid:has(.nx-card-form-grid) .dpay-panel{padding:clamp(20px,2vw,28px)}
+.dpay-grid:has(.nx-card-form-grid) h2{margin:12px 0 8px}
+.dpay-grid:has(.nx-card-form-grid) .dpay-form input:not([type=hidden]){padding:10px 12px;min-height:44px}
+.dpay-grid:has(.nx-card-form-grid) .dpay-form .btn-primary{margin-top:4px;min-height:48px}}
+
+/* Keep the legacy contrast fix until running Razor builds have switched to the role portal. */
+.nx-cliq-checkout {min-width:0;width:100%;max-width:1150px;margin-inline:auto}
+body.legacy-site:has(.page-content > .dpay-steps), .nx-cliq-checkout {
+  --cliq-ink:#f1f3ff;--cliq-secondary:#c0c7df;--cliq-bg:#080b18;--cliq-paper:#11182a;
+  --cliq-edge:#353d59;--cliq-accent:#c5b6ff;--cliq-tint:#282348;--cliq-error:#ffadbf;
+  --err:var(--cliq-error);--text:var(--cliq-ink);--muted:var(--cliq-secondary);
+  --panel:var(--cliq-paper);--line:var(--cliq-edge);--bg:var(--cliq-bg);
+  color:var(--cliq-ink);line-height:1.55;
+  &.legacy-site {background:var(--cliq-bg)}
+  & .topbar {background:var(--cliq-paper);border-color:var(--cliq-edge);height:auto;min-height:72px;flex-wrap:wrap;gap:12px;padding:15px clamp(16px,4vw,72px)}
+  & .topbar nav {gap:10px 18px;flex-wrap:wrap;min-width:0}
+  & .topbar .brand {direction:ltr}
+  & .topbar :is(.brand,nav a,.nav-button) {color:var(--cliq-ink)}
+  & .topbar :is(.brand span,nav a:hover,.nav-button:hover) {color:var(--cliq-accent)}
+  & .topbar .user-name {color:var(--cliq-secondary);overflow-wrap:anywhere}
+  & .footer {color:var(--cliq-secondary);border-color:var(--cliq-edge)}
+  & .page-content {padding:24px clamp(14px,3vw,28px) 60px}
+  & :is(.dpay-panel,.dpay-steps li,.nx-receipt-document) {color:var(--cliq-ink);background:var(--cliq-paper);border:1px solid var(--cliq-edge)}
+  & .dpay-demo summary {cursor:pointer;font-weight:600}
+  & .dpay-demo[open] summary {margin-bottom:12px}
+  & .dpay-grid.nx-provider-completed>.dpay-panel {padding:16px;background:none;border:0}
+  & .dpay-steps li[aria-current] {color:var(--cliq-accent);background:var(--cliq-tint);border-color:var(--cliq-accent)}
+  & .dpay-panel {border-radius:20px;padding:clamp(18px,2.25vw,30px);overflow-wrap:anywhere}
+  & .dpay-panel h2 {margin:10px 0;font-size:clamp(21px,2vw,27px);line-height:1.3}
+  & .dpay-panel :is(p,small,dt) {color:var(--cliq-secondary);line-height:1.55}
+  & .dpay-panel :is(.mw-test-badge,.mb-eyebrow) {color:var(--cliq-accent);font-size:13px;letter-spacing:.055em;font-weight:700}
+  & .dpay-demo {padding:16px 18px;margin:18px 0;background:var(--cliq-bg);border-color:var(--cliq-edge)}
+  & .mw-summary {margin:10px 0}
+  & .mw-summary>div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;padding:10px 0;border-bottom:1px solid var(--cliq-edge);font-size:14px}
+  & .mw-summary dd {direction:ltr;unicode-bidi:isolate;min-width:0;margin:0;font-weight:600;overflow-wrap:anywhere}
+  & .mw-summary .mw-summary-total {padding:14px 16px;align-items:center;margin-top:14px;background:var(--cliq-tint);border:0;border-radius:14px}
+  & .mw-summary-total :is(dt,dd,small) {color:var(--cliq-ink);font-weight:700}
+  & .mw-summary-total dd {font-size:23px}
+  & .mw-summary-total small {display:inline;font-size:14px}
+  & .page-content .btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:43px;padding:10px 17px;border-radius:12px;cursor:pointer;font:600 15px/1.4 var(--f-body);text-decoration:none}
+  & .page-content .btn-ghost {background:var(--cliq-paper);color:var(--cliq-accent);border:1px solid var(--cliq-edge)}
+  & .page-content .btn-primary {background:#6540bd;color:white;border:1px solid transparent}
+  & .page-content .btn-primary:hover {background:#5431a7}
+  & .dpay-link {color:var(--cliq-accent)}
+  & .page-content :focus-visible {outline:3px solid var(--cliq-accent);outline-offset:3px}
+  @media(max-width:850px) {
+    & .dpay-grid {grid-template-columns:minmax(0,1fr);gap:16px}
+    & .dpay-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    & .dpay-steps li {display:grid;place-content:center;text-align:center;border-radius:12px;overflow-wrap:anywhere;padding:8px 4px}
+    & .dpay-summary>p:first-of-type {display:block;font-size:14px}
+    & .dpay-summary .mw-summary>div:not(.mw-summary-total) {display:flex}
+    & .dpay-summary>small {display:block}
+  }
+}
+html[data-theme=light] body.legacy-site:has(.page-content > .dpay-steps), html[data-theme=light] .nx-cliq-checkout {
+  color-scheme:light;--cliq-ink:#171b36;--cliq-secondary:#505a75;--cliq-bg:#f5f6fc;--cliq-paper:#fff;
+  --cliq-edge:#dcdfee;--cliq-accent:#5934ad;--cliq-tint:#eeeaff;--cliq-error:#ae2443;
+}
+
+/* A brief thermal-printer feed: paper moves steadily out, then the final receipt is shown. */
+.nx-receipt-motion .nx-paper-printer{height:74px;border-radius:18px;background:linear-gradient(180deg,#6f6d97,#39385b 34%,#242342 72%,#16172d);border:1px solid #727198;box-shadow:0 12px 22px #24204640,inset 0 1px 2px #ffffff55}
+.nx-receipt-motion .nx-paper-printer b{inset:auto 10% 12px;height:12px;border-radius:6px}
+.nx-receipt-motion .nx-paper-mask{top:58px;height:260px}
+.nx-receipt-motion .nx-paper-ticket{transition:transform 2.25s cubic-bezier(.22,.56,.2,1)!important;transform:translateY(-105%)}
+.nx-receipt-motion.nx-paper-emerge .nx-paper-ticket{transform:translateY(0)}
+.nx-receipt-motion .nx-paper-printer i{animation:nx-printer-working .65s ease-in-out 4 alternate}
+@keyframes nx-printer-working{from{opacity:.3;box-shadow:0 0 2px #29d6f0}to{opacity:1;box-shadow:0 0 10px #29d6f0}}
+@media(prefers-reduced-motion:reduce){.nx-receipt-motion .nx-paper-ticket{transition:none!important}.nx-receipt-motion .nx-paper-printer i{animation:none}}
+
+/* The printer and paper use the original NEXUS mark, not a generic checkout label. */
+.nx-receipt-motion .nx-paper-printer span{display:flex;align-items:center;gap:7px;top:9px;left:20px;font-size:11px;letter-spacing:2px}
+.nx-receipt-motion .nx-paper-printer span::before,.nx-receipt-motion .nx-paper-ticket header b::before{content:"";display:inline-block;width:23px;height:23px;background:url("/assets/nexus-portal-mark.svg") center/contain no-repeat;vertical-align:middle}
+.nx-receipt-motion .nx-paper-ticket header b{display:inline-flex;align-items:center;gap:6px}
+
+/* CliQ checkout shares the compact NEXUS modal; existing verification forms remain. */
+html:root body .nx-cliq-window{position:fixed;inset:0;margin:auto;width:min(960px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-sizing:border-box;box-shadow:0 22px 65px #12142b55}
+html:root body .nx-cliq-window::backdrop{background:#18182c85;backdrop-filter:blur(3px)}
+html:root body .nx-cliq-window-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 18px;background:var(--panel);border-block-end:1px solid var(--line)}
+html:root body .nx-cliq-window-head h2{margin:0;font-size:19px!important;line-height:1.35}
+html:root body .nx-cliq-window-brand{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;letter-spacing:1px}
+html:root body .nx-cliq-window-brand img{width:29px;height:29px}
+html:root body .nx-cliq-window-close{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--fill);color:var(--text);font-size:24px;cursor:pointer;flex:none}
+html:root body .nx-cliq-window .dpay-grid{display:grid!important;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important;gap:0!important;max-width:none!important;margin:0!important;width:100%!important;align-items:start}
+html:root body .nx-cliq-window .dpay-grid>.dpay-panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--panel)!important;padding:17px!important;min-width:0;grid-column:2;grid-row:1}
+html:root body .nx-cliq-window .dpay-grid>.dpay-summary{grid-column:1;grid-row:1;background:var(--fill)!important;border-inline-end:1px solid var(--line)!important}
+html:root body .nx-cliq-window .dpay-panel h2{font-size:19px!important;line-height:1.3;margin:8px 0}
+html:root body .nx-cliq-window .dpay-panel p,html:root body .nx-cliq-window .dpay-panel small{font-size:12px!important;line-height:1.5!important;margin:7px 0!important;overflow-wrap:anywhere}
+html:root body .nx-cliq-window .mw-test-badge{font-size:11px!important;padding:5px 9px!important;border-radius:7px!important}
+html:root body .nx-cliq-window .cq-practice{margin:12px 0!important;padding-block-start:10px!important}
+html:root body .nx-cliq-window .cq-practice h3{font-size:16px!important}
+html:root body .nx-cliq-window .cq-inputs{gap:8px!important}
+html:root body .nx-cliq-window .cq-inputs input{min-height:38px!important;padding:5px 9px!important;font-size:14px!important}
+html:root body .nx-cliq-window .cq-inputs label{font-size:12px!important}
+html:root body .nx-cliq-window .cq-inputs bdi{font-size:12px!important}
+html:root body .nx-cliq-window .cq-card{margin:10px 0!important;width:100%}
+html:root body .nx-cliq-window .cq-card .cq-face{gap:9px!important;min-height:205px!important;padding:14px!important;border-radius:14px!important}
+html:root body .nx-cliq-window .dpay-demo{padding:9px!important;margin:9px 0!important}
+html:root body .nx-cliq-window .dpay-form .btn{min-height:42px!important;font-size:13px!important;border-radius:9px!important}
+html:root body .nx-cliq-resume{max-width:440px;margin:24px auto;text-align:center;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+html:root body .nx-cliq-resume[hidden]{display:none!important}
+html:root body .nx-cliq-resume .btn{margin-block-start:12px}
+@media(max-width:850px){html:root body .nx-cliq-window .dpay-grid{grid-template-columns:minmax(0,1fr)!important}html:root body .nx-cliq-window .dpay-grid>.dpay-panel{grid-column:1;grid-row:auto;padding:13px!important}html:root body .nx-cliq-window .dpay-grid>.dpay-summary{grid-column:1;grid-row:auto;border-inline-end:0!important;border-block-start:1px solid var(--line)!important}html:root body .nx-cliq-window-head{padding:9px 12px}}
+
+/* A verified receipt remains open until explicitly dismissed. */
+html:root body .nx-verified-receipt-window{position:fixed;inset:0;margin:auto;width:min(740px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;padding:0;border:1px solid var(--line,#dedee8);border-radius:16px;background:var(--panel,#fff);color:var(--text,#171932);box-shadow:0 22px 65px #12142b55;box-sizing:border-box}
+html:root body .nx-verified-receipt-window::backdrop{background:#18182c85;backdrop-filter:blur(3px)}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-motion{width:auto!important;max-width:none!important;margin:12px 16px 0!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-banner{padding:15px 17px!important;border-radius:12px 12px 0 0!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-banner b{font-size:19px!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-banner p{font-size:12px!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-document{padding:16px!important;margin:0!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-document-head{align-items:center;flex-wrap:wrap;gap:7px!important;padding-bottom:11px!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-document-head h2{font-size:19px!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-lines>div{padding:8px 0!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-total{margin-top:10px!important}
+html:root body #pg .nx-verified-receipt-window .nx-receipt-download{display:inline-flex!important;min-height:38px!important;gap:6px;font-size:13px!important;margin:0!important}
+html:root body #pg .nx-verified-receipt-window [data-nx-print][hidden]{display:none!important}
+html:root body #pg .nx-verified-receipt-window .nx-provider-completed{width:auto!important;max-width:none!important;margin:10px 16px 16px!important;display:block!important}
+html:root body #pg .nx-verified-receipt-window .nx-provider-completed .dpay-panel{padding:12px!important;box-shadow:none!important;text-align:center!important;border-radius:10px!important}
+html:root body #pg .nx-verified-receipt-window .nx-provider-completed .dpay-panel p{font-size:13px!important;line-height:1.45!important;margin:4px 0!important}
+html:root body #pg .nx-verified-receipt-window:has(.nx-receipt-playing) .nx-provider-completed{display:none!important}
+@media(max-width:520px){html:root body #pg .nx-verified-receipt-window .nx-receipt-motion{margin:8px 9px 0!important}html:root body #pg .nx-verified-receipt-window .nx-provider-completed{margin:8px 9px 10px!important}}
+/* The company uses the same two payment tiles, with its own invoice total and no wallet. */
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-methods{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 10px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method{display:grid!important;grid-template-columns:minmax(0,1fr) 21px!important;grid-template-rows:46px auto!important;min-height:108px!important;gap:7px!important;align-items:start!important;padding:11px!important;border-radius:12px!important;min-width:0;background:var(--panel)!important}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method:has(input:checked){background:var(--violet-bg)!important;border-color:var(--violet-t)!important;box-shadow:0 0 0 1px var(--violet-t)!important}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method>input{grid-column:2;grid-row:1;align-self:start}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method>:is(.mw-brand,.nx-paypal-wordmark){grid-column:1;grid-row:1;width:88px!important;min-width:0!important;max-width:100%!important;height:38px!important;min-height:0!important;object-fit:contain;justify-self:start}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method .mw-method-copy{grid-column:1/-1;grid-row:2;min-width:0;align-self:start}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method .mw-method-copy strong{font-size:13px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-compact .mw-method .mw-method-copy small{font-size:11px!important;line-height:1.4!important}
+html:root body[data-server-page="company-settings"] #pg .nx-company-paypal-window .dpay-grid{max-width:none!important;margin:0!important;width:100%!important}
+html:root body[data-server-page="company-settings"] #pg .nx-verified-receipt-window .nx-provider-completed .dpay-panel{display:grid!important;place-items:center}
+/* Balanced local practice window: amount and card stay visible, technical details optional. */
+html:root body .nx-cliq-window:not(.nx-company-paypal-window){width:min(840px,94vw);max-height:90dvh;scrollbar-width:thin}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .nx-cliq-window-head{padding:10px 16px}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .nx-cliq-window-head h2:focus{outline:none}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-grid>.dpay-panel{padding:16px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-grid>.dpay-summary h2{font-size:17px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-card .cq-face{min-height:200px!important;gap:9px!important;padding:15px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-practice{margin:9px 0!important;padding-top:10px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-inputs{gap:9px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-inputs bdi{font-size:11px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-form{margin-block-start:10px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-link{font-size:12px!important}
+@media(max-width:850px){html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-card{max-width:320px;margin:10px auto!important}html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-grid>.dpay-panel{padding:13px!important}}
+
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-grid{align-items:stretch!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-bank-card .cq-face{min-height:0!important;aspect-ratio:1.59;gap:8px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-summary .mb-eyebrow{font-size:11px}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .dpay-panel h2{font-size:18px!important}
+html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-bank-card{max-width:340px}
+@media(max-width:850px){html:root body .nx-cliq-window:not(.nx-company-paypal-window) .cq-bank-card{max-width:320px}}
+
+@media screen {
+  #nxVerifiedReceiptWindow.nx-cliq-receipt-window {
+    width:min(660px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
+    border-radius:19px;overscroll-behavior:contain;
+  }
+  #nxVerifiedReceiptWindow.nx-cliq-receipt-window > .nx-cliq-window-head {
+    display:grid;grid-template-columns:1fr auto 1fr;position:sticky;inset-block-start:0;z-index:2;
+    gap:8px;padding-inline:clamp(12px,3vw,20px);
+  }
+  .nx-cliq-receipt-window .nx-cliq-window-close {justify-self:end}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt .nx-receipt-final {border-radius:14px;box-shadow:none}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt .nx-receipt-banner {gap:12px}
+  .nx-cliq-receipt .nx-receipt-banner .nx-receipt-tick {
+    position:relative;display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;
+    font-size:0;background:#1a584e;border:1px solid #79d4b59c;color:#cbf9e4;
+  }
+  .nx-cliq-receipt .nx-receipt-banner .nx-receipt-tick::after {
+    content:"";position:absolute;inset:0;margin:auto;box-sizing:border-box;width:18px;height:10px;
+    border-inline-start:2.5px solid currentColor;border-block-end:2.5px solid currentColor;
+    direction:ltr;transform:translateY(-2px) rotate(-45deg);
+  }
+  .nx-cliq-receipt .nx-receipt-kicker {display:none}
+  .nx-cliq-receipt .nx-receipt-document-head h2 {margin:0}
+  .nx-cliq-receipt .nx-receipt-lines dd[dir=ltr] {overflow-wrap:anywhere}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt .nx-receipt-total {
+    align-items:center;gap:6px 16px;padding:10px 13px;border:0;border-radius:10px;
+    background:color-mix(in srgb,var(--violet-t) 7%,var(--panel));
+  }
+  html:root body #pg #nxVerifiedReceiptWindow .nx-cliq-receipt-actions .dpay-panel {
+    display:flex!important;flex-direction:row;align-items:flex-start;justify-content:space-between;
+    flex-wrap:wrap;gap:8px 16px;padding:0!important;
+  }
+  #nxVerifiedReceiptWindow .nx-cliq-receipt-actions .nx-transfer-info {flex:1 1 220px;width:auto;min-width:0}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt-actions .nx-transfer-info summary {padding:10px 0;font-size:13px}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt-actions .dpay-panel > div {margin:0!important}
+  #nxVerifiedReceiptWindow .nx-cliq-receipt-actions a.btn {min-height:40px}
+  @media(max-width:480px) {
+    .nx-cliq-receipt-window .nx-cliq-window-brand b {display:none}
+    #nxVerifiedReceiptWindow .nx-cliq-receipt-actions .dpay-panel > div,
+    #nxVerifiedReceiptWindow .nx-cliq-receipt-actions a.btn {width:100%}
+  }
+}

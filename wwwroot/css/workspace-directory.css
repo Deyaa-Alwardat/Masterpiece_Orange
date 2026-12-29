@@ -413,3 +413,41 @@ html:root body[data-page="spaces"][data-server-page="workspaces"] #main .wd-card
 html:root body[data-page="spaces"][data-server-page="workspaces"] #main .wd-cards .wd-card .sp-meta{margin-block-start:auto;padding-block-start:10px;gap:7px}
 html:root body[data-page="spaces"][data-server-page="workspaces"] #main .wd-cards .wd-card .sp-cta{min-height:42px;margin:0;border-radius:10px}
 @media(max-width:540px){html:root body[data-page="spaces"][data-server-page="workspaces"] #main .wd-cards .wd-card .sp-info{padding:14px;gap:7px}}
+
+/* Browse Spaces sidebar choices: finite single-select filters stay inline,
+   like Workspace services, and enlarge their own accordion in normal flow. */
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows {
+  display:grid;gap:5px;min-width:0;margin:0;padding:0;border:0;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows .wd-check {
+  display:flex;align-items:center;gap:9px;min-height:42px;margin:0;padding:9px 8px;
+  border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--muted);
+  line-height:1.7;font-weight:400;box-sizing:border-box;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows .wd-check span {
+  min-width:0;overflow-wrap:anywhere;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows .wd-check:has(input:checked) {
+  background:#7c5cff0e;border-color:#7c5cff35;color:var(--text);font-weight:600;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows .wd-check:hover {
+  border-color:#7c5cff35;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows .wd-check:focus-within {
+  outline:2px solid var(--violet-t);outline-offset:-2px;
+}
+body[data-page="spaces"][data-server-page="workspaces"] #directoryFilters .wd-filter-choice-rows input[type="radio"] {
+  inline-size:16px;block-size:16px;min-height:0;flex:none;padding:0;margin:0;accent-color:#7c5cff;
+}
+
+/* The map card opens below its marker whenever space permits. */
+.wd-map-space[data-placement="below"] .wd-map-tip{top:-7px;bottom:auto;border:0;border-left:1px solid var(--line-2);border-top:1px solid var(--line-2)}
+.wd-map-space[data-placement="above"] .wd-map-tip{top:auto;bottom:-7px;border:0;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+
+
+/* Adjacent northern governorates need independent hit targets. */
+.gov-map.wd-map-ready .wx-map-label{width:18px;height:17px;min-width:0;min-height:0;transform:translate(-50%,-50%)}
+.gov-map.wd-map-ready .wd-region-pin{width:18px;height:18px;pointer-events:none}
+.gov-map.wd-map-ready .wx-map-label.active .wd-region-pin,.gov-map.wd-map-ready .wx-map-label:hover .wd-region-pin{transform:none}
+@media(max-width:540px){.gov-map.wd-map-ready .wx-map-label{width:14px;height:14px}.gov-map.wd-map-ready .wd-region-pin{width:16px;height:16px}}
+

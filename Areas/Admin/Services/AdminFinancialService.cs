@@ -91,7 +91,7 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
         page.PaidOut = await db.Payouts.Where(p => p.Status == "paid").SumAsync(p => (decimal?)p.Amount, ct) ?? 0;
         page.PendingPayouts = await db.Payouts.CountAsync(p => p.Status == "requested" || p.Status == "approved", ct); page.PendingTopUps = await db.WalletTopUps.CountAsync(t => t.Status == "requested", ct);
         page.PendingInvoices = await db.PaymentAttempts.CountAsync(p => p.Provider == "bank_transfer" && p.InvoiceId != null && p.Status == "pending", ct);
-        if (query.Tab == "revenue") { var rows = Ledger(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Ledger = await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        if (query.Tab == "revenue") { var rows = Ledger(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Ledger = await rows.OrderByDescending(r => r.Date).ThenBy(r => r.Kind).ThenByDescending(r => r.Id).Skip((query.Page - 1) * page.RecordPageSize).Take(page.RecordPageSize).ToListAsync(ct); }
         else if (query.Tab == "jopacc")
         {
             page.JoPaccSucceededVolume = await db.JoPaccTransactions.Where(t => t.Status == "succeeded").SumAsync(t => (decimal?)t.Amount, ct) ?? 0m;
@@ -111,10 +111,10 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
             }
             page.Total = await jRows.CountAsync(ct);
             query.Page = Math.Clamp(query.Page, 1, page.Pages);
-            page.JoPaccTransactions = await jRows.OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).Skip((query.Page - 1) * 12).Take(12)
+            page.JoPaccTransactions = await jRows.OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id).Skip((query.Page - 1) * AdminFinancialPage.PageSize).Take(AdminFinancialPage.PageSize)
                 .Select(t => new AdminJoPaccItem(t.Id, t.TransactionReference, t.UserName, t.DebtorAlias, t.Amount, t.Currency, t.Status, t.Mode, t.MessageId, t.ConfirmationId, t.ErrorCode, t.ErrorMessage, t.CreatedAt, t.ConfirmedAt)).ToListAsync(ct);
         }
-        else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); }
+        else { var rows = Filter(query); page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages); page.Records = await rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Skip((query.Page - 1) * AdminFinancialPage.PageSize).Take(AdminFinancialPage.PageSize).ToListAsync(ct); }
         if(query.Tab=="invoices")
         {
             var docs=from i in db.CompanyInvoices.AsNoTracking()
@@ -126,7 +126,7 @@ public sealed class AdminFinancialService(NexusDbContext db, IDataProtectionProv
             else if(query.State=="resolved")docs=docs.Where(i=>i.Status=="paid"||i.Status=="cancelled");
             page.InvoiceDocumentCount=await docs.CountAsync(ct);
             query.InvoicePage=Math.Clamp(query.InvoicePage,1,page.InvoiceDocumentPages);
-            page.InvoiceDocuments=await docs.OrderByDescending(i=>i.Id).Skip((query.InvoicePage-1)*10).Take(10).Select(i=>new AdminInvoiceDocumentItem(i.Id,i.Number,i.Company,i.Status,i.Total,i.Currency,i.IssuedAt)).ToListAsync(ct);
+            page.InvoiceDocuments=await docs.OrderByDescending(i=>i.Id).Skip((query.InvoicePage-1)*AdminFinancialPage.PageSize).Take(AdminFinancialPage.PageSize).Select(i=>new AdminInvoiceDocumentItem(i.Id,i.Number,i.Company,i.Status,i.Total,i.Currency,i.IssuedAt)).ToListAsync(ct);
         }
         return page;
     }

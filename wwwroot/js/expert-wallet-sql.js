@@ -6,46 +6,19 @@ document.addEventListener('DOMContentLoaded', () => {
  const content = document.getElementById('expertWalletContent');
  if (!page || !content) return;
  page.replaceChildren(...Array.from(content.childNodes)); content.remove(); document.body.classList.add('expert-wallet-mounted');
- // Render the same read-only payout-method overview on older compiled views during development.
- // It never creates a payout action or changes server eligibility.
- const overview=page.querySelector('.ew-overview');
- if(overview && !page.querySelector('[data-payout-method-summary]')){
-  const tpl=page.querySelector('#ewRequestTemplate');
-  const connected=Boolean(tpl?.content.querySelector('input[name="Method"][value="paypal"]:not(:disabled)'));
-  const eligible=Boolean(tpl?.content.querySelector('.ew-draft'));
-  const summary=document.createElement('section');summary.className='ew-payout-method-summary';summary.dataset.payoutMethodSummary='';summary.setAttribute('aria-label',t('Payout methods'));
-  const header=document.createElement('header'),intro=document.createElement('div'),heading=document.createElement('h3'),desc=document.createElement('p'),badge=document.createElement('span');
-  heading.textContent=t('Payout methods');desc.textContent=t('Select a method when you are eligible to request earnings.');intro.append(heading,desc);badge.className='ew-method-summary-badge';badge.textContent=t(eligible?'Requests available':'Eligibility required');header.append(intro,badge);
-  const grid=document.createElement('div');grid.className='ew-method-summary-grid';
-  for(const [icon,label,detail] of [['P','PayPal',connected?'Sandbox connected':'Activation required'],['B','Bank transfer','Internal record'],['C','CliQ','Internal record']]){
-    const card=document.createElement('article'),sign=document.createElement('span'),body=document.createElement('div'),name=document.createElement('strong'),sub=document.createElement('small');sign.className='ew-method-summary-icon';sign.setAttribute('aria-hidden','true');sign.textContent=icon;name.textContent=t(label);sub.textContent=t(detail);body.append(name,sub);card.append(sign,body);grid.append(card);
-  }
-  summary.append(header,grid);const notice=page.querySelector('p.ew-notice');(notice||overview).after(summary);
+ // The payout methods appear only in the withdrawal form, not in the dashboard.
+ const search=page.querySelector('#ewSearch');
+ if(!owner&&search&&!search.closest('.ew-searchbox')){
+  const wrap=document.createElement('span');wrap.className='ew-searchbox';
+  wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
+  search.before(wrap);wrap.append(search);
  }
-
-    // Balance, related metrics and deductions belong together; payout methods follow.
-    if(!owner){
-      const methods=page.querySelector('[data-payout-method-summary]'),stats=page.querySelector('.ew-stats'),reconciliation=page.querySelector('.ew-reconciliation');
-      if(methods&&stats)methods.before(stats);
-      if(methods&&reconciliation)methods.before(reconciliation);
-      if(reconciliation&&!reconciliation.querySelector('.ew-breakdown-heading')){
-        const h=document.createElement('h3');h.className='ew-breakdown-heading';h.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg>';
-        const label=document.createElement('span');label.textContent=t('Completed earnings breakdown');h.append(label);reconciliation.prepend(h);
-      }
-      const search=page.querySelector('#ewSearch');
-      if(search&&!search.closest('.ew-searchbox')){
-        const wrap=document.createElement('span');wrap.className='ew-searchbox';
-        wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>';
-        search.before(wrap);wrap.append(search);
-      }
-
-    }
     // Expert wallet matches the same existing select component used by owner reports.
     if(!owner){
       document.body.dataset.themedControls='';
       page.querySelectorAll('.ew-filters select').forEach(select=>select.dataset.nxSelect='');
       const template=document.getElementById('ewRequestTemplate');
-      const requestLink=page.querySelector('.ew-balance [data-ew-request]');
+      const requestLink=page.querySelector('.nx-earn-balance [data-ew-request]');
       // The server-rendered flow has a real draft form only when payout is eligible.
       if(requestLink && template && !template.content.querySelector('form.ew-draft')){
         const disabled=document.createElement('button');disabled.type='button';disabled.className='btn btn-primary';disabled.disabled=true;disabled.textContent=t('Request payout');

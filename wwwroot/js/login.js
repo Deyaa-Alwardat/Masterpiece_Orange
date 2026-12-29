@@ -96,6 +96,10 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
   let COPY = COPIES[ROLE];
+  function loginSubtitle() {
+    const portal = { user: "الأعضاء", expert: "الخبراء", owner: "أصحاب المساحات", company: "الشركات", admin: "الإدارة" };
+    return otpText(`Sign in to the ${COPY.nouns} portal.`, `سجّل الدخول إلى بوابة ${portal[ROLE]}.`);
+  }
   let CAN_REGISTER = ROLE !== "admin";
   let mode = PAGE_MODE;
   let registrationDocPicker = null;
@@ -164,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (PAGE_MODE === "login" && $("form", root)) {
       // Account selection changes context, not the credential form or its input state.
       $("input[name='Role']", root).value = ROLE;
-      $(".form-sub", root).textContent = NX.i18n.t(`Sign in to the ${COPY.nouns} portal.`);
+      $(".form-sub", root).textContent = loginSubtitle();
       $(".forgot-row a", root).href = `/Users/Account/ForgotPassword?role=${encodeURIComponent(ROLE)}`;
       return;
     }
@@ -216,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (mode === "login")
       return `${nativeForm("login")}
-      <div><h2 class="form-title">Welcome back</h2><p class="form-sub">Sign in to the ${COPY.nouns} portal.</p>${NX.qs("next") ? `<div class="banner" role="status">Sign in or create an account to continue.</div>` : ""}</div>
+      <div><h2 class="form-title">Welcome back</h2><p class="form-sub" data-no-i18n>${NX.esc(loginSubtitle())}</p>${NX.qs("next") ? `<div class="banner" role="status">Sign in or create an account to continue.</div>` : ""}</div>
       <div class="login-role-slot"></div>${field("fEmail", "email", "Email", "email")}${field("fPass", "password", "Password", "current-password")}<div class="forgot-row"><a class="link" href="/Users/Account/ForgotPassword?role=${encodeURIComponent(ROLE)}">Forgot password?</a></div>
       <div class="err banner" id="fErr" role="alert" hidden></div>${submit("Sign in")}</form>`;
     if (ROLE === "admin")
@@ -258,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <li data-r="sym" class="opt"><i></i><span>A symbol such as ! or # (stronger)</span></li>
       </ul></div>
       ${field("fPass2", "password", "Confirm password", "new-password")}</section>
-      ${NEEDS_DOCS ? `<section class="reg-panel reg-s2" id="regS2" data-register-step="3" hidden aria-label="${NX.esc(NX.i18n.t("Verification"))}"><div class="vf-reg"><h3 class="vf-reg-h">${NX.ic("shield")} Verification documents</h3><p class="form-sub">${ROLE === "owner" ? NX.i18n.t("Required: a deed or lease contract, plus a business licence.") : ROLE === "expert" ? NX.i18n.t("Attach a CV or professional certificate, or add your portfolio link. One is enough.") : NX.i18n.t("Attach at least one company document for admin review.")}</p><div id="vfHost"></div></div><input type="hidden" name="VerificationDocumentType" id="fVerificationDocumentType"></section>` : ""}
+      ${NEEDS_DOCS ? `<section class="reg-panel reg-s2" id="regS2" data-register-step="3" hidden aria-label="${NX.esc(NX.i18n.t("Verification"))}"><div class="vf-reg"><h3 class="vf-reg-h">${NX.ic("shield")} Verification documents</h3><p class="form-sub">${ROLE === "owner" ? otpText("Required: a deed or lease contract, plus a business licence.", "أرفق سند ملكية أو عقد إيجار، بالإضافة إلى رخصة مهن.") : ROLE === "expert" ? otpText("Attach a CV or professional certificate, or add your portfolio link. One is enough.", "أرفق سيرتك الذاتية أو شهادة مهنية أو رابط معرض أعمالك. يكفي خيار واحد.") : otpText("Attach at least one company document for admin review.", "أرفق مستندًا واحدًا على الأقل يخص الشركة لمراجعة الإدارة.")}</p><div id="vfHost"></div></div><input type="hidden" name="VerificationDocumentType" id="fVerificationDocumentType"></section>` : ""}
       <section class="reg-panel reg-email" data-register-step="${emailStep()}" hidden aria-labelledby="regEmailTitle">
         <div class="reg-email-icon">${NX.ic("mail")}</div>
         <h3 id="regEmailTitle" tabindex="-1">${otpText("Verify your email", "أكّد بريدك الإلكتروني")}</h3>
@@ -446,9 +450,12 @@ document.addEventListener("DOMContentLoaded", () => {
     try { response = await fetch("/Users/Account/" + action, { method: "POST", body }); }
     catch { throw new Error(otpText("Connection failed. Try again.", "تعذّر الاتصال. حاول مرة أخرى.")); }
     if (response.status === 429) throw new Error(otpText("Please wait a minute before trying again.", "انتظر دقيقة قبل المحاولة مجددًا."));
-    if (!response.ok) throw new Error(action === "VerifyRegistrationCode" && response.status === 400
+    if (!response.ok) { const error = new Error(action === "VerifyRegistrationCode" && response.status === 400
       ? otpText("Invalid or expired code. Check it or request a new one.", "الرمز خاطئ أو منتهي الصلاحية. تحقّق منه أو اطلب رمزًا جديدًا.")
       : otpText("Email verification is unavailable. Try again shortly.", "تعذّر تأكيد البريد حاليًا. حاول بعد قليل."));
+      error.otpRejected = action === "VerifyRegistrationCode" && response.status === 400;
+      throw error;
+    }
     return response;
   }
 
@@ -457,7 +464,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const code = $("#fCode", form), status = $("#codeStatus", form);
     const challenge = $("#regEmailChallenge", form), resend = $("#sendCode", form);
     const submitButton = $(".go", form);
-    let expiresAt = 0, resendAt = 0, timer, busy = false;
+    const panel = challenge.closest(".reg-email");
+    const resultCard = document.createElement("div");
+    resultCard.className = "reg-otp-result"; resultCard.hidden = true;
+    resultCard.innerHTML = `<div class="reg-otp-result-label"><i></i><span></span></div><div class="reg-otp-finger-shell" aria-hidden="true"><svg class="reg-otp-finger" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path style="--i:0" d="M43 46C59 29 80 20 101 20c35 0 63 18 77 43"/><path style="--i:1" d="M29 65c16-27 42-40 72-40 38 0 67 22 77 51"/><path style="--i:2" d="M22 86c11-35 42-54 78-54 39 0 71 25 78 62"/><path style="--i:3" d="M22 105c4-39 35-64 76-64 38 0 67 25 72 62 2 17 0 33-7 47"/><path style="--i:4" d="M31 128c0-44 26-77 66-77 35 0 64 23 64 60 0 22-4 36-13 51"/><path style="--i:5" d="M41 144c-2-45 20-84 56-84 31 0 54 22 54 52 0 24-6 44-16 59"/><path style="--i:6" d="M53 155c-4-39 8-81 43-85 29-3 46 18 46 43 0 26-8 47-19 63"/><path style="--i:7" d="M65 166c-9-33-3-80 30-87 23-5 38 12 37 35-1 27-8 47-20 65"/><path style="--i:8" d="M77 176c-12-29-9-75 17-85 17-7 29 5 29 23 0 25-8 48-21 65"/><path style="--i:9" d="M87 180c-12-26-10-66 6-78 10-7 20-1 20 13 0 23-7 45-16 58"/><path style="--i:10" d="M91 158c-7-16-7-34 1-44 4-5 11-3 11 5 0 13-4 27-9 37"/><path style="--i:11" d="M179 113c1 9 0 20-3 29M25 116c0 12 3 22 7 31M47 163c5 8 12 14 20 19"/></svg><div class="reg-otp-scan"></div><div class="reg-otp-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path/></svg></div></div><div class="reg-otp-result-copy" role="status" aria-live="polite"><strong tabindex="-1"></strong><p></p></div><button type="button" class="reg-otp-retry" hidden></button>`;
+    panel.append(resultCard);
+    let expiresAt = 0, resendAt = 0, timer, busy = false, resultState = "", committing = false;
+    const retry = $(".reg-otp-retry", resultCard);
+    retry.textContent = otpText("Try again", "حاول مجددا");
+    function clearResult() { resultState = ""; delete panel.dataset.otpResult; resultCard.hidden = true; }
+    function showResult(ok) {
+      resultState = ok ? "verified" : "rejected"; panel.dataset.otpResult = resultState;
+      resultCard.hidden = true;
+      $(".reg-otp-result-label span", resultCard).textContent = ok ? otpText("EMAIL VERIFIED", "تم تأكيد البريد") : otpText("CODE REJECTED", "تم رفض الرمز");
+      $(".reg-otp-result-copy strong", resultCard).textContent = ok ? otpText("Your email is verified.", "تم تأكيد بريدك.") : otpText("Code not accepted.", "الرمز غير مقبول.");
+      $(".reg-otp-result-copy p", resultCard).textContent = ok ? otpText("Completing your registration...", "جارٍ إكمال التسجيل...") : otpText("Check the code or request a new one.", "تحقق من الرمز أو اطلب رمزا جديدا.");
+      $(".reg-otp-badge path", resultCard).setAttribute("d", ok ? "M5 12l4.5 4.5L19 7" : "M6 6L18 18M18 6L6 18");
+      retry.hidden = ok; void resultCard.offsetWidth; resultCard.hidden = false; paint();
+      (ok ? $(".reg-otp-result-copy strong", resultCard) : retry).focus({ preventScroll: true });
+    }
+    retry.addEventListener("click", () => { if (resultState !== "rejected" || busy) return; clearResult(); paint(); if (secondsUntil(expiresAt)) { code.focus(); code.select(); } else resend.focus(); });
     const secondsUntil = deadline => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 
     function paint() {
@@ -465,7 +492,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const issued = expiresAt > 0, remaining = secondsUntil(expiresAt);
       const wait = secondsUntil(resendAt);
       $("#regEmailAddress", form).textContent = email.value.trim();
-      challenge.hidden = !issued;
+      if (step !== emailStep() && resultState === "rejected") clearResult();
+      challenge.hidden = !issued || !!resultState;
       $("#regEmailHelp", form).textContent = issued
         ? otpText("Enter the code we sent to", "أدخل الرمز الذي أرسلناه إلى")
         : otpText("We’ll send a 6-digit code to", "سنرسل رمزًا من ٦ أرقام إلى");
@@ -474,14 +502,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const resendLabel = otpText("Resend code", "أعد إرسال الرمز");
       resend.textContent = wait ? resendLabel + " (" + wait + ")" : resendLabel;
       resend.disabled = busy || wait > 0;
-      code.disabled = issued && (!remaining || busy);
+      code.disabled = issued && (!remaining || busy || committing || !!resultState);
       if (step === emailStep()) {
         const label = issued ? otpText("Verify and create account", "تأكيد البريد وإنشاء الحساب") : otpText("Send verification code", "إرسال رمز التحقق");
         $(".lbl", submitButton).textContent = label;
         submitButton.setAttribute("aria-label", label);
       }
-      submitButton.disabled = busy || (step === emailStep() && issued && !remaining);
-      $("#regBack", form).disabled = busy;
+      submitButton.disabled = busy || committing || !!resultState || (step === emailStep() && issued && !remaining);
+      $("#regBack", form).disabled = busy || committing;
       if (!remaining && !wait) clearInterval(timer);
     }
 
@@ -494,7 +522,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function send() {
-      if (busy || secondsUntil(resendAt)) return;
+      if (busy || committing || secondsUntil(resendAt)) return;
+      clearResult();
       const address = email.value.trim(), requestedAt = Date.now();
       status.textContent = "";
       busy = true;
@@ -520,6 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     email.addEventListener("input", () => {
+      clearResult(); committing = false;
       expiresAt = resendAt = 0;
       ticket.value = code.value = status.textContent = "";
       paintDigits();
@@ -531,7 +561,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return {
       paint,
       async verify() {
-        if (busy) return false;
+        if (busy || committing || resultState) return false;
         if (!expiresAt) { await send(); return false; }
         if (!secondsUntil(expiresAt)) { paint(); return false; }
         if (!/^\d{6}$/.test(code.value)) {
@@ -547,11 +577,15 @@ document.addEventListener("DOMContentLoaded", () => {
           const response = await postCode(form, "VerifyRegistrationCode", code.value);
           const result = await response.json();
           if (!form.isConnected || email.value.trim() !== address || step !== emailStep()) return false;
-          ticket.value = result.ticket;
+          if (typeof result.ticket !== "string" || !result.ticket) throw new Error(otpText("Email verification is unavailable. Try again shortly.", "تعذر التحقق من البريد."));
+          ticket.value = result.ticket; committing = true; showResult(true);
+          await new Promise(resolve => setTimeout(resolve, NX.reduced || matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 2050));
+          if (!form.isConnected || email.value.trim() !== address || step !== emailStep() || !ticket.value) { committing = false; clearResult(); return false; }
           return true;
         } catch (error) {
           status.textContent = error.message;
-          code.setAttribute("aria-invalid", "true");
+          if (form.isConnected && email.value.trim() === address && step === emailStep() && error.otpRejected) { ticket.value = ""; code.setAttribute("aria-invalid", "true"); showResult(false); }
+          else code.setAttribute("aria-invalid", "true");
           return false;
         } finally { busy = false; paint(); }
       }
@@ -640,6 +674,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = $(".go", root);
     btn.classList.add("loading");
     btn.disabled = true;
+    if (PAGE_MODE === "login" && mode === "login") {
+      btn.setAttribute("aria-label", NX.i18n.t("Signing in"));
+      btn.setAttribute("aria-busy", "true");
+      e.currentTarget.setAttribute("aria-busy", "true");
+    }
     if (scene) scene.surge();
     HTMLFormElement.prototype.submit.call(e.currentTarget);
   }

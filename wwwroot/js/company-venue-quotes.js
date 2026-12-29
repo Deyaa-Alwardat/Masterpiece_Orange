@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const content = document.getElementById('venueQuotesContent');
   const role = document.body.dataset.portal;
   const page = document.body.dataset.page;
-  const target = window.NX?.Portal?.init({role,page,title:role === 'owner'?'Event requests':'Venue offers'});
+  const target = window.NX?.Portal?.init({role,page,title:role === 'owner'?'Event requests':'Events'});
   if (content && target) { target.replaceChildren(...content.childNodes); content.remove(); }
   for (const toggle of document.querySelectorAll('[data-vq-same-hours]')) {
     const form = toggle.form;
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const seats = rooms.reduce((sum,item) => sum + Number(item.dataset.roomCapacity),0);
       const status=form.querySelector('[data-vq-capacity]');
       const send=form.querySelector('[data-vq-send]');
-      if (status) status.textContent = seats + ' of ' + needed + ' seats selected';
+      if (status) { status.textContent = seats + ' of ' + needed + ' seats selected'; status.classList.toggle('is-enough',seats >= needed && needed > 0); }
       if (send) send.disabled = seats < needed || rooms.length > 20 || base <= 0;
       const extra = [...form.querySelectorAll('[data-addon]:checked')].reduce((sum, item) => sum + Math.round(Number(item.dataset.addon) * 100), 0);
       const cents = Math.round(base * 100) + extra;
@@ -251,4 +251,54 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize',position);document.addEventListener('scroll',position,{capture:true,passive:true});
   }
   validateRange();
+});
+
+/* Owner event workspace choices. The server still checks each selected workspace's availability. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const page=document.querySelector('body[data-server-page="owner-venue-quotes"] .vq-owner');
+ if(!page)return;
+ const action=page.querySelector('.vq-owner-action'),form=action?.querySelector('form.vq-choose'),select=form?.querySelector('select[name="spaceId"]');
+ const t=x=>window.NX?.i18n?.t(x)||x;
+ if(!form||!select){
+   const current=action?.querySelector('.vq-owner-space');
+   if(current){current.classList.add('vq-selected-workspace');const heading=current.querySelector('h2');if(heading){const mark=document.createElement('span');mark.className='vq-workspace-icon';mark.innerHTML=window.NX.ic('building');heading.prepend(mark);}}
+   return;
+ }
+ const items=[...select.options].filter(o=>o.value&&!o.disabled);if(!items.length)return;
+ const grid=document.createElement('div');grid.className='vq-workspace-options';grid.setAttribute('role','group');grid.setAttribute('aria-label',t('Choose your workspace'));
+ const heading=action.querySelector('.vq-section-head');if(heading){heading.querySelector('.vq-kicker')?.remove();const help=heading.querySelector('p');if(help)help.textContent=t('Select a workspace to check availability.');}
+ const selected=document.createElement('input');selected.type='hidden';selected.name='spaceId';selected.value=select.value;const submit=form.querySelector('button[type="submit"]');
+ const chosen=()=>{for(const button of grid.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.spaceId===selected.value));if(submit)submit.disabled=!selected.value;};
+ for(const option of items){const button=document.createElement('button');button.type='button';button.className='vq-workspace-choice';button.dataset.spaceId=option.value;const icon=document.createElement('span');icon.className='vq-workspace-icon';icon.innerHTML=window.NX.ic('building');const copy=document.createElement('span');copy.className='vq-workspace-copy';const name=document.createElement('strong');name.textContent=option.textContent;name.dir='auto';copy.append(name);const check=document.createElement('span');check.className='vq-workspace-indicator';check.setAttribute('aria-hidden','true');button.append(icon,copy,check);button.addEventListener('click',()=>{selected.value=option.value;chosen();});grid.append(button);}
+ const label=select.closest('label');if(label){label.before(grid,selected);label.remove();}else{select.before(grid,selected);select.remove();}
+ form.classList.add('vq-choose-cards');chosen();form.addEventListener('submit',e=>{if(!selected.value){e.preventDefault();grid.querySelector('button')?.focus();}});
+});
+/* Visual hierarchy for request facts; original labels remain available to assistive technology. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const facts=document.querySelectorAll('body[data-server-page="owner-venue-quotes"] .vq-owner-facts dt');
+ const paths=['<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','<circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>','<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'];
+ facts.forEach((dt,i)=>{if(!paths[i])return;const icon=document.createElement('span');icon.className='vq-owner-fact-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round">'+paths[i]+'</svg>';dt.prepend(icon);});
+});
+/* Company: expose acceptance directly; retain original protected form in a confirmation dialog. */
+document.addEventListener('DOMContentLoaded',()=>{
+ if(!HTMLDialogElement.prototype.showModal)return;
+ const t=x=>window.NX?.i18n?.t(x)||x;
+ for(const details of document.querySelectorAll('body[data-server-page="company-venue-quotes"] .vq-offer .vq-confirm')){
+  const form=details.querySelector('form[method="post"]'),card=details.closest('.vq-offer');
+  if(!form?.querySelector('input[name="offerId"]')||!form.querySelector('input[name="requestId"]'))continue;
+  const submit=form.querySelector('button[type="submit"]'),description=details.querySelector('p');
+  if(!submit||!description)continue;
+  const button=document.createElement('button');button.type='button';button.className='btn btn-primary vq-offer-accept';
+  button.textContent=t('Accept offer');button.setAttribute('aria-haspopup','dialog');
+  const dialog=document.createElement('dialog');dialog.className='vq-accept-dialog';dialog.setAttribute('aria-label',t('Confirm offer'));
+  const icon=document.createElement('span');icon.className='vq-accept-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+  const heading=document.createElement('h2');heading.textContent=t('Confirm offer');
+  const space=document.createElement('p');space.className='vq-accept-space';space.textContent=card.querySelector('h3')?.textContent.trim()||'';
+  const total=document.createElement('strong');total.className='vq-accept-total';total.textContent=card.querySelector('.vq-total')?.textContent.trim()||'';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn btn-secondary vq-accept-cancel';cancel.textContent=t('Cancel');
+  submit.textContent=t('Accept offer');form.classList.add('vq-accept-actions');form.append(cancel);
+  dialog.append(icon,heading,space,total,description,form);details.after(button);details.hidden=true;document.body.append(dialog);
+  button.addEventListener('click',()=>dialog.showModal());cancel.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>button.focus());
+ }
 });

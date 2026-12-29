@@ -400,3 +400,31 @@ html:root body nav.nx-record-pages>.nx-page-button:focus-visible{outline:2px sol
 html:root body nav.nx-record-pages>:is(.nx-page-position,span){font-size:13px!important;font-weight:600;color:var(--text)!important;min-width:70px;text-align:center;white-space:nowrap}
 @media(max-width:620px){html:root body nav.nx-record-pages{justify-content:space-between;gap:6px}html:root body nav.nx-record-pages>.nx-page-button{padding:7px 9px!important;min-height:38px!important}}
 @media print{html:root body [data-nx-page-hidden]{display:revert!important}html:root body nav.nx-record-pages{display:none!important}}
+
+/* Consistent close control for popups across all NEXUS roles. Keep native buttons and accessible names. */
+html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"]){
+ display:inline-grid!important;place-items:center!important;position:relative;flex:none!important;
+ width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+ padding:0!important;border-radius:50%!important;border:1px solid var(--line-2,var(--line))!important;
+ background:var(--panel)!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;
+ text-decoration:none!important;box-shadow:none!important;cursor:pointer;
+ transition:background .16s,color .16s,border-color .16s,transform .16s;
+}
+html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"])>svg{display:none!important}
+html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"])::after{
+ content:"";position:absolute;inset:0;margin:auto;width:19px;height:19px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+ pointer-events:none;
+}
+html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"]):hover{background:var(--violet-bg,var(--sel-bg))!important;color:var(--violet-t)!important;border-color:var(--violet-t)!important}
+html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"]):focus-visible{outline:2px solid var(--violet-t)!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){html:root :is(dialog,[role="dialog"],.dlg-h) button:is([aria-label="Close" i],[aria-label^="Close " i],[aria-label="Dismiss" i],[aria-label^="إغلاق"],[aria-label^="اغلاق"]){transition:none}}
+
+
+/* Notification read actions: plain violet buttons, never underlined. */
+html:root body .bell-wrap #bellPop :is([data-bell-all],[data-bell-read]),
+html:root body .bell-wrap #bellPop :is([data-bell-all],[data-bell-read]):is(:hover,:focus-visible,:active) {
+ text-decoration:none!important;text-underline-offset:0;border-bottom:0!important;
+}
+html:root body .bell-wrap #bellPop :is([data-bell-all],[data-bell-read]):focus-visible{outline:2px solid var(--violet-t,#6540ac);outline-offset:3px;border-radius:4px}

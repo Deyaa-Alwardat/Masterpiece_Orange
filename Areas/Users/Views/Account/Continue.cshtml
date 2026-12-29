@@ -12,9 +12,27 @@
     var sessionJson = JsonSerializer.Serialize(JsonSerializer.Serialize(session));
     var nextJson = JsonSerializer.Serialize(ViewData["Next"]?.ToString() ?? "/");
 }
-<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Signing in · NEXUS</title></head>
-<body><p>Signing you in securely…</p><script>
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark light"><title>Welcome to NEXUS</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/auth-login-continue.css?v=20261228-brand3">
+<script>try { if (localStorage.getItem("nx-theme") === "light") document.documentElement.dataset.theme="light"; if ((localStorage.getItem("nx-lang") || "").startsWith("ar")) { document.documentElement.lang="ar";document.documentElement.dir="rtl"; } } catch {}</script></head>
+<body><main class="continue-stage"><div class="continue-brand"><img src="/assets/nexus-portal-mark.svg" alt="" width="46" height="46">NEXUS</div>
+<section class="continue-card" aria-labelledby="continue-title"><div class="continue-check" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 16l6 6L25 10"/></svg></div>
+<div class="continue-label"><i></i><span id="continue-label">SIGNED IN</span></div>
+<h1 id="continue-title"><span id="continue-greeting">Welcome to NEXUS</span>
+@if (User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(session.name))
+{
+    <br /><bdi style="overflow-wrap:anywhere">@session.name</bdi>
+}
+</h1>
+<p id="continue-copy" role="status">Your account is verified. Opening your workspace.</p><a id="continue-link" href="@(ViewData["Next"]?.ToString() ?? "/")">Continue to your workspace</a></section></main>
+<script>
+  if (document.documentElement.lang === "ar") { document.getElementById("continue-label").textContent="تم تسجيل الدخول"; document.getElementById("continue-greeting").textContent="أهلًا بك في NEXUS"; document.getElementById("continue-copy").textContent="تم تأكيد حسابك. جارٍ فتح مساحة عملك.";document.getElementById("continue-link").textContent="المتابعة إلى مساحة عملك"; }
   sessionStorage.setItem("nx_store_session", @Html.Raw(sessionJson));
   sessionStorage.removeItem("nx_store_signedout");
-  location.replace(@Html.Raw(nextJson));
+  const destination = @Html.Raw(nextJson);
+  setTimeout(() => location.replace(destination), 3000);
 </script></body></html>
+
+

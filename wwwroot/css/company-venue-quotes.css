@@ -186,3 +186,226 @@ html:root body[data-server-page="company-venue-quotes"] .pg-main .vq-time-wrap i
 .vq-time-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .vq-time-note{font-size:11px;color:var(--muted)}
 .vq-time-apply{min-height:36px;padding:7px 10px;border:none;border-radius:8px;background:var(--nx-ref-primary,#6840ad);color:#fff;font-size:12px;font-weight:650;cursor:pointer}
+
+/* Owner event offers: match the NEXUS company queue and form without changing booking logic. */
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner{width:100%;max-width:1250px;margin:0 auto 24px;padding:0;min-width:0}
+body[data-server-page="owner-venue-quotes"] .vq-owner-caption{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:4px 2px;color:var(--muted);font-size:14px;line-height:1.5}
+.vq-owner-caption .i{width:20px;height:20px;color:var(--violet-t);flex:none}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-layout{display:grid;grid-template-columns:minmax(255px,320px) minmax(0,1fr);gap:16px;min-width:0;align-items:start}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-main{gap:16px;min-width:0}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-panel{border:1px solid var(--line);background:var(--panel);padding:18px;border-radius:14px;box-shadow:none;min-width:0}
+.vq-owner .vq-index{max-height:calc(100dvh - 116px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.vq-owner .vq-index>.vq-row{margin-block-end:13px}
+.vq-owner .vq-index h2{font-size:19px;line-height:1.4}
+.vq-owner .vq-index>.vq-row>.vq-badge{display:grid;place-items:center;min-width:27px;height:27px;padding:0 7px;background:var(--violet-bg);color:var(--violet-t);border-radius:7px;font-size:12px}
+.vq-owner .vq-list-entry{padding:12px;margin-block:0 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;line-height:1.5;color:var(--text);min-width:0}
+.vq-owner .vq-list-entry:is(:hover,.active){background:var(--violet-bg);border-color:var(--violet-t)}
+.vq-owner .vq-list-entry strong{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.vq-owner .vq-list-entry small,.vq-owner-list-date{font-size:12px;color:var(--muted);line-height:1.55}
+.vq-owner .vq-owner-list-date{margin-block-start:7px}
+.vq-owner .vq-owner-brief h2,.vq-owner .vq-owner-action h2{font-size:20px;line-height:1.4;overflow-wrap:anywhere}
+.vq-owner .vq-kicker{font-size:11px;letter-spacing:.07em;color:var(--violet-t);margin-block-end:5px}
+.vq-owner .vq-owner-facts{margin-block:15px 0;padding:0;border:0;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vq-owner .vq-owner-facts>div{min-width:0;padding:11px 12px;background:var(--fill);border:1px solid var(--line);border-radius:9px}
+.vq-owner .vq-owner-facts dt,.vq-owner .vq-owner-facts small{font-size:12px;color:var(--muted)}
+.vq-owner .vq-owner-facts dd{font-size:14px;line-height:1.55;margin:3px 0 0;overflow-wrap:anywhere;color:var(--text)}
+.vq-owner .vq-owner-brief .vq-note{background:var(--fill);border-color:var(--line);border-radius:10px;padding:12px;margin-block-start:12px}
+.vq-owner .vq-owner-space{padding-block-end:13px;margin-block-end:15px;border-block-end:1px solid var(--line)}
+.vq-owner .vq-owner-space .vq-link{font-size:13px;font-weight:650;color:var(--violet-t)}
+.vq-owner .vq-choose{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:11px;margin-block-end:0}
+.vq-owner .vq-choose label,.vq-owner .vq-owner-offer label{font-size:13px;color:var(--text)}
+.vq-owner .vq-choose select,.vq-owner .vq-owner-offer :is(input:not([type=radio],[type=checkbox],[type=hidden]),select,textarea){appearance:auto;min-height:44px;background:var(--fill);border:1px solid var(--line-2);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;min-width:0}
+.vq-owner .vq-choose button{min-height:44px;white-space:normal}
+.vq-owner .vq-owner-offer{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.vq-owner .vq-owner-offer .vq-step{padding:13px 0 0;border:0;border-block-start:1px solid var(--line);border-radius:0}
+.vq-owner .vq-owner-offer .vq-step legend{font-size:15px;font-weight:700;color:var(--text);padding-inline:0 10px}
+.vq-owner .vq-options{gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.vq-owner .vq-owner-offer .vq-options label{min-width:0;min-height:54px;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);background:var(--fill);border-radius:9px;cursor:pointer}
+.vq-owner .vq-owner-offer .vq-options label:has(input:checked){border-color:var(--violet-t);background:var(--violet-bg)}
+.vq-owner .vq-owner-offer .vq-options input{accent-color:var(--nx-ref-primary,#6840ad);width:18px;height:18px;flex:none;margin:0}
+.vq-owner .vq-option span{min-width:0;overflow-wrap:anywhere}
+.vq-owner [data-vq-capacity]{display:block;margin-block-start:9px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--fill);font-size:13px}
+.vq-owner .vq-step .vq-form{gap:12px;margin-block-start:9px}
+.vq-owner .vq-secondary{margin-block-start:13px;padding-block-start:12px}
+.vq-owner .vq-secondary summary{font-size:13px;color:var(--violet-t);line-height:1.6}
+.vq-owner .vq-secondary li{padding:8px 10px;border-radius:8px;background:var(--fill);border:1px solid var(--line);margin-block-start:6px}
+.vq-owner .vq-owner-offer>.vq-note{border-color:var(--line);background:var(--violet-bg);border-radius:10px;padding:13px 14px;gap:10px;align-items:center}
+.vq-owner [data-vq-total]{font-size:21px;font-weight:800;color:var(--violet-t);overflow-wrap:anywhere}
+.vq-owner [data-vq-send]{min-height:45px;padding:11px 16px}
+.vq-owner .vq-send-note{margin-block-start:8px;font-size:12px;line-height:1.5}
+.vq-owner .vq-cannot{border-color:var(--line);border-inline-start-color:#c28a41;background:color-mix(in srgb,#c28a41 9%,var(--panel));padding:14px;border-radius:10px}
+.vq-owner .vq-cannot h3{font-size:16px;line-height:1.45}.vq-owner .vq-cannot p{font-size:13px}
+.vq-owner .vq-badge{padding:4px 8px;border-radius:7px;border:1px solid var(--line);font-size:11px;line-height:1.4;white-space:normal;color:var(--muted);background:var(--fill)}
+.vq-owner .vq-badge:is([data-state=booked],[data-state=accepted]){color:var(--mint-t);background:color-mix(in srgb,var(--mint-t) 10%,var(--panel))}
+.vq-owner .vq-badge:is([data-state=open],[data-state=sent]){color:var(--violet-t);background:var(--violet-bg)}
+.vq-owner .vq-badge:is([data-state=withdrawn],[data-state=expired]){color:var(--err);background:color-mix(in srgb,var(--err) 9%,var(--panel))}
+.vq-owner .vq-owner-sent{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--fill);margin-block-start:10px;min-width:0;overflow-wrap:anywhere}
+.vq-owner .vq-owner-sent p{margin-block-start:5px;font-size:13px}
+@media(max-width:1020px){html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-layout{grid-template-columns:minmax(210px,270px) minmax(0,1fr)}}
+@media(max-width:760px){html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-layout{grid-template-columns:minmax(0,1fr)}.vq-owner .vq-index{max-height:290px}.vq-owner .vq-panel{padding:14px!important}.vq-owner .vq-owner-caption{font-size:13px}}
+@media(max-width:460px){.vq-owner .vq-choose,.vq-owner .vq-step .vq-form{grid-template-columns:minmax(0,1fr)}.vq-owner .vq-owner-offer [data-vq-send]{width:100%}.vq-owner .vq-owner-facts>div{padding:9px}.vq-owner .vq-owner-facts dd{font-size:13px}.vq-owner [data-vq-total]{font-size:18px}}
+
+/* Match the established form controls and open the workspace list below the field. */
+.vq-owner .vq-choose{align-items:start!important}
+.vq-owner .vq-choose>button[type=submit]{margin-block-start:24px!important}
+.vq-owner .vq-choose .wd-select-trigger{min-height:44px!important;padding:9px 12px!important;border-radius:9px!important;font-size:14px!important;text-align:start!important;background:var(--fill)!important}
+.vq-owner .vq-choose .wd-inline-down{position:static!important;inset:auto!important;width:100%!important;max-height:245px!important;overflow:auto!important;margin-block-start:3px!important;box-shadow:0 5px 12px #0000000c!important;min-width:0!important}
+.vq-owner .vq-choose .wd-inline-down button{min-height:38px!important}
+.vq-availability-reopen{margin:0 0 12px!important;min-height:38px!important;font-size:13px!important}
+html:root .vq-availability-dialog{position:fixed;inset:0;margin:auto!important;width:min(540px,calc(100vw - 24px))!important;max-width:540px!important;max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:17px;padding:0!important;background:var(--panel);color:var(--text);box-shadow:0 20px 65px #03061544}
+.vq-availability-dialog::backdrop{background:#11162c8c;backdrop-filter:blur(3px)}
+.vq-availability-dialog>header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vq-availability-dialog>header h2{font-size:17px!important;margin:0!important;color:var(--text)}
+.vq-availability-body{padding:18px;display:grid;gap:13px}
+.vq-availability-state{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--fill)}
+.vq-availability-state strong{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.vq-availability-state h3{font-size:19px!important;line-height:1.35;margin:3px 0 0!important;color:var(--text)}
+.vq-availability-mark{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:50%;background:var(--amber-bg);color:var(--amber-t)}
+.vq-availability-mark .i{width:24px;height:24px}
+.vq-availability-state.is-available .vq-availability-mark{background:var(--mint-bg);color:var(--mint-t)}
+.vq-availability-dialog .vq-muted{line-height:1.55;margin:0!important;font-size:13px!important}
+.vq-availability-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vq-availability-metrics>div{display:grid;padding:12px;gap:4px;border:1px solid var(--line);border-radius:9px;background:var(--fill)}
+.vq-availability-metrics b{font-size:22px;color:var(--violet-t)}
+.vq-availability-metrics span{font-size:12px;color:var(--muted)}
+.vq-availability-rooms{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-height:210px;overflow:auto}
+.vq-availability-rooms li{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.vq-availability-rooms li span{color:var(--muted);white-space:nowrap}
+.vq-availability-dialog .vq-result-reason{margin:0!important;padding:12px!important;border:1px solid var(--line);border-radius:9px;background:var(--fill)}
+.vq-availability-dialog .vq-result-reason .vq-kicker{display:none}
+.vq-availability-dialog .vq-result-reason h3{font-size:16px!important;margin:0 0 8px!important}
+.vq-availability-dialog .vq-result-reason p{font-size:13px!important;line-height:1.6!important;margin:6px 0!important}
+.vq-availability-dialog>footer{padding:12px 18px 17px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:var(--panel)}
+.vq-availability-dialog>footer .btn{min-height:42px!important;font-size:14px!important}
+@media(max-width:460px){.vq-owner .vq-choose>button[type=submit]{margin-block-start:0!important;width:100%}.vq-availability-body{padding:13px}.vq-availability-dialog>footer .btn{width:100%}.vq-availability-state h3{font-size:16px!important}}
+
+
+/* Availability result: one clear status, readable explanation, no duplicate panel. */
+.vq-availability-body{gap:11px!important;padding:16px 18px!important}
+.vq-availability-state{border:0!important;background:transparent!important;padding:0 0 12px!important;border-block-end:1px solid var(--line)!important;border-radius:0!important}
+.vq-availability-state.is-unavailable .vq-availability-mark{background:var(--amber-bg)!important;color:var(--amber-t)!important}
+.vq-availability-mark{width:38px!important;height:38px!important}
+.vq-availability-mark svg{display:block;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vq-availability-state h3{font-size:18px!important;margin:2px 0 0!important}
+.vq-availability-dialog .vq-result-reason{background:transparent!important;padding:0!important;border:0!important;border-radius:0!important}
+.vq-availability-dialog .vq-result-reason h3{font-weight:700!important;margin:0 0 7px!important;font-size:16px!important}
+.vq-availability-dialog .vq-result-reason p{line-height:1.6!important;margin:5px 0!important}
+.vq-availability-dialog .vq-secondary{border:1px solid var(--line)!important;background:var(--fill)!important;border-radius:10px!important;padding:10px 12px!important;margin:3px 0 0!important}
+.vq-availability-dialog .vq-secondary summary{font-size:14px!important;font-weight:650}
+.vq-availability-dialog .vq-secondary ul{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:5px}
+.vq-availability-dialog .vq-secondary li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-block-start:1px solid var(--line);font-size:13px}
+.vq-availability-result-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:3px 0 0}
+.vq-availability-result-line .vq-availability-reopen{margin:0!important}
+.vq-availability-result-label{border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:650;color:var(--amber-t);background:var(--amber-bg)}
+.vq-availability-result-label.is-available{color:var(--mint-t);background:var(--mint-bg)}
+.vq-availability-dialog>footer{padding:12px 18px!important}
+@media(max-width:460px){.vq-availability-body{padding:13px!important}}
+
+.vq-owner .vq-choose .wd-inline-down{scroll-margin-block-end:20px}
+
+/* Event status messages: compact, clearly separated from the actual request. */
+html:root body[data-server-page$="venue-quotes"] .vq-page>.vq-alert[role="status"]{display:flex!important;align-items:center;gap:9px;inline-size:fit-content!important;width:fit-content!important;max-width:100%!important;min-height:0!important;padding:10px 14px!important;margin:0 0 15px!important;background:var(--mint-bg)!important;color:var(--mint-t)!important;border:1px solid color-mix(in srgb,var(--mint-t) 22%,var(--line))!important;border-radius:10px!important;font-size:13px!important;line-height:1.5!important}
+html:root body[data-server-page$="venue-quotes"] .vq-page>.vq-alert[role="status"]::before{content:"";width:20px;height:20px;flex:none;background:currentColor;mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E")}
+html:root body[data-server-page$="venue-quotes"] .vq-page>.vq-alert[role="alert"]{inline-size:fit-content!important;max-width:100%;padding:10px 14px!important;margin:0 0 15px!important;font-size:13px!important;line-height:1.5!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-action .vq-choose.vq-choose-cards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:12px 0 4px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-guide{margin:0!important;color:var(--muted);font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-options:has(>.vq-workspace-choice:only-child){grid-template-columns:minmax(0,1fr)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:12px;min-height:72px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:start;cursor:pointer}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice[aria-pressed="true"]{border:1px solid var(--violet-t);background:var(--violet-bg)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-icon{width:36px;height:36px;display:inline-grid;place-items:center;border-radius:9px;background:var(--violet-bg);color:var(--violet-t);flex:none}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-icon .i{width:19px;height:19px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-copy{display:grid;gap:3px;min-width:0}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-copy strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-copy small{font-size:12px;color:var(--muted)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-indicator{height:17px;width:17px;border:1px solid var(--line-2);border-radius:50%;background:var(--panel)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice[aria-pressed="true"] .vq-workspace-indicator{border:5px solid var(--violet-t)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-choose-cards>button{justify-self:end;min-height:42px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-choose-cards>button:disabled{opacity:.55;cursor:not-allowed}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace h2{display:flex;align-items:center;gap:9px;margin:5px 0 0!important;font-size:21px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace .vq-workspace-icon{width:32px;height:32px}
+@media(max-width:700px){html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-options{grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="owner-venue-quotes"] .vq-choose-cards>button{justify-self:stretch;width:100%}}
+/* Compact workspace chooser: one headline, equal options, one primary action. */
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-action:has(.vq-choose-cards) .vq-section-head{margin:0 0 14px!important;padding:0!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-action:has(.vq-choose-cards) .vq-section-head h2{font-size:19px!important;line-height:1.3!important;margin:0 0 4px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-action:has(.vq-choose-cards) .vq-section-head p{font-size:13px!important;line-height:1.5!important;margin:0!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-action .vq-choose.vq-choose-cards{gap:13px!important;margin:0!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice{border-radius:10px;min-height:58px!important;padding:8px 11px!important;grid-template-columns:34px minmax(0,1fr) 20px;gap:9px;box-shadow:none!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice:hover{border-color:var(--violet-t)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice:focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-icon{width:32px;height:32px;border-radius:8px;background:var(--violet-bg)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-icon svg{width:18px;height:18px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-copy strong{font-size:14px;line-height:1.35;font-weight:650}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-indicator{width:19px;height:19px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line-2)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice[aria-pressed="true"] .vq-workspace-indicator{border:1px solid var(--violet-t);background:var(--violet-t)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-workspace-choice[aria-pressed="true"] .vq-workspace-indicator::before{content:"";width:8px;height:5px;border-inline-start:2px solid white;border-block-end:2px solid white;transform:rotate(-45deg);margin-block-start:-2px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-choose-cards>button[type=submit]{margin:0!important;min-height:40px!important;padding:9px 17px!important;font-size:13px!important;box-shadow:none!important;justify-self:end}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px!important;margin:0 0 14px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace .vq-kicker{font-size:10px!important;letter-spacing:.08em}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace h2{font-size:18px!important;font-weight:700;line-height:1.35;gap:8px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace .vq-link{white-space:nowrap}
+@media(max-width:460px){html:root body[data-server-page="owner-venue-quotes"] .vq-choose-cards>button[type=submit]{justify-self:stretch;width:100%}html:root body[data-server-page="owner-venue-quotes"] .vq-selected-workspace{align-items:flex-start;flex-wrap:wrap}}
+/* Keep native room choice semantics, with a compact check instead of the stretched focus halo. */
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-options label.vq-option{min-height:57px!important;padding:9px 12px!important;align-items:center!important;gap:10px!important;cursor:pointer}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option>input[name="UnitIds"]{appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;inline-size:19px!important;block-size:19px!important;min-inline-size:19px!important;min-block-size:19px!important;max-inline-size:19px!important;max-block-size:19px!important;flex:0 0 19px!important;align-self:center!important;padding:0!important;margin:0!important;border:1.5px solid var(--line-2)!important;border-radius:6px!important;background:var(--panel)!important;box-shadow:none!important;outline:none!important;transform:none!important;cursor:pointer;position:relative;box-sizing:border-box!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option>input[name="UnitIds"]:checked{border-color:var(--violet-t)!important;background:var(--violet-t)!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option>input[name="UnitIds"]:checked::before{content:"";display:block;width:8px;height:5px;border-inline-start:2px solid white;border-block-end:2px solid white;transform:rotate(-45deg);margin-block-start:-2px;box-shadow:none}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option:has(>input[name="UnitIds"]:focus-visible){outline:2px solid var(--violet-t);outline-offset:2px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option:has(>input[name="UnitIds"]:checked){border-color:var(--violet-t)!important;background:var(--violet-bg)!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option>span{min-width:0;display:grid;gap:3px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option small{margin:0!important;font-size:12px!important}
+@media(forced-colors:active){html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-option>input[name="UnitIds"]{appearance:auto!important}}
+/* Event request page: a quiet inbox and a clear, compact quoting flow. */
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-layout{grid-template-columns:minmax(218px,255px) minmax(0,1fr);gap:14px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-main{gap:14px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-panel{padding:17px!important;border-radius:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-caption{padding:0 0 10px!important;margin:0 0 5px!important;font-size:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-index{padding:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-index h2{font-size:15px!important;font-weight:700}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-index>.vq-row{margin-block-end:10px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-list-entry{padding:10px 11px!important;margin:0 0 7px!important;border-radius:9px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-list-entry strong{font-size:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-list-entry small,html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-list-date{font-size:12px!important;margin-block-start:3px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief>.vq-row{align-items:flex-start}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief h2{font-size:21px!important;line-height:1.35}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:0!important;margin:15px 0 0!important;background:var(--fill);border:1px solid var(--line)!important;border-radius:10px;overflow:hidden}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts>div{border:0!important;border-radius:0!important;background:none!important;padding:11px!important;min-height:74px;min-width:0}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts>div+div{border-inline-start:1px solid var(--line)!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts dt{display:flex;align-items:center;gap:5px;font-size:11px!important;font-weight:650;text-transform:uppercase;letter-spacing:.035em}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-fact-icon{width:15px;height:15px;color:var(--violet-t);flex:none}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts dd{font-size:14px!important;font-weight:650;margin:5px 0 0!important;line-height:1.4!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts small{font-size:11px!important;font-weight:400;line-height:1.4}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-note{border:0!important;border-radius:0!important;background:none!important;padding:10px 0 0!important;margin:10px 0 0!important;border-block-start:1px solid var(--line)!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-note strong{font-size:13px;color:var(--text)}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-note p{font-size:13px;line-height:1.55;color:var(--muted);margin:3px 0 0}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer{gap:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-step{padding:8px 0 0!important;min-width:0}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-step legend{font-size:16px!important;font-weight:700}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-step .vq-muted{font-size:13px!important;line-height:1.5}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer [data-vq-capacity]{width:fit-content;padding:5px 9px!important;margin-block-start:4px!important;font-size:12px!important;border-radius:6px}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer [data-vq-capacity].is-enough{color:var(--mint-t);background:var(--mint-bg);border-color:color-mix(in srgb,var(--mint-t) 25%,var(--line))}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-step .vq-form{gap:10px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-step .vq-form input:not([type=hidden]){min-height:41px!important;border-radius:8px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-secondary{margin:9px 0 0!important;padding:8px 0 0!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer>.vq-note{padding:12px!important;border-radius:9px!important;margin:0!important;font-size:14px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer [data-vq-total]{font-size:22px!important;white-space:nowrap}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer>p.vq-muted{font-size:12px!important;line-height:1.45;margin:-6px 0 0!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer [data-vq-send]{min-height:42px!important;margin:0!important;border-radius:9px!important;font-size:13px!important}
+html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-owner-offer .vq-send-note{font-size:12px!important;margin:7px 0 0!important;max-width:58ch}
+@media(max-width:1120px){html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts{grid-template-columns:repeat(2,minmax(0,1fr))}html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts>div:nth-child(3){border-inline-start:0!important}html:root body[data-server-page="owner-venue-quotes"] .vq-owner-brief .vq-owner-facts>div:nth-child(n+3){border-block-start:1px solid var(--line)!important}}
+@media(max-width:760px){html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-layout{grid-template-columns:minmax(0,1fr)}html:root body[data-server-page="owner-venue-quotes"] .vq-owner .vq-panel{padding:13px!important}}
+/* Visible offer action and centered, content-sized confirmation. */
+html:root body[data-server-page="company-venue-quotes"] .vq-offer-accept{display:flex!important;align-items:center;justify-content:center;min-height:43px!important;width:100%;margin-block-start:13px!important;border-radius:9px!important;font-size:14px!important;font-weight:650!important}
+html:root body[data-server-page="company-venue-quotes"] .vq-offer .vq-confirm[hidden]{display:none!important}
+html:root body[data-server-page="company-venue-quotes"] .vq-accept-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(420px,calc(100vw - 28px))!important;max-width:420px!important;height:fit-content!important;max-height:90dvh;overflow:auto;padding:24px!important;background:var(--panel,#fff);color:var(--text,#24233b);border:1px solid var(--line,#e4e3ed);border-radius:16px!important;box-shadow:0 18px 60px #1b153b38;text-align:center}
+html:root body[data-server-page="company-venue-quotes"] .vq-accept-dialog::backdrop{background:#21193680;backdrop-filter:blur(3px)}
+.vq-accept-icon{display:grid;place-items:center;margin:0 auto 12px;width:48px;height:48px;border-radius:50%;background:var(--violet-bg,#f4effc);color:var(--violet-t,#7042b9)}
+.vq-accept-icon svg{width:25px;height:25px}
+.vq-accept-dialog h2{font-size:21px!important;line-height:1.3!important;margin:0 0 5px!important}
+.vq-accept-dialog p{font-size:13px;line-height:1.55;margin:9px 0!important;color:var(--muted,#6b6980)}
+.vq-accept-dialog .vq-accept-space{font-size:14px;font-weight:650;color:var(--text,#24233b)}
+.vq-accept-total{display:block;margin:9px 0 5px;font-size:24px;font-weight:750;color:var(--violet-t,#7042b9)}
+.vq-accept-actions{display:flex!important;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:17px!important}
+.vq-accept-actions .btn{min-height:42px!important;min-width:125px;border-radius:9px!important;font-size:14px!important}
+@media(max-width:360px){.vq-accept-actions .btn{flex:1;min-width:104px}}

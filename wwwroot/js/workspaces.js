@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const shape=svg.querySelector('#'+anchor.dataset.shape);
         const pin=link.width&&link.height?link:shape?.getBoundingClientRect();
         if(!pin||!pin.width||!pin.height)return;
-        const nav=document.querySelector('#nx-navbar header.nav, header.nav');
+        const nav=document.querySelector('header.mbar.member-navbar, header.member-navbar, #nx-navbar header.nav, header.nav, #nx-navbar');
         const topLimit=Math.max(12,nav?.getBoundingClientRect().bottom+12||12);
         const bottomLimit=window.innerHeight-12,height=preview.offsetHeight,width=preview.offsetWidth;
         const center=pin.left+pin.width/2-f.left;
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const above=pin.top-height-12,below=pin.bottom+12;
         const aboveFits=above>=topLimit&&above+height<=bottomLimit;
         const belowFits=below>=topLimit&&below+height<=bottomLimit;
-        const place=aboveFits?'above':belowFits?'below':pin.top-topLimit>bottomLimit-pin.bottom?'above':'below';
+        const place=belowFits?'below':aboveFits?'above':pin.top-topLimit>bottomLimit-pin.bottom?'above':'below';
         const preferred=place==='above'?above:below;
         const top=Math.max(topLimit,Math.min(bottomLimit-height,preferred));
         preview.dataset.placement=place;
@@ -65,6 +65,38 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       map.replaceChildren(svg);
       figure.classList.add('wd-map-ready');
+      // Project each marker from the actual SVG region, not hardcoded screen percentages.
+      const overlay=figure.querySelector('.gov-map-regions');
+      const pinPoints=links.map(link=>{
+        const shape=svg.querySelector('#'+link.dataset.shape);
+        if(!shape||typeof shape.isPointInFill!=='function')return null;
+        const box=shape.getBBox(), stepX=box.width/20, stepY=box.height/20;
+        const inside=[],outside=[];
+        for(let y=0;y<=20;y++)for(let x=0;x<=20;x++){
+          const point=new DOMPoint(box.x+stepX*x,box.y+stepY*y);
+          (shape.isPointInFill(point)?inside:outside).push(point);
+        }
+        if(!inside.length)return null;
+        const score=point=>outside.length?Math.min(...outside.map(other=>(other.x-point.x)**2+(other.y-point.y)**2)):0;
+        const point=inside.reduce((best,current)=>score(current)>score(best)?current:best);
+        return {link,shape,point};
+      }).filter(Boolean);
+      function placeMapPins(){
+        const bounds=overlay?.getBoundingClientRect();
+        if(!bounds?.width||!bounds.height)return;
+        for(const {link,shape,point} of pinPoints){
+          const transform=shape.getScreenCTM();if(!transform)continue;
+          const p=point.matrixTransform(transform);
+          link.style.left=(p.x-bounds.left)+'px';
+          link.style.right='auto';
+          link.style.top=(p.y-bounds.top)+'px';
+        }
+        position();
+      }
+      placeMapPins();
+      new ResizeObserver(placeMapPins).observe(map);
+      if(overlay)new ResizeObserver(placeMapPins).observe(overlay);
+      window.addEventListener('resize',placeMapPins);
     } catch (_) { /* The governorate links and search remain usable if the map cannot load. */ }
   })();
 
@@ -142,6 +174,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     update();
   }
+  const review=document.querySelector('.wx-review-page');
+  if(review){
+    const ar=document.documentElement.lang==='ar';
+    const topBack=review.querySelector('.wx-back'),panel=review.querySelector('.wx-confirm-panel'),form=panel?.querySelector('#confirmWorkspace'),bottomBack=panel?.querySelector('a.btn-ghost');
+    if(topBack){
+      const label=topBack.querySelector('span:last-child');
+      if(label)label.textContent=ar?'\u0631\u062c\u0648\u0639 \u0644\u0644\u0627\u062e\u062a\u064a\u0627\u0631':'Back to selection';
+      const extras=review.querySelector('.wx-review-extras .wx-extra:last-child dd');
+      if(extras){
+        const edit=document.createElement('a');edit.className='wx-edit-addons';edit.href=topBack.href.split('#')[0]+'#workspaceServicesTitle';edit.textContent=ar?'\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u062e\u062f\u0645\u0627\u062a':'Edit add-ons';extras.append(edit);
+      }
+    }
+    if(form&&bottomBack){
+      const actions=document.createElement('div');actions.className='wx-review-actions';
+      bottomBack.textContent=ar?'\u0631\u062c\u0648\u0639':'Back';
+      form.before(actions);actions.append(bottomBack,form);
+    }
+    const prices=review.querySelector('.wx-price-lines');
+    const rows=prices?.querySelectorAll(':scope > div');
+    if(rows?.length===4)prices.insertBefore(rows[2],rows[1]);
+  }
   const confirmation = document.getElementById('confirmWorkspace');
   if (confirmation) {
     let sending = false;
@@ -152,3 +205,4 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 });
+

@@ -2,7 +2,7 @@ using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 public sealed class MemberPassPage : MemberBookingsPage
 {
- public MemberPassPage(){Title="NEXUS Pass";Subtitle="Your points, personal coupons and rewards, in one place.";}
+ public MemberPassPage(){Title="Points";Subtitle="Your points, personal coupons and rewards, in one place.";}
  public PassSnapshotResponse? Snapshot {get;set;}
  public string Tab {get;set;}="rewards";
  public int Page {get;set;}=1;

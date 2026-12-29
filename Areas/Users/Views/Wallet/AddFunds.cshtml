@@ -1,11 +1,11 @@
 @model MemberWalletPage
 @{
     Layout = "_Layout";
+    var cliqAvailable = Model.JoPaccEnabled || Model.SimulationEnabled;
     var methods = new[]
     {
         (Provider: "paypal", Name: "PayPal", Description: Model.PayPalSandbox ? "Sandbox account · Test payment" : "Secure payment with PayPal"),
-        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "JoPACC Sandbox · Domestic bank transfer"),
-        (Provider: "card", Name: "Test Card · Sandbox Demo", Description: "Demo card form · No real money")
+        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "JoPACC Sandbox · Domestic bank transfer")
     };
 }
 
@@ -20,9 +20,9 @@
 </ol>
 }
 
-<div class="mw-checkout-grid">
+<div class="mw-checkout-grid nx-payment-studio">
     <section class="mw-intro">
-        <span class="mw-test-badge">@(Model.PayPalEnabled && !Model.PayPalSandbox ? "SECURE CHECKOUT" : "TEST CHECKOUT · No real money")</span>
+        <span class="mw-test-badge">@(Model.PayPalEnabled && !Model.PayPalSandbox ? "SECURE CHECKOUT" : "SANDBOX")</span>
         <h2>Your payment.<br /><span>Your way.</span></h2>
         <p>Choose a payment method and review the total before continuing.</p>
 
@@ -93,7 +93,7 @@
 
             <fieldset class="mw-methods">
                 <legend class="sr">Payment method</legend>
-                @foreach (var method in methods.Where(m => m.Provider == "paypal" ? Model.PayPalEnabled : m.Provider == "cliq" ? (Model.JoPaccEnabled || Model.SimulationEnabled) : Model.SimulationEnabled))
+                @foreach (var method in methods.Where(m => m.Provider == "paypal" ? Model.PayPalEnabled : cliqAvailable))
                 {
                     <label class="mw-method mw-method-@method.Provider">
                         <input type="radio" name="Provider" value="@method.Provider" checked="@(method.Provider == Model.Form.Provider)" disabled="@(method.Provider == "paypal" && !Model.PayPalReady)" />
@@ -124,17 +124,12 @@
                 <p class="mb-footnote">From 1 to 2,000 JOD per payment.</p>
             }
 
-            <label class="mw-label" for="cliqAlias">CliQ Sandbox Alias / Mobile (for JoPACC CliQ only)</label>
-            <div class="mw-amount-field" style="margin-bottom:14px">
-                <input id="cliqAlias" name="DebtorAlias" type="text" maxlength="60" value="0790000000" placeholder="0790000000, 0790000002 (pending), or 0790000001 (decline)" autocomplete="off" dir="ltr" />
-            </div>
-
-            <button type="submit" class="btn btn-primary" disabled="@(!Model.SimulationEnabled && !Model.JoPaccEnabled && !Model.PayPalReady)">
+            <button type="submit" class="btn btn-primary" disabled="@(!cliqAvailable && !Model.PayPalReady)">
                 <span>Continue to checkout</span>
                 <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg>
             </button>
             @if (Model.PayPalEnabled && !Model.PayPalReady) { <p class="mb-notice" role="status">PayPal is not configured yet. Contact platform support.</p> }
-            @if (Model.JoPaccEnabled || Model.SimulationEnabled) { <p class="mb-footnote mw-simulation-note">JoPACC CliQ uses bank-transfer aliases (0790000000 / 0790000002 / 0790000001). Test Card is a separate sandbox demo form — never enter real card numbers.</p> }
+
         </form>
     </section>
 </div>

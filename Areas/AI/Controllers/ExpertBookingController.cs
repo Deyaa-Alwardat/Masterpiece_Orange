@@ -45,7 +45,8 @@ public sealed class ExpertBookingController(ExpertDirectoryService directory, Ne
             if (selected is not null) experts.Add(selected);
         }
         var ids = experts.Select(e => e.Id).ToArray();
-        var availability = await db.ExpertAvailability.AsNoTracking().Where(a => ids.Contains(a.ExpertId))
+        var todayForAvailability = DateOnly.FromDateTime(NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.JordanNow);
+        var availability = await db.ExpertAvailability.AsNoTracking().Where(a => ids.Contains(a.ExpertId) && (a.SpecificDate == null || a.SpecificDate >= todayForAvailability))
             .Select(a => new { a.ExpertId, a.Mode, a.SpaceId }).Distinct().ToListAsync(ct);
         var spaces = await db.Spaces.AsNoTracking().Where(s => s.Status == "active" &&
             db.Users.Any(u => u.Id == s.OwnerId && u.Status == "active"))

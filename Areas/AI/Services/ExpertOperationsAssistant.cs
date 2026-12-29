@@ -13,8 +13,8 @@ namespace NEXUS_Masterpiece_Orange.Areas.AI.Services;
 internal static class ExpertOperationsAssistant
 {
     private const string RefPattern = @"(?<![\p{L}\d])(?:ex|s|session|جلسة)\s*[-–—#]?\s*(?<id>[0-9٠-٩۰-۹]{1,9})(?!\d)";
-    internal static readonly string[] Topics = ["summary","next","calendar","slots","requests","waiting","count","earnings","review","visibility","rate"];
-    private static string Clean(string q) => OwnerWorkspaceAssistant.Clean(q);
+    internal static readonly string[] Topics = ["summary","next","sessions_range","calendar","slots","requests","waiting","count","earnings","review","visibility","rate"];
+    private static string Clean(string q) => OwnerWorkspaceAssistant.Clean(q).Replace("حجواز", "حجوز", StringComparison.Ordinal);
     private static bool Has(string q, string regex) => Regex.IsMatch(q, regex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     internal static bool MatchExplicitSessionReference(string prompt) => Has(Clean(prompt), RefPattern);
     internal static AssistantIntent? Match(AssistantRequest request)
@@ -33,6 +33,22 @@ internal static class ExpertOperationsAssistant
             H(@"\bmy name\b|(?:^|\s)اسمي(?:\s|$|[?؟])|(?:اسمي|اسم\s+الحساب|الاسم\s+المسجل).{0,22}(?:حساب|بروفايل|مستخدم|مسجل|ظاهر|شو|ايش)|(?:name.{0,25}(?:registered|listed).{0,20}my profile)"))
             return Data("name");
         if (Has(q,RefPattern)) return Data("record");
+        // Explicit read-only calendar phrases must win over generic availability guidance.
+        var weekly = H(@"هالاسبوع|هالاسبوع|هاذ الاسبوع|هذا الاسبوع|الاسبوع الحالي|(?:ال|ل|لل)?اسبوع الجاي|(?:ال|ل|لل)?اسبوع القادم|(?:ال|ل|لل)?اسبوع المقبل|الاسبوع الماضي|الاسبوع اللي راح|الاسبوع الي راح|هالاسبوع|this week|next week|last week|current week");
+        var ownCalendar = H(@"توافري|توفري|تواجدي|اوقات توفر|اوقات توافر|اوقات التوفر|اوقات التوافر|مواعيد التوفر|مواعيد توافري|وقت توافري|اوقاتي المتاح|جدول التوفر|جدول توافري|my availability|availability schedule|my available hours|my calendar");
+        var askedCalendar = !H(@"كيف|اضيف|ضيف|اضاف|انش|عدل|احذف|شيل|غير|add|set|edit|remove|delete|change|how");
+        if (ownCalendar && askedCalendar)
+            return Data(DateIn(q, BookingTime.JordanNow) is not null || weekly ? "slots" : "calendar");
+        var scheduleQuery = session && !workflow && !financial && !H(@"شو الفرق|what is|what are the rules|كيف|شرح|explain|الغي|كنسل|احجز|عدل|احذف|cancel|delete|reschedule");
+        var datedFollowup = request.PreviousIntent is "expert_sessions_range" or "expert_next" or "expert_count"
+            && !session && !financial && H(@"^(?:طيب\s*|و\s*|and\s*|what about\s*)?(?:هالاسبوع|الاسبوع|بكرا|بكره|اليوم|امبارح|بعد بكرا|يوم|بتاريخ|this week|next week|last week|tomorrow|today|yesterday|on |[0-9٠-٩])");
+        if (!count && ((scheduleQuery && (weekly || HasDatedDay(q) || DateIn(q, BookingTime.JordanNow) is not null)) ||
+            (datedFollowup && (weekly || HasDatedDay(q) || DateIn(q, BookingTime.JordanNow) is not null))))
+            return Data("sessions_range");
+        if (scheduleQuery && !count && H(@"كل الجلسات|كل جلساتي|جلساتي|جلسات عندي|جلسات اللي عندي|الجلسات اللي عندي|الجلسات عندي|جلسات قادمه|الجلسات القادمه|الجلسات الجايه|حجوزاتي|كل الحجوزات|حجوزات عندي|الحجوزات اللي عندي|الحجوزات الجايه|الحجوزات القادمه|my bookings|all bookings|show bookings|list bookings|upcoming bookings|my sessions|all sessions|show sessions|upcoming sessions|list sessions") &&
+            !H(@"اقرب|اول|الجلسه الجايه|next session|nearest session|first session|طلب|طلبات|بانتظار|pending|requests?|waiting"))
+            return Data("sessions_range");
+
         if (H(@"(?:اول|اقرب|الجاي|القادم).{0,22}(?:موعد|جلسه|استشاره)|(?:موعد|جلسه|استشاره).{0,22}(?:مؤكد|اقرب|الجاي|القادم)") &&
             !H(@"احجز|الغي|عدل|الغاء"))
             return Data("next");
@@ -129,7 +145,7 @@ internal static class ExpertOperationsAssistant
         var ready=future.Where(s=>s.Status=="confirmed" && s.PaymentStatus=="paid");
         var pending=future.Where(s=>s.Status=="requested" && s.PaymentStatus=="unpaid");
         var waiting=future.Where(s=>s.Status=="approved" && (s.PaymentStatus=="unpaid"||s.PaymentStatus=="invoiced") && (s.PayBy==null||s.PayBy>utc));
-        var reply=new AssistantReply {Intent="expert_"+topic,Kind="account",Source=T("Your verified NEXUS expert records","سجلات حساب الخبير في NEXUS")};
+        var reply=new AssistantReply {Intent="expert_"+topic,Kind="account",Language=request.Language,Source=T("Your verified NEXUS expert records","سجلات حساب الخبير في NEXUS")};
         string Mode(string mode)=>mode=="online"?T("Online","أونلاين"):T("In person","حضوري");
         string State(string status,string payment,DateTime? deadline)=>status switch {
             "confirmed" when payment=="paid"=>T("Paid & confirmed","مدفوعة ومؤكّدة"),
@@ -152,7 +168,7 @@ internal static class ExpertOperationsAssistant
                 : T($"Your registered name is {account.Name}.",$"اسمك المسجّل بحساب الخبير: {account.Name}.");
             Link("My profile","ملفّي","/Experts/Profile");return reply;
         }
-        if(topic is ("next" or "count" or "slots") && HasDatedDay(cleaned) && DateIn(cleaned,now) is null)
+        if(topic is ("next" or "count" or "slots" or "sessions_range") && HasDatedDay(cleaned) && DateIn(cleaned,now) is null)
         {
             reply.Kind="clarification";reply.Message=T("That date isn't valid. Which day and month did you mean؟","هاد التاريخ مش صحيح. أي يوم وشهر قصدك؟");return reply;
         }
@@ -208,7 +224,7 @@ internal static class ExpertOperationsAssistant
                 var period=AdminRevenueAssistant.Period(request.Prompt,now.Date);
                 var completed=totals.Items.Where(i=>i.Status=="completed" && DateOnly.TryParseExact(i.Date,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var d) &&
                     d>=DateOnly.FromDateTime(period.From) && d<=DateOnly.FromDateTime(period.Through)).Sum(i=>i.Net);
-                reply.Cards.Add(new(T("Completed earnings for that period","أرباح الجلسات المكتملة بهاي الفترة"),$"{period.From:yyyy-MM-dd} — {period.Through:yyyy-MM-dd}",Money(completed),null));
+                reply.Cards.Add(new(T("Completed earnings for that period","أرباح الجلسات المكتملة بهاي الفترة"),$"{period.From:yyyy-MM-dd} — {period.Through:yyyy-MM-dd}",Money(completed),null)); reply.Message=T($"Completed session earnings in {period.From:yyyy-MM-dd} to {period.Through:yyyy-MM-dd}: {Money(completed)}. Available for withdrawal overall: {Money(totals.Available)}.",$"صافي أرباح جلساتك المكتملة من {period.From:yyyy-MM-dd} إلى {period.Through:yyyy-MM-dd}: {Money(completed)}. إجمالي المتاح للسحب: {Money(totals.Available)}.");
             }
             Link("Earnings wallet","محفظة الأرباح","/Experts/Wallet"); return reply;
         }
@@ -230,26 +246,37 @@ internal static class ExpertOperationsAssistant
         }
         if(topic is "calendar" or "slots")
         {
-            var periods=await (from a in db.ExpertAvailability.AsNoTracking() where a.ExpertId==expert.Id
+            var periods=await (from a in db.ExpertAvailability.AsNoTracking() where a.ExpertId==expert.Id && (a.SpecificDate==null || a.SpecificDate>=today)
                 join s in db.Spaces.AsNoTracking() on a.SpaceId equals s.Id into places from s in places.DefaultIfEmpty()
-                orderby a.Weekday,a.StartTime select new {a.Weekday,a.StartTime,a.EndTime,a.Mode,a.SpaceId,Space=s==null?null:s.Name}).ToListAsync(ct);
+                orderby a.Weekday,a.StartTime select new {a.Weekday,a.SpecificDate,a.StartTime,a.EndTime,a.Mode,a.SpaceId,Space=s==null?null:s.Name}).ToListAsync(ct);
             Link("Calendar","التقويم","/Experts/Calendar");
             if(topic=="calendar")
             {
                 var arDays=new[]{"الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"};
                 reply.Message=periods.Count==0?T("No weekly availability saved yet.","لسّا ما عندك أوقات أسبوعية مسجّلة.")
-                    :T($"You have {periods.Count} saved weekly availability periods. These repeat weekly and aren't a list of open slots.",
-                        $"عندك {periods.Count} فترة تفرّغ أسبوعية مسجّلة. هاي بتتكرر أسبوعيًا ومش قائمة مواعيد فاضية.");
+                    :T($"You have {periods.Count(p=>p.SpecificDate==null)} recurring periods and {periods.Count(p=>p.SpecificDate!=null)} date-specific periods.",
+                        $"عندك {periods.Count(p=>p.SpecificDate==null)} فترة أسبوعية متكررة و{periods.Count(p=>p.SpecificDate!=null)} فترة بتاريخ محدد.");
                 if(periods.Count>0) reply.Cards.Add(new(T("Saved calendar (Amman)","الجدول المسجّل بتوقيت عمّان"),
                     periods.Count>8?T("Showing the first eight periods.","بعرض أول ثماني فترات."):"",null,null)
-                    {Facts=periods.Take(8).Select(p=>new AssistantFact(ar?arDays[p.Weekday]:((DayOfWeek)p.Weekday).ToString(),
+                    {Facts=periods.Take(8).Select(p=>new AssistantFact(p.SpecificDate.HasValue?p.SpecificDate.Value.ToString("yyyy-MM-dd"):(ar?arDays[p.Weekday]:((DayOfWeek)p.Weekday).ToString()),
                     $"{p.StartTime:HH:mm}–{p.EndTime:HH:mm} · {Mode(p.Mode)}"+(p.Space is null?"":" · "+p.Space))).ToList()});
                 return reply;
             }
             var date=DateIn(cleaned,now)??today;
+            var weekSlots=Has(cleaned,@"هالاسبوع|هاذ الاسبوع|هذا الاسبوع|الاسبوع الحالي|(?:ال|ل|لل)?اسبوع الجاي|(?:ال|ل|لل)?اسبوع القادم|(?:ال|ل|لل)?اسبوع المقبل|الاسبوع الماضي|الاسبوع اللي راح|الاسبوع الي راح|this week|next week|last week|current week");
+            DateOnly? lastDay=null;
+            if(weekSlots)
+            {
+                date=today.AddDays(-(int)today.DayOfWeek);
+                if(Has(cleaned,@"الجاي|القادم|المقبل|next week")) date=date.AddDays(7);
+                if(Has(cleaned,@"الماضي|اللي راح|الي راح|last week")) date=date.AddDays(-7);
+                lastDay=date.AddDays(6);
+                if(lastDay.Value<today){reply.Message=T("Past dates are not bookable.","المواعيد الماضية ما بتقبل الحجز.");return reply;}
+                if(date<today)date=today;
+            }
             var window=(await WorkspaceBookingRules.RatesAsync(db,ct)).AdvanceDays;
             if(date<today || date>today.AddDays(window)){reply.Message=T("That date is outside the current booking window.","هالتاريخ خارج فترة الحجز المتاحة حاليًا.");return reply;}
-            var days=DateIn(cleaned,now).HasValue?1:Math.Min(7,window+1);
+            var days=lastDay.HasValue?Math.Min(lastDay.Value.DayNumber-date.DayNumber+1,today.AddDays(window).DayNumber-date.DayNumber+1):DateIn(cleaned,now).HasValue?1:Math.Min(7,window+1);
             var directory=new ExpertDirectoryService(db);
             var rows=new List<(DateOnly Date,TimeOnly Time,string Where)>();
             var onlyOnline=Has(cleaned,@"اونلاين|online");
@@ -271,6 +298,38 @@ internal static class ExpertOperationsAssistant
                 {Facts=rows.OrderBy(s=>s.Date).ThenBy(s=>s.Time).Take(8).Select(s=>new AssistantFact(When(s.Date,s.Time),s.Where)).ToList()});
             return reply;
         }
+        if(topic=="sessions_range")
+        {
+            var week = Has(cleaned,@"هالاسبوع|هاذ الاسبوع|هذا الاسبوع|الاسبوع الحالي|(?:ال|ل|لل)?اسبوع الجاي|(?:ال|ل|لل)?اسبوع القادم|(?:ال|ل|لل)?اسبوع المقبل|الاسبوع الماضي|الاسبوع اللي راح|الاسبوع الي راح|this week|next week|last week|current week");
+            var selectedDay = DateIn(cleaned, now);
+            DateOnly start, end;
+            if(week)
+            {
+                start=today.AddDays(-(int)today.DayOfWeek);
+                if(Has(cleaned,@"الجاي|القادم|المقبل|next week")) start=start.AddDays(7);
+                if(Has(cleaned,@"الماضي|اللي راح|الي راح|last week")) start=start.AddDays(-7);
+                end=start.AddDays(6);
+            }
+            else if(selectedDay.HasValue){start=end=selectedDay.Value;}
+            else { var all = Has(cleaned,@"كل الجلسات|كل جلساتي|كل الحجوزات|كل حجوزاتي|all sessions|all bookings") || (Has(cleaned,@"حجوزاتي|الحجوزات اللي عندي|حجوزات عندي|my bookings|show bookings|list bookings") && !Has(cleaned,@"القادم|الجاي|المقبل|upcoming|next")); start=all?DateOnly.MinValue:today;end=DateOnly.MaxValue; }
+            var range=sessions.Where(s=>s.SessionDate>=start && s.SessionDate<=end);
+            if(Has(cleaned,@"طلبات|قيد الموافقه|بانتظار الموافقه|pending|requests?")) range=range.Where(s=>s.Status=="requested");
+            else if(Has(cleaned,@"بانتظار الدفع|awaiting payment|unpaid")) range=range.Where(s=>s.Status=="approved"&&(s.PaymentStatus=="unpaid"||s.PaymentStatus=="invoiced"));
+            var total=await range.CountAsync(ct);
+            var items=await (start==DateOnly.MinValue ? range.OrderByDescending(s=>s.SessionDate).ThenByDescending(s=>s.SessionTime).ThenByDescending(s=>s.Id) : range.OrderBy(s=>s.SessionDate).ThenBy(s=>s.SessionTime).ThenBy(s=>s.Id))
+                .Take(8).Select(s=>new{s.Id,s.Topic,s.SessionDate,s.SessionTime,s.Mode,s.Status,s.PaymentStatus,s.PayBy}).ToListAsync(ct);
+            var label=start==DateOnly.MinValue?T("all dates","كل التواريخ"):end==DateOnly.MaxValue?T($"from {start:yyyy-MM-dd}", $"من {start:yyyy-MM-dd}"):start==end?$"{start:yyyy-MM-dd}":$"{start:yyyy-MM-dd} - {end:yyyy-MM-dd}";
+            reply.Message=T($"You have {total} recorded session(s) for {label} (Amman time).",$"عندك {total} جلسة مسجلة للفترة {label} (بتوقيت عمّان).");
+            if(total>8)reply.Message+=T(" Showing the first eight; open your sessions for the rest."," هاي أول ٨ جلسات؛ باقي الجلسات بتلاقيها بصفحة جلساتي.");
+            foreach(var item in items){
+                var status=State(item.Status,item.PaymentStatus,item.PayBy);
+                var payment=item.PaymentStatus switch {"paid"=>T("Paid","مدفوع"),"unpaid"=>T("Unpaid","غير مدفوع"),"invoiced"=>T("Invoiced, not paid","فاتورة، غير مدفوعة"),"refunded"=>T("Refunded","مسترد"),_=>item.PaymentStatus};
+                reply.Cards.Add(new($"S-{item.Id} · {item.Topic}",When(item.SessionDate,item.SessionTime)+" · "+Mode(item.Mode),status,SessionLink(item.Id)){Facts=[new(T("Payment","الدفع"),payment)]});
+            }
+            Link("All sessions","كل الجلسات","/Experts/Meetings?tab=all");
+            return reply;
+        }
+
         if(topic=="count")
         {
             var q=sessions;
@@ -299,9 +358,14 @@ internal static class ExpertOperationsAssistant
             Link("Sessions","الجلسات","/Experts/Meetings");return reply;
         }
         if(topic is not ("summary" or "next" or "requests" or "waiting")) return Unknown(ar);
-        var day=topic=="next"?DateIn(cleaned,now):null;
+        var day=topic is "next" or "requests" or "waiting" ? DateIn(cleaned,now):null;
         var scheduled=topic=="requests"?pending:topic=="waiting"?waiting:ready;
-        if(day.HasValue) scheduled=sessions.Where(s=>s.SessionDate==day && s.Status!="cancelled" && s.Status!="declined" && s.Status!="expired");
+        if(day.HasValue)
+        {
+            scheduled=topic=="next"
+                ? sessions.Where(s=>s.SessionDate==day && s.Status!="cancelled" && s.Status!="declined" && s.Status!="expired")
+                : scheduled.Where(s=>s.SessionDate==day);
+        }
         if(topic=="summary")
         {
             var todayCount=await ready.CountAsync(s=>s.SessionDate==today,ct);
@@ -320,6 +384,7 @@ internal static class ExpertOperationsAssistant
                 :n==0?T("No upcoming paid sessions for that view.","ما في جلسات مدفوعة جاية بهالفترة.")
                 :T($"{n} paid upcoming sessions. Here are the nearest ones.",$"عندك {n} جلسة مدفوعة جاية. هاي أقرب المواعيد:");
         }
+        if (day.HasValue && topic is ("requests" or "waiting")) reply.Message += T($" Date: {day:yyyy-MM-dd}.", $" التاريخ: {day:yyyy-MM-dd}.");
         var cards=await scheduled.OrderBy(s=>s.SessionDate).ThenBy(s=>s.SessionTime).ThenBy(s=>s.Id)
             .Take(topic=="next"&&day is null?1:4).Select(s=>new{s.Id,s.Topic,s.SessionDate,s.SessionTime,s.Mode,s.Status,s.PaymentStatus,s.PayBy}).ToListAsync(ct);
         if (topic == "next" && cards.Count == 1)

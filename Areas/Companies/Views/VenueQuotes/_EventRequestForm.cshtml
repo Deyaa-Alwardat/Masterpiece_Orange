@@ -5,7 +5,7 @@
 @{
  var edit=Model.RequestId.HasValue;
  var form=Model.Form;
- var minDate=DateOnly.FromDateTime(BookingTime.JordanNow).AddDays(1).ToString("yyyy-MM-dd");
+ var minDate=DateOnly.FromDateTime(BookingTime.JordanNow).ToString("yyyy-MM-dd");
  var sameHours=form.SameHoursEachDay==true;
 }
 <section class="vq-panel vq-event-editor" id="venue-event-editor">
@@ -29,7 +29,7 @@
    <div class="vq-field-grid">
     <label>Start date<input name="VisitDate" value="@form.VisitDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate" required></label>
     <label>End date <span class="vq-muted vq-optional">Optional</span><input name="EndDate" value="@form.EndDate?.ToString("yyyy-MM-dd")" type="date" min="@minDate"></label>
-    <p class="vq-full vq-help">Leave end date blank for one day; up to 7 days.</p>
+    <p class="vq-full vq-help">Leave end date blank for one day; up to 7 days. For today, choose specific future hours.</p>
     <div class="vq-full vq-time-select"><label><input type="checkbox" name="SameHoursEachDay" value="true" data-vq-same-hours checked="@sameHours"><span><strong>Same hours each day</strong><small>Check to choose specific time slots; otherwise the request is for full days.</small></span></label><input type="hidden" name="SameHoursEachDay" value="false"></div>
     <label data-vq-time-field hidden="@(!sameHours)">Start time<input name="Starts" value="@form.Starts?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>
     <label data-vq-time-field hidden="@(!sameHours)">End time<input name="Ends" value="@form.Ends?.ToString("HH:mm")" type="time" step="1800" data-vq-time disabled="@(!sameHours)"></label>

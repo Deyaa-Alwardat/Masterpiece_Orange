@@ -432,3 +432,12 @@ html[dir="rtl"]:root body[data-page="about"] .about-hero-media::after {
 html:root body[data-page="about"] .about-hero-media.is-playing{background-image:none}
 html:root body[data-page="about"] .about-hero-media.is-playing>img{visibility:hidden;opacity:0}
 html:root body[data-page="about"] .about-hero-media.is-playing>video{opacity:1;transition:none}
+
+/* Keep the story introduction together, aligned with the content below. */
+html:root body[data-page="about"] #about-stories .about-stories-heading {
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;
+}
+html:root body[data-page="about"] #about-stories .about-stories-heading > p {
+  margin:0;max-width:45rem;padding:0;text-align:start;font-size:var(--text-sm);line-height:1.65;
+}
+html:root body[data-page="about"] #about-stories .about-stories-heading h2 {margin-bottom:0}

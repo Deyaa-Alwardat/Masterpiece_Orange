@@ -15,7 +15,7 @@ public sealed class MemberHubPage : MemberBookingsPage
   new("work","Expert matching","Describe your goal and compare suitable experts.","/Home/Experts","spark","مطابقة الخبراء بحث استشارة"),
   new("personal","Saved","Return to workspaces and experts you saved.","/Users/Saved","heart","محفوظات مفضلة مساحات خبراء"),
   new("personal","My reviews","Review completed reservations and see your published feedback.","/Users/Reviews","star","تقييماتي مراجعات آراء"),
-  new("personal","Offers & rewards","Your NEXUS Pass points, rewards and personal coupons.","/Users/Pass","star","نقاط مكافآت كوبونات بطاقة"),
+  new("personal","Points","Your points, rewards and personal coupons.","/Users/Pass","star","نقاط مكافآت كوبونات بطاقة"),
   new("account","Wallet & payments","Your balance, transactions and payment receipts.","/Users/Wallet","wallet","محفظة رصيد دفع مدفوعات إيصالات"),
   new("account","My profile","Update your photo, name and contact information.","/Users/Profile","user","بروفايل ملفي الشخصي صورة اسم"),
   new("account","Settings","Password, preferences and browser notifications.","/Users/Settings","settings","إعدادات كلمة المرور اشعارات إشعارات امان أمان"),

@@ -1,3 +1,4 @@
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
 @using NEXUS_Masterpiece_Orange.Areas.Payments.Services
 @model MemberWalletPage
 @{
@@ -29,13 +30,13 @@
     <ol class="dpay-steps" aria-label="Checkout progress"><li>01 · Method</li><li aria-current="@(!checking ? "step" : null)">02 · Details</li><li aria-current="@(checking ? "step" : null)">03 · Verification</li><li>04 · Result</li></ol>
     <div class="dpay-grid">
     <section class="dpay-panel">
-        <span class="mw-test-badge">DEMO CHECKOUT · No real money</span>
+        <span class="mw-test-badge">SANDBOX CHECKOUT · No real money</span>
         @if (!checking)
         {
             <h2>Enter payment details</h2>
-            <p>Use the supplied demo accounts only. Real card numbers and wallet PINs are not accepted. The test card details stay in your browser; only the demo scenario is sent.</p>
+            <p>Use the sample details below. Never enter a real card number or wallet PIN.</p>
             <div class="dpay-demo">
-                <strong>Try a demo account</strong>
+                <strong>Use a test account</strong>
                 <div class="dpay-actions">
                 @if (payment.Provider == "card")
                 {
@@ -45,42 +46,54 @@
                 }
                 else
                 {
-                    <button type="button" class="btn btn-secondary" data-demo-fill="@payment.Provider">Fill demo account</button>
+                    <button type="button" class="btn btn-secondary" data-demo-fill="@payment.Provider">Use test account</button>
                     <button type="button" class="dpay-link" data-demo-fill="wallet-declined">Try a declined payment</button>
                 }
                 </div>
-                <small>These buttons fill fictional details. No external payment provider is contacted.</small>
             </div>
+            <div class="@(payment.Provider == "card" ? "nx-card-form-grid" : "")">
+            @if (payment.Provider == "card")
+            {
+                <div class="nx-live-card-stage">
+                    <div class="nx-live-card" data-no-i18n data-nx-live-card dir="ltr" aria-hidden="true">
+                        <div class="nx-card-top"><strong>NEXUS<span>.</span></strong><small>TEST CARD</small></div>
+                        <div class="nx-card-chip"></div>
+                        <div class="nx-card-digits" data-nx-card-number>&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;</div>
+                        <div class="nx-card-bottom"><div><small>CARDHOLDER</small><b data-nx-card-holder>CARDHOLDER</b></div><div><small>VALID THRU</small><b data-nx-card-expiry>MM/YY</b></div><span data-nx-card-brand>TEST</span></div>
+                    </div><p class="nx-card-caption">Only the last four test digits are shown.</p>
+                </div>
+            }
             <form asp-action="Details" method="post" class="dpay-form" data-demo-provider="@payment.Provider" autocomplete="off">
                 <input type="hidden" name="Id" value="@payment.Id" />
                 <input type="hidden" name="RequestId" value="@Guid.NewGuid()" />
                 @if (payment.Provider == "card")
                 {
                     <input type="hidden" name="DemoCardScenario" value="" />
-                    <label for="demoHolder">Demo cardholder name</label><input id="demoHolder" data-demo-field="Cardholder" maxlength="70" required placeholder="NEXUS Demo" autocomplete="off" />
-                    <label for="demoNumber">Demo card number</label><input id="demoNumber" data-demo-field="CardNumber" inputmode="numeric" maxlength="19" required placeholder="4242 4242 4242 4242" autocomplete="off" dir="ltr" />
-                    <div class="dpay-fields"><div><label for="demoExpiry">Expiry · MM/YY</label><input id="demoExpiry" data-demo-field="Expiry" inputmode="numeric" maxlength="5" pattern="[0-9]{2}/[0-9]{2}" required placeholder="12/34" autocomplete="off" dir="ltr" /></div><div><label for="demoCvv">Demo security code</label><input id="demoCvv" data-demo-field="Cvv" type="password" inputmode="numeric" maxlength="3" pattern="123" required placeholder="123" autocomplete="off" /><small>Use 123 only. Never enter a real CVV.</small></div></div>
+                    <label for="demoHolder">Cardholder name</label><input id="demoHolder" data-demo-field="Cardholder" maxlength="70" required placeholder="NEXUS Test" autocomplete="off" />
+                    <label for="demoNumber">Test card number</label><input id="demoNumber" data-demo-field="CardNumber" inputmode="numeric" maxlength="19" required placeholder="4242 4242 4242 4242" autocomplete="off" dir="ltr" />
+                    <div class="dpay-fields"><div><label for="demoExpiry">Expiry · MM/YY</label><input id="demoExpiry" data-demo-field="Expiry" inputmode="numeric" maxlength="5" pattern="[0-9]{2}/[0-9]{2}" required placeholder="12/34" autocomplete="off" dir="ltr" /></div><div><label for="demoCvv">Test security code</label><input id="demoCvv" data-demo-field="Cvv" type="password" inputmode="numeric" maxlength="3" pattern="123" required placeholder="123" autocomplete="off" /><small>Use 123 only. Never enter a real CVV.</small></div></div>
                 }
                 else
                 {
-                    <label for="demoWallet">@(payment.Provider == "cliq" ? "Demo CliQ alias" : "Demo wallet number")</label>
+                    <label for="demoWallet">@(payment.Provider == "cliq" ? "Test CliQ alias" : "Test account number")</label>
                     <input id="demoWallet" name="WalletNumber" maxlength="40" required placeholder="@(payment.Provider == "cliq" ? "nexus.demo" : "0770000000")" autocomplete="off" dir="ltr" />
-                    <label for="demoPin">Demo approval code</label><input id="demoPin" name="DemoPin" type="password" inputmode="numeric" maxlength="4" pattern="1234" required placeholder="1234" autocomplete="off" />
-                    <small>Use 1234 only. This is a local demo code, never your bank or wallet PIN.</small>
+                    <label for="demoPin">Test approval code</label><input id="demoPin" name="DemoPin" type="password" inputmode="numeric" maxlength="4" pattern="1234" required placeholder="1234" autocomplete="off" />
+                    <small>Use 1234 only. This is a local test code, never your bank or wallet PIN.</small>
                 }
                 <p class="dpay-error" id="demoPaymentError" role="alert" hidden></p>
                 <button type="submit" class="btn btn-primary" disabled="@(payment.Provider == "card")" data-demo-details-submit>Continue to verification →</button>
             </form>
+            </div>
         }
         else
         {
             var expired = v!.ExpiresAt <= DateTime.UtcNow;
             <h2>Verify your payment</h2>
-            <p>Enter the six-digit demo code for <strong data-no-i18n>@v.MaskedAccount</strong>.</p>
-            <div class="dpay-demo"><strong>Local verification simulation</strong><p>No SMS or email is sent. Reveal the demo code below to complete this educational checkout.</p>
+            <p>Enter the six-digit test code for <strong data-no-i18n>@v.MaskedAccount</strong>.</p>
+            <div class="dpay-demo"><strong>Local verification</strong><p>No SMS or email is sent. Reveal the test code below to complete this educational checkout.</p>
             @if (v.DemoCode is not null)
             {
-                <details><summary>Show demo verification code</summary><div class="dpay-code"><code data-no-i18n data-demo-code>@v.DemoCode</code><button type="button" class="btn btn-secondary" data-use-demo-code>Use this code</button></div></details>
+                <details><summary>Show verification code</summary><div class="dpay-code"><code data-no-i18n data-demo-code>@v.DemoCode</code><button type="button" class="btn btn-secondary" data-use-demo-code>Use this code</button></div></details>
             }
             </div>
             <form asp-action="Verify" method="post" class="dpay-form" autocomplete="off">
@@ -102,22 +115,28 @@
         <dl class="mw-summary"><div><dt>Reference</dt><dd data-no-i18n>TEST-@payment.Id</dd></div><div class="mw-summary-total"><dt>Total</dt><dd data-no-i18n>@MemberBookingItem.Money(payment.Amount) <small>JOD</small></dd></div></dl>
         <p>Only masked account details are saved. No card number, CVV or wallet approval code is stored.</p>
         <form asp-action="Cancel" method="post" class="dpay-form"><input type="hidden" name="Id" value="@payment.Id" /><button type="submit" class="dpay-link">Cancel checkout</button></form>
-        <small>Checkout expires after 10 minutes. Verification is simulated and does not authenticate a real bank account.</small>
+        <small>Checkout expires after 10 minutes. Verification is local and does not authenticate a real bank account.</small>
     </aside>
     </div>
 }
 else
 {
-    <section class="mw-status-card @(succeeded ? "mw-status-paid" : "mw-status-unpaid")" aria-labelledby="paymentResultTitle">
+    @if (succeeded)
+    {
+        <partial name="~/Views/Shared/_PaymentReceiptMotion.cshtml" model='new PaymentReceiptMotion("TEST-" + payment.Id, purpose, MemberWalletPage.ProviderName(payment.Provider), MemberBookingItem.Money(payment.Amount), "JOD", "Test payment confirmed", "Sandbox payment. No real money was transferred. Not a tax invoice.", Model.Verification is not null ? "Test account" : null, Model.Verification?.MaskedAccount, payment.CompletedAt)' />
+    }
+    <section class="mw-status-card @(succeeded ? "mw-status-paid nx-verified-actions" : "mw-status-unpaid")" aria-labelledby="paymentResultTitle">
         <div class="mw-status-heading">
             <span class="mw-status-symbol" aria-hidden="true"><svg class="i"><use href="@(succeeded ? "#i-check-c" : "#i-alert")" /></svg></span>
-            <span class="mw-test-badge">SIMULATION ONLY · No real money</span>
+            <span class="mw-test-badge">SANDBOX · No real money</span>
             <h2 id="paymentResultTitle">@resultTitle</h2>
             <p>@(succeeded
                 ? payment.BookingId.HasValue ? "Your test payment confirmed this reservation. Open the reservation for its current status and check-in details." : hasReservation ? "Your reservation was paid and confirmed. The test funding and wallet charge were saved together." : "Test funds have been added to your wallet."
                 : "No funds were added and no reservation was charged. You can start a new checkout.")</p>
         </div>
 
+        @if (!succeeded)
+        {
         <div class="mw-status-amount" data-no-i18n>@MemberBookingItem.Money(payment.Amount) <span>JOD</span></div>
         <div class="mw-status-method">
             <partial name="_PaymentBrand" model="payment.Provider" />
@@ -125,6 +144,7 @@ else
         </div>
         <div class="mw-status-reference"><span>Payment reference</span><strong data-no-i18n>TEST-@payment.Id</strong></div>
 
+        }
         <div class="mw-status-actions">
             @if (!succeeded)
             {
@@ -144,7 +164,7 @@ else
         {
             <a class="mw-text-link" asp-action="Index">Back to wallet</a>
         }
-        <p class="mw-status-disclaimer">Educational test record. No money was transferred. Not a tax invoice.</p>
+        @if (!succeeded) { <p class="mw-status-disclaimer">Educational test record. No money was transferred. Not a tax invoice.</p> }
     </section>
     <template id="mw-receipt-template"><partial name="_PaymentReceipt" model="Model" /></template>
     <noscript><partial name="_PaymentReceipt" model="Model" /></noscript>

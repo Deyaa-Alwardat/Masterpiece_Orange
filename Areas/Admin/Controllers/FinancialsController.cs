@@ -102,6 +102,21 @@ public sealed class FinancialsController(AdminFinancialService finance, ILogger<
         catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex, partial); }
     }
     [HttpGet, EnableRateLimiting("admin-finance-export")]
+    public async Task<IActionResult> ExportExcel(AdminFinancialQuery query, CancellationToken ct)
+    {
+        if (!ModelState.IsValid || query.Tab is not ("revenue" or "payouts" or "invoices" or "topups")) return BadRequest();
+        try
+        {
+            var rows = await finance.ExportAsync(Actor, Stamp, query, ct);
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(AdminFinanceWorkbook.BuildRecords(query, rows), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"NEXUS-{query.Tab}-{DateTime.UtcNow:yyyy-MM-dd}.xlsx");
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (AdminOperationException ex) { return Failure(ex.Message, 422); }
+        catch (Exception ex) when (DatabaseError(ex)) { return Unavailable(ex); }
+    }
+    [HttpGet, EnableRateLimiting("admin-finance-export")]
     public async Task<IActionResult> Export(AdminFinancialQuery query, CancellationToken ct)
     {
         if (!ModelState.IsValid) return BadRequest();

@@ -27,12 +27,13 @@
  bool outside=req?.Starts is TimeOnly starts&&req.Ends is TimeOnly ends&&space is not null&&WorkspaceHours.TryRead(space.Space.OpeningHours,out var hrs)&&!hrs.Contains(starts,ends);
 }
 <div class="vq-page vq-owner">
+ <div class="vq-owner-caption"><svg class="i" aria-hidden="true"><use href="#i-briefcase"/></svg><span>Review matching company event requests and send one offer per workspace.</span></div>
  @if(TempData["VenueError"] is string problem){<p class="vq-alert vq-danger" role="alert">@problem</p>}
  @if(TempData["VenueNotice"] is string notice){<p class="vq-alert" role="status">@notice</p>}
  <div class="vq-layout">
   <aside class="vq-panel vq-index" aria-label="Requests near you">
    <div class="vq-row"><h2>Requests near you</h2><span class="vq-badge">@Model.Requests.Count</span></div>
-   @if(Model.Requests.Count==0){<p class="vq-muted">New requests appear here when they match the city of a published space you own.</p>}
+   @if(Model.Requests.Count==0){<p class="vq-muted">New requests appear here when their room capacity and schedule match a published space you own.</p>}
    @foreach(var item in Model.Requests)
    {
     <a class="vq-list-entry @(req?.Id==item.Id?"active":"")" asp-area="Owners" asp-action="Index" asp-route-id="@item.Id" aria-current="@(req?.Id==item.Id?"page":null)">

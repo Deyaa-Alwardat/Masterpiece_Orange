@@ -464,3 +464,9 @@
 .c-mode-options small:empty { display:none; }
 .consult-dialog .c-slot-list { max-height:15rem; overflow:auto; align-content:flex-start; }
 .consult-dialog .c-location-field[hidden] { display:none!important; }
+/* Show a solid NEXUS rose-purple heart only after the server confirms this expert is saved. */
+html:root body #mmRoot .fav[data-fav] .nx-heart-filled{display:none!important}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"]{color:#c34f9c!important;background:color-mix(in srgb,#c34f9c 9%,var(--panel));}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"] .i:not(.nx-heart-filled){display:none!important}
+html:root body #mmRoot .fav[data-fav][aria-pressed="true"] .nx-heart-filled{display:block!important;color:#c34f9c!important;fill:#c34f9c!important;stroke:none!important;width:19px;height:19px}
+html:root body #mmRoot .fav[data-fav][aria-pressed="false"]:hover{color:#c34f9c!important}

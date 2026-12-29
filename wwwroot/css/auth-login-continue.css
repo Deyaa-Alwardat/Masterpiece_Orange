@@ -1,0 +1,29 @@
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151c2e;--line:#29d6f07a;--ink:#f5f5ff;--muted:#aeb9d4;--accent:#9ae2e9;--accent-bg:#29d6f00c}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f5fa;--panel:#fff;--line:#16899445;--ink:#18213d;--muted:#58667e;--accent:#067e8f;--accent-bg:#148f9e0b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#7c5cff0d,transparent 56%),var(--bg);color:var(--ink);font:14px/1.55 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}.continue-stage{width:min(94vw,337px);padding:16px 9px 24px;text-align:center}.continue-brand{display:flex;justify-content:center;align-items:center;gap:9px;font-weight:800;font-size:22px;letter-spacing:1px;margin-bottom:18px}.continue-card{position:relative;display:grid;justify-items:center;gap:7px;padding:23px 19px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 20px 45px #03061519;animation:nx-continue-in .48s cubic-bezier(.2,.75,.25,1) both}.continue-card::before{content:"";position:absolute;top:0;left:13%;width:74%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}.continue-check{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--accent);background:var(--accent-bg);margin-bottom:4px;animation:nx-continue-in .42s .13s both}.continue-check svg{width:34px;height:34px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.continue-check path{stroke-dasharray:36;stroke-dashoffset:36;animation:nx-continue-draw .46s .22s forwards}.continue-label{font-size:10px;font-weight:750;letter-spacing:.8px;color:var(--accent);display:flex;gap:6px;align-items:center}.continue-label i{width:6px;height:6px;background:currentColor;border-radius:50%}.continue-card h1{font-size:22px;margin:0;line-height:1.25}.continue-card p{font-size:13px;color:var(--muted);margin:0 0 6px}.continue-card a{color:var(--accent);font-size:12px;font-weight:650;text-decoration:none}.continue-card a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.continue-card a:hover{text-decoration:underline}@keyframes nx-continue-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}@keyframes nx-continue-draw{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.continue-check path{stroke-dashoffset:0}}
+/* A brief branded arrival, shared by every signed-in role. */
+.continue-stage{width:min(94vw,390px)}
+.continue-brand{gap:12px;font-size:25px;margin-bottom:22px;animation:nx-continue-in .55s both}
+.continue-brand img{width:46px;height:46px;transform-origin:center;animation:nx-logo-arrive .95s cubic-bezier(.2,.8,.25,1) both,nx-logo-glow 1.5s .95s ease-in-out infinite;filter:drop-shadow(0 3px 7px #7c5cff35)}
+.continue-card{padding:28px 23px 24px;gap:9px;overflow:hidden;border-radius:22px}
+.continue-check{width:68px;height:68px;margin-bottom:5px}
+.continue-label{font-size:11px}
+.continue-card h1{font-size:23px;line-height:1.3}
+.continue-card p{font-size:14px;line-height:1.6;max-width:29ch}
+.continue-card a{display:inline-flex;min-height:40px;align-items:center;padding:7px 14px;border-radius:9px;background:var(--accent-bg);font-size:13px}
+.continue-card a:hover{text-decoration:none;border-color:var(--line);box-shadow:inset 0 0 0 1px var(--line)}
+.continue-card::after{content:"";position:absolute;bottom:0;inset-inline-start:0;height:3px;width:100%;background:linear-gradient(90deg,#7c5cff,var(--accent));transform-origin:left;animation:nx-continue-progress 3s linear both}
+html[dir=rtl] .continue-card::after{transform-origin:right}
+@keyframes nx-logo-arrive{0%{opacity:0;transform:scale(.55) rotate(-24deg)}60%{opacity:1;transform:scale(1.1) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes nx-logo-glow{0%,100%{filter:drop-shadow(0 3px 7px #7c5cff35)}50%{filter:drop-shadow(0 2px 13px #7c5cff80)}}
+@keyframes nx-continue-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.continue-brand,.continue-brand img,.continue-card::after{animation:none!important}.continue-card::after{transform:none}}
+
+/* Match the circular glass-rail NEXUS mark even with the earlier cached Razor markup. */
+.continue-brand img{content:url('/assets/nexus-portal-mark.svg');width:46px;height:46px;border-radius:50%;object-fit:contain}
+/* Authenticated server arrival: rounded glass, same real account name and destination. */
+.continue-stage{width:min(94vw,480px)}
+.continue-card{border-radius:48px;padding:39px 28px;background:linear-gradient(135deg,#26314aeb,#171e34f5);border-color:#89ddbd55;backdrop-filter:blur(24px);box-shadow:0 25px 70px #0003,inset 0 1px 0 #ffffff30}
+.continue-check{color:#82dfb7;border-color:#82dfb755;background:#82dfb714}
+:root[data-theme=light] .continue-card{background:linear-gradient(135deg,#fffffff0,#f0f0ffe0);border-color:#9fbebd66;box-shadow:0 20px 60px #42456720}
+:root[data-theme=light] .continue-check{color:#18815e;background:#18815e0c;border-color:#18815e40}

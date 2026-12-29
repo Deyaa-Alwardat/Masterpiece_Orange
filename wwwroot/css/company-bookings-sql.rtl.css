@@ -169,3 +169,48 @@ html:root body[data-server-page="company-bookings"] .ct-list-status .cb-badge{fo
  .ct-reservation-table .ct-card .ct-representative{align-self:start}
  .ct-list-footnotes{gap:3px}
 }
+
+/* Reservation details: the same compact visual hierarchy used by individual bookings. */
+html:root body[data-server-page="company-bookings"] .pg-main:has(.ct-single) .pg-head{margin-block:0 10px!important;padding-block:8px 0!important;gap:10px!important}
+html:root body[data-server-page="company-bookings"] .pg-main:has(.ct-single) .pg-head h1{font-size:clamp(24px,2.2vw,31px)!important;line-height:1.3!important;margin:0!important}
+html:root body[data-server-page="company-bookings"] .pg-main:has(.ct-single) .pg-head p{font-size:13px!important;line-height:1.45!important;margin:4px 0!important}
+html:root body[data-server-page="company-bookings"] .ct-single{max-width:1020px!important;margin:0 auto!important;min-width:0}
+html:root body[data-server-page="company-bookings"] .ct-single-nav{display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:7px!important;flex-wrap:wrap;margin:0 0 10px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-nav .ct-single-back,html:root body[data-server-page="company-bookings"] .ct-single-nav .nx-invoice-file{display:inline-flex!important;justify-content:center;align-items:center;gap:6px;min-height:36px!important;padding:6px 10px!important;border-radius:8px!important;font-size:12px!important;line-height:1.35!important;margin:0!important;color:var(--violet-t)!important;border:1px solid var(--line)!important;background:var(--panel)!important;white-space:normal}
+html:root body[data-server-page="company-bookings"] .ct-single-nav .ct-single-back{order:2}
+html:root body[data-server-page="company-bookings"] .ct-single-nav .nx-invoice-file{order:1}
+html:root body[data-server-page="company-bookings"] .ct-single-nav .i{width:15px!important;height:15px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-heading{padding:13px 16px!important;border-radius:12px!important;margin:0 0 10px!important;gap:9px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-heading h2{font-size:21px!important;line-height:1.3!important;margin:3px 0!important}
+html:root body[data-server-page="company-bookings"] .ct-single-heading p{font-size:13px!important;margin:3px 0!important}
+html:root body[data-server-page="company-bookings"] .ct-single-heading .ct-single-ref{font-size:11px!important;letter-spacing:.03em}
+html:root body[data-server-page="company-bookings"] .ct-single-heading .cb-badge{font-size:12px!important;padding:5px 9px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-grid{gap:12px!important;align-items:start}
+html:root body[data-server-page="company-bookings"] .ct-single-grid>.cb-panel{padding:14px!important;border-radius:12px!important;margin:0!important;min-width:0}
+html:root body[data-server-page="company-bookings"] .ct-single-grid h3{font-size:18px!important;margin:0 0 10px!important;font-weight:700}
+html:root body[data-server-page="company-bookings"] .ct-single-facts{gap:7px!important;margin:0 0 10px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-facts>div{padding:9px!important;border-radius:8px!important;min-height:0}
+html:root body[data-server-page="company-bookings"] .ct-single-facts dt{display:flex;align-items:center;gap:5px;font-size:12px!important;margin:0 0 4px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-facts dt::before{content:"";display:inline-block;flex:none;width:16px;height:16px;background:var(--violet-t);mask:var(--ct-fact-icon) center/contain no-repeat}
+html:root body[data-server-page="company-bookings"] .ct-single-facts>div:first-child{--ct-fact-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18'/%3E%3C/svg%3E")}
+html:root body[data-server-page="company-bookings"] .ct-single-facts>div:nth-child(2){--ct-fact-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+html:root body[data-server-page="company-bookings"] .ct-single-facts>div:nth-child(3):not(:last-child){--ct-fact-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='8' r='3'/%3E%3Cpath d='M5 21v-3a7 7 0 0 1 14 0v3'/%3E%3C/svg%3E")}
+html:root body[data-server-page="company-bookings"] .ct-single-facts>div:last-child{--ct-fact-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M3 21h18M5 21V4h14v17M8 8h2m4 0h2M8 12h2m4 0h2M10 21v-5h4v5'/%3E%3C/svg%3E")}
+html:root body[data-server-page="company-bookings"] .ct-single-facts dd{font-size:14px!important;line-height:1.45!important}
+html:root body[data-server-page="company-bookings"] .ct-single-facts dd small{font-size:11px!important;margin-top:3px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-line{padding:7px 0!important;font-size:12px!important;line-height:1.5!important}
+html:root body[data-server-page="company-bookings"] .ct-single-line strong{font-size:12px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-note{font-size:12px!important;line-height:1.5!important;padding:7px 9px!important;margin:7px 0!important;background:var(--fill);border-radius:7px}
+html:root body[data-server-page="company-bookings"] .ct-single-total{padding:11px 12px!important;margin:0 0 9px!important;gap:4px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-total strong{font-size:25px!important;color:var(--violet-t)!important}
+html:root body[data-server-page="company-bookings"] .ct-single-next{padding:10px!important;margin:0 0 8px!important;border-radius:8px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-next h4{font-size:14px!important;margin:0 0 4px!important}
+html:root body[data-server-page="company-bookings"] .ct-single-next p{font-size:12px!important;margin:0!important;line-height:1.45!important}
+html:root body[data-server-page="company-bookings"] .ct-single-pay{min-height:42px!important;margin:6px 0 0!important;font-size:13px!important;border-radius:8px!important}
+html:root body[data-server-page="company-bookings"] .ct-booking-info>.nx-ns-policy-list{display:grid;gap:6px!important;list-style:none!important;padding:0!important;margin:5px 0 0!important}
+html:root body[data-server-page="company-bookings"] .ct-booking-info>.nx-ns-policy-list>li{padding:8px 10px!important;background:var(--fill);border:1px solid var(--line);border-radius:7px;font-size:12px!important;line-height:1.5!important}
+@media(max-width:580px){html:root body[data-server-page="company-bookings"] .ct-single{width:100%;max-width:100%!important}html:root body[data-server-page="company-bookings"] .ct-single-nav{justify-content:flex-end!important}html:root body[data-server-page="company-bookings"] .ct-single-grid{grid-template-columns:minmax(0,1fr)!important}html:root body[data-server-page="company-bookings"] .ct-single-heading{align-items:start!important}}
+html:root body[data-server-page="company-bookings"] #pg .ct-reservation-table .ct-card[hidden]{display:none!important}
+html:root body[data-server-page="company-bookings"] #pg .ct-four-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 10px}
+html:root body[data-server-page="company-bookings"] #pg .ct-four-pager .btn{min-height:40px}
+html:root body[data-server-page="company-bookings"] #pg .ct-four-pager .btn:disabled{opacity:.5;cursor:not-allowed}

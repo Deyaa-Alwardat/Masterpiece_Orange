@@ -8,6 +8,7 @@ public static class WorkspaceDrafts
 {
     public static async Task SaveAsync(NexusDbContext db, Space space, CancellationToken ct)
     {
+        await WorkspaceRemovalRules.EnsureEditableAsync(db, space.Id, ct);
         space.Status = "draft";
         // Keep the old application for history, but prevent reviewing an edited version.
         foreach (var request in await db.ApprovalRequests.Where(a => a.SpaceId == space.Id && a.Kind == "space" && a.Status == "pending").ToListAsync(ct))

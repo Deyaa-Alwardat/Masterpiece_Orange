@@ -26,13 +26,13 @@ public sealed class ExpertDashboardService(NexusDbContext db, IUserProfileServic
         var upcoming = future.Where(c => c.Status == "confirmed" && c.PaymentStatus == "paid");
         page.RequestsCount = await requests.CountAsync(ct);
         page.UpcomingCount = await upcoming.CountAsync(ct);
-        async Task<List<ExpertSessionCard>> Cards(IQueryable<Consultation> query, int limit) =>
+        async Task<List<ExpertSessionCard>> Cards(IQueryable<Consultation> query, int limit, bool newest = false) =>
             await (from c in query join u in db.Users on c.UserId equals u.Id
                    join s in db.Spaces on c.SpaceId equals s.Id into places from s in places.DefaultIfEmpty()
-                   orderby c.SessionDate, c.SessionTime, c.Id
+                   orderby (newest ? (DateTime?)c.CreatedAt : null) descending, (newest ? c.Id : 0) descending, c.SessionDate, c.SessionTime, c.Id
                    select new ExpertSessionCard(c.Id, u.Name, c.SessionDate, c.SessionTime, c.Mode,
                        c.Topic, s == null ? null : s.Name, c.Status, c.RowVersion)).Take(limit).ToListAsync(ct);
-        page.Requests = await Cards(requests, 20);
+        page.Requests = await Cards(requests, 20, true);
         page.Upcoming = await Cards(upcoming, 6);
         var reviews = NEXUS_Masterpiece_Orange.Areas.Common.Services.ExpertReviewQuery.Eligible(db, expert.Id, now).AsNoTracking();
         page.ReviewsCount = await reviews.CountAsync(ct);

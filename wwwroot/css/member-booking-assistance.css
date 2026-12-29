@@ -1,0 +1,46 @@
+/* Assistance scoped to a member's personal booking. Pricing and shell remain untouched. */
+#booking-assistance {scroll-margin-block-start:105px;min-inline-size:0;}
+#booking-assistance .mb-assistance-head {display:flex;align-items:flex-start;gap:12px;min-width:0;margin-block-end:16px;}
+#booking-assistance .mb-assistance-icon {display:grid;place-items:center;inline-size:42px;block-size:42px;border-radius:12px;background:var(--violet-bg);color:var(--violet-t);flex:none;}
+#booking-assistance .mb-assistance-icon .i {width:23px;height:23px;}
+#booking-assistance .mb-assistance-head>div {flex:1;min-width:0;}
+#booking-assistance .mb-assistance-head h2 {margin:3px 0 4px;font-size:clamp(19px,2vw,23px);}
+#booking-assistance .mb-assistance-head p,#booking-assistance .mb-assistance-history-head p {color:var(--muted);font-size:13px;line-height:1.5;margin:0;}
+#booking-assistance .mb-assistance-ref {font-size:12px;font-weight:700;padding:5px 10px;border-radius:100px;background:var(--fill);color:var(--violet-t);flex:none;}
+#booking-assistance .mb-assistance-form {display:grid;gap:12px;min-width:0;margin:0;border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--fill);}
+#booking-assistance .mb-assistance-unit {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border:1px solid var(--line-2);background:var(--panel);padding:12px;border-radius:9px;font-size:13px;}
+#booking-assistance .mb-assistance-unit span {color:var(--muted);}#booking-assistance .mb-assistance-unit strong {overflow-wrap:anywhere;}
+#booking-assistance .mb-assistance-form :is(label,legend) {font-size:13px;font-weight:650;}
+#booking-assistance .mb-assistance-form fieldset {margin:0;padding:0;min-width:0;border:0;}
+#booking-assistance .mb-assistance-form legend {margin-block-end:9px;}
+#booking-assistance .mb-assistance-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#booking-assistance .mb-assistance-options label {display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;min-height:44px;cursor:pointer;background:var(--panel);min-width:0;}
+#booking-assistance .mb-assistance-options label:has(input:checked) {background:var(--violet-bg);border-color:var(--violet-t);color:var(--violet-t);}
+#booking-assistance .mb-assistance-options label:focus-within {outline:2px solid var(--violet-t);outline-offset:-2px;}
+#booking-assistance .mb-assistance-options label span {overflow-wrap:anywhere;min-width:0;}
+#booking-assistance .mb-assistance-options input {inline-size:17px;block-size:17px;min-height:0;flex:none;margin:0;accent-color:#7c5cff;}
+#booking-assistance .mb-assistance-options .i {inline-size:19px;block-size:19px;flex:none;color:var(--violet-t);}
+#booking-assistance .mb-assistance-form select,#booking-assistance .mb-assistance-form textarea {padding:10px 12px;width:100%;min-width:0;min-height:44px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;resize:vertical;}
+#booking-assistance .mb-assistance-submit {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+#booking-assistance .mb-assistance-submit p {display:flex;align-items:center;gap:7px;flex:1;color:var(--muted);font-size:12px;line-height:1.5;margin:0;}
+#booking-assistance .mb-assistance-submit p .i {color:var(--mint-t);width:18px;height:18px;flex:none;}
+#booking-assistance .mb-assistance-inactive,#booking-assistance .mb-assistance-empty {display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:var(--muted);line-height:1.6;font-size:13px;}
+#booking-assistance .mb-assistance-inactive>.i {flex:none;width:18px;height:18px;color:var(--violet-t);}
+#booking-assistance .mb-assistance-history {margin-block-start:20px;border-block-start:1px solid var(--line);padding-block-start:15px;}
+#booking-assistance .mb-assistance-history-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-block-end:12px;}
+#booking-assistance .mb-assistance-history-head h3 {font-size:16px;margin:0 0 5px;}
+#booking-assistance .mb-assistance-tickets {display:grid;gap:8px;}
+#booking-assistance .mb-assistance-ticket {min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel);}
+#booking-assistance .mb-assistance-ticket-top {display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-block-end:6px;}
+#booking-assistance .mb-assistance-ticket-top strong {font-size:14px;overflow-wrap:anywhere;}
+#booking-assistance .mb-assistance-status {font-size:11px;font-weight:750;border-radius:100px;padding:5px 9px;flex:none;background:var(--amber-bg);color:var(--amber-t);}
+#booking-assistance .mb-assistance-status[data-status="progress"]{background:var(--violet-bg);color:var(--violet-t);}
+#booking-assistance .mb-assistance-status[data-status="done"]{background:var(--mint-bg);color:var(--mint-t);}
+#booking-assistance .mb-assistance-ticket-meta {display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:12px;overflow-wrap:anywhere;}
+#booking-assistance .mb-assistance-ticket>p {margin:8px 0 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere;}
+#booking-assistance .mb-assistance-notice {padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.5;background:var(--fill);}
+#booking-assistance .mb-assistance-notice.success {background:var(--mint-bg);color:var(--mint-t);}
+#booking-assistance .mb-assistance-notice.error {background:var(--pink-bg);color:var(--err);}
+.mb-card-actions .mb-assistance-action {color:var(--violet-t);border-color:color-mix(in srgb,var(--violet-t) 45%,var(--line));}
+.mb-studio-list-head .mb-assistance-history-link {white-space:normal;min-height:38px;}
+@media(max-width:560px){#booking-assistance .mb-assistance-options{grid-template-columns:minmax(0,1fr);}#booking-assistance .mb-assistance-submit{align-items:stretch;}#booking-assistance .mb-assistance-submit p{flex-basis:100%;}#booking-assistance .mb-assistance-submit .btn{width:100%;}#booking-assistance .mb-assistance-head{flex-wrap:wrap;}#booking-assistance .mb-assistance-ref{margin-inline-start:54px;}}

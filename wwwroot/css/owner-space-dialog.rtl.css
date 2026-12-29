@@ -1,0 +1,184 @@
+/* #spaceDialog only: header and actions never belong to the scrolling region. */
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog[open] {
+  display:flex;flex-direction:column;box-sizing:border-box;isolation:isolate;
+  inline-size:min(760px,calc(100vw - 28px));max-inline-size:calc(100vw - 28px);
+  max-block-size:calc(100vh - 28px);max-block-size:calc(100dvh - 28px);
+  overflow:hidden;padding:0!important;border-radius:16px;
+  scroll-padding:0;overscroll-behavior:contain;
+}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog > header {
+  position:static;inset:auto;flex:0 0 auto;min-inline-size:0;
+  background:var(--panel,#fff);margin:0!important;padding:16px 24px;
+  border-block-end:1px solid var(--line);
+}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog > header h2 {
+  margin-block:5px 0;overflow-wrap:anywhere;
+}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog > header > button {
+  flex-shrink:0;
+}
+html:root body[data-page="owner-inventory"] #spaceDialog > #ownerSpaceDetailsForm.oi-form {
+  display:flex;flex-direction:column;flex:1 1 auto;min-block-size:0;min-inline-size:0;
+  margin:0;padding:0!important;gap:0!important;
+}
+#spaceDialog .oi-space-form-body {
+  min-inline-size:0;min-block-size:0;flex:1 1 auto;padding:18px 24px 22px;
+}
+#spaceDialog[open] .oi-space-form-body {
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;
+  overscroll-behavior:contain;scroll-padding-block:16px;position:relative;isolation:isolate;
+}
+#spaceDialog .oi-space-intro {
+  color:var(--muted);line-height:1.7;overflow-wrap:anywhere;margin:0 0 18px;
+}
+#spaceDialog .oi-space-form-body > .oi-notice {
+  margin-block:0 16px;
+}
+#spaceDialog .oi-space-form-fields {
+  min-inline-size:0;
+}
+html:root body[data-page="owner-inventory"] #spaceDialog #ownerSpaceDetailsForm > footer {
+  position:static;inset:auto;flex:0 0 auto;min-inline-size:0;margin:0;
+  padding:13px 24px;background:var(--panel,#fff);border-block-start:1px solid var(--line);
+  display:flex;justify-content:flex-end;align-items:center;gap:10px;
+}
+#spaceDialog #ownerSpaceDetailsForm > footer > .btn {min-inline-size:0;white-space:normal;}
+@media(max-width:680px) {
+  html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog[open] {
+    inline-size:calc(100vw - 20px);max-inline-size:calc(100vw - 20px);
+    max-block-size:calc(100vh - 20px);max-block-size:calc(100dvh - 20px);
+  }
+  html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog > header {padding:12px 16px;}
+  #spaceDialog .oi-space-form-body {padding:15px 16px 18px;}
+  html:root body[data-page="owner-inventory"] #spaceDialog #ownerSpaceDetailsForm > footer {padding:10px 16px;}
+  #spaceDialog #ownerSpaceDetailsForm > footer .btn {flex:1 1 auto;min-block-size:44px;}
+}
+@media(max-height:480px) {
+  html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog > header {padding-block:8px;}
+  html:root body[data-page="owner-inventory"] #spaceDialog #ownerSpaceDetailsForm > footer {padding-block:7px;}
+}
+
+/* Workspace creation: calm, accessible, logical sections; inputs keep existing names. */
+#spaceDialog #ownerSpaceDetailsForm .oi-space-form-fields{gap:14px 18px!important}
+#spaceDialog .oi-form-section-heading{margin:4px 0 0;padding:13px 0 3px;border-block-start:1px solid var(--line);font-size:13px;letter-spacing:.025em;font-weight:750;color:var(--text)}
+#spaceDialog .oi-form-section-heading:first-of-type{border:0;margin:0;padding-block-start:0}
+#spaceDialog .oi-required-note{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+#spaceDialog .oi-pricing-note{margin:0;font-size:12px;color:var(--muted)}
+#spaceDialog .oi-field label{margin-block-end:6px}
+#spaceDialog .oi-location-picker .oi-location-top{padding:12px;gap:10px}
+#spaceDialog .oi-location-picker .oi-location-top>.btn{flex:0 0 auto;min-block-size:44px;padding-inline:12px;font-size:12px;white-space:normal;max-inline-size:46%}
+#spaceDialog .oi-location-picker .oi-location-alternate[hidden],#spaceDialog .oi-location-picker .oi-location-step-copy[hidden]{display:none!important}
+#spaceDialog .oi-location-manual{border-block-start:1px solid var(--line);padding:10px 12px}
+#spaceDialog .oi-location-manual summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}
+#spaceDialog .oi-location-manual .oi-location-steps{padding:8px 0 0}
+#spaceDialog .oi-location-manual .oi-location-step-input{border:0;padding:0}
+#spaceDialog .oi-location-picker .oi-map-validation{display:block;color:var(--err);font-size:12px;padding-inline:12px;padding-block-end:8px}
+#spaceDialog .oi-location-picker .oi-map-validation:empty{display:none}
+html:root body[data-page="owner-inventory"] #spaceDialog #ownerSpaceDetailsForm input[type="checkbox"]{appearance:auto!important;inline-size:18px!important;block-size:18px!important;min-inline-size:18px!important;min-block-size:18px!important;max-block-size:18px!important;padding:0!important;margin:0!important;flex:0 0 18px;border-radius:4px;accent-color:var(--violet-t);box-shadow:none}
+html:root body[data-page="owner-inventory"] #spaceDialog #ownerSpaceDetailsForm input[type="checkbox"]:focus-visible{outline:2px solid var(--violet-t)!important;outline-offset:3px!important}
+#spaceDialog #ownerSpaceDetailsForm .oi-check{display:flex;align-items:center;gap:10px;margin:0;min-block-size:40px;cursor:pointer}
+#spaceDialog #ownerSpaceDetailsForm .oi-check>span{display:inline;margin:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon{grid-template-columns:minmax(0,1fr) minmax(112px,145px);padding:8px 0;border-block-end:1px solid var(--line);gap:12px}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon:last-child{border:0;padding-block-end:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child{display:flex;flex-direction:column;gap:3px}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child>span{font-size:12px;color:var(--muted);margin:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon:not(.oi-addon-selected)>label:last-child{opacity:.68}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon-selected{border-color:var(--line-2)}
+#spaceDialog #ownerSpaceDetailsForm fieldset{padding:12px 14px;border-radius:12px}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type="number"]{min-block-size:40px;font-size:14px}
+@media(max-width:600px){#spaceDialog .oi-location-picker .oi-location-top{flex-wrap:wrap}#spaceDialog .oi-location-picker .oi-location-top>.btn{max-inline-size:none;inline-size:100%}#spaceDialog #ownerSpaceDetailsForm .oi-addon{grid-template-columns:minmax(0,1fr) minmax(96px,120px);gap:8px}}
+/* Compact add-on grid within the existing workspace form. */
+#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-addon){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;
+}
+#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-addon)>p{grid-column:1/-1;margin:0 0 3px;font-size:13px;line-height:1.5}
+#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon,
+#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon:last-child{
+  display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:center;
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;margin:0;
+}
+#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon:has(input[type=checkbox]:checked){border-color:var(--violet-t);background:color-mix(in srgb,var(--violet-t) 6%,transparent)}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon .oi-check{min-height:42px;gap:8px;font-size:14px}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon .oi-check span{overflow-wrap:anywhere}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child>span{font-size:11px;white-space:nowrap}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type=number]{padding:7px 9px;min-height:36px;height:36px;max-width:100%}
+#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-choices)>.oi-help{margin:0;font-size:13px;line-height:1.5}
+@media(max-width:680px){#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-addon){grid-template-columns:minmax(0,1fr)}}
+
+
+/* Owner workspace: unified in-form controls, simple service rows. */
+#spaceDialog #ownerSpaceDetailsForm .oi-native-control{display:none!important}
+#spaceDialog #ownerSpaceDetailsForm .oi-control-trigger{
+display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;
+min-height:48px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;
+background:color-mix(in srgb,var(--violet-t) 4%,var(--panel));color:var(--text);font:inherit;text-align:start;cursor:pointer}
+#spaceDialog .oi-control-trigger:focus-visible,#spaceDialog .oi-control-trigger[aria-expanded=true]{outline:2px solid var(--violet-t);outline-offset:1px}
+#spaceDialog .oi-control-icon{display:grid;place-items:center;color:var(--violet-t);width:19px;height:19px;flex:none}
+#spaceDialog .oi-control-icon svg{width:17px;height:17px}
+#spaceDialog .oi-control-panel{position:relative;margin:6px 0 0;padding:8px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);box-shadow:0 6px 18px #170a2d12}
+#spaceDialog .oi-city-options{max-height:220px;overflow-y:auto;scrollbar-width:thin;display:grid;gap:3px}
+#spaceDialog .oi-control-option,#spaceDialog .oi-time-option{display:block;width:100%;min-height:34px;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;text-align:start;padding:6px 10px;cursor:pointer}
+#spaceDialog .oi-control-option[aria-selected=true],#spaceDialog .oi-time-option[aria-pressed=true]{background:color-mix(in srgb,var(--violet-t) 14%,var(--panel));color:var(--violet-t);font-weight:700}
+#spaceDialog .oi-control-option:hover,#spaceDialog .oi-time-option:hover{background:color-mix(in srgb,var(--violet-t) 8%,var(--panel))}
+#spaceDialog .oi-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}
+#spaceDialog .oi-time-column{min-width:0;text-align:center}
+#spaceDialog .oi-time-label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+#spaceDialog .oi-time-list{position:relative;max-height:132px;overflow:auto;scrollbar-width:thin;padding:3px;background:color-mix(in srgb,var(--violet-t) 3%,var(--panel));border-radius:8px}
+#spaceDialog .oi-time-option{text-align:center;font-variant-numeric:tabular-nums}
+#spaceDialog .oi-time-apply{margin-top:8px;width:100%;min-height:38px;border:none;border-radius:8px;background:var(--violet-t);color:white;font:inherit;cursor:pointer}
+#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-addon){gap:4px 16px}
+#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon,#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon:last-child{grid-template-columns:minmax(0,1fr) minmax(90px,112px);border:0;border-radius:0;border-block-end:1px solid var(--line);padding:8px 0;background:transparent!important}
+#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon:nth-last-child(-n+2){border-block-end:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child{display:block;position:relative;margin:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child>span{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon>label:last-child::after{content:"JOD";position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);pointer-events:none}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type=number]{padding:7px 8px;padding-inline-end:32px;min-height:38px;height:38px;appearance:textfield;border-radius:8px}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type=number]::-webkit-inner-spin-button,#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon:not(.oi-addon-selected)>label:last-child{opacity:1}
+#spaceDialog #ownerSpaceDetailsForm .oi-addon input[type=number]:focus-visible{outline:1px solid var(--violet-t);outline-offset:1px;box-shadow:none}
+@media(max-width:680px){#spaceDialog #ownerSpaceDetailsForm fieldset>.oi-addon:nth-last-child(2){border-block-end:1px solid var(--line)}}
+
+
+/* Popovers float below their own field; opening one does not enlarge a grid row. */
+#spaceDialog #ownerSpaceDetailsForm .oi-field:has(> .oi-control-trigger){position:relative;align-self:start}
+#spaceDialog #ownerSpaceDetailsForm .oi-field:has(>#Edit_Address){grid-column:1/-1}
+#spaceDialog #ownerSpaceDetailsForm .oi-field:has(> .oi-control-panel){z-index:20}
+#spaceDialog #ownerSpaceDetailsForm .oi-control-panel{position:absolute;inset-inline:0;top:100%;margin-top:6px;z-index:20;box-shadow:0 10px 28px #170a2d23}
+#spaceDialog #ownerSpaceDetailsForm .oi-city-options{max-height:182px;padding:5px}
+#spaceDialog #ownerSpaceDetailsForm .oi-control-option{min-height:32px;padding:6px 10px;font-size:14px}
+#spaceDialog #ownerSpaceDetailsForm .oi-control-trigger{outline-offset:0}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]{
+display:grid!important;place-items:center;position:relative;width:36px;height:36px;min-width:36px;min-height:36px;
+padding:0!important;border-radius:50%;font-size:0!important;color:var(--muted);background:transparent;border:1px solid var(--line);box-shadow:none}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]::before,
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]::after{content:"";position:absolute;width:13px;height:1.6px;background:currentColor;border-radius:2px;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg)}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]::after{transform:translate(-50%,-50%) rotate(-45deg)}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]:hover{color:var(--violet-t);background:color-mix(in srgb,var(--violet-t) 7%,var(--panel))}
+
+
+/* Final compact workspace details polish. No form fields or validation rules are changed. */
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog[open]{inline-size:min(740px,calc(100vw - 28px))}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header{padding:12px 20px}
+#spaceDialog .oi-space-form-body{padding:14px 20px 16px}
+#spaceDialog .oi-space-intro{font-size:13px!important;line-height:1.5;margin:0 0 10px}
+#spaceDialog #ownerSpaceDetailsForm .oi-space-form-fields{gap:10px 16px!important}
+#spaceDialog #ownerSpaceDetailsForm .oi-form-section-heading{font-size:15px!important;line-height:1.35;letter-spacing:0;margin:5px 0 0;padding:9px 0 2px;color:var(--text)}
+#spaceDialog #ownerSpaceDetailsForm .oi-required-note{font-size:11px!important;line-height:1.45;margin:0}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>label{font-size:13px!important;line-height:1.4;margin:0 0 5px}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>:is(input:not([type=hidden]),select,.oi-control-trigger){min-height:42px!important;height:42px!important;font-size:14px!important;padding:9px 12px!important;border-radius:9px!important;box-sizing:border-box}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>textarea{min-height:76px;padding:9px 12px;font-size:14px;border-radius:9px}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>:is(input,textarea,.oi-control-trigger):focus{outline:0!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--violet-t) 24%,transparent)!important;border-color:var(--violet-t)}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>span:empty{display:none}
+#spaceDialog #ownerSpaceDetailsForm .oi-field>span:not(:empty){font-size:11px!important;line-height:1.4}
+#spaceDialog #ownerSpaceDetailsForm .oi-time-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:7px}
+#spaceDialog #ownerSpaceDetailsForm .oi-time-list{max-height:110px;padding:3px}
+#spaceDialog #ownerSpaceDetailsForm .oi-time-option{font-size:13px;min-height:31px;padding:5px 6px}
+#spaceDialog #ownerSpaceDetailsForm .oi-time-apply{min-height:34px;font-size:13px;margin-top:8px}
+#spaceDialog #ownerSpaceDetailsForm .oi-control-panel:has(.oi-time-grid){width:min(100%,272px);inset-inline-start:0;inset-inline-end:auto}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]::before,
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]::after{display:none!important;content:none!important}
+html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header>button[data-close-dialog]>svg{display:block!important;width:16px!important;height:16px!important;stroke:currentColor;stroke-width:1.8;fill:none;pointer-events:none}
+@media(max-width:680px){#spaceDialog .oi-space-form-body{padding:12px 16px 14px}html:root body[data-page="owner-inventory"] #spaceDialog.oi-dialog>header{padding:10px 16px}}
+
+/* An empty optional amenities catalog should not occupy the creation form. */
+#spaceDialog #ownerSpaceDetailsForm fieldset:has(>.oi-choices):not(:has(input[type=checkbox])){display:none!important}

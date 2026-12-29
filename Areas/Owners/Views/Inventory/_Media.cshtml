@@ -6,7 +6,7 @@
     var floor = Model.Images.FirstOrDefault(i => i.Kind == "floor");
     var conflict = ViewData["InventoryConflict"] is true;
 }
-<section class="oi-panel os-step" data-step-panel="3" id="spaceImages" aria-labelledby="photosHeading">
+<section class="oi-panel os-step" data-step-panel="3" hidden="@(Model.Step != 3)" id="spaceImages" aria-labelledby="photosHeading">
     <span class="oi-eyebrow">STEP 03</span><h3 id="photosHeading">Cover &amp; photos</h3>
     <p class="oi-help">Choose the main cover first, then add optional photos. Images describe the real place; the 3D model is generated from the saved units.</p>
     <partial name="_CoverImage" model="Model" />
@@ -35,7 +35,7 @@
                 <div class="os-file-preview" data-file-preview data-photo-gallery aria-live="polite"></div><p class="os-file-error" data-file-error role="alert"></p>
                 <footer><button class="btn btn-secondary" type="button" data-clear-files hidden>Clear selection</button><button class="btn btn-secondary" type="submit" disabled="@conflict">Save floor plan</button></footer>
             </form>
-            <p class="os-optional-note">No plan? Continue to review. Your units will use the automatic 3D arrangement.</p>
+            <p class="os-optional-note">No plan? Skip this section. Once the required cover and other setup steps are saved, you can continue to review with the automatic 3D arrangement.</p>
         }
     </details>
 </section>

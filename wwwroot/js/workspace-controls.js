@@ -20,7 +20,7 @@ function initWorkspaceControls() {
   }
   function position() {
     if (!active) return;
-    const { trigger, panel } = active, rect = trigger.getBoundingClientRect();
+    const { trigger, panel } = active, rect = trigger.getBoundingClientRect();if(panel.classList.contains("wd-inline-down"))return;
     const width = Math.min(innerWidth - 24, panel.classList.contains('np-offer-calendar') ? 306 : Math.max(rect.width, panel.classList.contains('wd-calendar') ? 300 : 230));
     panel.style.width = `${width}px`;
     panel.style.maxHeight = `${Math.min(innerHeight - 24, panel.classList.contains('wd-select-options') ? 320 : innerHeight - 24)}px`;
@@ -37,7 +37,15 @@ function initWorkspaceControls() {
     close();
     active = { trigger, panel };
     trigger.setAttribute('aria-expanded', 'true');
-    (trigger.closest("dialog[open]") || document.body).append(panel);
+    if(trigger.hasAttribute("data-nx-open-down")){
+      panel.classList.add("wd-inline-down");
+      trigger.insertAdjacentElement("afterend",panel);
+      requestAnimationFrame(()=>{
+        if(active?.panel!==panel)return;
+        const bounds=panel.getBoundingClientRect();
+        if(bounds.bottom>innerHeight-16)panel.scrollIntoView({block:"end",inline:"nearest",behavior:"instant"});
+      });
+    }else (trigger.closest("dialog[open]") || document.body).append(panel);
     position();
   }
   document.addEventListener('close', event => {
@@ -65,7 +73,7 @@ function initWorkspaceControls() {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.id = field.id + 'Trigger';
-    trigger.className = 'wd-control-trigger ' + kind;
+    trigger.className = 'wd-control-trigger ' + kind;if(field.hasAttribute('data-nx-open-down'))trigger.dataset.nxOpenDown='';
     trigger.setAttribute('aria-label', t(field.getAttribute('aria-label') || label?.textContent.trim() || 'Choose an option'));
     trigger.setAttribute('aria-expanded', 'false');
     if (label) label.htmlFor = trigger.id;
@@ -73,7 +81,7 @@ function initWorkspaceControls() {
     return trigger;
   }
 
-  const enhanced = new WeakSet();
+  const enhanced = new WeakSet(), enhancedDates = new WeakSet();
   const selectSelector = '.wd-search select,.wd-group-body select,.contact-field select,body.register-arranged #authRoot select,select[data-nx-select]';
 
   // Searchable selects use an editable combobox, not a second search field.
@@ -214,7 +222,7 @@ function initWorkspaceControls() {
     });
   }
   function enhance(container = document) {
-    container.querySelectorAll(selectSelector).forEach(enhanceSelect);
+    container.querySelectorAll(selectSelector).forEach(enhanceSelect);container.querySelectorAll("#bookingDate").forEach(enhanceDate);
   }
   enhance();
   window.NX.FormControls = { enhance, close };
@@ -225,9 +233,12 @@ function initWorkspaceControls() {
     }).observe(document.getElementById('authRoot'), { childList:true, subtree:true, attributes:true, attributeFilter:['hidden'] });
   }
 
-  const date=document.getElementById('visitDate')||document.querySelector('[data-nx-offer-date]');
-  const offerDate=!!date?.hasAttribute('data-nx-offer-date');
-  if (!date) return;
+  const initialDate=document.getElementById('visitDate')||document.querySelector('[data-nx-offer-date]');
+  if(initialDate)enhanceDate(initialDate);
+  function enhanceDate(date){
+  if(!date||enhancedDates.has(date))return;
+  enhancedDates.add(date);
+  const offerDate=date.hasAttribute('data-nx-offer-date'),bookingDate=date.id==='bookingDate';
   const trigger = triggerFor(date, 'wd-date-trigger'), text = document.createElement('span');
   text.dataset.noI18n = '';trigger.append(text);trigger.insertAdjacentHTML('beforeend', icon('chev-d'));
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -238,25 +249,25 @@ function initWorkspaceControls() {
   const update = () => {
     const format = innerWidth < 540 ? { dateStyle: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
     text.textContent = date.value ? new Intl.DateTimeFormat(locale, format).format(parse(date.value)) : t('Choose a date');
-    trigger.setAttribute('aria-label', t(offerDate?'Expires on':'Visit date') + ': ' + text.textContent);if(offerDate&&date.validity.valid)trigger.removeAttribute('aria-invalid');
+    trigger.setAttribute('aria-label', t(offerDate?'Expires on':bookingDate?'Date':'Visit date') + ': ' + text.textContent);if(offerDate&&date.validity.valid)trigger.removeAttribute('aria-invalid');
   };
-  update();if(offerDate){date.hidden=true;date.addEventListener('invalid',event=>{event.preventDefault();trigger.setAttribute('aria-invalid','true');trigger.focus();if(active?.trigger!==trigger)trigger.click();});}else date.type='hidden';date.addEventListener('change',update);
+  update();if(offerDate||bookingDate){date.hidden=true;date.addEventListener('invalid',event=>{event.preventDefault();trigger.setAttribute('aria-invalid','true');trigger.focus();if(active?.trigger!==trigger)trigger.click();});}else date.type='hidden';date.addEventListener('change',update);
   date.form?.addEventListener('reset', () => queueMicrotask(update));
   trigger.addEventListener('click', () => {
     if (active?.trigger === trigger) { close(true);return; }
     const panel = document.createElement('section');panel.className = 'wd-control-popover wd-calendar'+(offerDate?' np-offer-calendar':'');
-    panel.id = 'visitCalendar';panel.setAttribute('role', 'dialog');panel.setAttribute('aria-label', t(offerDate?'Expires on':'Choose visit date'));
+    panel.id = bookingDate?'bookingCalendar':'visitCalendar';panel.setAttribute('role', 'dialog');panel.setAttribute('aria-label', t(offerDate?'Expires on':bookingDate?'Choose a date':'Choose visit date'));
     trigger.setAttribute('aria-controls', panel.id);
     let focused = date.value || min || iso(new Date()), month = parse(focused);month.setDate(1);
     function choose(value) {
       if (!allowed(value)) return;
-      date.value = value;date.dispatchEvent(new Event('change', { bubbles: true }));update();close(true);
+      date.value = value;close(true);date.dispatchEvent(new Event('change', { bubbles: true }));update();
     }
     function draw(focusDate = false) {
       panel.replaceChildren();
       const header = document.createElement('header'), title = document.createElement('strong');
       title.textContent = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month);
-      title.id = 'visitCalendarTitle';title.setAttribute('aria-live', 'polite');panel.setAttribute('aria-labelledby', title.id);
+      title.id = panel.id + 'Title';title.setAttribute('aria-live', 'polite');panel.setAttribute('aria-labelledby', title.id);
       for (const step of [-1, 1]) {
         const button = document.createElement('button');button.type = 'button';button.className = 'wd-month-nav';button.dataset.step = step;
         button.setAttribute('aria-label', t(step < 0 ? 'Previous month' : 'Next month'));
@@ -305,6 +316,10 @@ function initWorkspaceControls() {
     });
     draw();open(trigger, panel);panel.querySelector('[data-date][tabindex="0"]')?.focus({ preventScroll: true });
   });
+  }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initWorkspaceControls);
 else initWorkspaceControls();
+
+
+

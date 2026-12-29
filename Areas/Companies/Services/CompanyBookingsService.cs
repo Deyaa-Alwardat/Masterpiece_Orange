@@ -48,9 +48,8 @@ public sealed class CompanyBookingsService(NexusDbContext db, CompanyBookingServ
         filter.Normalize(); var page = new CompanyBookingsPage { Account = account, Filters = filter }; if (!account.CanBook) return page;
         page.SpaceCount = await Rows(actorId, stamp, "spaces").CountAsync(ct); page.SessionCount = await Rows(actorId, stamp, "sessions").CountAsync(ct);
         var rows = Filter(actorId, stamp, filter); page.Matches = await rows.CountAsync(ct); filter.Page = Math.Min(filter.Page, page.Pages);
-        var ordered = filter.Group == "upcoming" ? rows.OrderBy(r => r.Date).ThenBy(r => r.Start).ThenBy(r => r.Id)
-            : rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
-        page.Items = await ordered.Skip((filter.Page - 1) * 8).Take(8).ToListAsync(ct);
+        var ordered = rows.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
+        page.Items = await ordered.Skip((filter.Page - 1) * 4).Take(4).ToListAsync(ct);
         return page;
     }
 

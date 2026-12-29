@@ -130,6 +130,45 @@ internal static class AdminOpenAssistant
                 : focus == "all" ? T("Nothing needs attention in the monitored queues right now.", "حاليًا ما في شي بده متابعة بالقوائم اللي فحصتها.")
                 : T("Current count: 0.", "حاليًا العدد صفر.")
         };
+
+        // A selected queue returns individual current records, not the same count card.
+        if (focus == "support")
+        {
+            var rows = await db.SupportTickets.AsNoTracking().Where(t=>t.Status=="open")
+                .OrderByDescending(t=>t.CreatedAt).ThenByDescending(t=>t.Id).Take(6)
+                .Select(t=>new {t.Id,t.Subject,t.Category,t.CreatedAt}).ToListAsync(ct);
+            var total = await db.SupportTickets.CountAsync(t=>t.Status=="open",ct);
+            result.Title=T("Open support requests","\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629");
+            result.Message=T($"Open support requests: {total}. Showing the latest {rows.Count}.",$"\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629: {total}. \u0647\u0627\u064a \u0623\u062d\u062f\u062b {rows.Count} \u0637\u0644\u0628\u0627\u062a.");
+            foreach(var row in rows)
+                result.Cards.Add(new AssistantCard($"#{row.Id} \u00b7 {row.Subject}",T("Category: ","\u0627\u0644\u062a\u0635\u0646\u064a\u0641: ")+row.Category,T("Open","\u0645\u0641\u062a\u0648\u062d"),
+                    new AssistantLink(T("Open request","\u0641\u062a\u062d \u0627\u0644\u0637\u0644\u0628"),$"/Admin/Support?status=open&request={row.Id}#support-detail"))
+                    { Facts=[new(T("Created (Amman)","\u0648\u0642\u062a \u0627\u0644\u0625\u0631\u0633\u0627\u0644 (\u0639\u0645\u0651\u0627\u0646)"),row.CreatedAt.AddHours(3).ToString("yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture))] });
+            result.Actions.Add(new(T("Open support inbox","\u0641\u062a\u062d \u0635\u0646\u062f\u0648\u0642 \u0627\u0644\u062f\u0639\u0645"),"/Admin/Support?status=open"));
+            return result;
+        }
+        if (focus == "deadlines")
+        {
+            var now = DateTime.UtcNow; var until = now.AddHours(24);
+            var review = await db.Bookings.AsNoTracking().Where(b=>b.Status=="pending" && b.ReviewBy>now && b.ReviewBy<=until)
+                .OrderBy(b=>b.ReviewBy).Take(6).Select(b=>new {b.Id,Due=b.ReviewBy!.Value}).ToListAsync(ct);
+            var bookingPay = await db.Bookings.AsNoTracking().Where(b=>b.Status=="approved" && (b.PaymentStatus=="unpaid"||b.PaymentStatus=="invoiced") && b.PayBy>now && b.PayBy<=until)
+                .OrderBy(b=>b.PayBy).Take(6).Select(b=>new {b.Id,Due=b.PayBy!.Value}).ToListAsync(ct);
+            var sessionPay = await db.Consultations.AsNoTracking().Where(c=>c.Status=="approved" && (c.PaymentStatus=="unpaid"||c.PaymentStatus=="invoiced") && c.PayBy>now && c.PayBy<=until)
+                .OrderBy(c=>c.PayBy).Take(6).Select(c=>new {c.Id,Due=c.PayBy!.Value}).ToListAsync(ct);
+            var upcoming = review.Select(x=>($"B-{x.Id}", x.Due,T("Booking review","\u0645\u0631\u0627\u062c\u0639\u0629 \u062d\u062c\u0632")))
+                .Concat(bookingPay.Select(x=>($"B-{x.Id}",x.Due,T("Booking payment","\u062f\u0641\u0639 \u062d\u062c\u0632"))))
+                .Concat(sessionPay.Select(x=>($"EX-{x.Id}",x.Due,T("Expert session payment","\u062f\u0641\u0639 \u062c\u0644\u0633\u0629 \u062e\u0628\u064a\u0631"))))
+                .OrderBy(x=>x.Due).Take(6).ToArray();
+            var total=areas.Sum(x=>x.Count);
+            result.Title=T("Deadlines in the next 24 hours","\u0627\u0644\u0645\u0647\u0644 \u062e\u0644\u0627\u0644 24 \u0633\u0627\u0639\u0629");
+            result.Message=T($"Upcoming deadlines: {total}. Showing {upcoming.Length} nearest deadlines.",$"\u0639\u062f\u062f \u0627\u0644\u0645\u0647\u0644 \u0627\u0644\u0642\u0627\u062f\u0645\u0629: {total}. \u0647\u0627\u064a \u0623\u0642\u0631\u0628 {upcoming.Length} \u0645\u0647\u0644.");
+            foreach(var (reference,due,type) in upcoming)
+                result.Cards.Add(new AssistantCard(reference+" \u00b7 "+type,T("Deadline (Amman): ","\u0627\u0644\u0645\u0647\u0644\u0629 (\u0628\u062a\u0648\u0642\u064a\u062a \u0639\u0645\u0651\u0627\u0646): ")+due.AddHours(3).ToString("yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture),T("Due soon","\u0642\u0631\u064a\u0628\u064b\u0627"),null));
+            result.Actions.Add(new(T("Open financial report","\u0641\u062a\u062d \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0645\u0627\u0644\u064a"),"/Admin/Financials/Report"));
+            return result;
+        }
+
         foreach(var area in areas.Where(a=>a.Count>0 || focus!="all"))
             result.Cards.Add(new(area.Label, area.Count > 0 ? area.Detail : T("No open records right now.", "ما في طلبات مفتوحة حاليًا."),
                 area.Count.ToString(CultureInfo.InvariantCulture), area.Count>0 ? new(T("Open queue", "عرض القائمة"), area.Url) : null));

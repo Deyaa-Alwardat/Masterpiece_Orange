@@ -82,6 +82,16 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       }
       const notice=overview.querySelector(':scope>.oi-notice.success');
       if(notice){notice.classList.add('owner-overview-status');notice.insertAdjacentHTML('afterbegin',NX.ic('check-c'));}
+      // Review status and the existing protected submit form belong together.
+      const submitForm=[...overview.querySelectorAll(":scope>form")].find(f=>f.querySelector('input[name="Action"][value="submit"]'));
+      if(submitForm){
+        const reviewNotice=overview.querySelector(":scope>.owner-overview-status,:scope>.os-checklist");
+        if(reviewNotice){
+          const row=document.createElement("div");row.className="os-review-submit-row";reviewNotice.before(row);row.append(reviewNotice,submitForm);
+          const button=submitForm.querySelector('button[type=submit]');
+          if(button){button.dataset.noI18n="";button.textContent=document.documentElement.dir==="rtl"?"إرسال للمراجعة":"Submit for review";}
+        }
+      }
       const actions=overview.querySelector(':scope>.oi-toolbar');if(actions){actions.classList.add('owner-overview-actions');actions.querySelector('a')?.insertAdjacentHTML('beforeend',NX.ic('external'));actions.querySelector('button')?.insertAdjacentHTML('afterbegin',NX.ic(overview.dataset.listingState==='paused'?'eye':'eye-off'));}
     }
     const concise=[
@@ -104,7 +114,32 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
     const heading=document.querySelector('.pg-title h1'), sub=document.querySelector('.pg-title p');
     if(name&&heading){heading.textContent=name.textContent;heading.setAttribute('data-no-i18n','');}
     if(location&&sub){sub.textContent=location.textContent;sub.setAttribute('data-no-i18n','');}
-    const status=workspace.querySelector('.os-heading .oi-status');if(backLink&&status){const toolbar=document.createElement('div');toolbar.className='owner-editor-toolbar';backLink.before(toolbar);toolbar.append(backLink,status);workspace.querySelector('.os-heading')?.classList.add('owner-editor-duplicate-heading');}
+    const status=workspace.querySelector('.os-heading .oi-status');
+    if(backLink&&status){
+      const toolbar=document.createElement('div');toolbar.className='owner-editor-toolbar os-compact-workspace-header';backLink.before(toolbar);
+      const identity=document.createElement('div');identity.className='os-header-identity';
+      const title=document.createElement('strong');title.dataset.noI18n='';title.textContent=name?.textContent||'';identity.append(title);
+      if(location?.textContent.trim()){const subtitle=document.createElement('small');subtitle.dataset.noI18n='';subtitle.textContent=location.textContent;identity.append(subtitle)}
+      toolbar.append(backLink,identity,status);workspace.querySelector('.os-heading')?.classList.add('owner-editor-duplicate-heading');
+      const heroActions=document.getElementById('pgActions');
+      if(heroActions&&heroActions.closest('.pg-head')){
+        backLink.classList.add('btn','btn-secondary','os-hero-return');backLink.classList.remove('link');
+        heroActions.classList.add('os-workspace-hero-actions');heroActions.append(backLink);toolbar.classList.add('os-has-hero-back');
+      }
+      const note=workspace.querySelector(':scope>.os-draft-note');
+      if(note){
+        note.classList.add('os-header-instruction');
+        if(status.dataset.state==='draft'){note.dataset.noI18n='';note.textContent=document.documentElement.dir==='rtl'?'أكملي التفاصيل والوحدات والصور ثم أرسلي المساحة للمراجعة.':'Complete the details, units and photos, then submit for review.'}
+        toolbar.append(note);
+        const gate=workspace.querySelector('#setupGate');
+        if(gate){
+          gate.classList.add('os-header-gate');toolbar.append(gate);
+          if(Number(workspace.dataset.maxStep)===2 && gate.classList.contains('os-compact-gate')){
+            const duplicate=gate.querySelector('p');if(duplicate)duplicate.hidden=true;
+          }
+        }
+      }
+    }
     const coverSection=workspace.querySelector('.os-cover-section');if(coverSection?.querySelector('.os-cover-gallery'))coverSection.classList.add('owner-cover-ready');
   }
   if(document.querySelector('.settings-save-bar,.profile-form-footer,.os-navigation'))document.body.classList.add('owner-has-savebar');
@@ -361,9 +396,9 @@ document.addEventListener('DOMContentLoaded', () => queueMicrotask(() => {
       let label = 'Calculation and timing details';
       if (section?.querySelector('#odEarnings')) label = 'How earnings are calculated';
       else if (section?.querySelector('.owner-occupancy')) label = 'How occupancy is calculated';
-      else if (section?.id === 'bookingRequests') label = 'Booking and payment details';
+      else if (section?.id === 'bookingRequests') label = document.documentElement.lang === 'ar' ? 'تفاصيل الحجز والدفع' : 'Booking and payment details';
       else if (section?.querySelector('.od-booking,.od-empty')) label = 'Booking schedule details';
-      else label = 'Payment simulation details';
+      else label = 'Payment record details';
       summary.textContent = t(label);
       note.before(details);
       details.append(summary, note);

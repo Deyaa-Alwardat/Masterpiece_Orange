@@ -7,6 +7,126 @@ if (document.body.dataset.serverPage === 'wallet') {
     const content = document.getElementById('walletContent');
     page.replaceChildren(...Array.from(content.childNodes)); content.remove();
     document.body.classList.add('wallet-mounted');
+    // Keep the demo disclosure concise, including legacy Razor already loaded in development.
+    if(page.querySelector('form input[name="Provider"]')){
+      page.querySelectorAll('.mw-test-badge').forEach(badge=>{
+        if(/TEST CHECKOUT|No real money/i.test(badge.textContent)){badge.textContent='SANDBOX';badge.dataset.noI18n='';}
+      });
+    }
+    // CliQ is sandbox-only; the server already uses the default test account when alias is omitted.
+    // Remove legacy markup from a still-running Razor view without touching other payment controls.
+    const aliasInput=page.querySelector('#cliqAlias');
+    if(aliasInput){
+      const form=aliasInput.closest('form'),group=aliasInput.closest('[data-cliq-only]');
+      if(group)group.remove();
+      else{form?.querySelector('label[for="cliqAlias"]')?.remove();const field=aliasInput.closest('.mw-amount-field');if(field)field.remove();else aliasInput.remove();}
+      form?.querySelector('.mw-simulation-note')?.remove();
+    }
+    // Reservation checkout: keep all real forms and links, make discount optional.
+    const checkout=page.querySelector('.mw-checkout-grid.nx-payment-studio:has(.mw-discount-entry)');
+    if(checkout){
+      document.body.classList.add('mw-reservation-checkout');
+      const ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en;
+      const intro=checkout.querySelector('.mw-intro'),badge=intro?.querySelector('.mw-test-badge'),nav=page.querySelector('.member-document-nav'),stepper=page.querySelector('.nx-reservation');
+      if(nav&&stepper)stepper.after(nav);
+      if(badge){const heading=checkout.querySelector('.mw-payment-panel .mw-panel-heading');if(heading){heading.append(badge);heading.classList.add('mw-aligned-payment-heading');}}
+      const visit=intro?.querySelector('.nx-visit');
+      if(visit){
+        let foundDate=false,priorSpans=0;
+        for(const row of [...visit.children]){
+          let icon;
+          if(row.tagName==='STRONG'){icon='building';row.classList.add('mw-visit-name');}
+          else if(row.tagName==='TIME'){foundDate=true;icon='calendar';}
+          else if(!foundDate){icon=priorSpans++===0?'pin':'desk';}
+          else{icon=row.textContent.includes(':')?'clock':'layers';}
+          const mark=document.createElement('span');mark.className='mw-visit-icon';mark.setAttribute('aria-hidden','true');mark.innerHTML=NX.ic(icon);
+          const value=document.createElement('span');value.className='mw-visit-value';value.append(...row.childNodes);row.append(mark,value);row.classList.add('mw-visit-row');
+        }
+      }
+      const wallet=checkout.querySelector('.mw-discount-entry'),discount=wallet.querySelector('.mw-discount-form'),links=wallet.querySelector('.mw-discount-links');
+      const walletLink=links?.querySelector('a[href*="intent=pay"]'),coupons=links?.querySelector('a[href*="coupons"]'),help=wallet.querySelector(':scope > p');
+      const title=wallet.querySelector('#walletDiscountTitle');
+      if(title)title.textContent=tr('NEXUS wallet','\u0645\u062d\u0641\u0638\u0629 NEXUS');
+      // Keep the separate wallet review reachable from Booking details, but not as a payment-method tile here.
+      if(walletLink)walletLink.hidden=true;
+      const walletHeading=wallet.querySelector('.mw-discount-heading');if(walletHeading)walletHeading.hidden=true;
+      const separator=checkout.querySelector('.mw-method-separator');if(separator)separator.hidden=true;
+      const form=checkout.querySelector('form.mw-form');
+      const methods=form?.querySelector('.mw-methods');
+      const panel=checkout.querySelector('.mw-payment-panel');
+      if(methods&&panel){
+        panel.querySelector('.mw-panel-heading p')?.setAttribute('hidden','');
+        panel.append(wallet);
+        const cta=form.querySelector('button[type="submit"]');
+        if(cta){
+          // Put optional discount before the checkout action, outside the provider form.
+          form.after(wallet);
+          const price=form.querySelector('.mb-price-lines');
+          if(price&&checkout.querySelector('.mw-order-total'))price.classList.add('mw-duplicate-total');
+        }
+      }
+      if(discount){
+        const details=document.createElement('details');details.className='mw-coupon-collapse';const summary=document.createElement('summary');summary.textContent=tr('Have a discount code?','\u0647\u0644 \u0644\u062f\u064a\u0643 \u0631\u0645\u0632 \u062e\u0635\u0645\u061f');details.append(summary);
+        if(help){help.textContent=tr('Discount review uses your internal account balance.','\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u062e\u0635\u0645 \u062a\u0633\u062a\u062e\u062f\u0645 \u0631\u0635\u064a\u062f \u062d\u0633\u0627\u0628\u0643 \u0627\u0644\u062f\u0627\u062e\u0644\u064a.');details.append(help);}details.append(discount);if(coupons)details.append(coupons);wallet.append(details);
+        if(links&&!links.children.length)links.hidden=true;
+      }
+    }
+    const paypalPage=page.querySelector('.nx-paypal-checkout:not(.nx-provider-completed)');
+    if(paypalPage){
+      document.body.classList.add('mw-paypal-compact');
+      const ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en;
+      const panel=paypalPage.querySelector(':scope > .dpay-panel'),summary=paypalPage.querySelector('.dpay-summary');
+      const reservation=page.querySelector('.member-document-nav a[href*="/Bookings/Details"]');
+      if(panel&&summary){
+        const heading=summary.querySelector('h2');
+        if(reservation&&heading)heading.textContent=tr('Reservation payment review','\u0645\u0631\u0627\u062c\u0639\u0629 \u062f\u0641\u0639 \u0627\u0644\u062d\u062c\u0632');
+        const row=summary.querySelector('.mw-summary > div:first-child dt');if(reservation&&row)row.textContent=tr('Amount credited (JOD)','\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0636\u0627\u0641 \u0628\u0627\u0644\u062f\u064a\u0646\u0627\u0631');
+        const copy=[...panel.querySelectorAll(':scope > p:not(.mb-footnote):not([role])')];
+        if(copy[0]){copy[0].textContent=tr('PayPal keeps your payment details secure.','يحافظ PayPal على أمان بيانات الدفع.');copy[0].dataset.noI18n='';}
+        if(reservation&&copy[1]){copy[1].textContent=tr('Pay with PayPal, then return to confirm your reservation.','ادفع عبر PayPal، ثم عُد لتأكيد حجزك.');copy[1].dataset.noI18n='';copy[1].classList.add('nx-paypal-next-step');}
+        const brand=document.createElement('div');brand.className='nx-paypal-nexus-brand';brand.innerHTML='<img src="/assets/nexus-portal-mark.svg" alt=""><b>NEXUS</b>';
+        const badge=panel.querySelector('.mw-test-badge');if(badge)brand.append(badge);panel.prepend(brand);
+        const check=panel.querySelector('.nx-paypal-check-form'),foot=panel.querySelector(':scope > .mb-footnote');
+        const notice=page.querySelector(':scope > .mb-notice[role="alert"]');
+        if(notice){
+          if(/Start PayPal checkout first/i.test(notice.textContent)){
+            notice.textContent=tr('Start with the PayPal button below. No payment has been started.','ابدأ من زر PayPal أدناه. لم تبدأ عملية الدفع بعد.');
+            notice.dataset.noI18n='';
+          }
+          notice.classList.add('nx-paypal-inline-notice');
+          const sdk=panel.querySelector('#nxPayPalCheckout');if(sdk)sdk.before(notice);else panel.append(notice);
+        }
+        if(check){
+          const recovery=document.createElement('details');recovery.className='nx-paypal-recovery';
+          const label=document.createElement('summary');label.textContent=tr('Already tried paying?','هل حاولت الدفع سابقًا؟');label.dataset.noI18n='';
+          check.before(recovery);recovery.append(label);
+          if(foot){foot.textContent=tr('If you closed PayPal or lost connection, check the previous payment before retrying.','إذا أغلقت PayPal أو انقطع الاتصال، تحقق من العملية السابقة قبل المحاولة مجددًا.');foot.dataset.noI18n='';recovery.append(foot);}
+          recovery.append(check);
+        }
+        const fine=[...summary.querySelectorAll(':scope > p,:scope > small')];
+        if(fine.length){
+          const facts=document.createElement('details');facts.className='nx-paypal-extra';const label=document.createElement('summary');label.textContent=tr('Conversion & transaction details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u0648\u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0629');facts.append(label,...fine);summary.append(facts);
+        }
+      }
+    }
+    // The secure PayPal SDK stays intact inside one native dialog. Closing is not cancellation.
+    if(paypalPage&&typeof HTMLDialogElement!=='undefined'){
+      const ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en;
+      const modal=document.createElement('dialog');modal.id='nxPayPalWindow';modal.className='nx-paypal-window';modal.setAttribute('aria-labelledby','nxPayPalWindowTitle');
+      const head=document.createElement('header');head.className='nx-paypal-window-head';
+      const title=document.createElement('h2');title.id='nxPayPalWindowTitle';title.textContent=tr('PayPal checkout','\u0627\u0644\u062f\u0641\u0639 \u0639\u0628\u0631 PayPal');
+      const close=document.createElement('button');close.type='button';close.className='nx-paypal-window-close';close.setAttribute('aria-label',tr('Close checkout','\u0625\u063a\u0644\u0627\u0642 \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u062f\u0641\u0639'));close.textContent='\u00d7';head.append(title,close);
+      // Closing the payment sheet returns to the original reservation. No payment is cancelled.
+      const back=page.querySelector('.member-document-nav a.nx-pay-back')||page.querySelector('.member-document-nav a[href]');
+      const backHref=back?.href||'/Users/Bookings';
+      paypalPage.before(modal);modal.append(head,paypalPage);
+      function open(){try{modal.showModal();title.tabIndex=-1;title.focus({preventScroll:true});}catch(_){modal.before(paypalPage);modal.remove();}}
+      close.addEventListener('click',()=>modal.close());
+      modal.addEventListener('close',()=>{location.assign(backHref);});
+      // History navigation may restore the existing checkout without running DOMContentLoaded again.
+      window.addEventListener('pageshow',event=>{if(event.persisted&&modal.isConnected&&!modal.open)open();});
+      open();
+    }
     // Wallet homepage: only existing history sections; no changes to money, checkout or account state.
     if(page.querySelector('.mw-overview')){
       const sections=[...page.querySelectorAll(':scope > .mw-ledger')],ar=NX.i18n.rtl,tr=(en,a)=>ar?a:en;
@@ -18,7 +138,7 @@ if (document.body.dataset.serverPage === 'wallet') {
         oldHistory.querySelector('h2').textContent=label;
         const region=oldHistory.querySelector('.mw-table-wrap');if(region)region.setAttribute('aria-label',label);
         const caption=oldHistory.querySelector('caption');if(caption)caption.textContent=label;
-        const hint=oldHistory.querySelector('header p');if(hint)hint.textContent=NX.i18n.t('Simulated payments only. Pending checkouts expire after 10 minutes.');
+        const hint=oldHistory.querySelector('header p');if(hint)hint.textContent=NX.i18n.t('Test payment records only. Pending checkouts expire after 10 minutes.');
       }
       if(sections.length>1){
         const tabs=document.createElement('div');tabs.className='mw-history-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',tr('Payment history','\u0633\u062c\u0644 \u0627\u0644\u062f\u0641\u0639'));

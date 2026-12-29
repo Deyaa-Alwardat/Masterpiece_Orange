@@ -170,7 +170,7 @@ public class BookingWorkflowService(NexusDbContext dbContext, LoyaltyService loy
         var query = from booking in dbContext.Bookings.AsNoTracking()
                     join space in dbContext.Spaces.AsNoTracking() on booking.SpaceId equals space.Id
                     where booking.Status == "pending" && (isAdmin || space.OwnerId == ownerId)
-                    orderby booking.CreatedAt
+                    orderby booking.CreatedAt descending, booking.Id descending
                     select booking;
         return (await query.ToListAsync(cancellationToken)).Select(ToResponse).ToArray();
     }

@@ -26,3 +26,38 @@ body[data-server-page="expert-calendar"] .pg-main{min-width:0;padding-block-end:
   .ec-main .calendar-stat .stat-value { grid-area: value; }
   .ec-main .calendar-stat .stat-note { grid-area: note; margin: 0; }
 }
+
+/* Theme the add-hours controls without changing the weekly schedule or its native submitted values. */
+#ecAddHours .ec-period-fields .ec-picker-native{display:none!important}
+#ecAddHours .ec-period-fields>label{position:relative;align-self:start}
+#ecAddHours .ec-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;line-height:1.35;text-align:start;cursor:pointer}
+#ecAddHours .ec-picker-trigger span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ecAddHours .ec-picker-trigger[aria-expanded=true],#ecAddHours .ec-picker-trigger:focus-visible{outline:1px solid var(--violet-t);outline-offset:1px}
+#ecAddHours .ec-picker-chevron{display:grid;place-items:center;color:var(--violet-t);flex:0 0 16px}
+#ecAddHours .ec-picker-chevron .i{width:16px;height:16px}
+#ecAddHours .ec-picker-options{position:absolute;inset-inline:0;top:100%;margin-top:5px;z-index:10;max-height:144px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:4px;box-shadow:0 10px 28px #15112425;display:grid;gap:2px}
+#ecAddHours .ec-period-fields>label:has(.ec-picker-options){z-index:20}
+#ecAddHours .ec-picker-option{width:100%;min-height:32px;border:0;border-radius:6px;padding:6px 8px;background:transparent;color:var(--text);text-align:start;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#ecAddHours .ec-picker-option[aria-selected=true]{color:var(--violet-t);background:color-mix(in srgb,var(--violet-t) 13%,var(--panel));font-weight:700}
+#ecAddHours .ec-picker-option:hover,#ecAddHours .ec-picker-option:focus-visible{outline:1px solid var(--violet-t);outline-offset:-1px}
+#ecAddHours.ec-picker-open .ec-dialog-content{padding-block-end:105px}
+#ecAddHours .ec-period-fields label[hidden]{display:none!important}
+
+/* Theme the add-hours controls without changing the weekly schedule or its native submitted values. */
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-period-fields .ec-picker-native{display:none!important}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-period-fields>label{position:relative;align-self:start}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;line-height:1.35;text-align:start;cursor:pointer}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-trigger span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-trigger[aria-expanded=true],html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-trigger:focus-visible{outline:1px solid var(--violet-t);outline-offset:1px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-chevron{display:grid;place-items:center;color:var(--violet-t);flex:0 0 16px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-chevron .i{width:16px;height:16px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-options{position:absolute;inset-inline:0;top:100%;margin-top:5px;z-index:10;max-height:144px;overflow-y:auto;scrollbar-width:thin;background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:4px;box-shadow:0 10px 28px #15112425;display:grid;gap:2px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-period-fields>label:has(.ec-picker-options){z-index:20}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-option{width:100%;min-height:32px;border:0;border-radius:6px;padding:6px 8px;background:transparent;color:var(--text);text-align:start;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-option[aria-selected=true]{color:var(--violet-t);background:color-mix(in srgb,var(--violet-t) 13%,var(--panel));font-weight:700}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-option:hover,html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-picker-option:focus-visible{outline:1px solid var(--violet-t);outline-offset:-1px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm.ec-picker-open .ec-dialog-content{padding-block-end:105px}
+html:root body[data-page="expert-calendar"] #expertCalendarForm .ec-period-fields label[hidden]{display:none!important}
+
+
+html:root body[data-page='expert-calendar'] #expertCalendarForm .ec-period.ec-picker-open{position:relative;z-index:20}

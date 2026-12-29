@@ -5,6 +5,30 @@
     const form = document.querySelector('[data-demo-provider]');
     const field = (n) => form?.elements.namedItem(n) || form?.querySelector('[data-demo-field="' + n + '"]');
     if (form?.dataset.demoProvider === 'card') form.querySelector('[data-demo-details-submit]')?.removeAttribute('disabled');
+    const card = document.querySelector('[data-nx-live-card]');
+    const testCards = ['4242424242424242', '5555555555554444', '4000000000000002'];
+    const preview = () => {
+      if (!card || form?.dataset.demoProvider !== 'card') return;
+      const digits = (field('CardNumber')?.value || '').replace(/[^0-9]/g, '');
+      const safe = testCards.includes(digits);
+      const shown = '•••• •••• •••• ' + (safe ? digits.slice(-4) : '••••');
+      const holder = (field('Cardholder')?.value || '').trim().slice(0, 24);
+      const expiry = field('Expiry')?.value || '';
+      card.querySelector('[data-nx-card-number]').textContent = shown;
+      card.querySelector('[data-nx-card-holder]').textContent = holder && !/\d/.test(holder) ? holder.toLocaleUpperCase() : 'CARDHOLDER';
+      card.querySelector('[data-nx-card-expiry]').textContent = /^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry) ? expiry : 'MM/YY';
+      card.querySelector('[data-nx-card-brand]').textContent = safe ? (digits.startsWith('4') ? 'VISA' : 'MASTERCARD') : 'TEST';
+    };
+    ['Cardholder', 'CardNumber', 'Expiry'].forEach(name => field(name)?.addEventListener('input', () => queueMicrotask(preview)));
+    if (card && form?.dataset.demoProvider === 'card') {
+      form.addEventListener('focusin', e => { card.dataset.active = e.target.dataset.demoField || ''; });
+      form.addEventListener('focusout', () => { delete card.dataset.active; });
+      window.addEventListener('pagehide', () => {
+        for (const key of ['CardNumber', 'Cardholder', 'Expiry', 'Cvv', 'DemoCardScenario']) field(key).value = '';
+        preview();
+      });
+    }
+    preview();
 
     document.querySelectorAll('[data-demo-fill]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -31,6 +55,7 @@
                 : '0770000000';
           field('DemoPin').value = '1234';
         }
+        preview();
         form.querySelector('input:not([type=hidden])')?.focus();
       })
     );
@@ -70,6 +95,7 @@
             e.preventDefault();
             error.hidden = false;
             error.textContent = msg;
+            preview();
           };
 
           if (provider === 'card') {
@@ -79,10 +105,10 @@
             const cvv = (field('Cvv')?.value || '').trim();
 
             field('DemoCardScenario').value = '';
-            if (holder.length < 2 || holder.length > 70) return showError('Enter a valid demo cardholder name.');
-            if (!['4242424242424242', '5555555555554444', '4000000000000002'].includes(digits)) {
+            if (holder.length < 2 || holder.length > 70) return showError('Enter a valid cardholder name.');
+            if (!testCards.includes(digits)) {
               for (const name of ['CardNumber', 'Cvv']) if (field(name)) field(name).value = '';
-              return showError('Sandbox / Demo only: use one of the supplied test card numbers (4242..., 5555..., or 4000...). Real cards are not accepted.');
+              return showError('Sandbox only: use one of the supplied test card numbers (4242..., 5555..., or 4000...). Real cards are not accepted.');
             }
             const m = /^(\d{2})\/(\d{2})$/.exec(expiry);
             if (!m) return showError('Enter expiration date in MM/YY format.');
@@ -94,7 +120,7 @@
             }
             if (cvv !== '123') {
               field('Cvv').value = '';
-              return showError('Sandbox / Demo only: enter demo CVV 123. Never enter a real CVV.');
+              return showError('Sandbox only: enter test CVV 123. Never enter a real CVV.');
             }
             field('DemoCardScenario').value = ({'4242424242424242':'visa','5555555555554444':'mastercard','4000000000000002':'declined'})[digits];
           } else {
@@ -103,7 +129,7 @@
             );
             if (!ok) {
               for (const name of ['WalletNumber', 'DemoPin']) if (field(name)) field(name).value = '';
-              return showError('Use the supplied demo accounts only. Real payment details are not accepted.');
+              return showError('Use the supplied test accounts only. Real payment details are not accepted.');
             }
           }
         }
@@ -111,6 +137,11 @@
         if (!f.reportValidity()) {
           e.preventDefault();
           return;
+        }
+        if (f === form && form.dataset.demoProvider === 'card') {
+          field('CardNumber').value = '';
+          field('Cvv').value = '';
+          preview();
         }
         f.dataset.submitting = 'true';
         f.querySelectorAll('button[type=submit]').forEach((b) => {

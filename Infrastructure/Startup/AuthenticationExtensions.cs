@@ -37,6 +37,13 @@ public static class AuthenticationExtensions
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.ExpireTimeSpan = TimeSpan.FromHours(8);
                 options.SlidingExpiration = true;
+                options.Events.OnSigningIn = context =>
+                {
+                    if (context.Principal?.Identity is ClaimsIdentity identity &&
+                        !identity.HasClaim(c => c.Type == "nexus_chat_session"))
+                        identity.AddClaim(new Claim("nexus_chat_session", Guid.NewGuid().ToString("N")));
+                    return Task.CompletedTask;
+                };
 
                 options.Events.OnRedirectToLogin = context =>
                 {
@@ -77,7 +84,7 @@ public static class AuthenticationExtensions
                         context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Nexus.Session")
                             .LogWarning("Could not revalidate a session in SQL Server. SQL error {SqlError}.", sql.Number);
                         context.HttpContext.Items[DatabaseUnavailableKey] = true;
-                        context.RejectPrincipal();
+                        context.RejectPrincipal(); 
                         return;
                     }
 
@@ -87,6 +94,13 @@ public static class AuthenticationExtensions
                     {
                         context.RejectPrincipal();
                         await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    }
+                    else if (!context.Principal.HasClaim(c => c.Type == "nexus_chat_session") &&
+                             context.Principal.Identity is ClaimsIdentity identity)
+                    {
+                        // Upgrade an existing valid login once; renewals keep this same identifier.
+                        identity.AddClaim(new Claim("nexus_chat_session", Guid.NewGuid().ToString("N")));
+                        context.ShouldRenew = true;
                     }
                 };
             });

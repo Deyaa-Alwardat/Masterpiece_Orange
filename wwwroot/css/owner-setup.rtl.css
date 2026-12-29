@@ -21,3 +21,314 @@
 .os-space-card .os-has-cover .sp-no{color:#fff;text-shadow:0 1px 4px #000}
 .os-space-card .os-has-cover .sp-dots{position:relative;gap:.3rem}
 .os-space-card .os-has-cover .sp-dots i{height:.45rem;box-shadow:0 1px 3px #0008}
+
+/* Step 2: one actionable editor, clear optional event halls, compact navigation. */
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-steps{gap:8px;margin-block:12px 14px;padding:5px}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-steps a{padding:10px 12px!important;min-height:58px!important;justify-content:flex-start!important;gap:10px!important;border-radius:10px!important}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-steps a>small,html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-steps a>span>small{font-size:11px;margin-block-start:2px}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-draft-note{margin:9px 0 12px!important;padding:8px 12px!important;font-size:13px!important;line-height:1.5!important}
+html:root body #selectedWorkspace .os-compact-gate{margin:0 0 12px!important;padding:10px 14px!important;border-inline-start-width:3px}
+html:root body #selectedWorkspace .os-compact-gate strong{font-size:14px;font-weight:650}
+html:root body #selectedWorkspace .os-compact-gate p{font-size:12px;margin:2px 0 0}
+html:root body #selectedWorkspace .os-compact-gate ul[hidden]{display:none!important}
+html:root body #selectedWorkspace #spaceUnits.os-unit-editor-compact{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html:root body #selectedWorkspace #spaceUnits.os-unit-editor-compact>.oi-section-head{margin:0 0 12px!important;padding:15px 18px!important;min-height:0!important;border-radius:12px}
+html:root body #selectedWorkspace #spaceUnits .os-current-counts[hidden],html:root body #selectedWorkspace #spaceUnits .os-empty[hidden],html:root body #selectedWorkspace #spaceUnits .os-batch-options[hidden],html:root body #selectedWorkspace #spaceUnits .owner-batch-heading{display:none!important}
+html:root body #selectedWorkspace #spaceUnits.os-unit-editor-compact .os-batch{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;padding:18px!important;margin:0!important;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+html:root body #selectedWorkspace #spaceUnits .os-batch-note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-editor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;background:var(--fill)}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-card>label{font-size:15px!important;font-weight:700;margin:0!important;color:var(--text)}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-copy{font-size:12px;color:var(--muted);line-height:1.5;min-height:32px;margin:0}
+html:root body #selectedWorkspace #spaceUnits .os-unit-saved-badge{width:max-content;max-width:100%;padding:4px 8px;border-radius:8px;background:var(--violet-bg);color:var(--violet-t);font-size:11px;margin:0;line-height:1.4}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-card>input{font-weight:600;font-size:18px!important;width:100%;min-height:46px;margin:0}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity{margin-top:auto;padding-top:10px;border-block-start:1px solid var(--line)}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity label{font-size:12px!important;color:var(--muted);margin:0 0 5px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity input{width:100%;min-height:40px;font-size:14px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity-note{margin-top:auto;padding-top:10px;border-block-start:1px solid var(--line);font-size:12px;color:var(--muted);min-height:60px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,230px);align-items:center;gap:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-zone label{font-size:13px!important;margin:0}
+html:root body #selectedWorkspace #spaceUnits .os-batch-actions{border-block-start:1px solid var(--line);padding-top:12px!important;gap:12px}
+html:root body #selectedWorkspace #spaceUnits #batchPreview{font-size:14px!important;font-weight:650}
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary{margin:12px 0!important;border-radius:12px;padding:12px 16px!important;background:var(--panel)}
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary p{font-size:13px;margin:3px 0}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-navigation{margin-block:12px 24px;padding:10px 14px;min-height:0}
+@media(max-width:860px){html:root body #selectedWorkspace #spaceUnits .os-unit-count-editor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){html:root body #selectedWorkspace #spaceUnits .os-unit-count-editor{grid-template-columns:minmax(0,1fr)}html:root body #selectedWorkspace #spaceUnits .os-unit-count-copy{min-height:0}html:root body #selectedWorkspace #spaceUnits .os-unit-capacity-note{min-height:0}html:root body #selectedWorkspace #spaceUnits .os-unit-zone{grid-template-columns:minmax(0,1fr)}html:root body #selectedWorkspace #spaceUnits .os-batch-actions{flex-wrap:wrap}html:root body #selectedWorkspace #spaceUnits .os-hall-secondary .btn{width:100%}html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-steps a{min-height:50px!important;padding:8px!important;font-size:12px!important}}
+/* Tighten spacing and make the primary save action easy to find. */
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-card{gap:6px;padding:12px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-copy{min-height:18px;margin:0!important}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity{padding-top:8px}
+html:root body #selectedWorkspace #spaceUnits .os-unit-capacity-note{min-height:48px}
+html:root body #selectedWorkspace #spaceUnits .os-batch-actions{display:flex!important;align-items:center;justify-content:space-between}
+html:root body #selectedWorkspace #spaceUnits .os-batch-buttons{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+html:root body #selectedWorkspace #spaceUnits .os-batch-buttons button{min-height:44px}
+html:root body #selectedWorkspace #spaceUnits .os-batch-buttons .btn-primary{min-width:124px}
+@media(max-width:580px){html:root body #selectedWorkspace #spaceUnits .os-unit-capacity-note{min-height:0}html:root body #selectedWorkspace #spaceUnits .os-batch-actions{align-items:stretch;flex-direction:column}html:root body #selectedWorkspace #spaceUnits .os-batch-buttons{justify-content:stretch}html:root body #selectedWorkspace #spaceUnits .os-batch-buttons button{flex:1}}
+/* Step 2 action hierarchy: optional halls before the one save action. */
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary{margin:0!important;border-style:dashed;border-color:var(--line-2);background:var(--fill);padding:11px 13px!important}
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary strong{font-size:14px}
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary p{font-size:12px;line-height:1.5}
+html:root body #selectedWorkspace #spaceUnits .os-hall-secondary a{border:1px solid var(--line-2);background:var(--panel);font-size:13px;min-height:40px;padding:9px 12px;box-shadow:none}
+html:root body #selectedWorkspace .os-units-next-hint{display:none}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-navigation:has([data-step-next][aria-disabled="true"]) [data-step-next]{display:none!important}
+html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-navigation:has([data-step-next][aria-disabled="true"]) .os-units-next-hint{display:block;color:var(--muted);font-size:13px;font-weight:500;text-align:end;max-width:240px}
+@media(max-width:580px){html:root body #selectedWorkspace:has(#spaceUnits:not([hidden])) .os-navigation:has([data-step-next][aria-disabled="true"]) .os-units-next-hint{font-size:12px;max-width:52%;text-align:end}}
+/* Step 1 uses readable, neutral summary cards in dark and light themes. */
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>.owner-price-tile:first-child{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--text)!important;box-shadow:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>.owner-price-tile:first-child dt{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>.owner-price-tile:first-child dd{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>.owner-price-tile:first-child svg{color:var(--violet-t)!important;stroke:currentColor!important}
+html:root body #selectedWorkspace #setupGate[hidden]{display:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child){grid-template-columns:minmax(0,1fr)!important;border:0!important;background:transparent!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about{border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;max-width:none!important;width:100%!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;border:0!important;background:transparent!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column>:is(.owner-listing-about,.owner-services-panel){border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;padding:18px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-details-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:16px!important;align-items:start!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0!important;border:0!important;background:transparent!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>:is(.owner-price-tile,.owner-setting-row){min-height:112px!important;gap:12px!important;padding:16px!important}
+@media(max-width:900px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-details-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:520px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary{grid-template-columns:minmax(0,1fr)!important}}
+/* Step 1: full-width facts above contextual information; no empty column. */
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-details-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>:is(.owner-price-tile,.owner-setting-row){gap:9px!important;min-height:88px!important;padding:14px 16px!important;justify-content:flex-start!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-facts-column dt{font-size:13px!important;line-height:1.45!important;min-inline-size:0}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-facts-column dd{font-size:18px!important;line-height:1.4!important;font-weight:650!important;overflow-wrap:anywhere;margin:0!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-price-tile dd{font-size:21px!important;font-weight:700!important;color:var(--text)!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-services-panel){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-listing-about{display:grid;gap:8px;align-content:start}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-listing-about h4{margin:0!important;font-size:15px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-listing-about p{margin:0!important;font-size:14px!important;line-height:1.65!important;overflow-wrap:anywhere}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-listing-about .owner-address{justify-self:start;max-width:100%;width:max-content}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about{display:grid;grid-template-columns:minmax(130px,.3fr) minmax(0,1fr);gap:6px 20px;align-items:center}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about h4{grid-column:1/-1}
+@media(max-width:1050px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .os-summary>:is(.owner-price-tile,.owner-setting-row){padding:12px!important;min-height:94px!important;gap:5px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-facts-column dd{font-size:15px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-price-tile dd{font-size:18px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-services-panel),html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about{grid-template-columns:minmax(0,1fr)!important}}
+/* About card: heading and location share a single line; description is below. */
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about{grid-template-columns:minmax(0,1fr) auto!important;gap:8px 14px!important;align-items:start!important;padding:14px 16px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about h4{grid-column:1!important;align-self:center;margin:0!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about .owner-address{grid-column:2!important;justify-self:end;align-self:center;max-width:240px;overflow-wrap:anywhere}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about p:not(.owner-address){grid-column:1/-1!important;justify-self:stretch;line-height:1.65;margin:0!important;min-width:0}
+@media(max-width:480px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about{grid-template-columns:minmax(0,1fr)!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child) .owner-listing-about .owner-address{grid-column:1!important;justify-self:start}}
+/* About is a compact informational group, not a full-width empty card. */
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child){justify-items:start}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about{width:fit-content!important;max-width:min(100%,620px)!important;min-width:min(100%,300px)!important;min-height:0!important;padding:10px 14px!important;display:flex!important;flex-wrap:wrap;align-items:center!important;gap:8px 12px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about h4{font-size:14px!important;flex:none}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about .owner-address{font-size:12px!important;max-width:100%;padding:4px 8px!important;justify-self:auto!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about p:not(.owner-address){font-size:13px!important;flex:1 1 100%;line-height:1.5!important;overflow-wrap:anywhere}
+@media(max-width:600px){html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="1"] .owner-context-column:has(>.owner-listing-about:only-child)>.owner-listing-about{min-width:0!important;max-width:100%!important}}
+/* One compact listing header: back, identity, listing state and next guidance. */
+html:root body #selectedWorkspace .os-compact-workspace-header{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 18px!important;margin:12px 0 14px!important;padding:12px 16px!important;border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:0}
+html:root body #selectedWorkspace .os-compact-workspace-header>.link{font-size:13px!important;line-height:1.5;white-space:nowrap;align-self:center}
+html:root body #selectedWorkspace .os-compact-workspace-header .os-header-identity{display:grid;min-width:0;gap:2px;padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+html:root body #selectedWorkspace .os-compact-workspace-header .os-header-identity strong{font-size:15px;font-weight:700;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+html:root body #selectedWorkspace .os-compact-workspace-header .os-header-identity small{font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+html:root body #selectedWorkspace .os-compact-workspace-header>.oi-status{font-size:12px!important;padding:6px 10px!important;line-height:1.4;white-space:normal;max-width:210px;text-align:center;justify-self:end}
+html:root body #selectedWorkspace .os-compact-workspace-header>.os-header-instruction{grid-column:1/-1;max-width:none!important;margin:0!important;padding:8px 0 0!important;background:transparent!important;border:0!important;border-block-start:1px solid var(--line)!important;border-radius:0!important;font-size:12px!important;color:var(--muted)!important;line-height:1.55!important}
+@media(max-width:620px){html:root body #selectedWorkspace .os-compact-workspace-header{grid-template-columns:minmax(0,1fr) auto;gap:8px!important;padding:11px!important}html:root body #selectedWorkspace .os-compact-workspace-header>.link{grid-column:1/-1}html:root body #selectedWorkspace .os-compact-workspace-header .os-header-identity{padding:0;border:0}html:root body #selectedWorkspace .os-compact-workspace-header>.oi-status{max-width:126px;font-size:11px!important}}
+/* Back to all spaces belongs on the right side of the image banner. */
+html:root body.owner-workspace-editor .pg-head .os-workspace-hero-actions{display:flex!important;justify-content:flex-end!important;align-items:center!important;margin-inline-start:auto!important;margin-left:auto!important;min-width:0!important}
+html:root body.owner-workspace-editor .pg-head .os-hero-return{display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:9px 14px!important;background:var(--panel)!important;color:var(--violet-t)!important;border:1px solid var(--line-2)!important;border-radius:10px!important;text-decoration:none;box-shadow:0 3px 14px #00000014}
+html:root body.owner-workspace-editor .pg-head .os-hero-return .i{width:18px;height:18px;flex:none}
+html:root body #selectedWorkspace .os-compact-workspace-header.os-has-hero-back{grid-template-columns:minmax(0,1fr) auto!important}
+html:root body #selectedWorkspace .os-has-hero-back .os-header-identity{padding-inline-start:0;border:0}
+@media(max-width:620px){html:root body.owner-workspace-editor .pg-head .os-workspace-hero-actions{align-self:flex-start}html:root body.owner-workspace-editor .pg-head .os-hero-return{font-size:12px;min-height:42px}}
+/* Keep step requirements next to the overall instruction, in the same header. */
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate{grid-column:1/-1;display:flex;margin:0!important;padding:7px 10px!important;border:0!important;border-inline-start:3px solid var(--amber-t)!important;border-radius:7px!important;background:color-mix(in srgb,var(--amber-bg) 60%,var(--panel))!important;color:var(--text)!important;gap:5px;scroll-margin-block-start:90px}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate[hidden],html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate p[hidden]{display:none!important}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate strong{font-size:12px!important;line-height:1.45;font-weight:650}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate :is(p,li){font-size:12px!important;line-height:1.5;margin:2px 0}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate ul{margin:3px 0;padding-inline-start:16px}
+/* The active step tab is already the section heading; avoid a repeated large card. */
+html:root body #selectedWorkspace #spaceUnits.os-unit-editor-compact>.oi-section-head{position:absolute!important;inline-size:1px!important;block-size:1px!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate{justify-self:start;inline-size:fit-content!important;max-inline-size:100%!important;min-inline-size:0!important;padding:5px 9px!important;margin:0!important}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate strong{font-size:12px!important;line-height:1.4!important}
+html:root body #selectedWorkspace .os-compact-workspace-header #setupGate.os-header-gate>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* Preview and a direct editing list belong in the same work area. */
+html:root body #selectedWorkspace .os-units-management-panel{margin:14px 0 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+html:root body #selectedWorkspace .os-units-management-panel .os-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 3px!important}
+html:root body #selectedWorkspace .os-units-management-panel .os-map-heading h4{font-size:17px;font-weight:700;margin:0!important}
+html:root body #selectedWorkspace .os-units-management-panel>.oi-help{font-size:13px;margin:0 0 12px!important;line-height:1.5;color:var(--muted)}
+html:root body #selectedWorkspace .os-units-management-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(250px,1fr);gap:14px;align-items:start}
+html:root body #selectedWorkspace .os-units-visual{min-width:0}
+html:root body #selectedWorkspace .os-units-visual #ownerUnitMap{margin:0!important;width:100%!important;height:clamp(310px,40vh,425px)!important;min-height:260px!important;border-radius:12px}
+html:root body #selectedWorkspace .os-units-visual>.oi-help{font-size:12px;line-height:1.5;margin:7px 0 0!important;color:var(--muted)}
+html:root body #selectedWorkspace .os-units-management-layout #ownerUnitList{border:1px solid var(--line);background:var(--fill);border-radius:12px;padding:10px 12px;min-width:0;margin:0!important}
+html:root body #selectedWorkspace .os-units-management-layout #ownerUnitList>summary{font-size:14px!important;padding:2px 0!important;font-weight:700;color:var(--text)}
+html:root body #selectedWorkspace .os-units-management-layout #ownerUnitList>.oi-help{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 8px!important}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;max-height:350px;overflow-y:auto;gap:7px!important;margin:5px 0 0!important;padding-inline-end:3px;scrollbar-width:thin}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px!important;padding:9px 10px!important;background:var(--panel);border-radius:9px;min-width:0;text-align:start;align-items:center}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit>b{font-size:14px;font-weight:700}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit>span:not(.os-unit-edit-label){font-size:12px!important;overflow-wrap:anywhere}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit .os-unit-edit-label{font-size:11px!important;color:var(--violet-t);font-weight:700;justify-self:end}
+html:root body #selectedWorkspace .os-units-management-layout .os-unit .os-unit-booking-state{justify-self:end;max-width:100%;font-size:11px!important;white-space:normal}
+@media(max-width:1000px){html:root body #selectedWorkspace .os-units-management-layout{grid-template-columns:minmax(0,1fr)}html:root body #selectedWorkspace .os-units-management-layout .os-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:320px}}
+@media(max-width:580px){html:root body #selectedWorkspace .os-units-management-panel{padding:10px}html:root body #selectedWorkspace .os-units-visual #ownerUnitMap{height:280px!important}html:root body #selectedWorkspace .os-units-management-layout .os-unit-grid{grid-template-columns:minmax(0,1fr)!important}}
+/* Photos: required and optional choices side by side, with compact upload controls. */
+html:root body #selectedWorkspace #spaceImages.os-media-compact{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html:root body #selectedWorkspace #spaceImages.os-media-compact>:is(.oi-eyebrow,h3){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important}
+html:root body #selectedWorkspace #spaceImages.os-media-compact>p.oi-help{font-size:13px!important;line-height:1.5;margin:0 0 10px!important;color:var(--muted)!important}
+html:root body #selectedWorkspace #spaceImages .os-photo-upload-workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+html:root body #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card{padding:14px!important;margin:0!important;min-width:0!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px}
+html:root body #selectedWorkspace #spaceImages .os-media-title{align-items:flex-start;gap:8px!important;margin:0 0 10px!important}
+html:root body #selectedWorkspace #spaceImages .os-media-title h4{font-size:16px!important;margin:0 0 4px!important;font-weight:700}
+html:root body #selectedWorkspace #spaceImages .os-media-title p{font-size:12px!important;margin:0!important;line-height:1.45;color:var(--muted)}
+html:root body #selectedWorkspace #spaceImages .os-counter{font-size:11px!important;line-height:1.4;padding:5px 8px!important;max-width:114px;white-space:normal;text-align:center}
+html:root body #selectedWorkspace #spaceImages .os-cover-instruction{font-size:12px!important;line-height:1.5!important;margin:0 0 10px!important;padding:7px 9px!important;border-radius:8px;background:color-mix(in srgb,var(--amber-bg) 50%,var(--panel))}
+html:root body #selectedWorkspace #spaceImages .os-media-form{margin:10px 0 0!important}
+html:root body #selectedWorkspace #spaceImages .os-file-picker{min-height:102px!important;height:auto!important;display:grid!important;gap:4px!important;padding:10px 12px!important;border-radius:9px!important;justify-items:center;text-align:center;background:var(--fill)!important;line-height:1.4}
+html:root body #selectedWorkspace #spaceImages .os-file-picker .i{inline-size:22px!important;block-size:22px!important;color:var(--violet-t)!important}
+html:root body #selectedWorkspace #spaceImages .os-file-picker strong{font-size:13px!important}
+html:root body #selectedWorkspace #spaceImages .os-file-picker>span{font-size:11px!important;line-height:1.45}
+html:root body #selectedWorkspace #spaceImages .os-media-form p[hidden]{display:none!important}
+html:root body #selectedWorkspace #spaceImages .os-media-form footer{padding:0!important;margin:10px 0 0!important;gap:8px!important;border:0!important;display:flex;justify-content:flex-end}
+html:root body #selectedWorkspace #spaceImages .os-media-form footer .btn{font-size:12px!important;min-height:40px!important;padding:8px 12px!important}
+html:root body #selectedWorkspace #spaceImages .os-file-preview,html:root body #selectedWorkspace #spaceImages .os-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important}
+html:root body #selectedWorkspace #spaceImages .os-cover-gallery,html:root body #selectedWorkspace #spaceImages .os-cover-section .os-file-preview{grid-template-columns:minmax(0,1fr)!important}
+html:root body #selectedWorkspace #spaceImages .os-photo-card{min-width:0}
+html:root body #selectedWorkspace #spaceImages .os-photo-card figcaption{gap:5px;padding:7px;flex-wrap:wrap}
+html:root body #selectedWorkspace #spaceImages .os-photo-card .os-photo-remove{min-height:34px;font-size:11px}
+html:root body #selectedWorkspace #spaceImages .os-selection-count{font-size:12px!important;margin:6px 0!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan{margin:12px 0 0!important;padding:10px 14px!important;border-radius:10px;background:var(--panel)!important;border:1px solid var(--line)!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan>summary{padding:3px 0!important;font-size:13px!important;line-height:1.5}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan[open]>summary{margin-bottom:10px}
+html:root body #selectedWorkspace #spaceImages .os-optional-note{margin-top:8px;padding-top:8px;font-size:12px}
+@media(max-width:850px){html:root body #selectedWorkspace #spaceImages .os-photo-upload-workspace{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:420px){html:root body #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card{padding:10px!important}html:root body #selectedWorkspace #spaceImages .os-media-title{flex-wrap:wrap}}
+/* Advanced floor plan: concise explanation, small picker, one save action. */
+html:root body #selectedWorkspace #spaceImages .os-optional-plan{width:fit-content!important;min-width:min(100%,360px)!important;max-width:100%!important;padding:10px 14px!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan[open]{width:min(100%,760px)!important;min-width:0!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan>summary{font-size:13px!important;line-height:1.4!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan>.os-media-title{display:none!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan>.os-optional-note{display:none!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan>.oi-help{font-size:12px!important;line-height:1.5;margin:4px 0 8px!important;color:var(--muted)}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-media-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin:8px 0 0!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-file-picker{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;min-height:68px!important;gap:5px 8px!important;padding:8px 10px!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-file-picker>span{flex-basis:100%;text-align:center}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-media-form>footer{grid-column:2;grid-row:1;align-self:center;margin:0!important;flex-direction:column;justify-content:center;align-items:stretch}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-media-form>:is(.os-file-preview,.os-file-error,.os-selection-count){grid-column:1/-1;margin:0!important}
+html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-floor-saved{gap:12px;grid-template-columns:minmax(120px,200px) minmax(0,1fr)}
+@media(max-width:580px){html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-media-form{grid-template-columns:minmax(0,1fr)}html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-media-form>footer{grid-column:1;grid-row:auto;flex-direction:row}html:root body #selectedWorkspace #spaceImages .os-optional-plan .os-floor-saved{grid-template-columns:minmax(0,1fr)}}
+/* Same saved-photo treatment for cover and gallery; replacement below the image. */
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace{align-items:stretch!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card{display:flex!important;flex-direction:column!important;gap:0!important;min-height:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card>.os-media-form{display:block!important;inline-size:100%!important;min-width:0!important;max-width:none!important;grid-column:auto!important;margin-top:auto!important;padding-block-start:12px!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card>.os-media-title{min-height:46px;margin-block-end:10px!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-gallery-help{display:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-grid{width:100%!important;inline-size:100%!important;max-width:none!important;grid-column:auto!important;margin:4px 0 0!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-grid:has(>figure:only-child){grid-template-columns:minmax(0,1fr)!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-grid .os-photo-open{height:auto!important;max-height:none!important;min-height:0!important;width:100%!important;aspect-ratio:16/8!important;border-radius:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-grid .os-photo-open img{width:100%!important;height:100%!important;object-fit:contain!important;max-height:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-card{border-radius:10px!important;min-width:0}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-card figcaption{min-height:52px;gap:6px!important;padding:8px!important;align-items:center}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-card figcaption :is(b,span){font-size:12px}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-photo-card figcaption form>button{min-height:34px;padding:6px 9px;font-size:11px;white-space:normal}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card>.os-media-form .os-file-picker{min-height:94px!important;width:100%!important;padding:10px!important}
+html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace .os-media-form>footer>.btn-primary{min-width:148px!important;min-height:40px!important}
+@media(max-width:850px){html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card>.os-media-title{min-height:0}}
+/* Match the existing cover pattern: saved photo left, upload and save right. */
+@media(min-width:1100px){
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace{align-items:start!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid):has(>.os-media-form){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(112px,.36fr)!important;column-gap:12px!important;row-gap:10px!important;align-items:start!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-title{grid-column:1/-1!important;margin:0!important;min-height:46px}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-photo-grid{grid-column:1!important;grid-row:2!important;margin:0!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-form{grid-column:2!important;grid-row:2!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column;gap:8px}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-form .os-file-picker{min-height:130px!important;gap:6px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;padding:10px!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-form footer{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:0!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-form footer>.btn{max-width:100%!important;min-width:0!important;white-space:normal!important;width:100%!important;line-height:1.4;padding:9px!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid) .os-photo-open{aspect-ratio:16/8!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card:has(>.os-photo-grid)>.os-media-form .os-file-preview{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:1099px){
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card{display:flex!important;flex-direction:column!important}
+ html:root body.owner-workspace-editor #selectedWorkspace #spaceImages .os-photo-upload-workspace>.os-media-card>.os-media-form{padding-top:10px!important}
+}
+/* Final step: one compact review summary and one clearly placed submit action. */
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"].owner-overview-studio{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head{min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin:0 0 10px!important;padding:0!important;gap:10px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head h3{font-size:18px!important;margin:0!important;line-height:1.4}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head .oi-eyebrow{display:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head p{font-size:12px!important;line-height:1.5;margin:3px 0 0!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts{display:grid!important;grid-template-columns:minmax(260px,1fr) minmax(0,1.15fr)!important;grid-template-rows:repeat(3,auto);gap:8px 12px!important;width:100%;margin:0 0 12px!important;border:0!important;background:transparent!important;align-items:stretch}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-identity{grid-column:1!important;grid-row:1/4!important;padding:13px!important;min-height:0!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity dd{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px!important;height:100%;margin:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-cover{height:136px!important;max-height:136px!important;inline-size:100%!important;width:100%!important;max-width:none!important;object-fit:cover!important;border-radius:9px}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy h4{font-size:17px!important;margin:0 0 3px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy p{font-size:12px!important;margin:0 0 6px!important;line-height:1.4}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-row{grid-column:2!important;display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center!important;gap:10px!important;min-height:0!important;padding:10px 13px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-row dt{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px!important;margin:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-row dd{font-size:15px!important;font-weight:650;text-align:end;line-height:1.45!important;margin:0!important;overflow-wrap:anywhere}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 10px}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row>:is(.owner-overview-status,.os-checklist){flex:1;min-width:0;margin:0!important;padding:9px 12px!important;font-size:13px!important;line-height:1.5}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row>form{margin:0!important;flex:none}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row button{min-height:44px;padding-inline:18px;font-size:13px;font-weight:650;white-space:normal}
+@media(max-width:850px){html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>:is(.owner-overview-identity,.owner-overview-row){grid-column:1!important;grid-row:auto!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity dd{height:auto!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row{flex-direction:column;align-items:stretch;gap:8px}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row button{width:100%}}
+/* Review is one calm summary rather than a dashboard of cards. */
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"].owner-overview-studio{max-width:980px!important;margin-inline:auto!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:18px!important;box-shadow:none!important;min-width:0}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head{padding:0 0 12px!important;margin:0 0 12px!important;border-block-end:1px solid var(--line)!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head>.owner-panel-symbol{display:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-identity{grid-column:1/-1!important;grid-row:auto!important;padding:0 0 16px!important;margin:0 0 12px!important;border:0!important;border-block-end:1px solid var(--line)!important;border-radius:0!important;background:transparent!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity dd{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;height:auto!important;gap:15px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-cover{width:176px!important;inline-size:176px!important;max-width:40%!important;height:108px!important;max-height:none!important;flex:none;object-fit:cover!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy{min-width:0}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy h4{font-size:19px!important;margin:0 0 5px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy p{font-size:13px!important;margin:0!important;color:var(--muted)}
+html:root body.owner-workspace-editor #selectedWorkspace:has(.os-compact-workspace-header>.oi-status) [data-step-panel="4"] .owner-overview-identity-copy .oi-status{display:none!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-row{grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:start;gap:5px!important;padding:8px 12px!important;min-height:0!important;border:0!important;border-radius:0!important;border-inline-end:1px solid var(--line)!important;background:transparent!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-row:last-child{border-inline-end:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-row dt{font-size:12px!important;gap:5px!important;line-height:1.4}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-icon{inline-size:22px!important;block-size:22px!important;border-radius:6px!important;background:transparent!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-icon .i{width:16px!important;height:16px!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-row dd{font-size:14px!important;text-align:start!important;color:var(--text)!important;line-height:1.45!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row{margin:14px 0 0!important;padding:12px 0 0!important;border:0!important;border-block-start:1px solid var(--line)!important;background:transparent!important;border-radius:0!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row>.owner-overview-status{border:0!important;background:transparent!important;padding:5px 0!important;box-shadow:none!important;color:var(--mint-t)!important}
+html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .os-review-submit-row button{min-width:152px!important}
+@media(max-width:680px){html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"].owner-overview-studio{padding:12px!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts{grid-template-columns:minmax(0,1fr)!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-facts>.owner-overview-row{border-inline-end:0!important;border-block-end:1px solid var(--line)!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center!important;padding:9px 0!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-row dd{text-align:end!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-cover{width:112px!important;inline-size:112px!important;height:76px!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity dd{gap:10px!important}html:root body.owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy h4{font-size:16px!important}}
+/* The complete workspace editor follows one consistent vertical rhythm. */
+html:root body[data-page="owner-inventory"].owner-workspace-editor .pg-head{max-width:1160px!important;width:100%!important;min-height:192px!important;height:auto!important;padding:24px 28px!important;margin:0 auto 10px!important;border-radius:12px!important;box-sizing:border-box}
+html:root body[data-page="owner-inventory"].owner-workspace-editor .pg-head .pg-title h1{font-size:24px!important;line-height:1.3!important;margin:0 0 4px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor .pg-head .pg-title p{font-size:13px!important;line-height:1.4;margin:0!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace.os-workspace{width:100%!important;max-width:1160px!important;margin-inline:auto!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-compact-workspace-header.os-has-hero-back{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px 10px!important;margin:0 0 10px!important;padding:8px 12px!important;border-radius:9px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-has-hero-back>.os-header-identity{display:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-has-hero-back>.os-header-instruction{grid-column:1!important;grid-row:1!important;padding:0!important;border:0!important;font-size:12px!important;margin:0!important;align-self:center}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-has-hero-back>.oi-status{grid-column:2!important;grid-row:1!important;padding:5px 8px!important;font-size:11px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-has-hero-back>#setupGate{grid-column:1/-1!important;margin:0!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;padding:4px!important;margin:0 0 14px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;min-height:48px!important;height:auto!important;gap:7px!important;padding:7px 10px!important;border:1px solid transparent!important;border-radius:7px!important;box-shadow:none!important;font-size:13px!important;line-height:1.4!important;background:transparent!important;color:var(--text)!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a[aria-current=step]{background:var(--violet-bg)!important;color:var(--violet-t)!important;border-color:var(--line-2)!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a[aria-disabled=true]{opacity:.6}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a>b{inline-size:26px!important;block-size:26px!important;min-inline-size:26px!important;min-block-size:26px!important;flex-basis:26px!important;font-size:11px!important;border-radius:7px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a>span>small{display:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"].owner-overview-studio{max-width:none!important;width:100%!important;margin:0!important;padding:15px!important;border-radius:12px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head{margin:0 0 10px!important;padding:0 0 9px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head h3{font-size:16px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-head p{display:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity dt{display:none!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace [data-step-panel="4"] .owner-overview-identity-copy h4{font-size:16px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-navigation{margin:10px 0 18px!important;padding:8px 12px!important;gap:10px!important;border-radius:10px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-navigation .btn{min-height:38px!important;padding:7px 12px!important;font-size:12px!important}
+html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-navigation #setupProgress{font-size:12px!important}
+@media(max-width:680px){html:root body[data-page="owner-inventory"].owner-workspace-editor .pg-head{min-height:150px!important;padding:16px!important;gap:8px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor .pg-head .pg-title h1{font-size:19px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-steps a{min-height:42px!important;padding:6px!important;font-size:12px!important}html:root body[data-page="owner-inventory"].owner-workspace-editor #selectedWorkspace .os-has-hero-back>.oi-status{max-width:116px!important}}
+
+
+/* Distinguish the two independent unit-saving actions. */
+html:root body #selectedWorkspace #spaceUnits .os-unit-subheading{margin:0;font-size:16px;font-weight:700;color:var(--text);}
+html:root body #selectedWorkspace #spaceUnits .os-hall-step{margin-block:14px 0!important;border-style:solid!important;border-color:var(--line)!important;background:var(--panel)!important;padding:16px 18px!important;}
+html:root body #selectedWorkspace #spaceUnits .os-hall-step strong{font-size:16px;}
+html:root body #selectedWorkspace #spaceUnits .os-hall-step .os-hall-unsaved{font-size:13px;font-weight:600;color:var(--violet-t);margin-block-start:8px;}
+html:root body #selectedWorkspace #spaceUnits .os-hall-unsaved[hidden]{display:none!important;}
+
+/* Keep the unit creation controls separate from the saved-unit management actions. */
+html:root body #selectedWorkspace #spaceUnits .os-unit-card-head{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;}
+html:root body #selectedWorkspace #spaceUnits .os-unit-card-head>label{font-size:15px!important;font-weight:700;margin:0!important;color:var(--text);}
+html:root body #selectedWorkspace #spaceUnits .os-unit-card-head .os-unit-saved-badge{flex:none;white-space:nowrap;}
+html:root body #selectedWorkspace #spaceUnits .os-unit-count-card{gap:8px;padding:12px;}
+html:root body #selectedWorkspace #spaceUnits .os-batch-actions{padding-block-start:10px!important;}
+html:root body #selectedWorkspace #spaceUnits .os-batch-buttons .btn{min-height:42px;}
+html:root body #selectedWorkspace #spaceUnits .os-saved-unit-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+html:root body #selectedWorkspace #spaceUnits .os-saved-unit-actions .btn{min-height:40px;font-size:13px;white-space:nowrap;padding-inline:13px;}
+html:root body #selectedWorkspace #spaceUnits .os-units-management-panel .os-map-heading{flex-wrap:wrap;align-items:center;margin-block-end:8px!important;}
+@media(max-width:580px){html:root body #selectedWorkspace #spaceUnits .os-saved-unit-actions{width:100%;justify-content:space-between;}html:root body #selectedWorkspace #spaceUnits .os-unit-card-head>label{font-size:14px!important;}}

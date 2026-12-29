@@ -23,17 +23,17 @@
                 <div class="mds-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><div><h3>@(Model.Choices.Count == 0 ? "No active paid booking" : "Services are currently unavailable")</h3><p>@(Model.Choices.Count == 0 ? "You can send a request once your paid workspace reservation is in progress." : "Please check back later.")</p></div></div>
                 <a class="btn btn-primary" href="/Spaces/Spaces">Browse workspaces</a>
             }else{
-                <form method="post" asp-area="Users" asp-controller="Services" asp-action="Create" class="mds-form">
+                <form method="post" asp-area="Users" asp-controller="Services" asp-action="Create" class="mds-form" data-desk-service-form>
                     <label for="service-reservation">Workspace and reserved unit</label>
                     <select required id="service-reservation" name="reservation">
                         @foreach(var choice in Model.Choices){<option value="@choice.BookingId:@choice.UnitId" data-no-i18n>@choice.SpaceName · @choice.UnitName · B-@choice.BookingId</option>}
                     </select>
-                    <fieldset><legend>What do you need?</legend><div class="mds-options">
-                    @foreach(var entry in Model.Catalog){<label class="mds-option"><input type="radio" name="serviceId" value="@entry.Id" required /><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg><span>@entry.Name</span></label>}
+                    <fieldset><legend>Choose one or more services</legend><div class="mds-options">
+                    @foreach(var entry in Model.Catalog){<label class="mds-option"><input type="checkbox" name="serviceIds" value="@entry.Id" /><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg><span>@entry.Name</span></label>}
                     </div></fieldset>
                     <label for="service-note">Additional details (optional)</label><textarea id="service-note" name="note" maxlength="300" rows="3" placeholder="Tell the workspace owner what you need."></textarea>
                     <p class="mds-hint">This sends an assistance request only. It does not charge your wallet.</p>
-                    <button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send" /></svg>Send request</button>
+                    <button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send" /></svg><span>Send requests</span></button>
                 </form>
             }
             @if(!ready && Model.Catalog.Count>0){<h3 class="mds-sub">Available request types</h3><div class="mds-preview">@foreach(var entry in Model.Catalog){<span><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg>@entry.Name</span>}</div>}
@@ -52,6 +52,7 @@
 </div>
 
 @section Scripts {
+<script src="~/js/booking-assistance.js" asp-append-version="true"></script>
 <script>
 (() => {
  const note=document.getElementById("service-note");

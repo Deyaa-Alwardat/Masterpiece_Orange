@@ -18,13 +18,13 @@
 <link rel="stylesheet" href="~/css/promotions.css" asp-append-version="true"/>
 <div class="nx-promotion">
     @if(TempData["PromotionError"] is string e){<p class="np-feedback np-error" role="alert">@e</p>}
-    @if(Model.Error is not null){<p class="np-feedback np-error" role="alert">@Model.Error</p>}
+    @if(Model.Error is not null && !(Model.Role=="expert" && Model.Providers.Count>0)){<p class="np-feedback np-error" role="alert">@Model.Error</p>}
     <section class="np-hero">
         <div><span class="np-eyebrow"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg> NEXUS <span>OFFERS</span></span>
         <h2>@(Model.IsProvider?"Manage your promotions":"Find your next offer")</h2>
         <p>@(Model.IsProvider?"Create and manage discounts for your services.":"Book eligible spaces or expert sessions at a better price. Promotions do not require points.")</p>
         @if(Model.IsProvider && Model.Providers.Count>0){<a href="#createPromotion" class="np-primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Create offer</span></a>}
-        else if(Model.Role=="user"){<a href="/Users/Pass" class="np-secondary"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Looking for your points? NEXUS Rewards</span></a>}
+        else if(Model.Role=="user"){<a href="/Users/Pass" class="np-secondary"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Looking for your points? Points</span></a>}
         </div><div class="np-hero-count"><span class="np-hero-symbol" aria-hidden="true">%</span><strong data-no-i18n>@Model.Cards.Count(c=>c.State=="Available")</strong><span>Available offers</span></div>
     </section>
     @if(Model.IsProvider){
@@ -38,6 +38,7 @@
         else{
           <form asp-action="Create" method="post" class="np-form" id="promotionForm">
             <div asp-validation-summary="All" class="np-validation" role="alert"></div>
+            @if(Model.Role=="expert" && Model.Error is not null){<p class="np-feedback np-error np-creation-error" role="alert">@Model.Error</p>}
             <div class="np-fields">
                 @if(Model.Role=="owner"){<label class="np-field np-wide"><span>Workspace</span><select asp-for="Form.SpaceId" required><option value="">Choose workspace</option>@foreach(var p in Model.Providers){<option value="@p.Id" data-no-i18n>@p.Name</option>}</select></label>}
                 <label class="np-field"><span>Offer title</span><input asp-for="Form.Title" placeholder="@(Model.Role=="expert" ? "Weekend consultation offer" : "Weekend workspace offer")" maxlength="100" required/></label>

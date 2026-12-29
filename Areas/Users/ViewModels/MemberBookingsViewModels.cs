@@ -55,6 +55,8 @@ public sealed class MemberBookingItem
     public int? SpaceId { get; set; }
     public int? ExpertId { get; set; }
     public bool CompanyBooking { get; set; }
+    // Hydrated from the existing active-member desk-service eligibility query for this page.
+    public bool CanRequestDeskAssistance { get; set; }
     public DateOnly Date { get; set; }
     public TimeOnly? StartTime { get; set; }
     public TimeOnly? EndTime { get; set; }
@@ -112,6 +114,7 @@ public sealed class MemberBookingDetails : MemberBookingsPage
     public MemberBookingItem? Item { get; set; }
     public IReadOnlyList<string> Units { get; set; } = [];
     public IReadOnlyList<string> Services { get; set; } = [];
+    public NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels.MemberDeskServicesPage? DeskAssistance { get; set; }
     public string Intent { get; set; } = "";
     public string? ReviewToken { get; set; }
     public decimal Refund { get; set; }

@@ -34,15 +34,20 @@ else {
  <div class="cal-head">@foreach(var day in days){<span>@day[..3]</span>}</div><div class="cal-grid">
  @for(var blank=0;blank<firstOffset;blank++){<span class="cal-cell blank" aria-hidden="true"></span>}
  @for(var n=1;n<=dayCount;n++){
-  var date=first.AddDays(n-1);var items=Model.Sessions.Where(s=>s.Date==date).ToList();var available=Model.Edit.Periods.Any(p=>p.Enabled&&p.Weekday==(int)date.DayOfWeek);
+  var date=first.AddDays(n-1);var items=Model.Sessions.Where(s=>s.Date==date).ToList();var available=Model.Edit.Periods.Any(p=>p.Enabled&&p.Weekday==(int)date.DayOfWeek)||Model.DatePeriods.Any(p=>p.SpecificDate==date);
   <a class="cal-cell @(date==Model.Today?"today":"") @(date==Model.Selected?"sel":"") @(!available?"off":"") @(items.Count>0?"has-sessions":"")" href="/Experts/Calendar?date=@date.ToString("yyyy-MM-dd")" aria-current="@(date==Model.Selected?"date":null)" aria-label="@date.ToString("yyyy-MM-dd")"><b>@n</b><span class="cal-dots">@foreach(var item in items.Take(4)){<i class="@(item.Status=="approved"?"requested":item.Status)" title="@item.Status"></i>}</span></a>
  }
- </div><div class="cal-legend"><span><i class="confirmed"></i>Confirmed</span><span><i class="requested"></i>Requested</span><span><i class="completed"></i>Completed</span><span class="hint">Dimmed days are outside your weekly availability.</span></div>
+ </div><div class="cal-legend"><span><i class="confirmed"></i>Confirmed</span><span><i class="requested"></i>Requested</span><span><i class="completed"></i>Completed</span><span class="hint">Dimmed days are outside your saved availability.</span></div>
  </section>
  <div class="ec-side-stack"><section class="panel card ec-day-panel"><div class="panel-h"><div><h2><time datetime="@Model.Selected.ToString("yyyy-MM-dd")">@Model.Selected.ToString("ddd, dd MMM yyyy",CultureInfo.InvariantCulture)</time></h2><p class="hint">All session times are shown in Amman time.</p></div></div>
  @if(!Model.Sessions.Any(s=>s.Date==Model.Selected)){<div class="ec-empty"><span class="ec-empty-icon"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg></span><div><h3>No sessions on this date</h3><p>Choose another date or set your weekly working hours.</p></div></div>}
  @foreach(var session in Model.Sessions.Where(s=>s.Date==Model.Selected)){
   <article class="session-card"><div class="session-time"><strong data-no-i18n>@session.Time.ToString("HH:mm")</strong><span class="em-badge" data-status="@session.Status">@(session.Status switch { "requested"=>"Requested", "approved"=>"Awaiting payment", "confirmed"=>"Confirmed", "completed"=>"Completed", _=>session.Status })</span></div><div class="session-content"><h3 data-no-i18n>@session.Name</h3><p data-no-i18n>@session.Topic</p><small>@(session.Mode=="online"?"Online":"In person")</small>@if(session.Space is not null){<p data-no-i18n>@session.Space</p>}</div></article>
+ }
+ @if(Model.DatePeriods.Any(p=>p.SpecificDate==Model.Selected)){
+ <div class="ec-notice"><strong>Date-specific availability</strong>
+ @foreach(var p in Model.DatePeriods.Where(p=>p.SpecificDate==Model.Selected)){<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px"><span>@p.StartTime.ToString("HH:mm") – @p.EndTime.ToString("HH:mm")</span><span>@(p.Mode=="online"?"Online":Model.Spaces.FirstOrDefault(s=>s.Id==p.SpaceId)?.Name??"In person")</span></div>}
+ <small>Only for this date · Amman time</small></div>
  }
  <a class="btn btn-ghost ec-review" href="/Experts/Meetings?tab=requests">Review session requests <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></a>
  </section>

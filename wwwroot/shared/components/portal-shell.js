@@ -23,7 +23,7 @@
       ["user-planner", "Plan my day", "spark"],
       ["user-bookings", "Bookings & payments", "calendar"],
       ["user-services","Desk services","zap"],
-      ["user-pass", "NEXUS Rewards", "star"],
+      ["user-pass", "Points", "star"],
       ["user-promotions", "Offers & discounts", "receipt"],
       ["user-matchmaking", "Expert matching", "spark"],
       ["user-messages", "Messages", "chat", "msg"],
@@ -63,7 +63,7 @@
     company: [
       ["company-dashboard", "Overview", "grid"],
       ["company-booking", "Book for the team", "plus"],
-      ["company-venue-quotes", "Venue offers", "briefcase"],
+      ["company-venue-quotes", "Events", "briefcase"],
       ["company-promotions", "Offers & discounts", "receipt"],
       ["company-experts", "Find an expert", "briefcase"],
       ["company-bookings", "Team bookings", "calendar"],
@@ -410,6 +410,17 @@
         document.head.appendChild(style);
       }
       if (role !== "owner") document.body.classList.add("nx-unified");
+      const glassRail = ["owner","expert","company","admin"].includes(role);
+      if (glassRail) {
+        document.body.classList.add("nx-glass-rail");
+        if (!document.getElementById("nx-glass-rail-style")) {
+          const style = document.createElement("link");
+          style.id = "nx-glass-rail-style";
+          style.rel = "stylesheet";
+          style.href = NX.versionedAsset("/shared/components/portal-glass-rail.css?v=20261228-v3");
+          document.head.append(style);
+        }
+      }
       const roleName = NX.ROLES[role].label;
       const company = role === "company" && !document.getElementById("nx-server-user") ? (NX.DB?.find?.("companies", user.companyId) || {}).name : "";
       const shownName = company || user.name;
@@ -426,7 +437,7 @@
       </div>`;
 
       const link = (n, cls) =>
-        `<a class="side-link${cls || ""}" href="${P(n[0])}" aria-label="${NX.esc(n[1])}" data-tip="${n[1]}"${cur(n[0] === page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
+        `<a class="side-link${cls || ""}" href="${P(n[0])}" aria-label="${NX.esc(n[1])}" data-rail-tip="${NX.esc(n[1])}"${cur(n[0] === page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
       const browse = (SITE[role] || []).map((n) => link(n, " sub")).join("");
       const browseGroup = browse ? `<div class="side-group"><div class="side-group-t">Explore</div><nav class="side-nav">${browse}</nav></div>` : "";
       const accountIndex = GROUPS[role].findIndex(([title]) => title === "Account");
@@ -439,19 +450,19 @@
       const profileId = PROFILE[role];
       const acctInner = `${NX.userAvatar(user, 38)}<div class="su-t"><b>${NX.esc(shownName)}</b><span>${NX.esc(user.email)}</span></div>`;
       const acct = profileId
-        ? `<a class="side-acct" href="${P(profileId)}" data-tip="Profile" aria-label="Profile — ${NX.esc(shownName)}"${cur(profileId === page)}>${acctInner}</a>`
+        ? `<a class="side-acct" href="${P(profileId)}" data-rail-tip="Profile" aria-label="Profile — ${NX.esc(shownName)}"${cur(profileId === page)}>${acctInner}</a>`
         : `<div class="side-acct">${acctInner}</div>`;
       const chrome = `
 <aside class="side" id="side" aria-label="${roleName} navigation">
   <div class="side-head">
-    <a class="brand side-brand" href="${NX.home()}" aria-label="NEXUS — public site">${LOGO}<span class="wordmark">NEXUS</span></a>
-    <button class="icon-btn side-collapse" id="sideCollapse" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Collapse sidebar">${NX.ic("arrow-l")}</button>
+    <a class="brand side-brand" data-rail-tip="NEXUS" href="${NX.home()}" aria-label="NEXUS — public site">${LOGO}<span class="wordmark">NEXUS</span></a>
+    <button class="icon-btn side-collapse" id="sideCollapse" type="button" aria-label="Collapse sidebar" aria-pressed="false" aria-expanded="true" aria-controls="sideNavigation" data-rail-tip="Collapse sidebar">${NX.ic("arrow-l")}</button>
   </div>
   <div class="side-role"><span class="dot"></span><span>${roleName} portal</span></div>
-  <div class="side-scroll">${groups}</div>
+  <div class="side-scroll" id="sideNavigation">${groups}</div>
   <div class="side-user">
     ${acct}
-    <button class="side-logout" id="signOut" type="button" aria-label="Log out" data-tip="Log out">${NX.ic("logout")}<span>Log out</span></button>
+    <button class="side-logout" id="signOut" type="button" aria-label="Log out" data-rail-tip="Log out">${NX.ic("logout")}<span>Log out</span></button>
   </div>
 </aside>
 <div class="side-scrim" id="sideScrim"></div>`;
@@ -461,7 +472,7 @@
         <div id="pg" tabindex="-1"><div class="nx-loader" role="status" aria-label="Loading">${NX.LOGO}<i></i><i></i><i></i></div>${NX.skeleton(3)}</div>
       </main>`;
       const memberPrimary = [find("user","user-dashboard"),["spaces","Spaces","building"],["user-matchmaking","Experts","briefcase"],find("user","user-planner"),["user-bookings","My bookings","calendar"]];
-      const memberAccount = [find("user","user-profile"),find("user","user-wallet"),find("user","user-pass"),find("user","user-messages"),["user-promotions","Offers","receipt"],find("user","user-services"),find("user","user-saved"),find("user","user-reports"),find("user","user-feedback"),find("user","user-settings"),find("user","user-support")];
+      const memberAccount = [find("user","user-profile"),find("user","user-wallet"),find("user","user-pass"),find("user","user-messages"),find("user","user-services"),["user-promotions","Offers","receipt"],find("user","user-saved"),find("user","user-reports"),find("user","user-feedback"),find("user","user-settings"),find("user","user-support")];
       const memberLink = n => `<a class="mbar-link" href="${P(n[0])}"${cur(n[0]===page)}>${NX.ic(n[2])}<span>${n[1]}</span>${n[3] ? `<b class="side-badge" data-badge="${n[3]}" hidden></b>` : ""}</a>`;
       const memberFrame = () => NX.customerNavHTML ? `<div class="portal portal-top member-customer">${NX.customerNavHTML(user,page)}<div class="portal-main">${mainContent}</div></div>` : `<div class="portal portal-top member-customer"><header class="mbar member-navbar"><div class="mbar-in">
       <a class="brand mbar-brand" href="/" aria-label="NEXUS - home">${LOGO}<span class="wordmark">NEXUS</span></a>
@@ -535,16 +546,16 @@
       const drawerMode = matchMedia("(max-width: 900px)");
       const setSide = (open) => {
         if (!side || !sideBtn || !sideScrim) return;
-        side.classList.toggle("open", open);
+        const hadFocus = side.contains(document.activeElement); side.classList.toggle("open", open);
         sideScrim.classList.toggle("on", open);
         sideBtn.setAttribute("aria-expanded", String(open));
-        side.inert = drawerMode.matches && !open;
+        side.inert = drawerMode.matches && !open; if(glassRail && portal) portal.querySelector(".portal-main").inert = drawerMode.matches && open;
         if (drawerMode.matches) {
           if (open) side.querySelector('a[href],button:not(:disabled)')?.focus({preventScroll:true});
-          else if (side.contains(document.activeElement)) sideBtn.focus({preventScroll:true});
+          else if (hadFocus) sideBtn.focus({preventScroll:true});
         }
       };
-      const syncDrawer = () => { if(side) side.inert = drawerMode.matches && !side.classList.contains("open"); };
+      const syncDrawer = () => { if(side) { if(!drawerMode.matches) setSide(false); side.inert = drawerMode.matches && !side.classList.contains("open"); } };
       drawerMode.addEventListener("change",syncDrawer);
       syncDrawer();
       sideBtn && sideBtn.addEventListener("click", () => setSide(!side.classList.contains("open")));
@@ -576,7 +587,7 @@
           const q=normalize(navSearch.value);if(!q){close();return;}
           const seen=new Set(),matches=[];
           for(const a of document.querySelectorAll('#side .side-link')){
-            const raw=a.dataset.tip||a.textContent.trim(),title=NX.i18n?.t?.(raw)||raw;
+            const raw=a.dataset.railTip||a.dataset.tip||a.textContent.trim(),title=NX.i18n?.t?.(raw)||raw;
             if(!normalize(title+' '+raw+' '+a.textContent).includes(q)||seen.has(a.href))continue;
             seen.add(a.href);matches.push({a,title});
           }
@@ -613,14 +624,18 @@
         collapseBtn.setAttribute("aria-pressed", String(c));
         const t = c ? "Expand sidebar" : "Collapse sidebar";
         collapseBtn.setAttribute("aria-label", t);
-        collapseBtn.title = t;
+        if (glassRail) {
+          collapseBtn.setAttribute("aria-expanded", String(!c));
+          collapseBtn.dataset.railTip = t;
+          collapseBtn.removeAttribute("title");
+        } else collapseBtn.title = t;
         if (save) {
           try { localStorage.setItem(`nx-side-${role}`, c ? "1" : "0"); } catch (e) {}
         }
       };
       if (collapseBtn) {
-        let saved = false;
-        try { saved = localStorage.getItem(`nx-side-${role}`) === "1"; } catch (e) {}
+        let saved = glassRail;
+        try { const stored = localStorage.getItem(`nx-side-${role}`); saved = stored === null ? glassRail : stored === "1"; } catch (e) {}
         setCollapsed(saved, false);
         collapseBtn.addEventListener("click", () => setCollapsed(!portal.classList.contains("collapsed"), true));
       }
@@ -636,6 +651,41 @@
         setSide(false);
       });
 
+      // Shared glass tooltip: all real role links and actions, never shown in expanded or mobile drawer.
+      if (glassRail && side && portal) {
+        const tip = document.createElement("div");
+        tip.className = "nx-glass-tip"; tip.hidden = true; tip.setAttribute("role","tooltip");
+        tip.setAttribute("data-no-i18n","");
+        document.body.append(tip);
+        const hideTip = () => { tip.hidden = true; };
+        const showTip = el => {
+          if (!portal.classList.contains("collapsed") || drawerMode.matches || !el.getClientRects().length) return hideTip();
+          const raw = el.dataset.railTip;
+          if (!raw) return hideTip();
+          tip.textContent = NX.i18n?.t?.(raw) || raw;
+          tip.hidden = false;
+          const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+          const rtl = document.documentElement.dir === "rtl";
+          tip.style.left = Math.max(8, Math.min(innerWidth-w-8, rtl ? r.left-w-14 : r.right+14))+"px";
+          tip.style.top = Math.max(8, Math.min(innerHeight-h-8, r.top+(r.height-h)/2))+"px";
+        };
+        for (const el of side.querySelectorAll("[data-rail-tip]")) {
+          el.addEventListener("pointerenter", () => showTip(el));
+          el.addEventListener("pointerleave", hideTip);
+          el.addEventListener("focus", () => showTip(el));
+          el.addEventListener("blur", hideTip);
+        }
+        collapseBtn?.addEventListener("click", hideTip);
+        sideBtn?.addEventListener("click", hideTip);
+        window.addEventListener("resize", hideTip);
+                window.addEventListener("scroll", () => {
+          const focused = document.activeElement;
+          if (!tip.hidden && focused?.matches("[data-rail-tip]:focus-visible") && side.contains(focused))
+            requestAnimationFrame(() => showTip(focused));
+          else hideTip();
+        }, {passive:true,capture:true});
+        document.addEventListener("keydown", e => { if(e.key==="Escape") hideTip(); });
+      }
       const accountDetails = $("#memberAccount");
       if (accountDetails) {
         const closeNav=()=>{memberNav?.classList.remove("open");memberBtn?.setAttribute("aria-expanded","false")};

@@ -284,3 +284,6 @@ html:root body :is(.mbar-me,.member-account,.nav-me) .avatar:not(.has-img){
   color:var(--violet-t,var(--text));
   border:1px solid var(--line-2);
 }
+
+/* Balance desktop navigation links against the brand. */
+@media(min-width:1350px){html:root body:not([data-portal]) .nav .nav-links{padding-inline-end:44px}}

@@ -6,7 +6,7 @@
     var methods = new[]
     {
         (Provider: "paypal", Name: "PayPal", Description: "PayPal Sandbox"),
-        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Bank transfer simulation")
+        (Provider: "cliq", Name: "CliQ · JoPACC", Description: "Bank transfer · Sandbox")
     };
 }
 <partial name="_Header" model="Model" />
@@ -22,19 +22,26 @@
     var manualOnly = Model.Token is not null && !Model.DemoPaymentsEnabled && !Model.PayPalSandboxReady && !Model.PayPalInProgress && !pending && !paid;
     <partial name="_CompanyPaymentProgress" model="Model" />
 
-    <div class="mw-checkout-grid company-invoice-checkout cic-grid cic-compact" data-payment-reservation="@(Model.Lines.Count==1&&(Model.Lines[0].BookingId.HasValue||Model.Lines[0].ConsultationId.HasValue)?"true":"false")">
+    <div class="mw-checkout-grid company-invoice-checkout cic-grid cic-compact nx-invoice-studio" data-payment-reservation="@(Model.Lines.Count==1&&(Model.Lines[0].BookingId.HasValue||Model.Lines[0].ConsultationId.HasValue)?"true":"false")">
         <section class="cic-summary" aria-labelledby="company-invoice-summary">
             <header class="cic-card-heading">
                 <div><span class="cic-kicker">PAYMENT SUMMARY</span><h2 id="company-invoice-summary" data-no-i18n>@invoice.InvoiceNumber</h2></div>
                 <span class="cic-status" data-status="@invoice.Status">@(paid?"Paid":pending||Model.PayPalInProgress?"Awaiting review":invoice.Status is "issued" or "overdue"?"Unpaid":CompanyDashboardPage.StatusLabel(invoice.Status))</span>
             </header>
+            @if (paid && invoice.PaidAt is DateTime paidAt)
+            {
+                <div class="nx-paid-stamp">
+                    <span>Completed (Amman time)</span>
+                    <time data-no-i18n dir="ltr">@NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.JordanDate(paidAt)</time>
+                </div>
+            }
             <div class="cic-amount">
                 <span>@(paid?"Amount paid":"Invoice total")</span>
                 <strong dir="ltr" data-no-i18n>@total <small>@invoice.Currency</small></strong>
             </div>
             @if (Model.Lines.Count > 0)
             {
-                <details class="cic-history cic-cost-details">
+                <details class="cic-history cic-cost-details" open="@paid">
                     <summary>Invoice details</summary>
                     <dl class="cic-lines">
                         @foreach (var line in Model.Lines)
@@ -68,7 +75,7 @@
             }
             @if (Model.OpenPayPalCheckoutId is Guid checkoutId)
             {
-                <a class="btn btn-primary" asp-controller="PayPal" asp-action="Checkout" asp-route-id="@checkoutId">Resume PayPal</a>
+                <a class="btn btn-primary" asp-controller="PayPal" asp-action="Checkout" asp-route-id="@checkoutId">Resume PayPal</a><form method="post" asp-controller="PayPal" asp-action="Check" class="cic-change-method-form"><input type="hidden" name="id" value="@checkoutId" /><input type="hidden" name="abandon" value="true" /><button type="submit" class="btn btn-secondary">Change payment method</button></form>
             }
             @if (reviewingPayPal)
             {
@@ -86,8 +93,8 @@
                     <input type="hidden" name="InvoiceId" value="@invoice.Id" />
                     <input type="hidden" name="Amount" value="@invoice.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
                     <div class="cic-picked-method"><partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="selected.Provider" /><span><strong>@selected.Name</strong><small class="cic-selected-mode">JoPACC Domestic CliQ Sandbox</small></span></div>
-                    <label class="mw-label" for="companyCliqAlias">CliQ Sandbox Alias / Mobile</label>
-                    <input id="companyCliqAlias" name="DebtorAlias" type="text" maxlength="60" value="0790000000" required autocomplete="off" dir="ltr" placeholder="0790000000, 0790000002, or 0790000001" />
+                    <span class="mw-label" hidden>CliQ Sandbox Alias / Mobile</span>
+                    <input id="companyCliqAlias" name="DebtorAlias" type="hidden" value="0790000000" />
                     <button type="submit" class="btn btn-primary">Pay @total @invoice.Currency via JoPACC CliQ</button>
                 </form>
             }
@@ -97,7 +104,7 @@
                     <input type="hidden" name="Id" value="@invoice.Id" />
                     <input type="hidden" name="Token" value="@Model.Token" />
                     <input type="hidden" name="DemoMethod" value="@selected.Provider" />
-                    <div class="cic-picked-method"><partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="selected.Provider" /><span><strong>@selected.Name</strong><small class="cic-selected-mode">Simulation</small></span></div>
+                    <div class="cic-picked-method"><partial name="~/Areas/Users/Views/Wallet/_PaymentBrand.cshtml" model="selected.Provider" /><span><strong>@selected.Name</strong><small class="cic-selected-mode">Test payment reference</small></span></div>
 
                     <button type="submit" class="btn btn-primary">Submit reference for review</button>
                 </form>
@@ -123,7 +130,7 @@
                     <button class="btn btn-primary" type="submit"><span data-cic-continue>Continue</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></button>
                 </form>
                 @if(Model.PayPalSandboxReady){<form method="post" asp-controller="PayPal" asp-action="Start" id="cicPayPalStart" hidden><input type="hidden" name="id" value="@invoice.Id"/></form>}
-                @if(Model.DemoPaymentsEnabled){<form method="post" asp-action="Transfer" id="cicTransferStart" hidden><input type="hidden" name="Id" value="@invoice.Id"/><input type="hidden" name="Token" value="@Model.Token"/><input type="hidden" name="DemoMethod" value=""/></form>}
+                @if(Model.DemoPaymentsEnabled){<form method="post" asp-area="Payments" asp-controller="JoPacc" asp-action="Start" id="cicCliqStart" hidden><input type="hidden" name="RequestId" value="@Guid.NewGuid()"/><input type="hidden" name="InvoiceId" value="@invoice.Id"/><input type="hidden" name="Amount" value="@total"/><input type="hidden" name="DebtorAlias" value="0790000000"/></form><form method="post" asp-action="Transfer" id="cicTransferStart" hidden><input type="hidden" name="Id" value="@invoice.Id"/><input type="hidden" name="Token" value="@Model.Token"/><input type="hidden" name="DemoMethod" value=""/></form>}
             }
             @if (!Model.PayPalInProgress && !pending && !paid && Model.Token is not null && !reviewing)
             {

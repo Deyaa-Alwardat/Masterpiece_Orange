@@ -8,8 +8,9 @@
   const T = (x) => (NX.i18n && NX.i18n.t ? NX.i18n.t(x) : x);
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dark = () => document.documentElement.getAttribute("data-theme") !== "light";
-  const cam = { yaw: 0.62, zoom: 1, auto: true, mode: "3d" };
+  const camDefault = { yaw: 0.62, zoom: 1, auto: true, mode: "3d" }, bookingCam = { yaw: Math.PI+.62, zoom: 1, auto: false, mode: "3d", panX: 0, panY: 0 };
   const PITCH = 0.62;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const L = norm([-0.45, 0.82, -0.35]);
 
   function norm(v) { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; }
@@ -29,11 +30,15 @@
   const narrowK = () => (window.innerWidth < 520 ? .62 : .75);
   function mount(host, opts) {
     host.classList.add("r3d");
+    const booking = !!opts.booking, contextual = booking && !!opts.contextual, cam = booking ? bookingCam : camDefault;
+    const tr = (en, ar) => document.documentElement.lang === "ar" ? ar : en;
+    let panMode = false;
+    if (booking) { cam.panX ||= 0; cam.panY ||= 0; if (!cam.bookingSeen) { cam.auto = false; cam.mode = "3d"; cam.yaw = Math.PI+.62; cam.bookingSeen = true; } }
     const cv = document.createElement("canvas");
     cv.className = "r3d-cv";
     cv.tabIndex = 0;
     cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", (opts.label || "3D desk map") + ". Drag to turn the room and tap a desk to pick it. Use the Grid view to choose with the keyboard.");
+    cv.setAttribute("aria-label", (opts.label || "3D desk map") + (booking ? tr(". Rotate or move the view with the controls. Use the unit list to select with the keyboard.", "۔ استخدم أزرار التحكم للتدوير أو التحريك، وقائمة الوحدات للاختيار بلوحة المفاتيح.") : ". Drag to turn the room and tap a desk to pick it. Use the Grid view to choose with the keyboard."));
     host.appendChild(cv);
     const tip = document.createElement("div");
     tip.className = "r3d-tip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true");
@@ -43,19 +48,25 @@
     const btn = (k, label, svg) => `<button type="button" data-r3d="${k}" aria-label="${label}" title="${label}">${svg}</button>`;
     const sv = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     ctl.innerHTML = btn("left", T("Turn left"), sv('<path d="M15 6l-6 6 6 6"/>')) + btn("right", T("Turn right"), sv('<path d="M9 6l6 6-6 6"/>')) + btn("in", T("Zoom in"), sv('<path d="M12 5v14M5 12h14"/>')) + btn("out", T("Zoom out"), sv('<path d="M5 12h14"/>')) + btn("reset", T("Reset view"), sv('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>'));
+    if (booking) {
+      ctl.innerHTML += btn("pan", tr("Move view", "تحريك العرض"), sv('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'));
+      ctl.innerHTML += btn("top", tr("Overhead view", "عرض علوي"), sv('<path d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4m-18 5l9 4 9-4"/>'));
+      ctl.querySelector('[data-r3d="pan"]').setAttribute("aria-pressed", "false");
+      ctl.querySelector('[data-r3d="top"]').setAttribute("aria-pressed", String(cam.mode === "top"));
+    }
     host.appendChild(ctl);
     const hint = document.createElement("div");
     hint.className = "r3d-hint"; hint.innerHTML = sv('<path d="M12 3v18M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>') + "<span>" + T("Drag to turn") + "</span>";
     host.appendChild(hint);
 
-    const ctx = cv.getContext("2d");
+    let ctx = cv.getContext("2d");
     let desks = opts.desks || [], rooms = opts.rooms || [], picked = opts.picked || [];
     const focus = opts.focus || "all";
     const LAY = opts.layout && (opts.layout.desks || opts.layout.rooms) ? opts.layout : null;
     let planImg = null;
     if (LAY && LAY.plan) { planImg = new Image(); planImg.onload = () => redraw(); planImg.src = LAY.plan; }
     let W = 0, H = 0, dpr = 1, raf = 0, vis = true, hover = null, t0 = performance.now();
-    let hits = [], fam = "system-ui, sans-serif";
+    let hits = [], inspected = opts.inspected || null, fam = "system-ui, sans-serif";
     try { fam = getComputedStyle(document.body).fontFamily || fam; } catch (e) { /* ignore */ }
 
     /* ---------- layout: the whole floor — quiet desks, social desks, private rooms, team rooms ---------- */
@@ -128,12 +139,14 @@
     let SC = 1, cx = 0, cy = 0, sY = 0, cY = 1, sP = Math.sin(PITCH), cP = Math.cos(PITCH), dist = 20, foc = 600;
     function setup() {
       sY = Math.sin(cam.yaw); cY = Math.cos(cam.yaw);
+      const pitch = booking && cam.mode === "top" ? Math.PI / 2 : PITCH;
+      sP = Math.sin(pitch); cP = Math.cos(pitch);
       const span = Math.hypot(RW, RD);
       dist = span * 1.15 + 6;
       foc = (Math.min(W * 1.0, H * 1.55) / (span * 1.04 + 1.5)) * dist * 1.12 * cam.zoom;
       cx = W / 2; cy = H * 0.56;
-      if (LAY) {
-        // Fit the owner's full floor and room height, including wide/narrow plans.
+      if (LAY || booking) {
+        // Fit the full floor and room height, including generated wide/narrow plans.
         const bounds = [];
         for (const x of [-RW / 2, RW / 2]) for (const z of [-RD / 2, RD / 2]) for (const y of [0, 3.2]) {
           const c = cam3(x, y, z);
@@ -141,10 +154,11 @@
         }
         const minX = Math.min(...bounds.map(p => p[0])), maxX = Math.max(...bounds.map(p => p[0]));
         const minY = Math.min(...bounds.map(p => p[1])), maxY = Math.max(...bounds.map(p => p[1]));
-        foc = Math.min((W - 40) / (maxX - minX), (H - 100) / (maxY - minY)) * cam.zoom;
+        foc = Math.min((W - (contextual?18:40)) / Math.max(.0001,maxX - minX), (H - (contextual?54:100)) / Math.max(.0001,maxY - minY)) * cam.zoom;
         cx = W / 2 - (minX + maxX) * foc / 2;
-        cy = (H - 40) / 2 - (minY + maxY) * foc / 2;
+        cy = (H + (contextual?12:-40)) / 2 - (minY + maxY) * foc / 2;
       }
+      if (booking) { cx += cam.panX * W; cy += cam.panY * H; }
     }
     function cam3(x, y, z) {
       const x1 = x * cY - z * sY, z1 = x * sY + z * cY;
@@ -157,7 +171,7 @@
     const camN = (n) => { const x1 = n[0] * cY - n[2] * sY, z1 = n[0] * sY + n[2] * cY; return [x1, n[1] * cP + z1 * sP, z1 * cP - n[1] * sP]; };
 
     /* ---------- drawing helpers ---------- */
-    const items = [];
+    let items = [];
     function poly(pts, fill, stroke, lw) {
       ctx.beginPath();
       pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
@@ -222,7 +236,7 @@
       const f = [proj(-hw, 0, -hd), proj(hw, 0, -hd), proj(hw, 0, hd), proj(-hw, 0, hd)];
       /* soft shadow under the slab */
       const sh = [proj(-hw - .3, -.18, -hd - .3), proj(hw + .3, -.18, -hd - .3), proj(hw + .3, -.18, hd + .3), proj(-hw - .3, -.18, hd + .3)];
-      poly(sh, dk ? "rgba(0,0,0,.35)" : "rgba(60,50,120,.14)");
+      poly(sh, contextual ? "rgba(44,42,40,.12)" : dk ? "rgba(0,0,0,.35)" : "rgba(60,50,120,.14)");
       /* slab edge */
       const fb = [proj(-hw, -.28, -hd), proj(hw, -.28, -hd), proj(hw, -.28, hd), proj(-hw, -.28, hd)];
       [[0, 1], [1, 2], [2, 3], [3, 0]].forEach((e, i) => {
@@ -233,17 +247,17 @@
         const mid = [(i === 1 ? hw : i === 3 ? -hw : 0), -.1, (i === 0 ? -hd : i === 2 ? hd : 0)];
         const cc = cam3(mid[0], mid[1], mid[2]);
         if (nc[0] * cc[0] + nc[1] * cc[1] + nc[2] * (cc[2] + dist) >= 0 || !c || !m) return;
-        poly([f[e[0]], f[e[1]], fb[e[1]], fb[e[0]]], dk ? "rgba(22,26,52,.95)" : "rgba(196,198,226,.95)");
+        poly([f[e[0]], f[e[1]], fb[e[1]], fb[e[0]]], contextual ? "#c0ac90" : dk ? "rgba(22,26,52,.95)" : "rgba(196,198,226,.95)");
       });
       /* floor */
       const g = ctx.createLinearGradient(f[0][0], f[0][1], f[2][0], f[2][1]);
-      g.addColorStop(0, css(mix(base, dk ? [20, 24, 52] : [250, 250, 255], dk ? 0.82 : 0.9), 1));
-      g.addColorStop(1, css(mix(base, dk ? [12, 15, 38] : [236, 238, 252], dk ? 0.88 : 0.82), 1));
-      poly(f, g, dk ? "rgba(140,150,255,.35)" : "rgba(110,100,200,.35)", 1.2);
+      g.addColorStop(0, booking ? "#f4e8d1" : css(mix(base, dk ? [20, 24, 52] : [250, 250, 255], dk ? 0.82 : 0.9), 1));
+      g.addColorStop(1, booking ? "#d3bea1" : css(mix(base, dk ? [12, 15, 38] : [236, 238, 252], dk ? 0.88 : 0.82), 1));
+      poly(f,g,contextual?"rgba(120,104,81,.33)":dk?"rgba(140,150,255,.35)":"rgba(110,100,200,.35)",1.2);
       /* tile lines */
-      ctx.strokeStyle = dk ? "rgba(150,160,255,.10)" : "rgba(90,80,170,.10)"; ctx.lineWidth = 1;
-      for (let x = -hw + 1; x < hw - .01; x += 1) { const a = proj(x, 0, -hd), b = proj(x, 0, hd); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-      for (let z = -hd + 1; z < hd - .01; z += 1) { const a = proj(-hw, 0, z), b = proj(hw, 0, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      ctx.strokeStyle = contextual ? "rgba(146,121,88,.15)" : dk ? "rgba(150,160,255,.10)" : "rgba(90,80,170,.10)"; ctx.lineWidth = contextual?.65:1;
+      for (let x=-hw+(contextual?Math.max(.34,RW/150):1); x<hw-.01; x+=contextual?Math.max(.34,RW/150):1) { const a = proj(x, 0, -hd), b = proj(x, 0, hd); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      for (let z=-hd+(contextual?1.8:1); z<hd-.01; z+=contextual?1.8:1) { const a = proj(-hw, 0, z), b = proj(hw, 0, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
       /* the owner's floor-plan picture, laid on the floor */
       if (planImg && planImg.complete && planImg.naturalWidth) {
         const N = 8;
@@ -257,18 +271,18 @@
         poly(f, dk ? "rgba(12,14,46,.34)" : "rgba(255,255,255,0)");
       }
       /* tinted pads + sign for each zone / room group */
-      const TINT = { quiet: C.pick, social: C.free, private: C.warm, team: C.blocked };
+      const TINT = booking ? { quiet: hex("#a7b5c2"), social: hex("#aab9ac"), private: hex("#a6b6cc"), team: hex("#b5aba1") } : { quiet: C.pick, social: C.free, private: C.warm, team: C.blocked };
       if (!LAY) secs.forEach((g) => {
         const x0 = g.x0, x1 = g.x0 + g.w, z0 = g.z0, z1 = g.z0 + g.d;
         const P = [proj(x0, .015, z0), proj(x1, .015, z0), proj(x1, .015, z1), proj(x0, .015, z1)];
         const t = TINT[g.k];
         const dimG = focus !== "all" && g.k !== focus;
         ctx.globalAlpha = dimG ? .3 : 1;
-        poly(P, css(t, 1, dk ? .13 : .12), css(t, 1, dk ? .55 : .6), 1.2);
+        poly(P,css(t,1,contextual?.075:dk?.13:.12),css(t,1,contextual?.26:dk?.55:.6),contextual?.7:1.2);
         ctx.globalAlpha = 1;
         curDim = dimG;
         const free = g.list.filter((u) => !u.busy && !u.blocked).length;
-        add(cam3((x0 + x1) / 2, 0, z0)[2] - 2, () => {
+        if (!contextual) add(cam3((x0 + x1) / 2, 0, z0)[2] - 2, () => {
           const q = proj((x0 + x1) / 2, .02, z0 + .42), k = Math.max(narrowK(), Math.min(1.35, q[3] / 62));
           const narrow = W < 520; const txt = T(g.label) + (narrow ? " " : "  ·  ") + free + "/" + g.list.length + (narrow ? "" : " " + T("free"));
           ctx.font = `700 ${Math.round(11.5 * k)}px ${fam}`;
@@ -282,7 +296,7 @@
         if (g.k === "quiet") {
           /* frosted glass walls round the whole quiet zone, with one open door at the front */
           const wx0 = x0 + .12, wx1 = x1 - .12, wz0 = z0 + .12, wz1 = z1 - .12, wh2 = 2.3, cxw = (wx0 + wx1) / 2, czw = (wz0 + wz1) / 2, gap = Math.min(2.4, (wx1 - wx0) * .4);
-          const wallc = mix(C.pick, dk ? [20, 24, 64] : [255, 255, 255], dk ? .25 : .35), we = css(C.pick, 1.2, .55), wa = dk ? .2 : .24;
+          const wallc = contextual ? [155,176,187] : mix(C.pick, dk ? [20, 24, 64] : [255, 255, 255], dk ? .25 : .35), we = contextual ? "rgba(209,228,241,.42)" : css(C.pick, 1.2, .55), wa = contextual ? .12 : dk ? .2 : .24;
           const wall = (xc, zc, w, d) => add(cam3(xc, wh2 / 2, zc)[2], () => box(xc, 0, zc, w, wh2, d, wallc, { alpha: wa, edge: we, glow: .04 }));
           wall(cxw, wz0, wx1 - wx0, .08);
           wall(wx0, czw, .08, wz1 - wz0);
@@ -290,7 +304,7 @@
           const seg = (wx1 - wx0 - gap) / 2;
           wall(wx0 + seg / 2, wz1, seg, .08);
           wall(wx1 - seg / 2, wz1, seg, .08);
-          add(cam3(cxw, wh2, wz1)[2] - 2.5, () => {
+          if (!contextual) add(cam3(cxw, wh2, wz1)[2] - 2.5, () => {
             const q = proj(cxw, wh2 + .35, wz1), k = Math.max(narrowK(), Math.min(1.3, q[3] / 62));
             const txt = T("Silent zone · no calls");
             ctx.font = `700 ${Math.round(11 * k)}px ${fam}`;
@@ -316,17 +330,18 @@
       ];
       if (!LAY) walls.forEach((w) => {
         const nc = camN(w.n), mid = cam3((w.a[0] + w.b[0]) / 2, wallH / 2, (w.a[1] + w.b[1]) / 2);
-        if (nc[0] * mid[0] + nc[1] * mid[1] + nc[2] * (mid[2] + dist) <= 0) return;
+        if(contextual ? mid[2]<0 : nc[0]*mid[0]+nc[1]*mid[1]+nc[2]*(mid[2]+dist)<=0)return;
         const P = [proj(w.a[0], 0, w.a[1]), proj(w.b[0], 0, w.b[1]), proj(w.b[0], wallH, w.b[1]), proj(w.a[0], wallH, w.a[1])];
         const wg = ctx.createLinearGradient(0, P[3][1], 0, P[0][1]);
-        wg.addColorStop(0, dk ? "rgba(70,78,150,.50)" : "rgba(150,148,225,.34)");
-        wg.addColorStop(1, dk ? "rgba(34,40,92,.16)" : "rgba(190,190,240,.10)");
-        poly(P, wg, dk ? "rgba(150,160,255,.28)" : "rgba(110,100,200,.30)", 1);
+        wg.addColorStop(0,contextual?"#f4f3ee":dk?"rgba(70,78,150,.50)":"rgba(150,148,225,.34)");
+        wg.addColorStop(1,contextual?"#dcdcd5":dk?"rgba(34,40,92,.16)":"rgba(190,190,240,.10)");
+        poly(P,wg,contextual?"rgba(147,150,150,.38)":dk?"rgba(150,160,255,.28)":"rgba(110,100,200,.30)",1);
         const at = (u, v) => proj(w.a[0] + (w.b[0] - w.a[0]) * u, v, w.a[1] + (w.b[1] - w.a[1]) * u);
         if (w.name === "window") {
-          [[.14, .44], [.56, .86]].forEach((r) => poly([at(r[0], .8), at(r[1], .8), at(r[1], 2.05), at(r[0], 2.05)], dk ? "rgba(120,200,255,.34)" : "rgba(120,200,255,.42)", dk ? "rgba(190,230,255,.55)" : "rgba(80,150,230,.55)", 1.4));
+                    const bays=contextual?[[.08,.23],[.25,.40],[.42,.57],[.59,.74],[.76,.91]]:[[.14,.44],[.56,.86]];
+          bays.forEach(r=>poly([at(r[0],.65),at(r[1],.65),at(r[1],2.13),at(r[0],2.13)],contextual?"#ccdce3":dk?"rgba(120,200,255,.34)":"rgba(120,200,255,.42)",contextual?"#5977b7":dk?"rgba(190,230,255,.55)":"rgba(80,150,230,.55)",contextual?1.25:1.4));
         }
-        if (w.name === "door") poly([at(.62, 0), at(.8, 0), at(.8, 2.0), at(.62, 2.0)], dk ? "rgba(255,194,75,.22)" : "rgba(255,170,40,.28)", "rgba(255,194,75,.7)", 1.4);
+        if(w.name==="door")poly([at(.62,0),at(.8,0),at(.8,2.0),at(.62,2.0)],contextual?"#c8cbd0":dk?"rgba(255,194,75,.22)":"rgba(255,170,40,.28)",contextual?"#8e9cb1":"rgba(255,194,75,.7)",1.4);
       });
     }
 
@@ -366,7 +381,7 @@
 
     function drawDesk(e, tNow, i) {
       const d = e.it, x = e.x, z = e.z;
-      const busy = d.busy || d.blocked, sel = picked.includes(d.id), isHover = hover === d.id;
+      const busy = d.busy || d.blocked, sel = picked.includes(d.id), isHover = hover === d.id || (contextual && inspected === d.id);
       const col = sel ? C.pick : d.blocked ? C.blocked : busy ? C.busy : C.free;
       const lift = sel ? 0.06 + (reduced() ? 0 : Math.sin(tNow * 3) * 0.02) : 0;
       const depth = cam3(x, 0.5, z)[2];
@@ -386,14 +401,14 @@
           ctx.save(); ctx.translate(0, 0); ctx.scale(1, 1);
           ctx.beginPath(); ctx.ellipse(c[0], c[1], r * 1.15, r * 0.7, 0, 0, 6.2832); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
         }
-        const top = dk ? mix(col, [18, 22, 46], busy ? 0.55 : 0.28) : mix(col, [255, 255, 255], busy ? 0.55 : 0.4);
+        const top = contextual ? (sel ? [194,185,236] : busy ? [179,174,168] : [221,199,163]) : dk ? mix(col, [18, 22, 46], busy ? 0.55 : 0.28) : mix(col, [255, 255, 255], busy ? 0.55 : 0.4);
         const leg = dk ? [60, 66, 108] : [150, 152, 190];
         const sh0 = proj(x, .01, z + .3), shr = sh0[3];
         ctx.beginPath(); ctx.ellipse(sh0[0], sh0[1], shr * 1.15, shr * .62, 0, 0, 6.2832); ctx.fillStyle = dk ? "rgba(0,0,0,.24)" : "rgba(70,60,130,.12)"; ctx.fill();
         /* legs */
         [[-.68, -.3], [.68, -.3], [-.68, .3], [.68, .3]].forEach((l) => box(x + l[0], 0, z + l[1], .07, .7, .07, leg));
         /* chair */
-        const chc = busy ? mix(C.busy, [30, 34, 60], dk ? 0.5 : 0.1) : mix(col, [20, 24, 50], dk ? 0.42 : 0.1);
+        const chc = contextual ? (sel ? [111,88,208] : [77,105,159]) : busy ? mix(C.busy, [30, 34, 60], dk ? 0.5 : 0.1) : mix(col, [20, 24, 50], dk ? 0.42 : 0.1);
         box(x, 0, z + .78, .07, .42, .07, leg);
         box(x, .42, z + .78, .5, .07, .48, chc);
         box(x, .46, z + 1.02, .48, .5, .06, chc);
@@ -408,15 +423,15 @@
       });
       if (d.zone === "quiet") {
         /* sound-absorbing panels: one on each side and one behind the monitor */
-        const pc = busy ? mix(C.busy, [30, 34, 60], dark() ? .45 : .05) : mix(C.pick, [20, 24, 60], dark() ? .35 : -.05);
-        const pe = css(C.pick, 1.2, sel ? .9 : .5);
+        const pc = contextual ? (sel ? [129,111,218] : [100,113,131]) : busy ? mix(C.busy, [30, 34, 60], dark() ? .45 : .05) : mix(C.pick, [20, 24, 60], dark() ? .35 : -.05);
+        const pe = contextual && !sel ? "rgba(190,214,233,.45)" : css(C.pick, 1.2, sel ? .9 : .5);
         add(cam3(x, .6, z - .52)[2], () => box(x, 0, z - .52, 1.74, 1.3, .06, pc, { edge: pe, glow: .03 }));
         add(cam3(x - .9, .6, z)[2], () => box(x - .9, 0, z - .05, .06, 1.22, .98, pc, { edge: pe, glow: .03 }));
         add(cam3(x + .9, .6, z)[2], () => box(x + .9, 0, z - .05, .06, 1.22, .98, pc, { edge: pe, glow: .03 }));
       }
-      if (busy && !d.blocked) person(d, x, z, C.busy, tNow, i);
+      if (!contextual && busy && !d.blocked) person(d, x, z, C.busy, tNow, i);
       /* number badge, always upright and readable */
-      add(depth - 1.4, () => {
+      if (!contextual) add(depth - 1.4, () => {
         const p = proj(x, 1.62 + lift, z - .05), k = Math.max(.7, Math.min(1.4, p[3] / 64)), r = 13 * k;
         const dk = dark();
         if (d.blocked) {
@@ -447,40 +462,40 @@
     /* a glass-walled private / team room with its table and chairs */
     function drawMeet(e, tNow, i) {
       const r = e.it, x = e.x, z = e.z, team = r.type === "team";
-      const busy = r.busy || r.blocked, sel = picked.includes(r.id), isHover = hover === r.id;
+      const busy = r.busy || r.blocked, sel = picked.includes(r.id), isHover = hover === r.id || (contextual && inspected === r.id);
       const col = sel ? C.pick : r.blocked ? C.blocked : busy ? C.busy : team ? C.blocked : C.warm;
       const stc = sel ? C.pick : r.blocked ? C.blocked : busy ? C.busy : C.free;
       const w = team ? 4.2 : 3.1, d = team ? 3.5 : 3.0, wh = 2.2;
       const cap = Math.min(10, Math.max(1, +r.capacity || 2));
       const dk = dark();
       const lift = sel ? 0.05 + (reduced() ? 0 : Math.sin(tNow * 3) * 0.015) : 0;
-      const gl = (xx, zz, ww, dd) => add(cam3(xx, wh / 2, zz)[2], () => box(xx, 0, zz, ww, wh, dd, col, { alpha: dk ? .2 : .22, glow: .05, edge: css(stc, 1.2, sel || isHover ? .95 : .55) }));
+      const gl = (xx, zz, ww, dd) => add(cam3(xx, wh / 2, zz)[2], () => box(xx, 0, zz, ww, wh, dd, contextual ? [170,194,209] : col, { alpha: contextual ? .12 : dk ? .2 : .22, glow: sel ? .06 : .02, edge: contextual && !sel && !isHover ? "rgba(189,211,227,.55)" : css(stc, 1.2, sel || isHover ? .95 : .55) }));
       const depth = cam3(x, .6, z)[2];
       /* floor pad */
       add(depth + 2.5, () => {
         const P = [proj(x - w / 2, .03, z - d / 2), proj(x + w / 2, .03, z - d / 2), proj(x + w / 2, .03, z + d / 2), proj(x - w / 2, .03, z + d / 2)];
-        poly(P, css(stc, 1, sel ? .5 : isHover ? .38 : dk ? .2 : .22), css(stc, 1.1, .85), sel || isHover ? 2 : 1.2);
+        poly(P, contextual ? (sel ? "rgba(124,92,255,.30)" : isHover ? "rgba(41,214,240,.20)" : "rgba(221,226,232,.20)") : css(stc,1,sel?.5:isHover?.38:dk?.2:.22), contextual && !sel && !isHover ? "rgba(232,238,245,.42)" : css(stc,1.1,.85), sel || isHover ? 2 : 1.2);
       });
       /* glass walls (back ones are drawn before the furniture, front ones after) */
       gl(x, z - d / 2, w, .06); gl(x, z + d / 2, w, .06); gl(x - w / 2, z, .06, d); gl(x + w / 2, z, .06, d);
       /* table + chairs */
       add(depth, () => {
-        const tw = team ? 2.5 : 1.5, td = team ? 1.2 : .8, tc = dk ? mix(stc, [20, 24, 50], .5) : mix(stc, [255, 255, 255], .45);
+        const tw = team ? 2.5 : 1.5, td = team ? 1.2 : .8, tc = contextual ? (sel ? [162,143,234] : [195,162,120]) : dk ? mix(stc, [20, 24, 50], .5) : mix(stc, [255, 255, 255], .45);
         box(x, 0, z, .12, .7, .12, dk ? [60, 66, 108] : [150, 152, 190]);
         box(x, .7 + lift, z, tw, .07, td, tc, { glow: sel ? .08 : 0 });
-        const chair = (cx, cz) => box(cx, 0, cz, .42, .42, .42, busy ? mix(C.busy, [30, 34, 60], dk ? .5 : .1) : mix(stc, [20, 24, 50], dk ? .45 : .12));
+        const chair = (cx, cz, side) => { const cc = contextual ? (sel ? [110,91,204] : [77,88,103]) : busy ? mix(C.busy, [30,34,60],dk?.5:.1) : mix(stc,[20,24,50],dk?.45:.12); if(!contextual){box(cx,0,cz,.42,.42,.42,cc);return;} box(cx,0,cz,.08,.4,.08,[67,76,88]);box(cx,.4,cz,.43,.07,.43,cc);box(cx,.46,cz+side*.2,.43,.42,.045,cc); };
         const per = Math.ceil(cap / 2);
         for (let k = 0; k < cap; k++) {
           const side = k % 2 ? 1 : -1, idx = Math.floor(k / 2);
           const px = x + (per === 1 ? 0 : (idx - (per - 1) / 2) * Math.min(.85, (tw - .4) / Math.max(1, per - 1)));
-          chair(px, z + side * (td / 2 + .45));
-          if (busy && !r.blocked && k < Math.max(1, Math.ceil(cap * .6))) seated(px, z + side * (td / 2 + .45), -side, i * 5 + k * 3 + 1, false, 0);
+          chair(px, z + side * (td / 2 + .45), side);
+          if (!contextual && busy && !r.blocked && k < Math.max(1, Math.ceil(cap * .6))) seated(px, z + side * (td / 2 + .45), -side, i * 5 + k * 3 + 1, false, 0);
         }
         /* screen on the back wall of a team room */
         if (team) box(x, 1.05, z - d / 2 + .12, 1.5, .8, .05, busy ? [30, 34, 60] : mix(C.cyan, [20, 26, 56], .35), { glow: busy ? 0 : .12 });
       });
       /* badge: id + seats */
-      add(depth - 1.8, () => {
+      if (!contextual) add(depth - 1.8, () => {
         const p = proj(x, wh + .35 + lift, z), k = Math.max(.7, Math.min(1.4, p[3] / 64));
         const txt = (opts.manage ? r.name || r.id : r.id) + "  ·  " + r.capacity;
         ctx.font = `700 ${Math.round(12 * k)}px ${fam}`;
@@ -499,6 +514,40 @@
       const pts = [];
       [-w / 2, w / 2].forEach((dx) => [-d / 2, d / 2].forEach((dz) => [0, wh + .6].forEach((dy) => pts.push(proj(x + dx, dy, z + dz)))));
       return { id: r.id, kind: "room", hull: hullOf(pts), z: depth, busy, n: r.id, blocked: !!r.blocked, name: r.name, cap: r.capacity, team };
+    }
+
+    /* Render a close-up of the ACTUAL unit geometry from the same scene. No stock
+       images, WebGL duplication, fake photos or second live viewport. Drawing is
+       synchronous in an isolated canvas; then every live projection variable is restored. */
+    function renderUnitPreview(id, width=420, height=280) {
+      const source=lay.find(e=>e.it.id===id);
+      if(!source)return null;
+      const out=document.createElement("canvas");out.width=width;out.height=height;
+      const previewCtx=out.getContext("2d");if(!previewCtx)return null;
+      const old={ctx,W,H,dpr,items,curDim,picked,hover,inspected,cx,cy,sY,cY,sP,cP,dist,foc};
+      try{
+        ctx=previewCtx;W=width;H=height;dpr=1;items=[];curDim=false;picked=[];hover=null;inspected=null;
+        const e={...source,x:0,z:0,it:{...source.it,busy:false,blocked:false}},room=e.kind==="room",team=e.it.type==="team";
+        const hx=room?(team?2.65:2.05):1.37,hz=room?(team?2.2:1.9):1.48,maxY=room?2.6:1.6;
+        // The view differs according to where a unit sits in the real model.
+        // For similar desks the same furniture is shown at its natural orientation.
+        const yaw=Math.PI+(source.x<0?.54:.76),pitch=.67;
+        sY=Math.sin(yaw);cY=Math.cos(yaw);sP=Math.sin(pitch);cP=Math.cos(pitch);
+        dist=Math.hypot(hx,hz)*4.3+5;
+        const bounds=[];for(const x of [-hx,hx])for(const z of [-hz,hz])for(const y of [0,maxY]){const q=cam3(x,y,z);bounds.push([q[0]/(q[2]+dist),-q[1]/(q[2]+dist)]);}
+        const l=Math.min(...bounds.map(a=>a[0])),r=Math.max(...bounds.map(a=>a[0])),top=Math.min(...bounds.map(a=>a[1])),bottom=Math.max(...bounds.map(a=>a[1]));
+        foc=Math.min((W*.91)/(r-l),(H*.91)/(bottom-top));cx=W/2-(l+r)*foc/2;cy=H/2-(top+bottom)*foc/2;
+        const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#f5f4f0");bg.addColorStop(1,"#d9dcd9");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        const slab=[proj(-hx,0,-hz),proj(hx,0,-hz),proj(hx,0,hz),proj(-hx,0,hz)],shadow=[proj(-hx-.12,-.14,-hz-.12),proj(hx+.12,-.14,-hz-.12),proj(hx+.12,-.14,hz+.12),proj(-hx-.12,-.14,hz+.12)];
+        poly(shadow,"rgba(69,61,48,.10)");const lower=[proj(-hx,-.10,-hz),proj(hx,-.10,-hz),proj(hx,-.10,hz),proj(-hx,-.10,hz)];for(let i=0;i<4;i++){const j=(i+1)%4;poly([slab[i],slab[j],lower[j],lower[i]],"#c8b79c");}
+        const timber=ctx.createLinearGradient(slab[0][0],slab[0][1],slab[2][0],slab[2][1]);timber.addColorStop(0,"#f1e3c9");timber.addColorStop(1,"#ddc9aa");poly(slab,timber,"#d2c3a7",.5);
+        ctx.strokeStyle="rgba(134,115,86,.16)";ctx.lineWidth=.6;for(let x=-hx+.28;x<hx;x+=.28){const a=proj(x,.006,-hz),b=proj(x,.006,hz);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+        if(room)drawMeet(e,0,0);else drawDesk(e,0,0);
+        items.sort((a,b)=>b.z-a.z);items.forEach(a=>a.fn());
+        return out.toDataURL("image/png");
+      } finally {
+        ({ctx,W,H,dpr,items,curDim,picked,hover,inspected,cx,cy,sY,cY,sP,cP,dist,foc}=old);
+      }
     }
 
     function hullOf(pts) {
@@ -532,7 +581,13 @@
       items.sort((a, b) => b.z - a.z);
       curDim = false;
       items.forEach((it) => it.fn());
-      if (vis && !reduced() && (cam.auto || vel || picked.length)) raf = requestAnimationFrame(frame);
+      if(contextual && opts.onAnchors){
+        opts.onAnchors(lay.map(e=>{
+          const p=proj(e.x,e.kind==="room"?2.65:1.6,e.z);
+          return {id:e.it.id,x:p[0]/W,y:p[1]/H,depth:p[2]};
+        }).filter(p=>p.x>0&&p.x<1&&p.y>0&&p.y<1));
+      }
+      if (vis && !reduced() && (cam.auto || vel || (!booking && picked.length))) raf = requestAnimationFrame(frame);
     }
     function fit() {
       const r = cv.getBoundingClientRect();
@@ -552,7 +607,7 @@
     };
     cv.addEventListener("pointerdown", (e) => {
       cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
-      down = { x: e.clientX, y: e.clientY, yaw: cam.yaw, moved: false, last: e.clientX, id: e.pointerId };
+      down = { x: e.clientX, y: e.clientY, yaw: cam.yaw, panX: cam.panX || 0, panY: cam.panY || 0, move: booking && (panMode || e.shiftKey), moved: false, last: e.clientX, id: e.pointerId };
       vel = 0;
     });
     cv.addEventListener("pointermove", (e) => {
@@ -560,14 +615,18 @@
       if (down) {
         const dx = e.clientX - down.x;
         if (Math.abs(dx) > 4 || Math.abs(e.clientY - down.y) > 4) { down.moved = true; cam.auto = false; hint.classList.add("off"); }
-        if (down.moved) { cam.yaw = down.yaw + dx * 0.008; vel = (e.clientX - down.last) * 0.004; down.last = e.clientX; tip.hidden = true; }
+        if (down.moved) {
+          if (down.move) { cam.panX = clamp(down.panX + dx / W, -.8, .8); cam.panY = clamp(down.panY + (e.clientY - down.y) / H, -.8, .8); }
+          else { cam.yaw = down.yaw + dx * 0.008; vel = reduced() || booking ? 0 : (e.clientX - down.last) * 0.004; }
+          down.last = e.clientX; tip.hidden = true;
+        }
         redraw();
         return;
       }
       const h = pick(lx, ly);
       const id = h ? h.id : null;
-      if (id !== hover) { hover = id; cv.style.cursor = h && (opts.manage || !h.busy) ? "pointer" : h ? "not-allowed" : "grab"; }
-      if (h) {
+      if (id !== hover) { hover = id; cv.style.cursor = h && (contextual || opts.manage || !h.busy) ? "pointer" : h ? "not-allowed" : "grab"; }
+      if (h && !contextual) {
         tip.hidden = false;
         tip.innerHTML = `<b>${h.kind === "room" ? esc(T(h.name)) + " · " + h.cap + " " + T("seats") : T("Desk") + " " + h.n}</b><span>${T(h.blocked ? "Blocked by the owner" : h.busy ? "Taken for this time" : picked.includes(h.id) ? "Your pick · tap to remove" : "Available · tap to pick")}</span>`;
         const w = tip.offsetWidth || 150;
@@ -586,8 +645,9 @@
       if (!was.moved) {
         const [lx, ly] = local(e), h = pick(lx, ly);
         cam.auto = false; hint.classList.add("off");
-        if (h && (opts.manage || !h.busy) && opts.onPick) opts.onPick(h.id, h.kind, h);
-        else if (h && h.busy && opts.onBlocked) opts.onBlocked(h);
+        if (h && booking) opts.onInspect?.(h.id, h.kind);
+        if (!contextual && h && (opts.manage || !h.busy) && opts.onPick) opts.onPick(h.id, h.kind, h);
+        else if (!contextual && h && h.busy && opts.onBlocked) opts.onBlocked(h);
       }
       redraw();
     };
@@ -595,6 +655,11 @@
     cv.addEventListener("pointercancel", () => { down = null; });
     cv.addEventListener("pointerleave", () => { if (!down) { hover = null; tip.hidden = true; redraw(); } });
     cv.addEventListener("keydown", (e) => {
+      if (booking && panMode && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) {
+        cam.panX = clamp(cam.panX + (e.key === "ArrowLeft" ? -.06 : e.key === "ArrowRight" ? .06 : 0), -.8, .8);
+        cam.panY = clamp(cam.panY + (e.key === "ArrowUp" ? -.06 : e.key === "ArrowDown" ? .06 : 0), -.8, .8);
+        e.preventDefault(); redraw(); return;
+      }
       if (e.key === "ArrowLeft") { cam.yaw -= 0.18; cam.auto = false; e.preventDefault(); redraw(); }
       if (e.key === "ArrowRight") { cam.yaw += 0.18; cam.auto = false; e.preventDefault(); redraw(); }
       if (e.key === "+" || e.key === "=") { cam.zoom = Math.min(2.2, cam.zoom * 1.15); redraw(); }
@@ -602,7 +667,7 @@
     });
     /* two-finger pinch + ctrl/⌘ wheel zoom (a plain wheel keeps scrolling the page) */
     const touches = new Map(); let pinch = 0;
-    cv.addEventListener("touchstart", (e) => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+    cv.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (booking && down) down.moved = true; } }, { passive: true });
     cv.addEventListener("touchmove", (e) => {
       if (e.touches.length === 2 && pinch) {
         const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -613,10 +678,19 @@
     ctl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r3d]"); if (!b) return;
       const k = b.dataset.r3d; cam.auto = false; hint.classList.add("off");
-      if (k === "left") vel = -0.07; if (k === "right") vel = 0.07;
+      if (k === "left" || k === "right") {
+        const sign = k === "left" ? -1 : 1;
+        if (booking || reduced()) { cam.yaw += sign * .30; vel = 0; }
+        else vel = sign * .07;
+      }
+      if (booking && k === "pan") { panMode = !panMode; b.setAttribute("aria-pressed", String(panMode)); }
+      if (booking && k === "top") { cam.mode = cam.mode === "top" ? "3d" : "top"; b.setAttribute("aria-pressed", String(cam.mode === "top")); cam.yaw = cam.mode === "top" ? 0 : contextual ? Math.PI+.62 : .62; cam.panX = cam.panY = 0; }
       if (k === "in") cam.zoom = Math.min(2.2, cam.zoom * 1.18);
       if (k === "out") cam.zoom = Math.max(0.6, cam.zoom / 1.18);
-      if (k === "reset") { cam.yaw = 0.62; cam.zoom = 1; vel = 0; }
+      if (k === "reset") {
+        cam.yaw = contextual ? Math.PI+.62 : 0.62; cam.zoom = 1; vel = 0;
+        if (booking) { cam.panX = cam.panY = 0; cam.mode = "3d"; panMode = false; ctl.querySelector('[data-r3d="pan"]').setAttribute("aria-pressed", "false"); ctl.querySelector('[data-r3d="top"]').setAttribute("aria-pressed", "false"); }
+      }
       redraw();
     });
 
@@ -629,14 +703,15 @@
 
     layout();
     fit();
-    if (!cam.seen) { cam.seen = true; if (W < 520) cam.zoom = 1.3; }
+    if (!cam.seen) { cam.seen = true; if (W < 520 && !booking) cam.zoom = 1.3; }
     redraw();
-    if (reduced()) { cam.auto = false; }
+    if (reduced() || booking) { cam.auto = false; }
     return {
       set(nd, nr, np) { desks = nd; rooms = nr; picked = np; layout(); redraw(); },
+      renderUnitPreview, setInspected(id) { inspected=id;redraw(); }, getLayout() { return { width: RW, depth: RD, units: lay.map(e => ({ x: e.x, z: e.z, kind: e.kind, unit: e.it })) }; },
       destroy() { ro.disconnect(); io.disconnect(); mo.disconnect(); if (raf) cancelAnimationFrame(raf); host.innerHTML = ""; host.classList.remove("r3d"); },
     };
   }
 
-  NX.Room3D = { mount, cam };
+  NX.Room3D = { mount, cam: camDefault };
 })();

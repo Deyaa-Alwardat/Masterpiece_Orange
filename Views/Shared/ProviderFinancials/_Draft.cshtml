@@ -1,17 +1,17 @@
 @using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels
 @model ProviderPayoutFlow
 <div class="ew-payout-balance"><div><span>Available completed earnings</span><strong dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Available) <small>JOD</small></strong></div><div><span>Minimum payout</span><b dir="ltr" data-no-i18n>@ProviderFinancialPage.Money(Model.Minimum) JOD</b></div></div>
-@if (!Model.Approved) { <p class="ew-notice" role="status">Your expert profile must be approved before requesting a payout.</p><a class="btn btn-ghost" href="/Experts/Profile">Open my profile</a> }
+@if (!Model.Approved) { <p class="ew-notice" role="status">Your account must be approved before requesting a payout.</p><a class="btn btn-ghost" href="/Experts/Profile">Open my profile</a> }
 else if (!Model.CanRequest) { <p class="ew-notice" role="status">There are not enough available completed earnings to request a payout yet.</p> }
 else
 {
     <form asp-action="Review" method="post" class="ew-draft ew-payout-form" data-ew-review data-paypal-rate="@Model.PayPalRate.ToString(System.Globalization.CultureInfo.InvariantCulture)">
         <input name="RequestId" type="hidden" value="@Model.Draft.RequestId"/>
-        <div class="ew-payout-field"><label for="ewAmount">Amount to withdraw</label><div class="ew-amount-input"><input id="ewAmount" name="Amount" type="number" min="@ProviderFinancialPage.Money(Model.Minimum)" max="@ProviderFinancialPage.Money(Math.Min(Model.Available,1000000m))" step="0.01" required inputmode="decimal" value="@(Model.Draft.Amount != 0 ? Model.Draft.Amount.ToString("0.00################", System.Globalization.CultureInfo.InvariantCulture) : "")" placeholder="0.00"/><span aria-hidden="true">JOD</span></div></div>
+        <div class="ew-payout-field"><label for="ewAmount">Amount to withdraw</label><div class="ew-amount-input"><input id="ewAmount" name="Amount" type="number" min="@ProviderFinancialPage.Money(Model.Minimum)" max="@ProviderFinancialPage.Money(Math.Min(Model.Available,1000000m))" step="0.01" required inputmode="decimal" value="@(Model.Draft.Amount != 0 ? Model.Draft.Amount.ToString("0.00################", System.Globalization.CultureInfo.InvariantCulture) : "")" placeholder="0.00"/><span aria-hidden="true">JOD</span></div><small>You can edit the amount to withdraw less.</small></div>
         <fieldset class="ew-methods"><legend>Payout method</legend>
             @if(Model.PayPalAvailable){<label class="ew-method ew-method-paypal"><input name="Method" type="radio" value="paypal" checked="@(Model.Draft.Method == "paypal")" required/><span class="ew-method-icon" aria-hidden="true">P</span><span><strong>PayPal</strong><small>PayPal account · Sandbox</small></span></label>}else{<label class="ew-method ew-method-unavailable"><input type="radio" disabled aria-label="PayPal unavailable"/><span class="ew-method-icon" aria-hidden="true">P</span><span><strong>PayPal</strong><small>Activation required</small></span></label>}
-            <label class="ew-method"><input name="Method" type="radio" value="bank" checked="@(Model.Draft.Method == "bank")" required/><span class="ew-method-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg></span><span><strong>Bank transfer</strong><small>Internal record</small></span></label>
-            <label class="ew-method"><input name="Method" type="radio" value="cliq" checked="@(Model.Draft.Method == "cliq")" required/><span class="ew-method-icon" aria-hidden="true">C</span><span><strong>CliQ</strong><small>Internal record</small></span></label>
+            <label class="ew-method"><input name="Method" type="radio" value="bank" checked="@(Model.Draft.Method == "bank")" required/><span class="ew-method-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg></span><span><strong>Bank transfer</strong><small>Payout record</small></span></label>
+            <label class="ew-method"><input name="Method" type="radio" value="cliq" checked="@(Model.Draft.Method == "cliq")" required/><span class="ew-method-icon" aria-hidden="true">C</span><span><strong>CliQ</strong><small>Payout record</small></span></label>
         </fieldset>
         @if(Model.PayPalAvailable){
             <div class="ew-paypal-panel" data-paypal-fields>

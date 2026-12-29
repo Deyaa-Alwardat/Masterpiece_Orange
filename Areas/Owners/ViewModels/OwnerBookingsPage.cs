@@ -158,6 +158,7 @@ public sealed class OwnerBookingDetails : OwnerBookingsShell
     public string? Intent { get; set; }
     public string? ActionError { get; set; }
     public string? ReviewToken { get; set; }
+    public bool ReturnToList { get; set; }
     public string Kind => Service is null ? "booking" : "service";
     public decimal Refund => Booking is null ? 0 : Intent == "noshow" ? Booking.Total - Math.Round(Booking.Total * .5m, 2) : Intent == "cancel" && Booking.Payment == "paid" ? Booking.Total : 0;
 }
@@ -177,4 +178,5 @@ public sealed class ConfirmOwnerBooking
     [Required, StringLength(8192)]
     public string ReviewToken { get; set; } = "";
     public bool AttestNoShow { get; set; }
+    public bool ReturnToList { get; set; }
 }

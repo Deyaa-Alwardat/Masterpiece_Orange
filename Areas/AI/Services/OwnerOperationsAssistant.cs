@@ -16,7 +16,7 @@ internal static class OwnerOperationsAssistant
     private const string Reference = @"(?<![\p{L}\d])(?:b|bk|booking|حجز)\s*[-–—#]?\s*(?<id>[0-9٠-٩۰-۹]{1,9})(?!\d)";
     internal static AssistantIntent? Match(AssistantRequest request)
     {
-        var q = OwnerWorkspaceAssistant.Clean(request.Prompt);
+        var q = OwnerWorkspaceAssistant.Clean(request.Prompt).Replace("حجواز","حجوز",StringComparison.Ordinal);
         bool Has(string pattern) => Regex.IsMatch(q, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         if (Has(@"اكثر|اكتر|الاكثر|اعلى|اشهر|رائج|most|top|popular|highest") &&
             Has(@"خدم[ااةهت]|اضاف[ااةهت]|services?|add[ -]?ons|extras") &&
@@ -56,6 +56,7 @@ internal static class OwnerOperationsAssistant
         if (Has(@"غرف|meeting|room|ميتنج") &&
             Has(@"بوسع|بسع|تتسع|بتسع|كم.{0,14}كرسي|اكبر عدد|العدد الاقصي|عدد الاشخاص|سعه|capacity"))
             return new("owner_capacity", "upcoming", null);
+        if(Has(@"(?:مساحاتي|مساحت|مساحات|my spaces|my workspaces)")&&Has(@"منشور|فعال|نشط|published|active")&&!Has(@"كيف|طريقة|how")) return new("owner_inventory_totals","upcoming",null,"published");
         var count = Has(@"كم+|قديش|قدش|كمية|عدد|how many|count|total");
         var procedure = Has(@"كيف|طريقة|من وين|وين بلاقي|how (?:do|can|to|should)|where");
         if (Has(@"تقييم|نجوم|reviews?|rating|feedback") && (!procedure || count))
@@ -69,9 +70,11 @@ internal static class OwnerOperationsAssistant
             return new("owner_booking_totals", "recent", null);
         if (Has(@"(?:مساح|مكاتب|غرف|وحدات|workspaces?|rooms?|units?|desks?)") && count)
             return new("owner_inventory_totals", "upcoming", null);
-        if (Has(@"ارباح|ربحت|دخل(?:ي|ت)?|رصيد|مستحق|سحب|بسحب|اسحب|طلعلي|earnings?|payouts?|balance|withdraw") &&
+        if (Has(@"ارباح|ربحت|دخل(?:ي|ت)?|رصيد|مستحق|سحب|بسحب|اسحب|طلعلي|earn(?:ed|ings?)|payouts?|balance|withdraw") &&
             (!procedure || count || Has(@"ليش|why|وضعي|status|وين وصل")))
             return new("owner_financials", "recent", null);
+        if (!procedure && !count && Has(@"حجوزاتي|حجوزات مساحات|حجوزات عندي|الحجوزات اليوم|حجوزات اليوم|الحجوزات الجاي|حجوزات بكره|حجوزات بكرا|(?:عرض|اعرض|ورجي|جيب).{0,20}حجوزات|my (?:bookings|reservations)|(?:show|list).{0,20}(?:bookings|reservations)|(?:today|tomorrow|upcoming) (?:bookings|reservations)")&&!Has(@"الغي|كنسل|احجزلي|وافق|ارفض|cancel|approve|decline|book for"))
+            return new("owner_booking_totals","recent",null,"list");
         if (!procedure && Has(@"حجوز|reservations?|bookings?") && Has(@"عندي|القادم|الجاي|بكرا|بكره|غدا|my |upcoming|tomorrow"))
             return new("bookings", "upcoming", null);
         return null;
@@ -133,7 +136,7 @@ internal static class OwnerOperationsAssistant
 
         if (intent.Intent == "owner_capacity")
         {
-            var q = OwnerWorkspaceAssistant.Clean(request.Prompt);
+            var q = OwnerWorkspaceAssistant.Clean(request.Prompt).Replace("حجواز","حجوز",StringComparison.Ordinal);
             var types = Regex.IsMatch(q, @"اجتماع|meeting|team rooms?") ? new[] { "team" } :
                 Regex.IsMatch(q, @"غرف.{0,8}خاص|private rooms?") ? new[] { "private" } :
                 Regex.IsMatch(q, @"غرف|rooms?") ? new[] { "private", "team" } :
@@ -171,6 +174,12 @@ internal static class OwnerOperationsAssistant
             var units = await db.Units.AsNoTracking().Where(u => spaces.Any(s => s.Id == u.SpaceId))
                 .GroupBy(u => new { u.UnitType, u.IsBlocked }).Select(g => new { g.Key.UnitType, g.Key.IsBlocked, Count = g.Count() }).ToListAsync(ct);
             reply.Message = T($"You have {total} workspaces, of which {live} are published.", $"عندك {total} مساحة، منهم {live} منشورة.");
+            if(intent.Query=="published")
+            {
+                foreach(var sp in await spaces.Where(s=>published.Any(a=>a.Id==s.Id)).OrderBy(s=>s.Id).Take(12).Select(s=>new{s.Id,s.Name,s.City}).ToListAsync(ct))
+                    reply.Cards.Add(new(sp.Name,sp.City,T("Published","منشورة"),new(T("My workspaces","مساحاتي"),"/Owners/Inventory")));
+                reply.Actions.Add(new(T("My workspaces","مساحاتي"),"/Owners/Inventory")); return reply;
+            }
             reply.Cards.Add(new(T("Configured units", "الوحدات المسجّلة"), T("These are inventory counts, not free slots for a particular time.", "هاي أعداد الوحدات، مش توفرها بوقت معيّن."), units.Sum(x=>x.Count).ToString(), null)
                 { Facts = [new(T("Desks", "مكاتب"), units.Where(x=>x.UnitType == "desk").Sum(x=>x.Count).ToString()),
                     new(T("Rooms", "غرف"), units.Where(x=>x.UnitType is "private" or "team").Sum(x=>x.Count).ToString()),
@@ -198,12 +207,32 @@ internal static class OwnerOperationsAssistant
             var text = OwnerWorkspaceAssistant.Clean(request.Prompt);
             var tomorrow = Regex.IsMatch(text, @"بكرا|بكره|غدا|tomorrow");
             var paidOnly = intent.Query == "paid" || Regex.IsMatch(text, @"مدفوع|paid", RegexOptions.IgnoreCase) && !Regex.IsMatch(text, @"غير مدفوع|مش مدفوع|unpaid|not paid", RegexOptions.IgnoreCase);
-            var allTime = Regex.IsMatch(text, @"كل (?:الوقت|الفترات)|من اول|من البداية|all time") ||
+            var allTime = Regex.IsMatch(text, @"كل (?:الوقت|الفترات|الحجوزات|حجوزاتي)|من اول|من البداية|all time|all bookings|all reservations") || intent.Query=="list"&&!Regex.IsMatch(text,@"اليوم|امس|مبارح|امبارح|بكرا|بكره|غدا|اسبوع|شهر|ايام|الجاي|القادم|today|yesterday|tomorrow|week|month|upcoming|[0-9٠-٩]") ||
                 paidOnly && !Regex.IsMatch(text, @"اليوم|امس|مبارح|بكرا|بكره|غدا|اسبوع|شهر|ايام|this|last|today|yesterday|tomorrow|week|month|days?|[0-9]{4}-[0-9]{2}");
             var upcoming = Regex.IsMatch(text, @"الجاي[ةه]?|القادم|upcoming") && !Regex.IsMatch(text, @"اسبوع|شهر|week|month");
             if (tomorrow) from = through = DateOnly.FromDateTime(today.AddDays(1));
             var source = allTime ? bookings : upcoming ? bookings.Where(b => b.BookingDate >= DateOnly.FromDateTime(today))
                 : bookings.Where(b => b.BookingDate >= from && b.BookingDate <= through);
+            if(intent.Query=="list")
+            {
+                var includeHistory=allTime || Regex.IsMatch(text,@"ملغي|مرفوض|منتهي|expired|cancelled|declined");
+                var listed=includeHistory?source:source.Where(b=>b.Status!="cancelled"&&b.Status!="declined"&&b.Status!="expired");
+                var n=await listed.CountAsync(ct);
+                var rows=await (from b in listed join s in spaces on b.SpaceId equals s.Id orderby b.BookingDate,b.StartTime,b.Id
+                    select new {b.Id,s.Name,b.BookingDate,b.StartTime,b.EndTime,b.Status,b.PaymentStatus,b.PayBy,b.Payer,b.People}).Take(8).ToListAsync(ct);
+                var label=allTime?T("all dates","كل التواريخ"):upcoming?T("today onward","من اليوم وطالع"):Dates();
+                reply.Message=n==0?T($"No bookings for {label}.",$"ما في حجوزات لمساحاتك بالفترة: {label}.")
+                    :T($"Your workspaces have {n} booking(s) for {label}. Here are their details.",$"عندك {n} حجز لمساحاتك بالفترة: {label}. هاي تفاصيلهم.");
+                if(n>8)reply.Message+=T(" Showing the first eight."," بعرض أول ثمانية.");
+                foreach(var b in rows)
+                {
+                    var status=b.Status switch{"pending"=>T("Needs review","بانتظار المراجعة"),"approved" when b.PaymentStatus!="paid"&&b.PayBy<=DateTime.UtcNow=>T("Payment deadline passed","انتهت مهلة الدفع"),"approved"=>T("Approved, awaiting payment","موافق عليه، بانتظار الدفع"),"confirmed"=>T("Confirmed","مؤكد"),"completed"=>T("Completed","مكتمل"),"cancelled"=>T("Cancelled","ملغي"),"declined"=>T("Declined","مرفوض"),"expired"=>T("Expired","منتهي"),_=>T("Unknown","غير معروف")};
+                    var payment=b.PaymentStatus switch{"paid"=>T("Paid","مدفوع"),"unpaid"=>T("Unpaid","غير مدفوع"),"invoiced"=>T("Invoice issued","فاتورة غير مدفوعة"),"refunded"=>T("Refunded","مسترد"),_=>T("Unverified","غير مؤكد")};
+                    reply.Cards.Add(new($"B-{b.Id} · {b.Name}",$"{b.BookingDate:yyyy-MM-dd} · "+(b.StartTime.HasValue?$"{b.StartTime:HH:mm}–{b.EndTime:HH:mm}":T("Full day","يوم كامل")),status,new(T("Booking details","تفاصيل الحجز"),"/Owners/Bookings/Details/"+b.Id)){Facts=[new(T("Payment","الدفع"),payment),new(T("Booked by","نوع الحجز"),b.Payer=="company"?T("Company","شركة"):T("Member","مستخدم")),new(T("People","عدد الأشخاص"),b.People?.ToString(CultureInfo.InvariantCulture)??"—")]});
+                }
+                reply.Actions.Add(new(T("All bookings","عرض الحجوزات"),"/Owners/Bookings"));
+                return reply;
+            }
             if (paidOnly)
             {
                 var paid = source.Where(b => b.PaymentStatus == "paid" && b.Status != "cancelled" && b.Status != "expired" && b.Status != "declined");
@@ -235,12 +264,19 @@ internal static class OwnerOperationsAssistant
         reply.Message = T($"Available to request: {Money(totals.Available)}. Upcoming, not yet withdrawable: {Money(totals.Upcoming)}.",
             $"المتاح تطلب سحبه: {Money(totals.Available)}. والأرباح القادمة اللي لسا ما بتقدر تسحبها: {Money(totals.Upcoming)}.");
         var timed = Regex.IsMatch(OwnerWorkspaceAssistant.Clean(request.Prompt), @"اسبوع|شهر|اليوم|امبارح|مبارح|امس|ايام|days?|week|month|today|yesterday");
+        var lifetime = !timed && Regex.IsMatch(OwnerWorkspaceAssistant.Clean(request.Prompt), @"earned|so far|all time|total earnings|من البدايه|من اول|لحد هسا|لحد الان|كل ارباح|اجمالي الارباح|ارباحي|كم ربحت|my earnings",RegexOptions.IgnoreCase);
+        if(lifetime)
+        {
+            var earned=totals.Items.Where(i=>i.Status=="completed").Sum(i=>i.Net);
+            reply.Message=T($"Your net earnings from all completed services: {Money(earned)}. Available to request: {Money(totals.Available)}. Upcoming, not yet withdrawable: {Money(totals.Upcoming)}.",
+                $"صافي أرباحك من كل الخدمات المكتملة: {Money(earned)}. المتاح للسحب: {Money(totals.Available)}. والأرباح القادمة غير القابلة للسحب حالياً: {Money(totals.Upcoming)}.");
+        }
         if (timed)
         {
             var completed = totals.Items.Where(i => i.Status == "completed" && DateOnly.TryParseExact(i.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                 && date >= from && date <= through).ToArray();
-            reply.Message = T($"Your net from completed services in this period was {Money(completed.Sum(i=>i.Net))}.",
-                $"صافي حصتك من الخدمات المكتملة بهاي الفترة: {Money(completed.Sum(i=>i.Net))}.");
+            reply.Message = T($"Your net from completed services in this period was {Money(completed.Sum(i=>i.Net))}. Available now: {Money(totals.Available)}.",
+                $"صافي حصتك من الخدمات المكتملة بهاي الفترة: {Money(completed.Sum(i=>i.Net))}. المتاح للسحب حالياً: {Money(totals.Available)}.");
             reply.Cards.Add(new(T("By service date (Amman), not by transfer date", "حسب تاريخ الخدمة بعمّان، مش تاريخ التحويل"), Dates(), null, null));
         }
         reply.Cards.Add(new(T("Payouts", "طلبات السحب"), T("Amounts already requested are not part of the available balance.", "المبالغ المطلوبة للسحب ما بتدخل بالرصيد المتاح."), null, null)
@@ -291,7 +327,7 @@ internal static class OwnerOperationsAssistant
         if (account.Role != "owner" || account.Status != "active") throw new UnauthorizedAccessException();
         var ar = request.Language == "ar";
         string T(string en, string arabic) => ar ? arabic : en;
-        var q = OwnerWorkspaceAssistant.Clean(request.Prompt);
+        var q = OwnerWorkspaceAssistant.Clean(request.Prompt).Replace("حجواز","حجوز",StringComparison.Ordinal);
         var localToday = BookingTime.JordanNow.Date;
         var dated = Regex.IsMatch(q, @"اسبوع|شهر|اليوم|امبارح|مبارح|امس|ايام|days?|week|month|today|yesterday");
         var period = dated ? AdminRevenueAssistant.Period(request.Prompt, localToday)

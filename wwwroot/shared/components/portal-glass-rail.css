@@ -1,0 +1,86 @@
+/* Approved NEXUS Glass Rail V3. Mounted only by the four sidebar portals.
+   Preserve the real shell, route registry, content, and server role checks. */
+html:root body.nx-glass-rail{
+  --nx-rail-glass:rgba(19,27,48,.74);--nx-rail-edge:rgba(190,198,255,.26);
+  --nx-rail-ink:#aab7d6;--nx-rail-active:#e5ddff;--nx-rail-hover:rgba(124,92,255,.13);
+  --nx-rail-shadow:0 20px 56px rgba(4,8,20,.28),inset 0 1px 1px #ffffff24;
+}
+html:root[data-theme="light"] body.nx-glass-rail{
+  --nx-rail-glass:rgba(255,255,255,.83);--nx-rail-edge:rgba(105,114,170,.24);
+  --nx-rail-ink:#52617d;--nx-rail-active:#5e3bc9;--nx-rail-hover:rgba(124,92,255,.11);
+  --nx-rail-shadow:0 20px 56px rgba(54,63,110,.15),inset 0 1px 1px #ffffffc9;
+}
+html:root body.nx-glass-rail .portal-side .side{
+  border:1px solid var(--nx-rail-edge);border-radius:26px;
+  background:linear-gradient(153deg,#9696dc1a,transparent 42%,#7c5cff14),var(--nx-rail-glass);
+  box-shadow:var(--nx-rail-shadow);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;min-height:0;overflow:hidden;z-index:44;
+  transition:border-radius .3s cubic-bezier(.2,.8,.2,1);
+}
+html:root body.nx-glass-rail .portal-side .side-head{display:flex;align-items:center;gap:10px;padding:4px 3px 8px;margin:0;min-width:0}
+html:root body.nx-glass-rail .portal-side .side-brand{display:flex;align-items:center;gap:9px;padding:0;min-width:0;overflow:hidden;white-space:nowrap}
+html:root body.nx-glass-rail .portal-side .side-brand svg{width:40px;height:40px;flex:none;border-radius:50%;padding:6px;background:linear-gradient(145deg,#2d3659,#11182b);border:1px solid #aaa6ff65;box-shadow:0 0 17px #7c5cff37}
+html:root body.nx-glass-rail .portal-side .side-brand svg path{stroke:#eef2ff}
+html:root body.nx-glass-rail .portal-side .side-brand .wordmark{font-size:18px;letter-spacing:.12em;font-weight:750;color:var(--text)}
+html:root body.nx-glass-rail .portal-side .side-collapse{display:grid;place-items:center;border-radius:100px!important;width:34px!important;height:34px!important;min-width:34px;border:1px solid var(--nx-rail-edge)!important;background:#9c8cff12!important;color:var(--nx-rail-ink);flex:none}
+html:root body.nx-glass-rail .portal-side .side-collapse:hover{background:var(--nx-rail-hover)!important;color:var(--violet-t)}
+html:root body.nx-glass-rail .portal-side .side-role{padding:0 6px;margin:0 0 6px;min-width:0;color:var(--muted);font:600 10px/1.2 var(--f-body);letter-spacing:.08em}
+html:root body.nx-glass-rail .portal-side .side-role .dot{display:none}
+html:root body.nx-glass-rail .portal-side .side-scroll{display:grid;grid-row:3;align-content:start;overflow:hidden auto;min-height:0;scrollbar-width:thin;scrollbar-gutter:auto;scrollbar-color:#8b76e64d transparent;overscroll-behavior:contain;padding:2px;gap:3px}
+html:root body.nx-glass-rail .portal-side .side-group{display:grid;gap:4px}
+html:root body.nx-glass-rail .portal-side .side-group+.side-group{padding-block-start:9px;margin-block-start:5px;border-top:1px solid var(--nx-rail-edge)}
+html:root body.nx-glass-rail .portal-side .side-group-t{font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--muted);margin:1px 7px 2px;padding:0}
+html:root[dir=rtl] body.nx-glass-rail .portal-side .side-group-t{letter-spacing:normal}
+html:root body.nx-glass-rail .portal-side .side-nav{gap:3px}
+html:root body.nx-glass-rail .portal-side .side .side-link{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:15px;color:var(--nx-rail-ink);border:1px solid transparent;background:transparent;font-size:13px;line-height:1.4;box-shadow:none;transition:color .18s,background .18s,border-color .18s,box-shadow .18s}
+html:root body.nx-glass-rail .portal-side .side .side-link .i{width:20px;height:20px;flex:none;color:currentColor;transition:transform .18s,filter .18s}
+html:root body.nx-glass-rail .portal-side .side .side-link:hover{background:var(--nx-rail-hover);color:var(--text)}
+html:root body.nx-glass-rail .portal-side .side .side-link:hover .i{transform:translateY(-1px) scale(1.07)}
+html:root body.nx-glass-rail .portal-side .side .side-link[aria-current="page"]{background:linear-gradient(125deg,#9780ff55,#7358f21d 78%);border-color:#ac96ff68;color:var(--nx-rail-active);font-weight:650;box-shadow:0 4px 17px #7c5cff25,inset 0 0 13px #b09aff20}
+html:root body.nx-glass-rail .portal-side .side .side-link[aria-current="page"]::before{display:block;content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:4px;background:#bba3ff;box-shadow:0 0 10px #ac8fff}
+html:root body.nx-glass-rail .portal-side .side-badge{margin-inline-start:auto;margin-inline-end:0;background:#f34882;min-width:18px;height:18px;padding-inline:4px;border:1px solid #ff95bc;color:white;box-shadow:0 0 8px #fa48854d;font:700 10px/1 var(--f-body)}
+html:root body.nx-glass-rail .portal-side .side-badge[hidden]{display:none!important}
+html:root body.nx-glass-rail .portal-side .side-user{grid-row:4;display:grid;gap:5px;padding:9px 0 0;margin:0;background:transparent;border:none;border-top:1px solid var(--nx-rail-edge);border-radius:0;overflow:hidden}
+html:root body.nx-glass-rail .portal-side .side-acct{display:flex;gap:9px;padding:4px;min-height:44px;min-width:0;border-radius:15px;color:var(--text)}
+html:root body.nx-glass-rail .portal-side .side-acct:hover{background:var(--nx-rail-hover)}
+html:root body.nx-glass-rail .portal-side .side-acct .avatar{width:36px;height:36px;border-radius:50%;border:1px solid #a99dff86;box-shadow:0 0 10px #7c5cff28;flex:none}
+html:root body.nx-glass-rail .portal-side .side-logout{min-height:38px;padding:6px 10px;gap:8px;border-radius:12px;color:var(--nx-rail-ink);border:1px solid transparent;background:transparent;margin:0}
+html:root body.nx-glass-rail .portal-side .side-logout:hover{color:var(--pink-t);background:var(--pink-bg);border-color:transparent}
+html:root body.nx-glass-rail .portal-side .side :is(a,button):focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+@media(min-width:901px){
+ html:root body.nx-glass-rail .portal-side{grid-template-columns:236px minmax(0,1fr);gap:16px;padding:16px;min-width:0;transition:grid-template-columns .32s cubic-bezier(.2,.8,.2,1)}
+ html:root body.nx-glass-rail .portal-side.collapsed{grid-template-columns:76px minmax(0,1fr);gap:16px;padding:16px}
+ html:root body.nx-glass-rail .portal-side .side{position:sticky;top:16px;height:calc(100dvh - 32px);max-height:calc(100dvh - 32px);padding:10px;align-self:start}
+ html:root body.nx-glass-rail .portal-side.collapsed .side{grid-template-rows:auto 0 minmax(0,1fr) auto;border-radius:36px;gap:6px;padding:9px}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-head{flex-direction:column;gap:9px;padding:1px 0 8px;border-bottom:1px solid var(--nx-rail-edge)}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-brand{display:flex;justify-content:center;width:44px;height:44px;padding:0;overflow:visible}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-collapse{width:100%!important;min-width:0}
+ html:root body.nx-glass-rail .portal-side.collapsed :is(.wordmark,.side-role,.side-group-t,.side-link>span,.su-t,.side-logout>span){display:none}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-scroll{padding:1px 0;overflow:hidden auto;scrollbar-width:none}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-scroll::-webkit-scrollbar{display:none}
+ html:root body.nx-glass-rail .portal-side.collapsed .side .side-link{width:100%;height:46px;min-height:46px;justify-content:center;padding:0;margin:0;gap:0;border-radius:17px}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-badge{position:absolute;inset-inline-end:3px;inset-inline-start:auto;top:4px;height:16px;min-width:16px;padding-inline:3px;margin:0;font-size:9px}
+ html:root body.nx-glass-rail .portal-side.collapsed .side-user{justify-items:center;padding:9px 0 0}
+ html:root body.nx-glass-rail .portal-side.collapsed :is(.side-acct,.side-logout){width:100%;justify-content:center;padding:3px;min-height:41px}
+}
+@media(max-width:900px){
+ html:root body.nx-glass-rail .portal-side{grid-template-columns:minmax(0,1fr);gap:0;padding:0}
+ html:root body.nx-glass-rail .portal-side .side{position:fixed;inset-block:12px;inset-inline:12px auto;height:calc(100dvh - 24px);width:min(265px,calc(100vw - 24px));max-height:none;padding:14px;translate:-120% 0;visibility:hidden;transition:translate .28s,visibility .28s}
+ html:root[dir=rtl] body.nx-glass-rail .portal-side .side{translate:120% 0}
+ html:root body.nx-glass-rail .portal-side .side.open{translate:0 0;visibility:visible}
+ html:root body.nx-glass-rail .portal-side .side-collapse{display:none!important}
+ html:root body.nx-glass-rail .side-scrim.on{background:#060916a8;backdrop-filter:blur(3px);z-index:43}
+}
+html:root body.nx-glass-rail .nx-glass-tip{
+  position:fixed;z-index:1200;pointer-events:none;max-width:calc(100vw - 16px);padding:10px 15px;
+  border:1px solid #b8b3ff65;border-radius:11px;background:linear-gradient(145deg,#6070a52c,#25345c25),var(--nx-rail-glass);
+  color:var(--text);font:650 13px/1.3 var(--f-body);white-space:normal;box-shadow:0 12px 30px #080a203b,inset 0 1px 1px #ffffff24;
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);animation:nxRailTipIn .15s ease both
+}
+html:root body.nx-glass-rail .nx-glass-tip[hidden]{display:none!important}
+html:root body.nx-glass-rail .nx-glass-tip::before{content:"";position:absolute;top:50%;inset-inline-start:-5px;width:8px;height:8px;transform:translateY(-50%) rotate(45deg);border-inline-start:1px solid #b8b3ff65;border-block-end:1px solid #b8b3ff65;background:#434b77;z-index:-1}
+html:root[data-theme="light"] body.nx-glass-rail .nx-glass-tip{background:#faf9ffed;color:#344264}
+html:root[data-theme="light"] body.nx-glass-rail .nx-glass-tip::before{background:#f0eff9}
+@keyframes nxRailTipIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html:root body.nx-glass-rail :is(.portal-side,.side,.side-link,.side-link .i,.side-collapse .i,.nx-glass-tip){transition:none!important;animation:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html:root body.nx-glass-rail :is(.portal-side .side,.nx-glass-tip){background:var(--panel)}}

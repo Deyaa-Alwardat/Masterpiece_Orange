@@ -1,0 +1,108 @@
+
+/* NEXUS login office motion. This is a cinematic image-based presentation,
+   not a three-dimensional model. Auth and the registration scene are untouched. */
+html:root body[data-auth-page="login"] #main #scene.lm-scene {
+  --lm-x:0%; --lm-y:0%; --lm-scale:1.04; --lm-pointer-x:0px; --lm-pointer-y:0px;
+  --lm-glow-x:50%; --lm-glow-y:50%;
+  overflow:hidden;isolation:isolate;
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-camera{
+  transform-origin:50% 50%;
+  transform:translate3d(calc(var(--lm-x) + var(--lm-pointer-x)),calc(var(--lm-y) + var(--lm-pointer-y)),0) scale(var(--lm-scale));
+  transition:transform 850ms cubic-bezier(.20,.7,.20,1);will-change:transform;
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-photo{
+  transform-origin:50% 52%;
+  animation:lm-idle 11s ease-in-out infinite alternate;
+  will-change:transform;
+}
+@keyframes lm-idle{
+  0%{transform:scale(1.015) translate3d(0,0,0)}
+  50%{transform:scale(1.032) translate3d(-.45%,.35%,0)}
+  100%{transform:scale(1.054) translate3d(.55%,-.5%,0)}
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-enter .sp-camera{
+  animation:lm-enter .95s cubic-bezier(.17,.78,.20,1) both;
+}
+@keyframes lm-enter{
+  from{opacity:.85;transform:scale(1.075) translate3d(0,1.2%,0)}
+  to{opacity:1;transform:translate3d(var(--lm-x),var(--lm-y),0) scale(var(--lm-scale))}
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-light {
+  position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at var(--lm-glow-x) var(--lm-glow-y),#f6dca42b 0%,#e0c5ff11 22%,transparent 55%);
+  mix-blend-mode:screen;transition:opacity .55s;
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-hover .lm-light{opacity:.85}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-sweep{
+  position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(110deg,transparent 18%,#e9d9ff14 41%,#e1ceff25 50%,#e9d9ff14 59%,transparent 82%);
+  transform:translateX(-100%);mix-blend-mode:screen;
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-change .lm-sweep{animation:lm-shine 1s ease-out both}
+@keyframes lm-shine{0%{transform:translateX(-65%);opacity:0}30%{opacity:.9}80%{opacity:.6}100%{transform:translateX(65%);opacity:0}}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-scene-label{transition:background .3s,border-color .3s;z-index:3}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-motion-control{
+  position:absolute;inset:14px 14px auto auto;z-index:4;display:flex;align-items:center;gap:6px;padding:7px 9px;min-height:34px;border-radius:8px;border:1px solid #ffffff48;background:#111628dc;color:#fff;font-size:11px;line-height:1.3;cursor:pointer;font-weight:650;
+  box-shadow:0 3px 10px #0002;backdrop-filter:blur(8px);white-space:nowrap;
+}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-motion-control svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-motion-control:focus-visible{outline:2px solid #29d6f0;outline-offset:3px}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-paused .sp-camera{transform:none;transition:transform .4s;animation:none!important;will-change:auto}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-paused .sp-photo{animation:none;will-change:auto;transform:none}
+html:root body[data-auth-page="login"] #main #scene.lm-scene.lm-paused :is(.lm-light,.lm-sweep){animation:none!important;opacity:0}
+html:root body[data-auth-page="login"] #main .sp-status.lm-caption-animate>div{animation:lm-caption .45s ease-out both}
+@keyframes lm-caption{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:780px){html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-motion-control{inset:8px 8px auto auto;padding:5px 7px;min-height:27px;font-size:9px}html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-scene-label{left:8px;right:auto;top:8px}}
+@media(prefers-reduced-motion:reduce){
+ html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-camera,html:root body[data-auth-page="login"] #main #scene.lm-scene .sp-photo{animation:none!important;transition:none!important;transform:none!important;will-change:auto}
+ html:root body[data-auth-page="login"] #main #scene.lm-scene :is(.lm-light,.lm-sweep){animation:none!important;opacity:0!important}
+ html:root body[data-auth-page="login"] #main .sp-status.lm-caption-animate>div{animation:none}
+ html:root body[data-auth-page="login"] #main #scene.lm-scene .lm-motion-control{display:none}
+}
+
+/* Login-only tactile microinteractions; native form submit and office scene unchanged. */
+html:root body[data-auth-page="login"] #main #authCard .fl{transform-origin:top center;animation:nx-login-liquid .58s cubic-bezier(.2,.8,.2,1) both}
+html:root body[data-auth-page="login"] #main #authCard .fl.has-eye{animation-delay:.065s}
+html:root body[data-auth-page="login"] #main #authCard .fl input{min-height:56px;padding-block:22px 8px;transition:border-color .22s,box-shadow .22s,background .22s}
+html:root body[data-auth-page="login"] #main #authCard .fl label{top:19px;transition:transform .22s cubic-bezier(.2,.75,.25,1),color .22s;transform-origin:left top}
+html[dir="rtl"] body[data-auth-page="login"] #main #authCard .fl label{transform-origin:right top}
+html:root body[data-auth-page="login"] #main #authCard .fl input:focus+label,html:root body[data-auth-page="login"] #main #authCard .fl input:not(:placeholder-shown)+label{transform:translateY(-12px) scale(.76);color:#b5a2ff}
+html:root[data-theme="light"] body[data-auth-page="login"] #main #authCard .fl input:focus+label,html:root[data-theme="light"] body[data-auth-page="login"] #main #authCard .fl input:not(:placeholder-shown)+label{color:#6746d5}
+html:root body[data-auth-page="login"] #main #authCard .fl input:focus{border-color:#967bff;box-shadow:0 0 0 3px #7c5cff1a,inset 0 1px 0 #c2b4ff16}
+html:root body[data-auth-page="login"] #main #authCard .fl .eye:focus-visible{outline:2px solid #9f85ff;outline-offset:1px}
+html:root body[data-auth-page="login"] #main #authCard .go{justify-self:center;align-self:center;margin-inline:auto;min-height:52px;max-width:100%;transition:width .36s cubic-bezier(.22,.75,.2,1),border-radius .36s,background .25s,box-shadow .25s}
+html:root body[data-auth-page="login"] #main #authCard .go:active:not(:disabled){transform:scale(.992)}
+html:root body[data-auth-page="login"] #main #authCard .go.loading{width:52px!important;min-width:52px!important;padding:0;border-radius:50%;background:#251d43;box-shadow:0 0 0 1px #a18aff6b,0 7px 18px #7c5cff16}
+html:root body[data-auth-page="login"] #main #authCard .go.loading .spin{border-width:2px;border-color:#bca8ff40;border-top-color:#cfbfff}
+@keyframes nx-login-liquid{from{opacity:0;clip-path:inset(0 0 85% 0 round 12px);transform:translateY(-5px)}to{opacity:1;clip-path:inset(0 0 -20px 0 round 12px);transform:none}}
+@media(prefers-reduced-motion:reduce){html:root body[data-auth-page="login"] #main #authCard .fl,html:root body[data-auth-page="login"] #main #authCard .fl *,html:root body[data-auth-page="login"] #main #authCard .go{animation:none!important;transition:none!important;clip-path:none!important}}
+/* Liquid glass sign-in: the approved architectural artwork now spans BEHIND the form. */
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .auth{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,500px);grid-template-rows:auto auto;align-items:center;gap:16px 30px;padding:34px 36px 18px;min-height:720px;overflow:hidden;border-radius:28px!important;border:1px solid #ffffff28!important}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage{display:block!important;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;overflow:hidden;box-shadow:none;z-index:-1;background:#18252e}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage #scene{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;aspect-ratio:auto;box-shadow:none;z-index:0}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene .sp-photo{object-fit:cover;object-position:45% center}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,#06101d84 0%,#06101d12 27%,transparent 64%,#071021a6 100%),linear-gradient(90deg,#0a102815,transparent 36%,#10162c35 100%)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head{position:absolute;top:38px;left:38px;right:auto;width:min(50%,610px);z-index:3;color:white;text-shadow:0 2px 15px #08122080}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head h1{font-size:clamp(30px,3.3vw,47px);margin:8px 0;max-width:590px}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head :is(p,.sp-kicker){color:#f1edff}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-status{position:absolute;bottom:54px;left:36px;right:auto;width:min(42%,435px);z-index:3;background:#0e172c9c;border-color:#ffffff35;backdrop-filter:blur(14px);color:#fff}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-status small{color:#e0e3ef}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-credit{position:absolute;bottom:28px;left:36px;color:#eef0f8;z-index:3;max-width:45%;margin:0;text-shadow:0 1px 4px #0009}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .sp-scene-label{top:182px;left:38px;right:auto;background:#10182caa;backdrop-filter:blur(10px)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .lm-motion-control{top:auto;left:36px;right:auto;bottom:126px;background:#10182cba}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .panel-wrap{grid-column:2;grid-row:1;position:relative;z-index:4;max-width:500px;width:100%;justify-self:end;padding:0}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard{--sp-panel:#151a2f;--sp-text:#f4f3ff;--sp-muted:#ced5e9;--sp-line:#ffffff2d;--sp-field:#10172773;--sp-active:#7c5cff26;position:relative;padding:28px 30px;background:linear-gradient(145deg,#30364f99,#131b31d1)!important;border:1px solid #e4e6fa5e!important;backdrop-filter:blur(23px) saturate(140%);-webkit-backdrop-filter:blur(23px) saturate(140%);border-radius:25px;box-shadow:0 22px 52px #03061355,inset 0 1px 0 #ffffff35!important}
+html:root[data-theme="light"] body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard{--sp-text:#16213d;--sp-muted:#4b5775;--sp-line:#31405c26;--sp-field:#ffffff8c;--sp-active:#f2ebffcc;background:linear-gradient(145deg,#ffffffbf,#e9edf2ab)!important;border-color:#ffffffa8!important;box-shadow:0 20px 45px #14233e30,inset 0 1px 0 #fff7!important}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard .fl input{background:var(--sp-field);border-color:var(--sp-line);color:var(--sp-text)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard #orbitNav .pt{background:var(--sp-field);border-color:var(--sp-line)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard #orbitNav .pt.on{background:var(--sp-active)!important}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard .form-title{color:var(--sp-text)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard :is(.form-sub,.forgot-row,.auth-switch,.guest){color:var(--sp-muted)}
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .demo-note{position:relative;z-index:3;grid-column:2;grid-row:2;color:#f5f6ff;text-shadow:0 1px 5px #0008;align-self:end}
+@media(min-width:781px){html[dir="rtl"] body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head{direction:rtl;text-align:start;left:38px;right:auto}}
+@media(max-width:1050px){html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .auth{grid-template-columns:minmax(0,1fr) minmax(0,460px);padding:28px 24px 16px}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head{top:29px;left:25px}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-status,html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-credit,html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .sp-scene-label,html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .lm-motion-control{left:24px}}
+@media(max-width:780px){html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .auth{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0;padding:190px 12px 15px;gap:10px;border-radius:21px!important}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .panel-wrap{grid-column:1;grid-row:1;justify-self:center;width:100%;max-width:490px}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard{padding:23px 17px;border-radius:18px;backdrop-filter:blur(18px) saturate(135%)}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head{top:18px;left:16px;right:16px;width:auto}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-head h1{font-size:28px;max-width:100%}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-status,html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #stage .sp-credit{display:none}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene .sp-photo{object-position:42% 15%}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .sp-scene-label{top:145px;left:16px}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #scene.lm-scene .lm-motion-control{top:139px;bottom:auto;left:auto;right:16px}html:root body[data-auth-page="login"]:not([data-auth-flow]) #main .demo-note{grid-column:1;grid-row:2;font-size:10px}}
+/* The older studio stylesheet explicitly disabled backdrop filtering. */
+html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard{backdrop-filter:blur(13px) saturate(135%)!important;-webkit-backdrop-filter:blur(13px) saturate(135%)!important}
+@media(max-width:780px){html:root body[data-auth-page="login"]:not([data-auth-flow]) #main #authCard{backdrop-filter:blur(12px) saturate(125%)!important;-webkit-backdrop-filter:blur(12px) saturate(125%)!important}}

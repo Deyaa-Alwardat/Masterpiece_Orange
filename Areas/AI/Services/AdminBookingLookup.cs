@@ -92,6 +92,21 @@ internal static class AdminBookingLookup
         }
         var useBookings = !expert;
         var useSessions = expert || !id.HasValue && !company && !member;
+        var broad = !id.HasValue && Regex.IsMatch(prompt, @"(?:الحجوزات|حجوزات|الجلسات|bookings|reservations|sessions)") &&
+            !Regex.IsMatch(prompt, @"(?:موافقه|موافقة|معلق|معلقه|pending|approved|payment|دفع|حاله|حالة|وين وصل|وضع|متاخر|متأخر|stuck|status|confirmed|مدفوع|ملغي|cancelled|اليوم|بكرا|اسبوع|شهر|today|tomorrow|week|month)", RegexOptions.IgnoreCase);
+        if (broad)
+        {
+            var groups = new List<(string Kind,string Status,string Payment,int Count)>();
+            if(useBookings) foreach(var g in await bookings.GroupBy(x=>new{x.Status,x.Payment}).Select(g=>new{g.Key.Status,g.Key.Payment,Count=g.Count()}).ToListAsync(ct))
+                groups.Add((T("Workspace bookings","حجوزات المساحات"),g.Status,g.Payment,g.Count));
+            if(useSessions) foreach(var g in await sessions.GroupBy(x=>new{x.Status,x.Payment}).Select(g=>new{g.Key.Status,g.Key.Payment,Count=g.Count()}).ToListAsync(ct))
+                groups.Add((T("Expert sessions","جلسات الخبراء"),g.Status,g.Payment,g.Count));
+            reply.Kind="account"; reply.Title=T("Booking overview","ملخص الحجوزات");
+            string Status(string raw) => raw switch { "confirmed"=>T("Confirmed","مؤكد"), "completed"=>T("Completed","مكتمل"), "approved"=>T("Approved","موافق عليه"), "pending" or "requested"=>T("Awaiting approval","بانتظار الموافقة"), "cancelled"=>T("Cancelled","ملغى"),"declined"=>T("Declined","مرفوض"),"paid"=>T("Paid","مدفوع"),"unpaid"=>T("Unpaid","غير مدفوع"),"invoiced"=>T("Invoiced","مفوتر"),"refunded"=>T("Refunded","مسترد"),_=>raw};
+            reply.Message=T($"There are {groups.Sum(x=>x.Count)} matching reservation records, grouped by current status (not only pending).",$"في {groups.Sum(x=>x.Count)} سجل حجز مطابق، مرتبة حسب الحالة الحالية (مش بس الطلبات المعلقة).");
+            foreach(var g in groups.GroupBy(x=>x.Kind)) reply.Cards.Add(new AssistantCard(g.Key,T("Booking and payment status","حالة الحجز والدفع"),g.Sum(x=>x.Count).ToString(),null){Facts=g.Select(x=>new AssistantFact(Status(x.Status)+" · "+Status(x.Payment),x.Count.ToString())).ToList()});
+            return reply;
+        }
         var rows = new List<Seed>();
         async Task AddAsync(IQueryable<Seed> q, bool historical, bool isSession)
         {

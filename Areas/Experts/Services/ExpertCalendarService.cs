@@ -32,7 +32,8 @@ public sealed class ExpertCalendarService(NexusDbContext db, IUserProfileService
         if (expert is null || page.Profile is null) return page;
         page.Status = expert.Status;
         var periods = await db.ExpertAvailability.AsNoTracking().Where(a => a.ExpertId == expert.Id).OrderBy(a => a.Weekday).ThenBy(a => a.StartTime).ThenBy(a => a.Id).ToListAsync(ct);
-        page.Edit.Periods = periods.Select(p => new CalendarPeriod { Enabled = true, Weekday = p.Weekday, StartTime = p.StartTime, EndTime = p.EndTime, Mode = p.Mode, SpaceId = p.SpaceId }).ToList();
+        page.Edit.Periods = periods.Where(p=>p.SpecificDate==null).Select(p => new CalendarPeriod { Enabled = true, Weekday = p.Weekday, StartTime = p.StartTime, EndTime = p.EndTime, Mode = p.Mode, SpaceId = p.SpaceId }).ToList();
+        page.DatePeriods = periods.Where(p=>p.SpecificDate!=null).Select(p => new CalendarPeriod { Id=p.Id, Enabled=true, SpecificDate=p.SpecificDate, Weekday=p.Weekday, StartTime=p.StartTime, EndTime=p.EndTime, Mode=p.Mode, SpaceId=p.SpaceId }).OrderBy(p=>p.SpecificDate).ThenBy(p=>p.StartTime).ToList();
         page.Edit.EditToken = edits.Protect(JsonSerializer.Serialize(new Review(userId, stamp, Snapshot(page.Profile.RowVersion, expert, periods), DateTime.UtcNow.AddHours(1))));
         page.Spaces = await (from s in db.Spaces.AsNoTracking() join u in db.Users on s.OwnerId equals u.Id where s.Status == "active" && u.Status == "active"
             orderby s.Name select new CalendarSpace(s.Id, s.Name, s.City)).Take(300).ToListAsync(ct);
@@ -65,6 +66,10 @@ public sealed class ExpertCalendarService(NexusDbContext db, IUserProfileService
         var existing = await db.ExpertAvailability.Where(a => a.ExpertId == expert.Id).OrderBy(a => a.Weekday).ThenBy(a => a.StartTime).ThenBy(a => a.Id).ToListAsync(ct);
         if (user.SecurityStamp != stamp || Snapshot(user.RowVersion, expert, existing) != review.Snapshot) throw new DbUpdateConcurrencyException();
         var selected = form.Periods.Where(p => p.Enabled).ToList();
+        if(selected.Any(p=>p.SpecificDate!=null)) throw new ValidationException("Use date-specific availability for single dates.");
+        var today = DateOnly.FromDateTime(BookingTime.JordanNow);
+        if(selected.Any(p=>existing.Any(d=>d.SpecificDate>=today && d.Weekday==p.Weekday && d.StartTime<p.EndTime && p.StartTime<d.EndTime)))
+            throw new ValidationException("Weekly availability overlaps a date-specific period.");
         var locationIds = selected.Where(p => p.SpaceId != null).Select(p => p.SpaceId!.Value).Distinct().ToList();
         var availableLocations = await (from s in db.Spaces join u in db.Users on s.OwnerId equals u.Id
             where locationIds.Contains(s.Id) && s.Status == "active" && u.Status == "active"
@@ -78,7 +83,7 @@ public sealed class ExpertCalendarService(NexusDbContext db, IUserProfileService
             if (!hours.Contains(period.StartTime, period.EndTime))
                 throw new ValidationException($"{ExpertCalendarPage.Days[period.Weekday]}: {location.Name} is open {hours.Canonical} (Amman time). Keep the entire in-person period within those hours.");
         }
-        db.ExpertAvailability.RemoveRange(existing);
+        db.ExpertAvailability.RemoveRange(existing.Where(p=>p.SpecificDate==null));
         // Delete first so replacing an identical weekly period respects unique database indexes.
         await db.SaveChangesAsync(ct);
         db.ExpertAvailability.AddRange(selected.Select(p => new ExpertAvailability { ExpertId = expert.Id, Weekday = (byte)p.Weekday, StartTime = p.StartTime, EndTime = p.EndTime, Mode = p.Mode, SpaceId = p.SpaceId }));
@@ -88,7 +93,39 @@ public sealed class ExpertCalendarService(NexusDbContext db, IUserProfileService
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
     }
+    public async Task SaveDateAsync(int userId,string stamp, CalendarPeriod period,string token,CancellationToken ct)
+    {
+        var now=BookingTime.JordanNow;
+        var today=DateOnly.FromDateTime(now);
+        if(period.SpecificDate is not {} date || date<today || date.ToDateTime(period.StartTime)<now.AddHours(1) || date>today.AddDays((await WorkspaceBookingRules.RatesAsync(db,ct)).AdvanceDays))
+            throw new ValidationException("Choose a date within the booking window and at least one hour from now.");
+        period.Weekday=(int)date.DayOfWeek;
+        period.Enabled=true;
+        Validator.ValidateObject(period,new ValidationContext(period),true);
+        var check=new ExpertCalendarEdit{EditToken=token,Periods=[period]};
+        Validator.ValidateObject(check,new ValidationContext(check),true);
+        Review review;
+        try { review=JsonSerializer.Deserialize<Review>(edits.Unprotect(token))!; }
+        catch(Exception ex) when(ex is CryptographicException or JsonException){throw new DbUpdateConcurrencyException();}
+        if(review is null || review.UserId!=userId || review.Stamp!=stamp || review.ExpiresAt<=DateTime.UtcNow)throw new DbUpdateConcurrencyException();
+        await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var user=await db.Users.SingleOrDefaultAsync(u=>u.Id==userId&&u.Role=="expert"&&u.Status=="active",ct)??throw new ValidationException("Active expert required.");
+        var expert=await db.Experts.SingleOrDefaultAsync(e=>e.UserId==userId&&e.Status=="approved",ct)??throw new ValidationException("Approved expert required.");
+        var existing=await db.ExpertAvailability.Where(a=>a.ExpertId==expert.Id).OrderBy(a=>a.Weekday).ThenBy(a=>a.StartTime).ThenBy(a=>a.Id).ToListAsync(ct);
+        if(user.SecurityStamp!=stamp||Snapshot(user.RowVersion,expert,existing)!=review.Snapshot)throw new DbUpdateConcurrencyException();
+        if(existing.Any(a=>(a.SpecificDate==null&&a.Weekday==period.Weekday||a.SpecificDate==date)&&a.StartTime<period.EndTime&&period.StartTime<a.EndTime))
+            throw new ValidationException("This date-specific period overlaps saved availability.");
+        if(period.Mode=="space")
+        {
+            var hours=await db.Spaces.Where(s=>s.Id==period.SpaceId&&s.Status=="active"&&db.Users.Any(u=>u.Id==s.OwnerId&&u.Status=="active")).Select(s=>s.OpeningHours).SingleOrDefaultAsync(ct);
+            if(!WorkspaceHours.TryRead(hours,out var parsed)||!parsed.Contains(period.StartTime,period.EndTime))throw new ValidationException("Choose valid workspace opening hours.");
+        }
+        db.ExpertAvailability.Add(new(){ExpertId=expert.Id,Weekday=(byte)period.Weekday,SpecificDate=date,StartTime=period.StartTime,EndTime=period.EndTime,Mode=period.Mode,SpaceId=period.SpaceId});
+        db.Entry(user).Property(u=>u.Name).IsModified=true;
+        db.AuditLog.Add(new AuditLog{ActorId=userId,Action="expert_availability_updated",Detail=$"Expert {expert.Id}: specific availability {date:yyyy-MM-dd}."});
+        await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);
+    }
     private static string Snapshot(byte[] version, Expert expert, IEnumerable<ExpertAvailability> periods) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Version = Convert.ToBase64String(version), expert.Id, expert.Status,
-            Periods = periods.Select(p => new { p.Id, p.Weekday, p.StartTime, p.EndTime, p.Mode, p.SpaceId }).ToArray() }))));
+            Periods = periods.Select(p => new { p.Id, p.Weekday, p.SpecificDate, p.StartTime, p.EndTime, p.Mode, p.SpaceId }).ToArray() }))));
 }

@@ -10,7 +10,7 @@
     var hallCount = Model.Units.Count(u => u.Unit.UnitType == "team" && u.Unit.Capacity > OwnerUnitEdit.MeetingRoomCapacity);
     var meetingCount = Model.Units.Count(u => u.Unit.UnitType == "team") - hallCount;
 }
-<section class="os-workspace" id="selectedWorkspace" data-management="@managing.ToString().ToLowerInvariant()">
+<section class="os-workspace" id="selectedWorkspace" data-management="@managing.ToString().ToLowerInvariant()" data-max-step="@Model.MaxSetupStep" data-has-cover="@Model.HasCover.ToString().ToLowerInvariant()">
     <a class="link" href="/Owners/Inventory">← <span>All your spaces</span></a>
     <header class="os-heading">
         <div><span class="oi-eyebrow">@(managing ? "WORKSPACE MANAGEMENT" : "CREATE YOUR WORKSPACE")</span><h2 data-no-i18n>@space.Name</h2><p data-no-i18n>@space.Area · @space.City</p></div>
@@ -19,18 +19,26 @@
     <p class="os-draft-note">@(managing ? "Saving changes returns this approved listing to draft for review. Existing reservations are kept." : space.Status == "pending" ? "Your complete workspace has been sent for admin review. We will notify you when its status changes." : "Save your details, units and photos, then submit the complete workspace once for admin review.")</p>
     <nav class="os-steps" aria-label="Workspace setup steps">
         @for (var i = 1; i <= 4; i++) {
-            <a href="/Owners/Inventory?space=@space.Id&step=@i" data-setup-step="@i" aria-current="@(i == Model.Step ? "step" : null)"><b data-no-i18n>@i.ToString("D2")</b><span>@stepNames[i-1]</span></a>
+            <a href="/Owners/Inventory?space=@space.Id&step=@Math.Min(i,Model.MaxSetupStep)" data-setup-step="@i" aria-disabled="@(i > Model.MaxSetupStep ? "true" : null)" aria-current="@(i == Model.Step ? "step" : null)" aria-describedby="@(i > Model.MaxSetupStep ? "setupGate" : null)"><b data-no-i18n>@i.ToString("D2")</b><span>@stepNames[i-1] @if(i > Model.MaxSetupStep){<small>Complete previous step</small>}</span></a>
         }
     </nav>
 
-    <section class="oi-panel os-step" data-step-panel="1" aria-labelledby="detailsHeading">
+    @if(Model.IsSetupDraft && Model.MaxSetupStep < 4){
+        <aside class="os-setup-gate" id="setupGate" role="status" tabindex="-1">
+            <div><strong>Step @Model.MaxSetupStep must be completed before continuing</strong><ul>@foreach(var issue in Model.IssuesForStep(Model.MaxSetupStep)){<li>@issue</li>}</ul>
+                @if(Model.MaxSetupStep == 3 && !Model.HasCover){<p>Upload and save a cover image, or choose <strong>Set as cover</strong> on an existing extra photo. Extra photos are optional.</p>}
+                <p>Your draft is saved. You can return to earlier steps at any time.</p>
+            </div>
+        </aside>
+    }
+    <section class="oi-panel os-step" data-step-panel="1" hidden="@(Model.Step != 1)" aria-labelledby="detailsHeading">
         <div class="oi-section-head"><div><span class="oi-eyebrow">STEP 01</span><h3 id="detailsHeading">Details &amp; services</h3><p>Set the essentials once. Units can inherit these prices.</p></div><a class="btn btn-secondary" href="/Owners/Inventory?space=@space.Id&edit=true&step=1">Edit details &amp; services</a></div>
         <dl class="os-summary"><div><dt>Default daily price</dt><dd data-no-i18n>@space.DailyPrice.ToString("0.00") JOD</dd></div><div><dt>Default hourly price</dt><dd data-no-i18n>@space.HourlyPrice.ToString("0.00") JOD</dd></div><div><dt>Opening hours</dt><dd data-no-i18n>@space.OpeningHours</dd></div><div><dt>Reservation approval</dt><dd>@(space.InstantApproval ? "Automatic when available" : "Owner reviews each request")</dd></div></dl>
         <p data-no-i18n>@space.Address</p><p class="oi-help" data-no-i18n>@space.Description</p>
         <div class="os-service-chips">@foreach(var addon in Model.Addons.Where(a => a.Enabled)){<span data-no-i18n>@addon.Name · @addon.Price.ToString("0.00") JOD</span>}</div>
     </section>
 
-    <section class="oi-panel os-step" data-step-panel="2" id="spaceUnits" aria-labelledby="unitsHeading">
+    <section class="oi-panel os-step" data-step-panel="2" hidden="@(Model.Step != 2)" id="spaceUnits" aria-labelledby="unitsHeading">
         <header class="oi-section-head"><div><span class="oi-eyebrow">STEP 02</span><h3 id="unitsHeading">Desks &amp; rooms</h3><p>Set the total number of desks and rooms. Saving the same totals will not add duplicates.</p></div></header>
         <div class="os-current-counts"><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="desk")</b><span>Saved desks</span></div><div><b data-no-i18n>@Model.Units.Count(u=>u.Unit.UnitType=="private")</b><span>Saved private rooms</span></div><div><b data-no-i18n>@meetingCount</b><span>Saved meeting rooms</span></div></div>
         <div class="os-hall-card"><div><strong>Event halls</strong><p class="oi-help">For groups of 31 to 100. Add each hall by the capacity it can safely seat.</p>@if(hallCount > 0){<span class="oi-help"><b data-no-i18n>@hallCount</b> <span>saved event halls</span></span>}</div><a class="btn btn-secondary" asp-action="Index" asp-route-space="@space.Id" asp-route-step="2" asp-route-addHall="true">Add an event hall</a></div>
@@ -41,20 +49,29 @@
             <div><label for="batchTeam">Meeting rooms</label><input id="batchTeam" name="TeamRooms" type="number" min="0" max="200" value="@Model.Batch.TeamRooms" required/></div>
             <div><label for="batchZone">Default area for new units</label><select id="batchZone" name="Zone"><option value="quiet" selected="@(Model.Batch.Zone=="quiet")">Quiet</option><option value="social" selected="@(Model.Batch.Zone=="social")">Social</option></select></div>
             <details class="os-batch-options"><summary>Capacities for new rooms</summary><div><label for="privateCapacity">People per private room</label><input id="privateCapacity" name="PrivateCapacity" type="number" min="1" max="8" value="@Model.Batch.PrivateCapacity" required/></div><div><label for="teamCapacity">People per meeting room</label><input id="teamCapacity" name="TeamCapacity" type="number" min="2" max="30" value="@Model.Batch.TeamCapacity" required/></div></details>
-            <p class="oi-help" id="batchPreview" aria-live="polite">Existing units are kept. New units use the workspace prices.</p><button class="btn btn-primary" type="submit" disabled="@(ViewData["InventoryConflict"] is true)">Save unit counts</button>
+            <div class="os-batch-actions">
+                <p class="oi-help" id="batchPreview" aria-live="polite">Existing units are kept. New units use the workspace prices.</p>
+                <div class="os-batch-buttons">
+                    @if(Model.Units.Count > 0)
+                    {
+                        <button class="btn btn-secondary" type="button" data-manage-unit-availability aria-controls="ownerUnitList" aria-expanded="false">Manage availability</button>
+                    }
+                    <button class="btn btn-primary" type="submit" disabled="@(ViewData["InventoryConflict"] is true)">Save unit counts</button>
+                </div>
+            </div>
         </form>
         @if(Model.Units.Count > 0){
             <div class="os-map-heading"><h4>3D preview from saved counts</h4><span class="oi-help"><b data-no-i18n>@Model.Units.Count</b> <span>units</span></span></div>
             <p class="oi-help">Click a desk or room in the 3D view to edit its details. The list below works with the keyboard too.</p>
             <script type="application/json" id="ownerUnitVisual">@Html.Raw(JsonSerializer.Serialize(Model.Visual))</script><div id="ownerUnitMap" class="r3d-host os-unit-map"></div>
             <p class="oi-help">This 3D preview is generated from your saved desk and room counts. Photos do not change the furniture.</p>
-            <details class="os-unit-details"><summary>All units — edit individually</summary><div class="os-unit-grid">@foreach(var card in Model.Units){var u=card.Unit;var edit=new{id=u.Id,code=u.Code,name=u.Name??"",type=u.UnitType,zone=u.Zone??"",capacity=u.Capacity,dailyPrice=u.DailyPrice,hourlyPrice=u.HourlyPrice,blocked=u.IsBlocked};<button class="os-unit" type="button" data-edit-unit="@JsonSerializer.Serialize(edit)"><b data-no-i18n>@u.Code</b><span>@(u.UnitType=="desk"?"Desk":u.UnitType=="private"?"Private room":u.Capacity>OwnerUnitEdit.MeetingRoomCapacity?"Event hall":"Meeting room")</span><span><b data-no-i18n>@u.Capacity</b> <span>seats</span></span><span data-no-i18n>@(u.DailyPrice??space.DailyPrice) JOD / day</span>@if(card.HasReservations){<small>Has reservations</small>}</button>}</div></details>
+            <details class="os-unit-details" id="ownerUnitList"><summary>All units — edit individually</summary><p class="oi-help">Choose an existing unit to manage its booking access or edit its details.</p><div class="os-unit-grid">@foreach(var card in Model.Units){var u=card.Unit;var edit=new{id=u.Id,code=u.Code,name=u.Name??"",type=u.UnitType,zone=u.Zone??"",capacity=u.Capacity,dailyPrice=u.DailyPrice,hourlyPrice=u.HourlyPrice,blocked=u.IsBlocked};<button class="os-unit" type="button" data-edit-unit="@JsonSerializer.Serialize(edit)"><b data-no-i18n>@u.Code</b><span>@(u.UnitType=="desk"?"Desk":u.UnitType=="private"?"Private room":u.Capacity>OwnerUnitEdit.MeetingRoomCapacity?"Event hall":"Meeting room")</span><span><b data-no-i18n>@u.Capacity</b> <span>seats</span></span><span data-no-i18n>@(u.DailyPrice??space.DailyPrice) JOD / day</span><span class="os-unit-booking-state" data-state="@(u.IsBlocked ? "blocked" : "available")" title="Booking access: availability also depends on workspace approval and existing reservations.">@(u.IsBlocked ? "Blocked" : "Available")</span>@if(card.HasReservations){<small>Has reservations</small>}</button>}</div></details>
         }else{<div class="os-empty"><h4>Start with your unit counts</h4><p>For example: 10 desks, 2 private rooms and 1 meeting room.</p></div>}
     </section>
 
     <partial name="_Media" model="Model" />
 
-    <section class="oi-panel os-step" data-step-panel="4" aria-labelledby="reviewHeading">
+    <section class="oi-panel os-step" data-step-panel="4" hidden="@(Model.Step != 4)" aria-labelledby="reviewHeading">
         <span class="oi-eyebrow">@(managing ? "LISTING STATUS" : "STEP 04")</span><h3 id="reviewHeading">@(managing ? "Workspace overview" : space.Status == "pending" ? "Submitted for review" : "Review & submit")</h3><p class="oi-help">@(managing ? "Manage visibility and review your saved workspace details." : "Check the complete listing and its approval status here.")</p>
         <a class="link" href="/Owners/Inventory">Back to my spaces</a>
         <dl class="os-summary"><div><dt>Workspace</dt><dd data-no-i18n>@space.Name</dd></div><div><dt>Desks &amp; rooms</dt><dd><span data-no-i18n>@Model.Units.Count(c=>c.Unit.UnitType=="desk")</span> desks · <span data-no-i18n>@Model.Units.Count(c=>c.Unit.UnitType=="private")</span> private · <span data-no-i18n>@meetingCount</span> meeting rooms @if(hallCount>0){<text> · </text><span data-no-i18n>@hallCount</span><text> event halls</text>}</dd></div><div><dt>Workspace photos</dt><dd data-no-i18n>@Model.Images.Count(i=>i.Kind=="photo")</dd></div><div><dt>Floor layout</dt><dd>@(floor?"Uploaded floor plan":"Automatic layout")</dd></div></dl>
@@ -67,5 +84,5 @@
             <div class="oi-toolbar">@if(space.Status=="active"){<a class="btn btn-primary" href="/Spaces/Spaces/Details/@space.Id">View public page</a>}<form asp-action="ChangeState" method="post" data-confirm="Change listing visibility? Existing reservations are kept."><input name="SpaceId" value="@space.Id" type="hidden"/><input name="Version" value="@version" type="hidden"/><button class="btn btn-ghost" name="Action" value="@(space.Status=="active"?"pause":"resume")">@(space.Status=="active"?"Pause listing":"Resume listing")</button></form></div>
         }
     </section>
-    <footer class="os-navigation"><a class="btn btn-ghost" href="/Owners/Inventory?space=@space.Id&step=@Math.Max(1,Model.Step-1)" data-step-back>Previous step</a><span class="oi-help" id="setupProgress" aria-live="polite"></span><a class="btn btn-primary" href="/Owners/Inventory?space=@space.Id&step=@Math.Min(4,Model.Step+1)" data-step-next>Next: photos &amp; layout →</a></footer>
+    <footer class="os-navigation"><a class="btn btn-ghost" href="/Owners/Inventory?space=@space.Id&step=@Math.Max(1,Model.Step-1)" data-step-back hidden="@(Model.Step == 1)">Previous step</a><span class="oi-help" id="setupProgress" aria-live="polite"></span><a class="btn btn-primary" href="/Owners/Inventory?space=@space.Id&step=@Math.Min(Model.MaxSetupStep,Model.Step+1)" data-step-next hidden="@(Model.Step == 4)" aria-disabled="@(Model.Step >= Model.MaxSetupStep && Model.Step < 4 ? "true" : null)">@(Model.Step >= Model.MaxSetupStep && Model.Step < 4 ? (Model.Step == 3 && !Model.HasCover ? "Save cover to continue" : "Complete this step first") : Model.Step == 1 ? "Next: desks & rooms" : Model.Step == 2 ? "Next: cover & photos" : managing ? "Next: overview" : "Next: review & submit") →</a></footer>
 </section>

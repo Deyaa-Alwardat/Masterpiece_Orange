@@ -50,6 +50,7 @@ public sealed class DayPlannerPage : MemberBookingsPage
     public bool Searched { get; set; }
     public int? PlanId { get; set; }
     public int? SelectedSpaceId { get; set; }
+    public DayPlanBookedDetails? BookedDetails { get; set; }
     public string? Error { get; set; }
     public string? Notice { get; set; }
     public decimal? LowestTotal { get; set; }
@@ -80,3 +81,6 @@ public sealed record DayPlanExpert(int Id, string Name, string Title, DateOnly D
     public decimal Total => Base + Fee;
 }
 public sealed record DayPlanHistory(int Id, string Prompt, DateTime CreatedAt);
+
+public sealed record DayPlanBookingRecord(int SpaceId, int BookingId, int? SessionId);
+public sealed record DayPlanBookedDetails(int SpaceId, int BookingId, string SpaceName, string BookingStatus, string BookingPayment, decimal BookingTotal, int? SessionId, string? SessionStatus, string? SessionPayment, decimal? SessionTotal);

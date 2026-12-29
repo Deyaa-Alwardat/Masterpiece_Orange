@@ -81,3 +81,20 @@ document.addEventListener('DOMContentLoaded',()=>{
    row.setAttribute('role','row');row.replaceChildren(header,meta,rep,status,total,act);
  }
 });
+
+/* Four visible rows, preserving the server's filters and paging across old eight-row batches. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const page=document.querySelector('body[data-server-page="company-bookings"] #pg.ct-directory'),table=page?.querySelector('.ct-reservation-table');if(!table)return;
+ const rows=[...table.querySelectorAll('.ct-card')],total=Number(page.querySelector('.ct-results p>b')?.textContent||rows.length);
+ const native=page.querySelector('.cb-pagination'),numbers=native?.querySelector('span[data-no-i18n]')?.textContent.trim().split('/').map(Number)||[];
+ const serverPage=numbers[0]||1,serverPages=numbers[1]||1,fullPages=Math.ceil(total/4);
+ if(rows.length<=4&&(!native||serverPages>=fullPages))return;
+ const local=Math.ceil(rows.length/4);let slice=Math.max(1,Math.min(local,Number(new URL(location.href).searchParams.get('slice'))||1));
+ const t=window.NX.i18n.t.bind(window.NX.i18n),nav=document.createElement('nav');nav.className='cb-pagination ct-four-pager';nav.setAttribute('aria-label',t('Reservation pages'));
+ const previous=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');previous.type=next.type='button';previous.className=next.className='btn btn-ghost';previous.textContent=t('Previous');next.textContent=t('Next');label.setAttribute('aria-live','polite');nav.append(previous,label,next);
+ if(native)native.replaceWith(nav);else table.after(nav);
+ const current=()=>((serverPage-1)*2)+slice;
+ function render(){rows.forEach((row,i)=>row.hidden=i<(slice-1)*4||i>=slice*4);label.textContent=t('Page')+' '+current()+' / '+fullPages;previous.disabled=current()<=1;next.disabled=current()>=fullPages;}
+ function move(delta){const dest=slice+delta;if(dest>=1&&dest<=local){slice=dest;render();return;}const url=new URL(location.href);url.searchParams.set('page',String(serverPage+delta));url.searchParams.set('slice',delta<0?'2':'1');location.assign(url.href);}
+ previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));render();
+});

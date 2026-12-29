@@ -59,6 +59,16 @@ internal static class AdminDirectoryCount
                 return reply;
             case "members":
                 var text = PlatformGuide.Clean(request.Prompt);
+                var roleBreakdown=Regex.IsMatch(text,@"(?:كل|جميع)\s*(?:الرولز|الرولات|الادوار|الأدوار)|all roles|by role|each role",RegexOptions.IgnoreCase);
+                if(roleBreakdown)
+                {
+                    var groups=await db.Users.AsNoTracking().GroupBy(u=>new{u.Role,u.Status}).Select(g=>new{g.Key.Role,g.Key.Status,Count=g.Count()}).ToListAsync(ct);
+                    string RoleName(string r)=>r switch{"user"=>T("Members","المستخدمون"),"owner"=>T("Space owners","أصحاب المساحات"),"expert"=>T("Experts","الخبراء"),"company"=>T("Company accounts","حسابات الشركات"),"admin"=>T("Admins","الإدارة"),_=>r};
+                    var active=groups.Where(g=>g.Status=="active").Sum(g=>g.Count);
+                    reply.Message=T($"All account roles: {groups.Sum(g=>g.Count)} accounts, of which {active} are active.",$"عندك {groups.Sum(g=>g.Count)} حساب بكل الأدوار، منهم {active} نشط.");
+                    foreach(var g in groups.GroupBy(x=>x.Role).OrderBy(x=>x.Key))reply.Cards.Add(new AssistantCard(RoleName(g.Key),T("Account count by status","عدد الحسابات حسب الحالة"),g.Sum(x=>x.Count).ToString(),null){Facts=g.Select(x=>new AssistantFact(x.Status switch{"active"=>T("Active","نشط"),"pending"=>T("Pending","معلق"),"suspended"=>T("Suspended","موقوف"),_=>x.Status},x.Count.ToString())).ToList()});
+                    return reply;
+                }
                 var includeRoles = Regex.IsMatch(text, @"اجمالي|كل الحسابات|كل المستخدمين|all accounts|all users|total accounts", RegexOptions.IgnoreCase);
                 count = await db.Users.AsNoTracking().CountAsync(u=>u.Status=="active" && (includeRoles || u.Role=="user"),ct);
                 reply.Message = includeRoles ? T($"Active accounts, all roles: {count}.", $"الحسابات النشطة بكل الأدوار: {count}.")

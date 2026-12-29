@@ -80,9 +80,9 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
   const person=make('div','ob-row-person'),identity=make('span','ob-row-icon');identity.setAttribute('aria-hidden','true');identity.innerHTML=icon(service?'coffee':'user');
   const copy=make('div','ob-row-copy');copy.append(name,space);person.append(identity,copy);
   const date=make('dl','ob-row-date'),payment=make('dl','ob-row-payment');const entries=[...facts.children];date.append(...entries.slice(0,2));payment.append(...entries.slice(2));
-  const oldIcon=action.querySelector('svg');oldIcon?.remove();action.textContent=t('View details');action.insertAdjacentHTML('beforeend',icon('arrow-r'));action.setAttribute('aria-label',t('View details')+' '+ref.textContent);
+  const oldIcon=action.querySelector('svg');oldIcon?.remove();action.textContent=t(service?'View details':'View');if(service)action.insertAdjacentHTML('beforeend',icon('arrow-r'));action.setAttribute('aria-label',t('View details')+' '+ref.textContent);
   card.replaceChildren(key,person,date,payment,footer);
  }
- if(cards&&rows.length){cards.classList.add('ob-row-list');const head=make('div','ob-row-header');head.setAttribute('aria-hidden','true');for(const label of (service?['Reference / status','Service / guest','Unit / booking','Booking date','Action']:['Reference / status','Guest / workspace','Date & time','Payment / total','Action'])){const span=make('span');span.textContent=t(label);head.append(span);}cards.prepend(head);window.NXRecordPaging?.scan();}
+ if(cards&&rows.length){cards.classList.add('ob-row-list');if(!service)cards.classList.add('ob-booking-row-list');const head=make('div','ob-row-header');head.setAttribute('aria-hidden','true');for(const label of (service?['Reference / status','Service / guest','Unit / booking','Booking date','Action']:['Reference / status','Guest / workspace','Date & time','Payment / total','Action'])){const span=make('span');span.textContent=t(label);head.append(span);}cards.prepend(head);window.NXRecordPaging?.scan();}
  const close=document.querySelector('[data-ob-close]');if(close)close.innerHTML=icon('close');
 }));

@@ -9,6 +9,7 @@ using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Entities.Spaces;
+using NEXUS_Masterpiece_Orange.Core.Entities.Shared;
 using NEXUS_Masterpiece_Orange.Core.Interfaces;
 using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 
@@ -74,10 +75,53 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         if(req.BookingId.HasValue||req.AcceptedOfferId.HasValue)
             return "This request is booked. Manage the reservations from the event bookings.";
         if(req.WithdrawnAt.HasValue) return "This request was withdrawn and cannot be edited.";
-        if(req.VisitDate<DateOnly.FromDateTime(BookingTime.JordanNow)) return "Past requests cannot be edited.";
+        if(!HasFutureStart(req.VisitDate,req.Starts,BookingTime.JordanNow)) return "Past requests cannot be edited.";
         if(await db.CompanyVenueOffers.AnyAsync(o=>o.RequestId==req.Id,ct))
             return "This request has already received an offer. To protect quoted prices, it cannot be edited, even if the offer expires.";
         return null;
+    }
+
+    public const string EventStartPassed = "Choose a future start time. For an event today, enter specific hours that have not started.";
+    public const string EventTimeConflict = "Your company already has an active event at this time. Choose a non-overlapping date or time.";
+
+    internal static bool HasFutureStart(DateOnly day, TimeOnly? starts, DateTime jordanNow)
+    {
+        var today = DateOnly.FromDateTime(jordanNow);
+        return day > today || day == today && starts.HasValue && starts.Value > TimeOnly.FromDateTime(jordanNow);
+    }
+
+    internal static bool TimesOverlap(TimeOnly? aStart, TimeOnly? aEnd, TimeOnly? bStart, TimeOnly? bEnd)
+        => !aStart.HasValue || !aEnd.HasValue || !bStart.HasValue || !bEnd.HasValue ||
+           aStart.Value < bEnd.Value && bStart.Value < aEnd.Value;
+
+    private async Task CheckEventConflictAsync(int companyId, CompanyVenueRequest next, int? excludeId, CancellationToken ct)
+    {
+        var last = next.EndDate ?? next.VisitDate;
+        var candidates = await db.CompanyVenueRequests.AsNoTracking()
+            .Where(x => x.CompanyId == companyId && x.WithdrawnAt == null &&
+                (!excludeId.HasValue || x.Id != excludeId.Value) &&
+                x.VisitDate <= last && (x.EndDate ?? x.VisitDate) >= next.VisitDate)
+            .ToListAsync(ct);
+        foreach (var existing in candidates)
+        {
+            if (!TimesOverlap(next.Starts, next.Ends, existing.Starts, existing.Ends)) continue;
+            if (!existing.BookingId.HasValue) throw new BookingRuleException(EventTimeConflict);
+            // Booked events only occupy days whose actual linked reservations are not cancelled.
+            var ids = existing.BookingIds is {Length:>0} raw
+                ? JsonSerializer.Deserialize<List<int>>(raw) ?? [existing.BookingId.Value]
+                : [existing.BookingId.Value];
+            if (await db.Bookings.AsNoTracking().AnyAsync(b => ids.Contains(b.Id) &&
+                b.CompanyId == companyId && b.BookingDate >= next.VisitDate &&
+                b.BookingDate <= last && b.Status != "cancelled", ct))
+                throw new BookingRuleException(EventTimeConflict);
+        }
+    }
+
+    public async Task ValidateEventPreviewAsync(int actor, string stamp, VenueRequestForm form, CancellationToken ct)
+    {
+        var own = await CompanyAsync(actor, stamp, ct);
+        var next = await NormalizeBriefAsync(form, ct);
+        await CheckEventConflictAsync(own, next, null, ct);
     }
 
     private async Task<CompanyVenueRequest> NormalizeBriefAsync(VenueRequestForm form,CancellationToken ct)
@@ -85,10 +129,10 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         Validator.ValidateObject(form,new ValidationContext(form),true);
         var city=JordanGovernorates.Find(form.City)??throw new BookingRuleException("Choose a supported city.");
         var title=form.Title.Trim(); if(title.Length<4) throw new BookingRuleException("Give the event a short title.");
-        var day=form.VisitDate!.Value; var today=DateOnly.FromDateTime(BookingTime.JordanNow);
+        var day=form.VisitDate!.Value; var now=BookingTime.JordanNow; var today=DateOnly.FromDateTime(now);
         var rates=await WorkspaceBookingRules.RatesAsync(db,ct);
         var last=form.EndDate??day;
-        if(day<=today||last<day||last>today.AddDays(rates.AdvanceDays))
+        if(day<today||last<day||last>today.AddDays(rates.AdvanceDays))
             throw new BookingRuleException("Choose a start and end date in order, within the booking window.");
         if(last.DayNumber-day.DayNumber>6) throw new BookingRuleException("One request can cover up to seven consecutive days.");
         if(form.SameHoursEachDay==true&&(!form.Starts.HasValue||!form.Ends.HasValue))
@@ -98,6 +142,7 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         if(form.Starts.HasValue!=form.Ends.HasValue || form.Starts.HasValue && (form.Ends!.Value<=form.Starts.Value ||
             form.Starts.Value.Minute%30!=0 || form.Ends.Value.Minute%30!=0 || form.Starts.Value.Second!=0 || form.Ends.Value.Second!=0))
             throw new BookingRuleException("Leave both times blank for a full day, or enter a valid Amman-time range in 30-minute steps.");
+        if(!HasFutureStart(day,form.Starts,now)) throw new BookingRuleException(EventStartPassed);
         return new CompanyVenueRequest{Title=title,City=city.Name,VisitDate=day,EndDate=form.EndDate,Starts=form.Starts,Ends=form.Ends,
             People=form.People,SingleRoom=form.SingleRoom,Needs=form.Needs?.Trim()??""};
     }
@@ -106,18 +151,34 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
     {
         var own=await CompanyAsync(actor,stamp,ct);
         var req=await NormalizeBriefAsync(form,ct);
+        // Serialize event creation and editing per company before validating overlaps.
+        await using var tx=db.Database.CurrentTransaction is null?await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct):null;
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.companies WITH (UPDLOCK,HOLDLOCK) WHERE id={own}",ct);
+        await CheckEventConflictAsync(own,req,null,ct);
+        if(!HasFutureStart(req.VisitDate,req.Starts,BookingTime.JordanNow)) throw new BookingRuleException(EventStartPassed);
         var today=DateOnly.FromDateTime(BookingTime.JordanNow);
         if(await db.CompanyVenueRequests.CountAsync(x=>x.CompanyId==own && x.BookingId==null && x.WithdrawnAt==null && x.VisitDate>=today,ct)>=20)
             throw new BookingRuleException("Your company already has 20 open event requests.");
         req.CompanyId=own;
         req.CreatedAt=DateTime.UtcNow;
-        db.CompanyVenueRequests.Add(req); await db.SaveChangesAsync(ct);return req.Id;
+        // Persist the published event and its in-app notifications together. No external payment or booking.
+
+        var matches=await EligibleSpacesAsync(req,null,false,ct);
+        db.CompanyVenueRequests.Add(req); await db.SaveChangesAsync(ct);
+        foreach(var owner in matches.Select(x=>x.Space.OwnerId).Distinct())
+            db.Notifications.Add(new Notification { UserId=owner, Type="request", Title="New matching company event",
+                Body=$"{req.Title} · {req.City} · {req.VisitDate:dd/MM/yyyy} · {req.People} people. Review the request and submit an offer if you wish.",
+                Href=$"/Owners/VenueQuotes?id={req.Id}", CreatedAt=DateTime.UtcNow });
+        await db.SaveChangesAsync(ct);
+        if(tx is not null)await tx.CommitAsync(ct);
+        return req.Id;
     }
 
     public async Task EditAsync(int actor,string stamp,int requestId,string briefVersion,VenueRequestForm form,CancellationToken ct)
     {
         var own=await CompanyAsync(actor,stamp,ct);
         await using var tx=db.Database.CurrentTransaction is null?await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct):null;
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.companies WITH (UPDLOCK,HOLDLOCK) WHERE id={own}",ct);
         // Editing, withdrawal, acceptance and offer submission serialize on the same row.
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM dbo.company_venue_requests WITH (UPDLOCK,HOLDLOCK) WHERE Id={requestId} AND CompanyId={own}",ct);
         var req=await db.CompanyVenueRequests.SingleOrDefaultAsync(x=>x.Id==requestId&&x.CompanyId==own,ct)??throw new KeyNotFoundException();
@@ -125,6 +186,8 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         if(!string.Equals(briefVersion,BriefVersion(req),StringComparison.Ordinal))
             throw new DbUpdateConcurrencyException("The event brief changed. Open the latest details before editing.");
         var next=await NormalizeBriefAsync(form,ct);
+        await CheckEventConflictAsync(own,next,requestId,ct);
+        if(!HasFutureStart(next.VisitDate,next.Starts,BookingTime.JordanNow)) throw new BookingRuleException(EventStartPassed);
         req.Title=next.Title; req.City=next.City; req.VisitDate=next.VisitDate; req.EndDate=next.EndDate;
         req.Starts=next.Starts; req.Ends=next.Ends; req.People=next.People; req.SingleRoom=next.SingleRoom; req.Needs=next.Needs;
         await db.SaveChangesAsync(ct);
@@ -150,6 +213,26 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         if(tx is not null)await tx.CommitAsync(ct);
     }
 
+    // Match the same room types, combined capacity, dates and actual availability used by the offer form.
+    // A workspace with just desks, blocked rooms, or no free room is never an eligible event venue.
+    private async Task<List<(Space Space,WorkspaceDetailsPage Availability)>> EligibleSpacesAsync(CompanyVenueRequest req,int? actor,bool firstOnly,CancellationToken ct)
+    {
+        var spaces=directory.Active.Where(s=>s.City==req.City && db.Users.Any(u=>u.Id==s.OwnerId&&u.Role=="owner"&&u.Status=="active"));
+        if(actor.HasValue)spaces=spaces.Where(s=>s.OwnerId==actor.Value);
+        if(req.Id!=0)spaces=spaces.Where(s=>!db.CompanyVenueOffers.Any(o=>o.RequestId==req.Id&&o.SpaceId==s.Id));
+        var candidates=await spaces.Where(s=>db.Units.Any(u=>u.SpaceId==s.Id&&!u.IsBlocked&&RoomTypes.Contains(u.UnitType)&&(!req.SingleRoom||u.Capacity>=req.People)))
+            .OrderBy(s=>s.Id).ToListAsync(ct);
+        var result=new List<(Space Space,WorkspaceDetailsPage Availability)>();
+        foreach(var candidate in candidates)
+        {
+            var page=await AvailabilityAsync(candidate.Id,req,ct);
+            if(page is not {ScheduleValid:true})continue;
+            var free=page.Units.Where(u=>u.Available&&RoomTypes.Contains(u.Type)).OrderByDescending(u=>u.Capacity).Take(20).ToArray();
+            if(req.SingleRoom?!free.Any(u=>u.Capacity>=req.People):free.Sum(u=>u.Capacity)<req.People)continue;
+            result.Add((candidate,page)); if(firstOnly)break;
+        }
+        return result;
+    }
     private IQueryable<Space> OwnerSpaces(int actor)=>directory.Active.Where(s=>s.OwnerId==actor);
     public async Task<CompanyVenueQuotePage?> OwnerPageAsync(int actor,string stamp,int? id,int? spaceId,CancellationToken ct)
     {
@@ -160,18 +243,27 @@ public sealed class CompanyVenueQuoteService(NexusDbContext db, WorkspaceDirecto
         var query=db.CompanyVenueRequests.AsNoTracking().Where(x=>x.VisitDate>=today &&
             db.Companies.Any(c=>c.Id==x.CompanyId&&c.Status=="approved") &&
             (x.BookingId==null&&x.WithdrawnAt==null&&cities.Contains(x.City)||db.CompanyVenueOffers.Any(o=>o.RequestId==x.Id&&o.OwnerId==actor)));
-        var page=new CompanyVenueQuotePage{Owner=true,Requests=await query.OrderByDescending(x=>x.CreatedAt).ThenByDescending(x=>x.Id).Take(60).ToListAsync(ct)};
+        var page=new CompanyVenueQuotePage{Owner=true};
+        var offeredIds=await db.CompanyVenueOffers.AsNoTracking().Where(o=>o.OwnerId==actor).Select(o=>o.RequestId).Distinct().ToListAsync(ct);
+        var recent=await query.OrderByDescending(x=>x.CreatedAt).ThenByDescending(x=>x.Id).Take(60).ToListAsync(ct);
+        foreach(var req in recent)
+        {
+            var eligible=req.BookingId==null&&req.WithdrawnAt==null&&(await EligibleSpacesAsync(req,actor,true,ct)).Count>0;
+            if(eligible)page.EligibleRequestIds.Add(req.Id);
+            if(eligible||offeredIds.Contains(req.Id))page.Requests.Add(req);
+        }
         if(!id.HasValue) return page;
         page.Request=await query.SingleOrDefaultAsync(x=>x.Id==id,ct);
         if(page.Request is null) return null;
         page.Offers=await (from o in db.CompanyVenueOffers.AsNoTracking() join s in db.Spaces.AsNoTracking() on o.SpaceId equals s.Id
             where o.RequestId==id&&o.OwnerId==actor orderby o.CreatedAt descending,o.Id descending select new VenueOfferCard(o,s.Name)).ToListAsync(ct);
         if(page.Request.BookingId.HasValue||page.Request.WithdrawnAt.HasValue) return page;
-        page.Spaces=await spaces.Where(x=>x.City==page.Request.City && !db.CompanyVenueOffers.Any(o=>o.RequestId==id&&o.SpaceId==x.Id))
-            .OrderBy(x=>x.Name).Take(30).ToListAsync(ct);
+        var eligibleSpaces=await EligibleSpacesAsync(page.Request,actor,false,ct);
+        if(eligibleSpaces.Count==0&&page.Offers.Count==0)return null;
+        page.Spaces=eligibleSpaces.Select(x=>x.Space).OrderBy(x=>x.Name).Take(30).ToList();
         if(!spaceId.HasValue && page.Spaces.Count==1) spaceId=page.Spaces[0].Id;
         if(spaceId.HasValue && page.Spaces.Any(x=>x.Id==spaceId))
-            page.SelectedSpace=await AvailabilityAsync(spaceId.Value,page.Request,ct);
+            page.SelectedSpace=eligibleSpaces.First(x=>x.Space.Id==spaceId).Availability;
         page.FeePercent=WorkspaceBookingRules.VenueOfferServiceFeeRate;
         return page;
     }

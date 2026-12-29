@@ -115,3 +115,47 @@ html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main
 html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg :is(.ob-pagination,.nx-local-pages){margin:22px 0!important;padding:14px!important;gap:16px!important;background:var(--panel);border:1px solid var(--line-2);border-radius:12px}
 @media(max-width:1150px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{gap:11px;padding:14px!important}}
 @media(max-width:810px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list>.ob-card{gap:13px;padding:15px!important}.ob-row-list .ob-card dl>div{flex-wrap:wrap}}
+
+/* Owner reservation decisions remain gated by the server and are accessible from the list. */
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-row-header,html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list>.ob-card{grid-template-columns:minmax(88px,.72fr) minmax(130px,1.15fr) minmax(120px,.9fr) minmax(105px,.75fr) minmax(216px,auto);gap:12px;}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-card footer .ob-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-card footer .ob-row-actions .btn{min-height:38px!important;padding:7px 9px!important;font-size:12px!important;white-space:nowrap;min-width:58px;}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-card footer .ob-quick-approve{color:white!important;background:#08785a!important;border-color:#08785a!important;}
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-card footer .ob-quick-decline{color:var(--err)!important;background:var(--pink-bg)!important;border-color:color-mix(in srgb,var(--err) 25%,var(--line))!important;}
+html:root body[data-server-page="owner-bookings"] .ob-reservation-actions{display:flex;flex-wrap:wrap;align-items:center;}
+html:root body[data-server-page="owner-bookings"] .ob-reservation-actions .ob-message-action{margin-inline-start:auto;}
+html:root body[data-server-page="owner-bookings"] .ob-detail[data-owner-quick-review] .ob-review{border:1px solid var(--line-2);background:var(--panel);}
+@media(max-width:1150px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-row-header,html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list>.ob-card{grid-template-columns:minmax(90px,.75fr) minmax(130px,1.2fr) minmax(102px,.85fr) minmax(100px,.75fr);}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list .ob-row-header>span:last-child{display:none;}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list>.ob-card>footer{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:flex-end;align-items:center;gap:8px!important;}}
+@media(max-width:810px){html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list>.ob-card{grid-template-columns:minmax(0,1fr) auto;gap:10px;}html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-booking-row-list>.ob-card>footer{flex-wrap:wrap;}html:root body[data-server-page="owner-bookings"] .ob-reservation-actions .ob-message-action{margin-inline-start:0;}}
+/* Compact approval feedback, preserving its status semantics. */
+html:root .ob-notice.success{display:block!important;inline-size:fit-content!important;max-inline-size:100%;min-height:0!important;padding:10px 14px!important;margin-block:0 15px!important;line-height:1.5!important;font-size:14px!important;border-radius:10px!important;box-sizing:border-box;overflow-wrap:anywhere}
+
+/* Company badge is a compact contextual label, never a full-width bar. */
+html:root body.owner-bookings-studio[data-server-page="owner-bookings"] .pg-main #pg .ob-row-list .ob-card footer>.ob-tag{display:inline-flex!important;inline-size:fit-content!important;width:fit-content!important;max-width:100%!important;min-width:0!important;justify-self:end!important;align-self:center!important;padding:4px 9px!important;white-space:nowrap!important;border-radius:999px!important;line-height:1.35!important;min-height:0!important;font-size:11px!important;color:var(--violet-t);background:var(--violet-bg);border-color:transparent}
+/* Owner reservation details: a balanced information column and a compact price summary. */
+html:root body[data-server-page="owner-bookings"] #pg>.ob-detail{max-width:1160px;margin-inline:auto;padding:22px!important;border-radius:16px}
+.ob-detail .ob-booking-columns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,0.9fr);align-items:start;gap:16px;margin-block:18px}
+.ob-detail .ob-booking-overview,.ob-detail .ob-price-summary{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;min-width:0}
+.ob-booking-overview>h3,.ob-price-summary>h3,.ob-booking-overview .ob-detail-section>h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px!important;color:var(--text);line-height:1.35}
+.ob-booking-overview h3 .i,.ob-price-summary h3 .i{width:18px;height:18px;color:var(--violet-t);flex:none}
+.ob-detail .ob-booking-overview .ob-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
+.ob-detail .ob-booking-overview .ob-detail-grid>div{padding:10px!important;min-width:0;border-radius:9px;background:var(--fill);border:1px solid var(--line)}
+.ob-detail .ob-booking-overview .ob-detail-grid dt{font-size:12px!important;color:var(--muted)}
+.ob-detail .ob-booking-overview .ob-detail-grid dd{font-size:14px!important;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.ob-detail .ob-booking-overview .ob-detail-section{padding:12px 0 0!important;margin:12px 0 0!important;border-top:1px solid var(--line)}
+.ob-detail .ob-price-summary .ob-price{padding:0!important;margin:0!important;background:transparent!important;border:0!important;display:grid;gap:5px}
+.ob-detail .ob-price-summary .ob-price>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0!important;font-size:14px!important;border-bottom:1px solid var(--line)}
+.ob-detail .ob-price-summary .ob-price dt{font-size:13px!important;color:var(--muted);margin:0}
+.ob-detail .ob-price-summary .ob-price dd{font-size:14px!important;font-weight:650;margin:0;text-align:end;white-space:nowrap}
+.ob-detail .ob-price-summary .ob-price .total{background:var(--violet-bg,#7c5cff16);padding:12px!important;border:1px solid var(--line);border-radius:9px;margin-top:6px}
+.ob-detail .ob-price-summary .ob-price .total :is(dt,dd){font-size:16px!important;color:var(--violet-t);font-weight:750}
+.ob-detail .ob-extra-summary{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ob-detail .ob-extra-summary h4{font-size:12px;color:var(--muted);margin:0 0 5px}.ob-extra-summary>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;line-height:1.5}
+.ob-price-note,.ob-booking-policy p{font-size:12px!important;color:var(--muted);line-height:1.5;margin:10px 0 0}
+.ob-detail .ob-reservation-actions{justify-content:flex-start!important;gap:8px!important;margin:16px 0 0!important;padding:0!important}
+.ob-detail .ob-reservation-actions .btn{min-height:40px;padding:8px 14px}
+.ob-booking-policy{border-top:1px solid var(--line);padding:12px 0 0;margin:16px 0 0}
+.ob-booking-policy summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;font-size:13px;color:var(--muted);cursor:pointer}
+.ob-booking-policy summary::-webkit-details-marker{display:none}.ob-booking-policy summary .i{width:16px;height:16px}.ob-booking-policy[open] summary .i{transform:rotate(180deg)}
+.ob-detail .ob-footnote{margin:12px 0 0!important;padding:10px 0 0!important;font-size:12px!important;line-height:1.5!important}
+@media(max-width:820px){.ob-detail .ob-booking-columns{grid-template-columns:minmax(0,1fr)}.ob-detail .ob-booking-overview,.ob-detail .ob-price-summary{padding:12px}.ob-detail .ob-booking-overview .ob-detail-grid{gap:7px!important}}

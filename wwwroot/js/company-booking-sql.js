@@ -4,11 +4,33 @@ document.addEventListener('DOMContentLoaded',()=>{
  const isReceipt=!!content?.querySelector('.cb-receipt-page');
  const page=NX.Portal.init({role:'company',page:'company-booking',title:isReceipt?'Reservation details':'Book for the team',sub:isReceipt?'Review your reservation and its next step.':'Choose a workspace, review the price and request your reservation.'});if(!page||!content)return;
  page.replaceChildren(...Array.from(content.childNodes));content.remove();
+ // Same guided visual steps, with three company-specific stages.
+ const icons=['<path d="M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M10 21v-5h4v5"/>','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h3"/>','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11l2 2 4-4M9 17h6"/>'];
+ page.querySelectorAll('.cb-booking-progress li').forEach((li,i)=>{const badge=li.querySelector(':scope>b');if(badge)badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(li.dataset.state==='complete'?'<path d="m5 12 4 4 10-10"/>':icons[i]||'')+'</svg>';});
+ // Add-on icons are decorative; real option values and prices are unchanged.
+ page.querySelectorAll('.cb-addons label').forEach(label=>{
+  const name=label.querySelector(':scope>span');if(!name)return;
+  const value=name.textContent.trim().toLowerCase(),coffee=/coffee|tea|\u0642\u0647\u0648\u0629|\u0634\u0627\u064a/.test(value),projector=/projector|screen|\u0639\u0627\u0631\u0636/.test(value);
+  const path=coffee?'<path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Zm14 2h2a3 3 0 0 1 0 6h-2M5 22h13M8 2v3m5-3v3"/>':projector?'<rect x="3" y="5" width="18" height="13" rx="2"/><circle cx="15" cy="11.5" r="3"/><path d="M6 9h3m-3 4h3M6 18v2m12-2v2"/>':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>';
+  const icon=document.createElement('span');icon.className='cb-addon-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';name.before(icon);name.classList.add('cb-addon-name');
+ });
  const selection=page.querySelector('#cbSelection'),schedule=page.querySelector('#cbSchedule'),dialog=document.getElementById('companyBookingDialog'),body=document.getElementById('cbDialogBody');
  let loading=false,confirming=false,lastFocus,map,visual;
  const scheduleState=()=>JSON.stringify(Array.from(new FormData(schedule||document.createElement('form'))));
  const applied=scheduleState();
  const peopleField=selection?.querySelector('#cbPeople');
+ const summary=selection?.querySelector('.cb-selection-footer');
+ if(summary){
+  const people=summary.querySelector('#cbPeople'),offer=summary.querySelector('#companyOffer');
+  if(people){
+   const field=people.parentElement,wrap=document.createElement('div');wrap.className='cb-people-control';
+   const make=(delta)=>{const button=document.createElement('button');button.type='button';button.className='cb-people-step';button.textContent=delta>0?'+':'\u2212';button.setAttribute('aria-label',t(delta>0?'Increase number of people':'Decrease number of people'));button.addEventListener('click',()=>{const min=Number(people.min)||1,max=Number(people.max)||100;const current=Number(people.value)||min;people.value=String(Math.max(min,Math.min(max,current+delta)));people.dispatchEvent(new Event('input',{bubbles:true}));});return button;};
+   // Keep the real input as a direct child for existing capacity status lookup.
+   field.classList.add('cb-people-enhanced');people.before(make(-1));people.after(make(1));
+  }
+  if(offer){const field=offer.closest('.cb-field');if(field){const disclosure=document.createElement('details');disclosure.className='cb-promo-collapse';disclosure.open=!!offer.value;const title=document.createElement('summary');title.textContent=t('Have a promotion code?');field.before(disclosure);disclosure.append(title,field);}}
+  const hint=summary.querySelector('#cbSelectionHint'),picked=summary.querySelector('#cbPickedUnits');if(hint&&picked){const group=hint.parentElement;group.classList.add('cb-selection-status');group.append(picked);}
+ }
  const capacityNote=peopleField?.parentElement.querySelector('.cb-note');
  if(capacityNote){
   capacityNote.id='cbCapacityNote';
@@ -38,6 +60,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   selection.querySelector('#cbReviewButton').disabled=loading||dirty||selection.dataset.valid!=='true'||!units.length||units.length>20||!Number.isInteger(people)||people<1||people>100||people>capacity;
   selection.querySelector('#cbSelectionHint').textContent=t(dirty?'Apply your schedule changes before reviewing the reservation.':selection.dataset.valid!=='true'?'Choose a valid date and check availability.':!units.length?'Select units to review the exact price.':units.length>20?'Choose up to 20 units.':!Number.isInteger(people)||people<1||people>100?'Enter a group size from 1 to 100.':people>capacity?'Select more capacity for your group.':'Your selection is ready to review.');
+  selection.querySelector('#cbSelectionHint').dataset.ready=String(!selection.querySelector('#cbReviewButton').disabled);
   const rules=selection.querySelector('.cb-booking-body'),money=value=>value.toFixed(2)+' JOD';
   const round=value=>Math.round((value+Number.EPSILON)*100)/100;
   const base=round(units.reduce((sum,input)=>sum+Number(input.dataset.price),0)*Number(rules.dataset.hours||1));
@@ -45,16 +68,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   const fee=round((base+addons)*Number(rules.dataset.fee)/100);
   [['cbBaseEstimate',base],['cbAddonEstimate',addons],['cbFeeEstimate',fee],['cbTotalEstimate',base+addons+fee]].forEach(([id,amount])=>selection.querySelector('#'+id).textContent=money(amount));
   selection.querySelector('#cbPickedUnits').replaceChildren(...units.map(input=>{const chip=document.createElement('span');chip.textContent=input.dataset.label;return chip}));
-  if(map)map.set(visual.space.desks,visual.space.rooms,units.map(input=>[...visual.space.desks,...visual.space.rooms].find(u=>String(u.sqlId)===input.value)?.id).filter(Boolean));
+  if(map)map.set(visual.space.desks,visual.space.rooms,units.map(input=>[...visual.space.desks,...visual.space.rooms].find(u=>String(u.sqlId)===input.value)?.id).filter(Boolean),!dirty&&selection.dataset.valid==="true"&&!loading);
   page.querySelector('#cbScheduleWarning').hidden=!dirty;
  }
- selection?.addEventListener('input',update);
+ selection?.addEventListener('input',event=>{ const input=event.target; if(map&&input.matches('[name="Selection.UnitIds"]')) {const unit=[...visual.space.desks,...visual.space.rooms].find(u=>String(u.sqlId)===input.value); if(unit)map.inspect(unit.id);} update(); });
  function scheduleFields(){const hourly=page.querySelector('#cbDuration')?.value==='hourly';['#cbStart','#cbEnd'].forEach(id=>{const input=page.querySelector(id);if(!input)return;input.disabled=!hourly;input.required=hourly;input.closest('[data-hourly-field]').hidden=!hourly});}
  schedule?.addEventListener('input',()=>{scheduleFields();update()});scheduleFields();
  const visualData=page.querySelector('#companyWorkspaceVisual'),host=page.querySelector('#companyUnitMap');
- if(visualData&&host&&NX.Room3D){
+ if(visualData&&host&&NX.Room3D&&NX.BookingExplorer){
   visual=JSON.parse(visualData.textContent);
-  map=NX.Room3D.mount(host,{...visual.space,label:t('Choose desks & rooms'),onPick:id=>{
+  map=NX.BookingExplorer.mount(host,{...visual.space,removeSelectedMarker:true,verified:selection.dataset.valid==="true",durationType:selection.querySelector('[name="Selection.DurationType"]').value,label:t('Choose desks & rooms'),onPick:id=>{
    if(scheduleState()!==applied||selection.dataset.valid!=='true'||loading)return;
    const unit=[...visual.space.desks,...visual.space.rooms].find(u=>u.id===id);
    const input=[...selection.querySelectorAll('[name="Selection.UnitIds"]')].find(input=>input.value===String(unit?.sqlId));
@@ -62,7 +85,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!input.checked&&selection.querySelectorAll('[data-capacity]:checked').length>=20){NX.toast(t('Choose up to 20 units.'),true);return;}
    input.checked=!input.checked;input.dispatchEvent(new Event('input',{bubbles:true}));
   }});
-  page.querySelector('.cb-unit-list').open=false;
+  if(map.rendered)page.querySelector('.cb-unit-list').open=false;
   window.addEventListener('pagehide',()=>map.destroy());
  }
  function close(){if(loading||confirming)return;dialog.close();lastFocus?.focus()}
@@ -91,6 +114,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     note.setAttribute('data-no-i18n','');
     note.textContent=detail;
     facts.after(note);
+   }
+   const reviewContent=body.querySelector('[data-cb-review-content]');
+   if(facts&&reviewContent){
+    reviewContent.classList.add('cb-review-compact');
+    const extras=[...facts.children].filter(row=>{const label=row.querySelector('dt')?.textContent.trim(),value=row.querySelector('dd')?.textContent.trim();return label==='Company'||label==='Bottled water'||(label==='Add-on services'&&value==='No add-on services');});
+    if(extras.length){
+     const disclosure=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('dl');
+     disclosure.className='cb-review-extra';summary.textContent=t('Additional booking details');list.className='cb-review-extra-list';list.append(...extras);disclosure.append(summary,list);
+     const capacity=facts.nextElementSibling;if(capacity?.matches('p.cb-note[data-no-i18n]'))capacity.after(disclosure);else facts.after(disclosure);
+    }
+    const budget=reviewContent.querySelector(':scope>.cb-budget');
+    if(budget&&!budget.querySelector('dl')&&!budget.classList.contains('cb-budget-over')){
+     const disclosure=document.createElement('details'),summary=document.createElement('summary');disclosure.className='cb-review-budget-toggle';summary.textContent=t('Company budget impact (optional)');budget.before(disclosure);disclosure.append(summary,budget);
+    }
    }
    NX.i18n.walk?.(body);
   }catch(error){body.textContent=t(error.name==='AbortError'?'The request timed out. Please try again.':error.message)}
@@ -142,4 +179,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  popup.addEventListener('toggle',()=>{button.setAttribute('aria-expanded',String(popup.matches(':popover-open')))});
  popup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();popup.hidePopover();button.focus();return}const b=e.target.closest('[data-date]');if(!b)return;const deltas={ArrowLeft:ar?1:-1,ArrowRight:ar?-1:1,ArrowUp:-7,ArrowDown:7};if(!(e.key in deltas))return;e.preventDefault();const d=shift(date(b.dataset.date),deltas[e.key]);if(!allowed(d))return;current=first(d);active=iso(d);render(true)});
  window.addEventListener('resize',()=>{if(popup.matches(':popover-open'))position()});document.addEventListener('scroll',()=>{if(popup.matches(':popover-open'))position()},{passive:true,capture:true});
+});
+
+/* Keep the booking flow focused: history has its own existing Team bookings page. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const grid=document.querySelector('body[data-server-page="company-booking"] .cb-workflow-grid');
+ const recent=grid?.querySelector('.cb-latest-requests'),link=recent?.querySelector('.cb-latest-heading a'),header=grid?.querySelector('.cb-workspace-picker>header, #availability>header');
+ if(!recent||!link||!header)return;
+ const title=document.createElement('div');title.className='cb-picker-heading-copy';title.append(...Array.from(header.childNodes));
+ link.classList.add('btn','btn-ghost','cb-view-requests');link.textContent=window.NX.i18n.t('View all requests');
+ header.classList.add('cb-picker-heading-actions');header.append(title,link);recent.remove();
 });

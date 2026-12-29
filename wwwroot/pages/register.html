@@ -21,7 +21,13 @@
     <link rel="stylesheet" href="../shared/components/form-controls.css?v=20261215-form-controls1" />
     <link rel="stylesheet" href="../css/register-arranged.css?v=20261215-register-light1" />
     <link rel="stylesheet" href="../css/register-ribbons.css?v=11" />
-  </head>
+  <link rel="stylesheet" data-nx-logical href="../css/auth-spatial.css?v=20261227-studio3" />
+<link rel="stylesheet" data-nx-logical href="../css/auth-otp.css?v=20261228-fingerprint1" />
+<link rel="stylesheet" data-nx-logical href="../css/auth-register-motion.css?v=20261227-motion2" />
+<link rel="stylesheet" data-nx-logical href="../css/auth-living-studio.css?v=20261227-living2" />
+<link rel="stylesheet" data-nx-logical href="../css/auth-register-glass.css?v=20261227-steps5" />
+<link rel="stylesheet" data-nx-logical href="../css/register-refined.css?v=20261228-stable4" />
+</head>
   <body data-root="../" data-page="register" data-auth-page="register" data-role="user">
     <div id="nx-navbar" data-active=""></div>
 
@@ -31,32 +37,19 @@
     </header>
     <main id="main">
       <section class="auth">
-        <div class="stage" id="stage">
-          <div class="stage-copy" hidden><span id="stEye"></span><span id="stH"></span></div>
-          <div class="scene" id="scene">
-            <canvas hidden aria-hidden="true"></canvas>
-            <div class="ribbon-art">
-              <img class="ribbon-picture" src="../assets/register-ribbons-v2.png" alt="" aria-hidden="true" fetchpriority="high" width="1086" height="1448" />
-              <canvas class="ribbon-light" aria-hidden="true"></canvas>
-              <div class="ribbon-pass-group" aria-hidden="true">
-                <div class="pass-hanger">
-                  <span class="pass-strap"></span>
-                  <div class="ribbon-pass" data-no-i18n>
-                    <span class="pass-brand">NEXUS</span>
-                    <span class="ribbon-emblem"></span>
-                    <div class="pass-holder"><bdi class="pass-name"></bdi><span class="pass-role"></span><bdi class="pass-email"></bdi><span class="pass-location" hidden><span class="pass-pin"></span><bdi></bdi></span></div>
-                  </div>
-                  <span class="pass-clasp"></span>
-                </div>
-                <p class="ribbon-caption" data-no-i18n></p>
-              </div>
-            </div>
-            <div class="portals" id="orbitNav" role="radiogroup" aria-label="Choose your portal"></div>
-          </div>
-          <p class="scene-cap" id="sceneCap" aria-live="polite"></p>
-        </div>
-
-        <div class="panel-wrap">
+        <div class="stage sp-stage" id="stage">
+  <div class="stage-copy" hidden aria-hidden="true"><span id="stEye"></span><span id="stH"></span></div>
+  <div class="sp-head" data-no-i18n><div class="sp-kicker">Your connected workspace</div><h1>Room for what comes next.</h1><p>Work where you want. Meet who you need.</p></div>
+  <div class="scene" id="scene">
+    <div class="sp-camera"><img class="sp-photo" src="../assets/spatial-auth-studio-meeting-v2.png" width="1678" height="937" alt="Illustrative spatial workspace" fetchpriority="high"/></div>
+    <span class="sp-scene-label" data-no-i18n>STUDIO / 01</span>
+    <div hidden><div class="portals" id="orbitNav"></div></div>
+  </div>
+  <div class="sp-status"><div data-no-i18n><strong class="sp-status-title"></strong><small class="sp-status-desc"></small></div><button type="button" class="sp-reset" data-no-i18n hidden>Overview</button></div>
+  <p class="sp-credit" data-no-i18n>Illustrative spatial render · Not a live 3D model · <a href="https://stockcake.com/i/modern-workplace-ecosystem_4495706_1960147" target="_blank" rel="noopener noreferrer">StockCake (CC0)</a></p>
+  <p class="scene-cap" id="sceneCap"></p>
+</div>
+<div class="panel-wrap">
           <div class="auth-card" id="authCard">
             <div class="card-glow" aria-hidden="true"></div>
             <div id="authRoot" class="auth-body"></div>
@@ -69,7 +62,7 @@
             </p>
           </div>
         </div>
-      
+
           <p class="demo-note">
             <svg class="i"><use href="#i-shield" /></svg> Your account is protected and stored securely in the NEXUS database.
           </p>
@@ -90,9 +83,10 @@
     <script src="../shared/js/ui.js?v=registration-flow-v2"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/register-ribbons.js?v=10"></script>
-    <script src="../js/login-scene.js?v=20261215-register-story1"></script>
-    <script src="../js/login.js?v=registration-flow-v2"></script>
+    <script src="../js/auth-spatial.js?v=20261227-studio3"></script>
+    <script src="../js/login.js?v=20261227-projector4"></script>
     <script src="../js/workspace-controls.js?v=20261215-form-controls1"></script>
-  </body>
+  <script src="../js/auth-register-motion.js?v=20261227-steps5"></script>
+<script src="../js/register-refined.js?v=20261228-refine1"></script>
+</body>
 </html>

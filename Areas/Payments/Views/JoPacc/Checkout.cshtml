@@ -1,14 +1,18 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
 @using System.Globalization
 @using NEXUS_Masterpiece_Orange.Core.Entities.Payments
 @model JoPaccTransaction
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/_PortalPageLayout.cshtml";
+    ViewData["PortalScreen"] = User.IsInRole("company") ? "company-settings" : "user-wallet";
     ViewData["Title"] = "JoPACC CliQ Sandbox Checkout";
     var mode = ViewData["JoPaccMode"] as string ?? "Sandbox";
     var creditorIban = ViewData["JoPaccCreditorIban"] as string ?? "";
     var creditorAlias = ViewData["JoPaccCreditorAlias"] as string ?? "NEXUS.CO";
     var pending = Model.Status == "pending";
     var succeeded = Model.Status == "succeeded";
+    var practice = pending && mode == "LocalSandbox" && Model.Mode == "LocalSandbox";
     var purpose = Model.InvoiceId.HasValue ? $"Company invoice #{Model.InvoiceId}"
         : Model.BookingId.HasValue ? $"Workspace reservation B-{Model.BookingId}"
         : Model.ConsultationId.HasValue ? $"Expert session S-{Model.ConsultationId}"
@@ -23,13 +27,25 @@
                 : Url.Action("Index", "Wallet", new { area = "Users" });
 }
 
-<link rel="stylesheet" href="/css/demo-checkout.css?v=20261225-jopacc1" />
+@section Styles {
+    @if (User.IsInRole("user"))
+    {
+        <link rel="stylesheet" href="~/css/member-portal-shell.css" asp-append-version="true" />
+    }
+    <link rel="stylesheet" href="~/css/demo-checkout.css" asp-append-version="true" />
+    <link rel="stylesheet" data-nx-logical="" href="~/css/nexus-payment-motion.css" asp-append-version="true" />
+    @if (practice)
+    {
+        <link rel="stylesheet" data-nx-logical="" href="~/css/cliq-practice.css" asp-append-version="true" />
+    }
+}
 
+<div class="nx-cliq-checkout">
 <nav class="company-payment-back member-document-nav" style="max-width:1150px;margin:0 auto 12px">
     <a class="btn btn-ghost nx-pay-back" href="@backUrl">← <span>Back</span></a>
 </nav>
 
-@if (TempData["JoPaccNotice"] is string notice)
+@if (TempData["JoPaccNotice"] is string notice && pending)
 {
     <div class="dpay-panel" style="max-width:1150px;margin:0 auto 16px;padding:16px 22px;border-color:color-mix(in srgb,var(--amber-t) 45%,var(--line))" role="status">
         <strong>Pending verification</strong> — @notice
@@ -48,16 +64,41 @@
     <li aria-current="@(!pending ? "step" : null)">03 · Final Result</li>
 </ol>
 
-<div class="dpay-grid">
+@if (succeeded)
+{
+    <partial name="~/Views/Shared/_PaymentReceiptMotion.cshtml" model='new PaymentReceiptMotion(Model.TransactionReference, purpose, "JoPACC CliQ Sandbox", Model.Amount.ToString("0.00", CultureInfo.InvariantCulture), Model.Currency, "CliQ payment verified", mode == "LocalSandbox" ? "Local sandbox. No money transferred." : "Sandbox bank transfer confirmed by the backend.", string.IsNullOrWhiteSpace(Model.ConfirmationId) ? null : "Confirmation ID", Model.ConfirmationId, Model.ConfirmedAt)' />
+}
+<div class="dpay-grid @(succeeded ? "nx-provider-completed" : "")">
     <section class="dpay-panel">
-        <span class="mw-test-badge">JOPACC CLIQ SANDBOX · @mode</span>
+        @if (!succeeded) { <span class="mw-test-badge">JOPACC CLIQ SANDBOX · @mode</span> }
         @if (pending)
         {
             <h2>Confirm CliQ payment</h2>
-            <p>@(mode == "LocalSandbox" ? "This is a local simulated CliQ request. No JoPACC service is contacted and no real money moves." : "Your sandbox request is awaiting payment confirmation.") Verify the status on the server to complete settlement.</p>
+            <p>@(mode == "LocalSandbox" ? "This is a local CliQ test request. No external service is contacted or money transferred." : "Your sandbox request is awaiting payment confirmation.") Verify the status on the server to complete settlement.</p>
 
-            <div class="dpay-demo">
-                <strong>Sandbox Request Details</strong>
+            @if (practice)
+            {
+                <section class="cq-practice" hidden aria-labelledby="cq-title">
+                    <h3 id="cq-title">Practice transfer</h3>
+                    <p id="cq-hint">Optional demo. Use only the sample digits below. Nothing you type is sent to CliQ.</p>
+                    <div class="cq-inputs">
+                        @foreach (var field in new[] { (Label: "Test number", Sample: "4242 4242 4242 4242"), (Label: "Test code", Sample: "246810"), (Label: "Test PIN", Sample: "1357") })
+                        {
+                            <label>
+                                <span>@field.Label</span>
+                                <input type="text" inputmode="numeric" autocomplete="off" data-demo-field data-lpignore="true" data-1p-ignore="true" dir="ltr" aria-describedby="cq-hint cq-feedback" />
+                                <bdi data-no-i18n dir="ltr">@field.Sample</bdi>
+                            </label>
+                        }
+                    </div>
+                    <div id="cq-feedback" role="status">
+                        <span hidden>Use the sample digits shown under the field.</span>
+                        <span hidden>Practice complete. The transfer is still pending verification.</span>
+                    </div>
+                </section>
+            }
+            <details class="dpay-demo" open="@(!practice)">
+                <summary>Sandbox Request Details</summary>
                 <dl class="mw-summary">
                     <div><dt>Debtor Alias / Mobile</dt><dd data-no-i18n>@Model.DebtorAlias</dd></div>
                     <div><dt>Creditor Alias</dt><dd data-no-i18n>@creditorAlias</dd></div>
@@ -66,7 +107,7 @@
                     <div><dt>Purpose Code</dt><dd data-no-i18n>@Model.PurposeCode</dd></div>
                 </dl>
                 <small>Verification queries the backend JoPACC gateway directly. No frontend response can mark a payment as paid.</small>
-            </div>
+            </details>
 
             <form asp-action="Confirm" method="post" class="dpay-form" data-jopacc-confirm>
                 <input type="hidden" name="id" value="@Model.Id" />
@@ -80,14 +121,13 @@
         }
         else
         {
-            <h2 style="color:@(succeeded ? "var(--mint-t)" : "var(--err)")">
-                @(succeeded ? "JoPACC CliQ payment confirmed" : Model.Status == "cancelled" ? "Payment cancelled" : Model.Status == "expired" ? "Payment expired" : "Payment failed")
-            </h2>
-            <p>
-                @(succeeded
-                    ? "The backend verified the JoPACC CliQ confirmation and settled your order."
-                    : Model.ErrorMessage ?? "No funds were settled. You can start a new checkout.")
-            </p>
+            @if (!succeeded)
+            {
+                <h2 style="color:var(--err)">@(Model.Status == "cancelled" ? "Payment cancelled" : Model.Status == "expired" ? "Payment expired" : "Payment failed")</h2>
+                <p>@(Model.ErrorMessage ?? "No funds were settled. You can start a new checkout.")</p>
+            }
+            <details class="nx-transfer-info" open="@(!succeeded)">
+            <summary>Transfer details</summary>
             <dl class="mw-summary" style="margin-top:18px">
                 <div><dt>Transaction Reference</dt><dd data-no-i18n>@Model.TransactionReference</dd></div>
                 <div><dt>Message ID</dt><dd data-no-i18n>@(Model.MessageId ?? "—")</dd></div>
@@ -102,9 +142,10 @@
                     <div><dt>Confirmed At (UTC)</dt><dd data-no-i18n>@Model.ConfirmedAt.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</dd></div>
                 }
             </dl>
+            </details>
             <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
                 <a class="btn btn-primary" href="@backUrl">Continue</a>
-                @if (User.IsInRole("user"))
+                @if (!succeeded && User.IsInRole("user"))
                 {
                     <a class="btn btn-ghost" asp-area="Users" asp-controller="Wallet" asp-action="Index">View Wallet</a>
                 }
@@ -112,10 +153,30 @@
         }
     </section>
 
+    @if (!succeeded) {
     <aside class="dpay-panel dpay-summary">
         <span class="mb-eyebrow">ORDER SUMMARY</span>
         <h2>@purpose</h2>
-        <p>JoPACC Domestic CliQ — @(mode == "LocalSandbox" ? "Local simulation, no money is transferred." : "Sandbox only.")</p>
+        @if (practice)
+        {
+            <button type="button" class="cq-card" hidden aria-pressed="false" aria-label="Transfer details">
+                <span class="cq-rotor">
+                    <span class="cq-face">
+                        <span class="cq-row" dir="ltr" data-no-i18n><b>NEXUS<span>•</span></b><b>CliQ</b></span>
+                        <span class="cq-amount" dir="ltr" data-no-i18n>@Model.Amount.ToString("0.00", CultureInfo.InvariantCulture) <span>@Model.Currency</span></span>
+                        <span class="cq-digits" data-no-i18n dir="ltr">•••• •••• •••• ••••</span>
+                        <span class="cq-row"><bdi data-no-i18n>@creditorAlias</bdi><span><span>Transfer details</span> ↻</span></span>
+                    </span>
+                    <span class="cq-face cq-reverse" aria-hidden="true">
+                        <span class="cq-row"><b>Payment reference</b><b data-no-i18n>CliQ</b></span>
+                        <bdi dir="ltr" data-no-i18n>@Model.TransactionReference</bdi>
+                        <span class="cq-row"><span>Purpose Code</span><bdi data-no-i18n>@Model.PurposeCode</bdi></span>
+                        <span><span>Back</span> ↻</span>
+                    </span>
+                </span>
+            </button>
+        }
+        <p>JoPACC Domestic CliQ — @(mode == "LocalSandbox" ? "Local sandbox, no money is transferred." : "Sandbox only.")</p>
         <dl class="mw-summary">
             <div><dt>Reference</dt><dd data-no-i18n>@Model.TransactionReference</dd></div>
             <div><dt>Currency</dt><dd data-no-i18n>@Model.Currency</dd></div>
@@ -124,11 +185,21 @@
         <p>JoPACC CliQ is a domestic bank-transfer rail. Card numbers and CVV are never sent through CliQ.</p>
         <small>Expires at @Model.ExpiresAt.ToString("HH:mm", CultureInfo.InvariantCulture) UTC. Duplicate submissions are prevented by server-side idempotency.</small>
     </aside>
+    }
 </div>
 
+</div>
+@section Scripts {
+@if (practice)
+{
+    <script src="~/js/cliq-practice.js" asp-append-version="true"></script>
+}
 <script>
 document.querySelector('[data-jopacc-confirm]')?.addEventListener('submit', function () {
     const btn = this.querySelector('[data-jopacc-submit]');
     if (btn) { btn.disabled = true; btn.textContent = 'Verifying with JoPACC Sandbox…'; }
 });
 </script>
+
+<script src="~/js/nexus-payment-motion.js" asp-append-version="true"></script>
+}

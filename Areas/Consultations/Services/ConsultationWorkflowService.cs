@@ -13,13 +13,14 @@ namespace NEXUS_Masterpiece_Orange.Areas.Consultations.Services;
 
 public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Orange.Areas.Payments.Services.LoyaltyService loyalty)
 {
-    public async Task<ConsultationResponse> CreateAsync(int userId, CreateConsultationRequest request, CancellationToken ct, decimal? reviewedTotal = null, bool personal = false, CompanySessionAuthorization? companyReview = null)
+    public async Task<ConsultationResponse> CreateAsync(int userId, CreateConsultationRequest request, CancellationToken ct, decimal? reviewedTotal = null, bool personal = false, CompanySessionAuthorization? companyReview = null, string? actorStamp = null)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct) : null;
         System.ComponentModel.DataAnnotations.Validator.ValidateObject(request,new System.ComponentModel.DataAnnotations.ValidationContext(request),true);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={userId}",ct);
         var user = await db.Users.SingleOrDefaultAsync(item => item.Id == userId && item.Status == "active", ct)
             ?? throw new ConsultationRuleException("An active account is required.");
+        if(actorStamp is not null && (!personal || user.Role!="user" || user.SecurityStamp!=actorStamp)) throw new ConsultationRuleException("Sign in again before requesting a session.");
         int? companyId = null;
         if(user.Role=="company"||companyReview is not null)
         {
@@ -30,7 +31,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             if(!await db.Companies.AnyAsync(company=>company.Id==companyReview.CompanyId&&company.Status=="approved",ct))throw new ConsultationRuleException("Your linked company must be approved.");
             companyId=companyReview.CompanyId;reviewedTotal=companyReview.Total;
             var existing=await db.Consultations.AsNoTracking().SingleOrDefaultAsync(session=>session.UserId==userId&&session.CompanyId==companyId&&session.Payer=="company"&&session.ExpertId==request.ExpertId&&session.SessionDate==request.SessionDate&&session.SessionTime==request.SessionTime&&session.Status!="cancelled"&&session.Status!="declined",ct);
-            if(existing is not null){if(existing.Topic!=request.Topic.Trim()||existing.TotalFee!=companyReview.Total)throw new ConsultationRuleException("This expert time already has a different session request.");await tx.CommitAsync(ct);return ToResponse(existing);}
+            if(existing is not null){if(existing.Topic!=request.Topic.Trim()||existing.TotalFee!=companyReview.Total)throw new ConsultationRuleException("This expert time already has a different session request.");if(tx is not null) await tx.CommitAsync(ct);return ToResponse(existing);}
             if(companyReview.Expires<=DateTime.UtcNow)throw new ConsultationRuleException("The company session review expired.");
         }
         else if(request.CompanyId is not null)throw new ConsultationRuleException("Company sessions require the company portal.");
@@ -53,7 +54,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             throw new ConsultationRuleException("Consultations use one-hour time slots ending before midnight.");
         if (request.Mode == "space") await EnsureWorkspaceOpenAsync(request.SpaceId, request.SessionTime, ct);
         var weekday = (byte)request.SessionDate.DayOfWeek;
-        var availability = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id && item.Weekday == weekday &&
+        var availability = await db.ExpertAvailability.Where(item => item.ExpertId == expert.Id && item.Weekday == weekday && (item.SpecificDate == null || item.SpecificDate == request.SessionDate) &&
             item.Mode == request.Mode && (request.Mode == "online" ? item.SpaceId == null : item.SpaceId == request.SpaceId)).ToListAsync(ct);
         var hasFullHourSlot = availability.Any(item => item.StartTime <= request.SessionTime &&
             item.EndTime >= request.SessionTime.AddHours(1) &&
@@ -113,7 +114,7 @@ public class ConsultationWorkflowService(NexusDbContext db, NEXUS_Masterpiece_Or
             Body = $"A consultation was requested for {request.SessionDate:yyyy-MM-dd} at {request.SessionTime:HH:mm}."
         });
         await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        if(tx is not null) await tx.CommitAsync(ct);
         return ToResponse(consultation);
     }
 

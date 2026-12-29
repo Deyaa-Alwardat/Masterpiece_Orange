@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded',()=>{
- const NX=window.NX,pg=NX.Portal.init({role:'user',page:'user-pass',title:'NEXUS Pass',sub:'Your points, personal coupons and rewards, in one place.'});if(!pg)return;
+ const NX=window.NX,pg=NX.Portal.init({role:'user',page:'user-pass',title:'Points',sub:'Your points, personal coupons and rewards, in one place.'});if(!pg)return;
  const content=document.getElementById('passContent');if(!content)return;pg.replaceChildren(...Array.from(content.childNodes));content.remove();
  const nav=pg.querySelector('.mp-section-nav'),overview=pg.querySelector('.mp-savings-overview');
  const activeTab=new URL(nav?.querySelector('[aria-current="page"]')?.href||location.href,location.href).searchParams.get('tab')||'rewards';

@@ -31,7 +31,7 @@
 <script defer src="/js/owner-portal.js?v=20261222-owner-reports"></script>
 }
 @if(!Model.IsOwner){<link rel="stylesheet" href="/css/expert-portal-polish.css?v=20261223-expert2" />}
-    <link rel="stylesheet" href="/css/provider-payout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/provider-payout.css" asp-append-version="true" /><link rel="stylesheet" href="/css/payout-journey.css" asp-append-version="true" />
 </head>
 <body data-root="/" data-page="@(Model.IsOwner ? "owner-financials" : "expert-wallet")" data-portal="@Model.ProviderRole" data-server-page="@(Model.IsOwner ? "owner-financials" : "expert-wallet")">
     <a class="ew-skip" href="#pg">Skip to content</a>

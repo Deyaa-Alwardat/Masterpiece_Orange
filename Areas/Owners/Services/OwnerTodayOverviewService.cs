@@ -38,7 +38,7 @@ public sealed class OwnerTodayOverviewService(NexusDbContext db)
             var rows = from b in query
                        join space in spaces on b.SpaceId equals space.Id
                        join guest in db.Users.AsNoTracking() on b.UserId equals guest.Id
-                       orderby (byDeadline ? b.ReviewBy : null), b.BookingDate, b.StartTime, b.Id
+                       orderby (byDeadline ? (DateTime?)b.CreatedAt : null) descending, (byDeadline ? b.Id : 0) descending, b.BookingDate, b.StartTime, b.Id
                        select new OwnerTodayBooking(b.Id, b.BookedBy ?? guest.Name, space.Name,
                            b.BookingDate, b.StartTime, b.EndTime, b.DurationType, b.ReviewBy);
             return await rows.Take(OwnerTodayOverviewPage.Limit).ToListAsync(ct);
@@ -57,7 +57,7 @@ public sealed class OwnerTodayOverviewService(NexusDbContext db)
                              booking.PaymentStatus == "paid" && (booking.Status == "confirmed" || booking.Status == "completed") &&
                              unit.SpaceId == space.Id && service.Kind == "desk_service" &&
                              db.BookingUnits.Any(link => link.BookingId == booking.Id && link.UnitId == unit.Id)
-                       orderby request.CreatedAt, request.Id
+                       orderby request.CreatedAt descending, request.Id descending
                        select new OwnerTodayService(request.Id, booking.Id, space.Name, service.Name,
                            unit.Name ?? unit.Code, request.Status);
         page.ServiceCount = await services.CountAsync(ct);

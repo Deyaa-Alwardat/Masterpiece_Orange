@@ -1,0 +1,68 @@
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
+@model PaymentReceiptMotion
+@{
+    var time = Model.CompletedAt.HasValue
+        ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(Model.CompletedAt.Value, DateTimeKind.Utc), NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan)
+          .ToString("dd MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+        : null;
+}
+<section class="nx-receipt-motion" data-nx-receipt-motion data-nx-receipt-key="@Model.Provider:@Model.Reference" aria-label="Payment receipt">
+    <div class="nx-receipt-animation" data-nx-receipt-animation hidden aria-hidden="true">
+        <div class="nx-receipt-check"><span class="nx-receipt-tick">&#10003;</span><strong>@Model.ConfirmationLabel</strong></div>
+        <h3>Your receipt is ready</h3>
+        <div class="nx-paper-device" aria-hidden="true">
+            <span class="nx-paper-spark nx-paper-spark-left">&#10023;</span><span class="nx-paper-spark nx-paper-spark-right">&#10023;</span>
+            <div class="nx-paper-printer"><span>NEXUS.</span><i></i><b></b></div>
+            <div class="nx-paper-mask"><div class="nx-paper-ticket">
+                <header><b>NEXUS.</b><span>&#10003;</span></header>
+                <strong>@Model.Purpose</strong>
+                <p dir="ltr" data-no-i18n>@Model.Reference</p>
+                <div><span>Payment method</span><b>@Model.Provider</b></div>
+                @if (!string.IsNullOrEmpty(Model.SecondaryLabel))
+                { <div><span>@Model.SecondaryLabel</span><b dir="ltr" data-no-i18n>@Model.SecondaryValue</b></div> }
+                <div class="nx-paper-sum"><b dir="ltr" data-no-i18n>@Model.Amount</b> <small data-no-i18n>@Model.Currency</small></div>
+            </div></div>
+        </div>
+        <button type="button" class="nx-receipt-skip" data-nx-receipt-skip tabindex="-1">Skip animation</button>
+    </div>
+    <div class="nx-receipt-final" data-nx-receipt-final>
+        <header class="nx-receipt-banner">
+            <span class="nx-receipt-tick" aria-hidden="true">&#10003;</span>
+            <div><b>@Model.ConfirmationLabel</b><p>@Model.Notice</p></div>
+        </header>
+        <div class="nx-receipt-document">
+            <div class="nx-receipt-document-head"><div><span class="nx-receipt-kicker">NEXUS / PAYMENT RECEIPT</span><h2>@Model.Purpose</h2></div><button hidden type="button" class="nx-print-receipt" data-nx-print>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>
+                    <span>Print receipt</span>
+                </button></div>
+            @if (Model.Items is { Count: > 0 })
+            {
+                <dl class="nx-receipt-lines nx-receipt-items">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div>
+                            @if (item.Translate) { <dt>@item.Description</dt> }
+                            else { <dt><bdi data-no-i18n>@item.Description</bdi></dt> }
+                            <dd dir="ltr" data-no-i18n>@item.Value</dd>
+                        </div>
+                    }
+                </dl>
+            }
+            <dl class="nx-receipt-lines">
+                @if (Model.Discount is not null)
+                {
+                    <div><dt>Discount included</dt><dd dir="ltr" data-no-i18n>@Model.Discount</dd></div>
+                }
+                <div><dt>Payment reference</dt><dd dir="ltr" data-no-i18n>@Model.Reference</dd></div>
+                <div><dt>Payment method</dt><dd>@Model.Provider</dd></div>
+                @if (!string.IsNullOrEmpty(Model.SecondaryLabel))
+                { <div><dt>@Model.SecondaryLabel</dt><dd dir="ltr" data-no-i18n>@Model.SecondaryValue</dd></div> }
+                @if (Model.Rate is not null)
+                { <div><dt>Checkout conversion rate</dt><dd dir="ltr" data-no-i18n>@Model.Rate</dd></div> }
+                @if (time is not null)
+                { <div><dt>Completed (Amman time)</dt><dd dir="ltr" data-no-i18n>@time</dd></div> }
+            </dl>
+            <div class="nx-receipt-total"><strong>Amount confirmed</strong><b dir="ltr" data-no-i18n>@Model.Amount <small>@Model.Currency</small></b></div>
+        </div>
+    </div>
+</section>

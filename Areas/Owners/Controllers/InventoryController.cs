@@ -93,6 +93,36 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
         }
     }
 
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("owner-inventory"), RequestSizeLimit(8192)]
+    public async Task<IActionResult> RequestRemoval(OwnerDraftDelete form, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) return BadRequest();
+        try
+        {
+            await inventory.RequestRemovalAsync(UserId, Stamp, form, ct);
+            TempData["InventoryMessage"] = "Removal request sent to the administrator. Your listing remains unchanged until review.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex) when (Handle(ex)) { Record(ex); return await ShowAsync(null, null, null, 1, null, null, null, ct); }
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("owner-inventory"), RequestSizeLimit(8192)]
+    public async Task<IActionResult> DeleteDraft(OwnerDraftDelete form, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+        try
+        {
+            await inventory.DeleteDraftAsync(UserId, Stamp, form, ct);
+            TempData["InventoryMessage"] = "Draft workspace deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex) when (Handle(ex))
+        {
+            Record(ex);
+            return await ShowAsync(null, null, null, 1, null, null, null, ct);
+        }
+    }
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("owner-inventory-media")]
     [RequestSizeLimit(4 * 1024 * 1024), RequestFormLimits(MultipartBodyLengthLimit = 4 * 1024 * 1024)]
     public async Task<IActionResult> Upload(OwnerImageUpload form, CancellationToken ct)
@@ -170,6 +200,7 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
         try
         {
             var model = await inventory.LoadAsync(UserId, Stamp, q, status, page, selected, ct);
+            if (model.RemovalLocked) dialog = null;
             if (draft is not null)
                 model.Edit = draft;
             if (unitDraft is not null)
@@ -183,7 +214,11 @@ public sealed class InventoryController(OwnerInventoryService inventory, ILogger
             }
             model.Dialog = dialog;
             if (batch is not null) model.Batch = batch;
-            model.Step = dialog == "media" ? 3 : dialog is "unit" or "batch" ? 2 : int.TryParse(Request.Query["step"], out var step) ? Math.Clamp(step, 1, 4) : model.Units.Count == 0 ? 2 : 4;
+            model.Step = dialog == "space" ? 1 : dialog == "media" ? 3 : dialog is "unit" or "batch" ? 2 : int.TryParse(Request.Query["step"], out var step) ? Math.Clamp(step, 1, 4) : model.Units.Count == 0 ? 2 : 4;
+            // The server enforces the same readiness gate as the step navigation.
+            // Backwards navigation and media/unit validation dialogs remain available.
+            if (dialog is null && model.Selected is not null)
+                model.Step = Math.Min(model.Step, model.MaxSetupStep);
             if (!ModelState.IsValid && Response.StatusCode == 200)
                 Response.StatusCode = 422;
             return View("Index", model);

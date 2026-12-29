@@ -2,7 +2,7 @@
 @{
     var pending=Model.Attempts.Any(x=>x.Status=="pending");
     var payment=Model.PayPalPayment;
-    var paid=Model.Invoice?.Status=="paid" || payment?.Status=="completed";
+    var paid=Model.Invoice?.Status=="paid" && (payment is null || payment.Status=="completed");
     var reviewing=ViewData["ReviewMethod"] is string && Model.Token is not null;
     var settled=paid || payment?.Status=="expired" || Model.Invoice?.Status=="cancelled";
     var stage=settled?3:(pending||Model.PayPalInProgress||payment is not null||reviewing)?2:Model.Token is not null?1:0;

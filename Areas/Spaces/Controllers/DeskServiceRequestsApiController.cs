@@ -13,8 +13,8 @@ namespace NEXUS_Masterpiece_Orange.Areas.Spaces.Controllers;
 public class DeskServiceRequestsApiController(DeskServiceRequestService requests) : ControllerBase
 {
     [HttpGet("mine"), Authorize(Roles = "user,company")]
-    public async Task<ActionResult<IReadOnlyList<ServiceRequestResponse>>> Mine(CancellationToken ct) =>
-        Ok(await requests.GetMineAsync(CurrentUserId(), ct, User.IsInRole("user")));
+    public async Task<ActionResult<IReadOnlyList<ServiceRequestResponse>>> Mine(CancellationToken ct, [FromQuery] int? bookingId = null) =>
+        Ok(await requests.GetMineAsync(CurrentUserId(), ct, User.IsInRole("user"), bookingId));
 
     [HttpPost, Authorize(Roles = "user,company"), ValidateAntiForgeryToken]
     public async Task<ActionResult<ServiceRequestResponse>> Create(CreateServiceRequest request, CancellationToken ct)

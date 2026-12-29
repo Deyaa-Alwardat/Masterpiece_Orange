@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/member-bookings.css?v=bookings-sql-1" /><link rel="stylesheet" href="~/css/member-wallet.css" asp-append-version="true" />
     <link rel="stylesheet" href="/css/member-experience.css?v=20261204-ui1" />
     <link rel="stylesheet" href="~/css/member-coupon-journey.css" asp-append-version="true" />
-<link rel="stylesheet" href="/css/demo-checkout.css?v=20261208-verify1" /><link rel="stylesheet" href="/css/paypal-checkout.css?v=20261214-1" /></head><body data-root="/" data-page="user-wallet" data-portal="user" data-server-page="wallet" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
+<link rel="stylesheet" href="/css/demo-checkout.css?v=20261208-verify1" /><link rel="stylesheet" href="/css/paypal-checkout.css?v=20261214-1" /><link rel="stylesheet" data-nx-logical="" href="~/css/nexus-payment-motion.css" asp-append-version="true" /></head><body data-root="/" data-page="user-wallet" data-portal="user" data-server-page="wallet" data-page-title="@Model.Title" data-page-subtitle="@Model.Subtitle">
 <a class="member-skip" href="#pg"><span class="member-skip-en">Skip to content</span><span class="member-skip-ar" lang="ar">انتقل إلى المحتوى</span></a>
 <script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script><div id="nx-portal"></div>
 <main id="walletContent"><noscript><h1>@Model.Title</h1><a href="/Users/Wallet">My wallet</a> | <a href="/Users/Bookings">My bookings</a></noscript>
@@ -30,4 +30,4 @@
     </footer>
 </dialog>
 <partial name="~/Areas/Users/Views/Shared/_MemberPortalScripts.cshtml" /><script src="/js/user-wallet.js?v=20261223-dates1"></script>
-<script src="/js/demo-checkout.js?v=20261225-safe-demo2"></script><script src="/js/paypal-checkout.js?v=20261214-1"></script></body></html>
+<script src="~/js/demo-checkout.js" asp-append-version="true"></script><script src="~/js/nexus-payment-motion.js" asp-append-version="true"></script><script src="/js/paypal-checkout.js?v=20261214-1"></script></body></html>

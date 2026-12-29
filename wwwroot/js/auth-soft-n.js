@@ -1,0 +1,32 @@
+/* Presentation-only glass N. Existing native login.js remains responsible for authentication. */
+(()=>{'use strict';window.NX.LoginScene={create(scene,options){
+const $=s=>document.querySelector(s),canvas=$('#art canvas'),ctx=canvas.getContext('2d'),nav=$('#orbitNav'),card=$('#authCard');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),ids=['user','expert','owner','company','admin'],colors=['#9677df','#35a8a5','#cb9a49','#bc70a3','#6b8ccc'];
+let role=0,w=940,h=560,raf=0,start=0,strength=0,signal=colors[0],lastInput=0,hadError=false;
+const ar=()=>document.documentElement.lang.startsWith('ar');
+nav.setAttribute('role','radiogroup');nav.setAttribute('aria-labelledby','sceneCap');
+for(const id of options.roles){const b=document.createElement('button');b.type='button';b.dataset.r=id;b.setAttribute('role','radio');b.innerHTML=options.icons[id]+'<span>'+options.labels[id]+'</span>';b.onclick=()=>options.onPick(id);nav.append(b)}
+nav.onkeydown=e=>{let i=options.roles.indexOf(document.body.dataset.role),delta={ArrowRight:ar()?-1:1,ArrowLeft:ar()?1:-1,ArrowDown:1,ArrowUp:-1}[e.key];if(delta===undefined&&!['Home','End'].includes(e.key))return;e.preventDefault();i=e.key==='Home'?0:e.key==='End'?options.roles.length-1:(i+delta+options.roles.length)%options.roles.length;options.onPick(options.roles[i]);nav.children[i].focus()};
+canvas.tabIndex=-1;canvas.setAttribute('aria-label',ar()?'حرف N زجاجي يتفاعل مع نوع الحساب':'A glass N responds to your account selection');
+function rounded(points){const p=new Path2D();for(let i=0;i<points.length;i++){const v=points[i],a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],da=Math.hypot(a[0]-v[0],a[1]-v[1]),db=Math.hypot(b[0]-v[0],b[1]-v[1]),r=Math.min(7,da/3,db/3),before=[v[0]+(a[0]-v[0])*r/da,v[1]+(a[1]-v[1])*r/da],after=[v[0]+(b[0]-v[0])*r/db,v[1]+(b[1]-v[1])*r/db];if(i)p.lineTo(...before);else p.moveTo(...before);p.quadraticCurveTo(...v,...after)}p.closePath();return p}
+const shape=rounded([[-124,150],[-124,-150],[-65,-150],[75,70],[75,-150],[132,-150],[132,150],[73,150],[-67,-70],[-67,150]]),spine=new Path2D();spine.moveTo(-96,128);spine.lineTo(-96,-125);spine.lineTo(103,125);spine.lineTo(103,-128);
+function draw(now=performance.now()){
+raf=0;ctx.clearRect(0,0,w,h);const light=document.documentElement.dataset.theme==='light',progress=reduced.matches?1:Math.min(1,(now-start)/1050),pulse=Math.sin(progress*Math.PI)*strength,scale=Math.min(h/405,w/660),cx=innerWidth<=930?w*.5:w*.51,cy=h*.49;
+ctx.save();ctx.translate(cx,cy+174*scale);ctx.scale(scale,scale*.2);const shadow=ctx.createRadialGradient(0,0,8,0,0,145);shadow.addColorStop(0,light?'#59628220':'#05091470');shadow.addColorStop(1,'#59628200');ctx.fillStyle=shadow;ctx.fillRect(-160,-160,320,320);ctx.restore();
+ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.transform(1,-.115,.035,1,0,0);
+for(let d=13;d>0;d--){ctx.save();ctx.translate(-d,d*.48);ctx.fillStyle=light?'#7181a808':'#7991c309';ctx.fill(shape);if(d===13){ctx.strokeStyle=light?'#8b9cc24d':'#a4c3ed44';ctx.lineWidth=.9;ctx.stroke(shape)}ctx.restore()}
+const glass=ctx.createLinearGradient(-145,-160,145,160);glass.addColorStop(0,light?'#ffffffbc':'#d8e7ff45');glass.addColorStop(.32,light?'#dce6f842':'#a1b4dd15');glass.addColorStop(.57,light?'#ffffff80':'#c9d8f52c');glass.addColorStop(1,light?'#a4b7d954':'#aabfe23a');ctx.fillStyle=glass;ctx.fill(shape);
+ctx.save();ctx.clip(shape);for(const [x,y,c] of [[-105,-140,'#eeb84d'],[110,-140,'#df76a6'],[-105,140,'#9377db'],[110,140,'#46b8c7']]){const wash=ctx.createRadialGradient(x,y,0,x,y,95);wash.addColorStop(0,c+'40');wash.addColorStop(1,c+'00');ctx.fillStyle=wash;ctx.fillRect(x-95,y-95,190,190)}
+const reflection=ctx.createLinearGradient(-120,0,150,0);reflection.addColorStop(0,'#ffffff00');reflection.addColorStop(.45,'#ffffff00');reflection.addColorStop(.49,light?'#ffffff88':'#ffffff24');reflection.addColorStop(.55,'#ffffff00');ctx.fillStyle=reflection;ctx.fillRect(-150,-180,310,370);
+if(pulse>.001){ctx.strokeStyle=signal;ctx.lineWidth=18;ctx.globalAlpha=pulse*.18;ctx.stroke(spine);ctx.globalAlpha=1;ctx.strokeStyle=signal;ctx.lineWidth=2;ctx.setLineDash([64,900]);ctx.lineDashOffset=-(progress*790);ctx.globalAlpha=pulse*.85;ctx.stroke(spine);ctx.setLineDash([]);ctx.globalAlpha=1}ctx.restore();
+const edge=ctx.createLinearGradient(-124,-150,132,150);edge.addColorStop(0,light?'#c1ad8866':'#e3cd9b77');edge.addColorStop(.34,light?'#989cb580':'#ccceed99');edge.addColorStop(.64,light?'#9c90be88':'#a596dbaa');edge.addColorStop(1,light?'#74aeb999':'#8ad2dbb0');ctx.strokeStyle=edge;ctx.lineWidth=1.35;ctx.stroke(shape);ctx.translate(1,-1);ctx.strokeStyle=light?'#ffffffa6':'#f1f5ff22';ctx.lineWidth=.55;ctx.stroke(shape);ctx.restore();
+if(progress<1&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(draw)
+}
+function pulse(color=colors[role],amount=.7){signal=color;strength=amount;start=performance.now();if(!raf)raf=requestAnimationFrame(draw)}
+function resize(){const r=canvas.getBoundingClientRect();w=r.width;h=r.height;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(raf)cancelAnimationFrame(raf);draw()}
+function setRole(id){role=Math.max(0,ids.indexOf(id));card.style.setProperty('--role-color',colors[role]);for(const b of nav.children){const active=b.dataset.r===id;b.setAttribute('aria-checked',String(active));b.tabIndex=active?0:-1}pulse(colors[role],.85)}
+card.addEventListener('focusin',e=>{if(e.target.matches('input,button,a'))pulse(colors[role],.5)});card.addEventListener('input',()=>{const now=performance.now();if(now-lastInput>1300){lastInput=now;pulse(colors[role],.35)}});
+const checkError=()=>{const b=$('#fErr'),error=!!(b&&!b.hidden&&b.textContent.trim())||!!card.querySelector('.fl.bad');if(error&&!hadError){pulse('#cf6784',.85);if(!reduced.matches){card.classList.add('glass-error');setTimeout(()=>card.classList.remove('glass-error'),450)}}hadError=error};
+new MutationObserver(checkError).observe(card,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','aria-invalid']});new ResizeObserver(resize).observe(canvas);new MutationObserver(()=>resize()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});reduced.addEventListener('change',resize);document.addEventListener('visibilitychange',()=>{if(raf)cancelAnimationFrame(raf);raf=0;if(!document.hidden)draw()});resize();checkError();
+return{setRole,surge(){pulse(colors[role],.9)}};
+}}})();

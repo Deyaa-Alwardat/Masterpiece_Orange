@@ -1,0 +1,24 @@
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
+@model IEnumerable<MotionRow>
+@foreach (var row in Model)
+{
+    <div class="nxm-row">
+        <span class="nxm-bub" aria-hidden="true">
+            @if (int.TryParse(row.Icon, out _)) { @row.Icon }
+            else { <svg class="i"><use href="@("#i-" + row.Icon)" /></svg> }
+        </span>
+        <span class="nxm-row-copy">
+            <b dir="auto" data-no-i18n data-nxm-static-title="@(ViewData["MotionStaticTitle"] is true ? "yes" : "no")">
+                @if (row.Url is not null && row.OpensDetails) { <a href="@row.Url" data-cd-detail>@row.Title</a> }
+                else if (row.Url is not null) { <a href="@row.Url">@row.Title</a> }
+                else { @row.Title }
+            </b>
+            @if (!string.IsNullOrEmpty(row.Detail)) { <small dir="auto" data-no-i18n data-nxm-date-label="@(ViewData["MotionDateAfterTitle"] is true ? "after-name" : "yes")">@row.Detail</small> }
+        </span>
+        @if (!string.IsNullOrEmpty(row.Value))
+        {
+            <span class="nxm-money @(row.Tone == "confirmed" ? "nxm-badge" : row.Tone == "positive" ? "nxm-amountpos" : "")" dir="auto" data-nxm-label>@row.Value</span>
+        }
+    </div>
+}
+

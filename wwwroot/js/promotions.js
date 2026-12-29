@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  group(tr('Offer details','\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0639\u0631\u0636'),['SpaceId','Title','Code','Description']);
  group(tr('Discount & eligibility','\u0627\u0644\u062e\u0635\u0645 \u0648\u0627\u0644\u0623\u0647\u0644\u064a\u0629'),['RecipientRole','DiscountType','DiscountValue','MinSpend','MaxDiscount']);
  group(tr('Validity & usage','\u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645'),['ExpiresAt','PerUserLimit','TotalLimit']);
- for(const select of form.querySelectorAll('select')){if(document.body.dataset.serverPage==='owner-promotions'&&select.id==='npDiscountType')continue;select.dataset.nxSelect='';const label=select.closest('label')?.querySelector(':scope>span');if(label)select.setAttribute('aria-label',label.textContent.trim());}
+ for(const select of form.querySelectorAll('select')){if(['owner-promotions','expert-promotions'].includes(document.body.dataset.serverPage)&&select.id==='npDiscountType')continue;select.dataset.nxSelect='';const label=select.closest('label')?.querySelector(':scope>span');if(label)select.setAttribute('aria-label',label.textContent.trim());}
  const date=form.querySelector('#Form_ExpiresAt');
  if(date){
   date.dataset.nxOfferDate='';
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 /* Provider offer management: a distinct discount, facts and action on each record. */
 document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
- if(document.body.dataset.serverPage!=='owner-promotions')return;
+ if(!['owner-promotions','expert-promotions'].includes(document.body.dataset.serverPage))return;
  const root=document.querySelector('.nx-promotion'),grid=root?.querySelector('#npGrid');if(!grid)return;
  const NX=window.NX,t=s=>NX?.i18n?.t(s)||s,make=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e};
  const cards=[...grid.querySelectorAll('.np-card')];
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
  }
  const create=root.querySelector('#createPromotion'),trigger=root.querySelector('.np-hero a[href="#createPromotion"]'),form=create?.querySelector('form');
  if(create&&trigger&&form&&typeof HTMLDialogElement!=='undefined'){
-  const initial=location.hash==='#createPromotion'||!!root.querySelector('.np-error,.np-validation.validation-summary-errors');
+  const initial=location.hash==='#createPromotion'||!!root.querySelector(document.body.dataset.serverPage==='expert-promotions'?'.np-create .np-error,.np-validation.validation-summary-errors':'.np-error,.np-validation.validation-summary-errors');
   const dialog=make('dialog','np-owner-modal');dialog.id='npCreateOfferDialog';dialog.setAttribute('aria-labelledby','npCreateOfferTitle');
   const heading=create.querySelector('.np-section-head h2');if(heading)heading.id='npCreateOfferTitle';
   const closer=make('button','np-owner-close np-secondary');closer.type='button';closer.setAttribute('aria-label',t('Close form'));closer.innerHTML=NX?.ic('close')||'×';create.querySelector('.np-section-head')?.append(closer);
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
 
 /* Direct discount selection and reliable numeric input, including Arabic keyboards. */
 document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
- if(document.body.dataset.serverPage!=='owner-promotions')return;
+ if(!['owner-promotions','expert-promotions'].includes(document.body.dataset.serverPage))return;
  const form=document.getElementById('promotionForm'),type=document.getElementById('npDiscountType'),value=document.getElementById('npDiscountValue');if(!form||!type||!value)return;
  const ar=document.documentElement.lang==='ar',t=(en,a)=>ar?a:en;
  const group=document.createElement('div');group.className='np-discount-choices';group.setAttribute('role','group');group.setAttribute('aria-label',t('Discount type','نوع الخصم'));
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
 }));
 /* A focused, three-step creation flow, retaining the real MVC form and validation. */
 document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
- if(document.body.dataset.serverPage!=='owner-promotions')return;
+ if(!['owner-promotions','expert-promotions'].includes(document.body.dataset.serverPage))return;
  const root=document.querySelector('.nx-promotion'),form=document.getElementById('promotionForm'),grid=root?.querySelector('#npGrid');
  if(grid){const section=grid.closest('section');section?.classList.add('np-owner-offer-list');const h=section?.querySelector('.np-section-head h2');if(h){const count=document.createElement('span');count.className='np-owner-offer-count';count.textContent=grid.querySelectorAll('.np-card').length;h.append(count);}}
  if(!form)return;

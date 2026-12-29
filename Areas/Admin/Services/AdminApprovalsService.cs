@@ -1,4 +1,5 @@
 using System.Data;
+using NEXUS_Masterpiece_Orange.Areas.Owners.Services;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -49,7 +50,8 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         page.Pending = await db.ApprovalRequests.CountAsync(a => a.Status == "pending", ct);
         page.Reviewed = await db.ApprovalRequests.CountAsync(a => a.Status != "pending", ct);
         var rows = Cards().Where(a => query.Tab == "pending" ? a.Status == "pending" : a.Status != "pending");
-        if (!string.IsNullOrEmpty(query.Kind)) rows = rows.Where(a => a.Kind == query.Kind);
+        if (query.Kind == "removal") rows = rows.Where(a => a.Kind == "space" && a.DocumentType == WorkspaceRemovalRules.DocumentType);
+        else if (!string.IsNullOrEmpty(query.Kind)) rows = rows.Where(a => a.Kind == query.Kind && a.DocumentType != WorkspaceRemovalRules.DocumentType);
         if (!string.IsNullOrWhiteSpace(query.Search)) { var term = query.Search.Trim(); int.TryParse(term, out var id); rows = rows.Where(a => a.Id == id || a.Name.Contains(term) || a.Email.Contains(term) || a.Title != null && a.Title.Contains(term)); }
         page.Total = await rows.CountAsync(ct); query.Page = Math.Clamp(query.Page, 1, page.Pages);
         page.Records = await rows.OrderByDescending(a => a.Submitted).ThenByDescending(a => a.Id).Skip((query.Page - 1) * 12).Take(12).ToListAsync(ct); return page;
@@ -81,9 +83,11 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
             "company" => await db.Companies.AsNoTracking().SingleOrDefaultAsync(c => c.Id == request.CompanyId, ct),
             _ => null
         };
-        var newer = await db.ApprovalRequests.AnyAsync(a => a.Id > id && a.Kind == request.Kind &&
+        var isRemoval = request.Kind == "space" && request.DocType == WorkspaceRemovalRules.DocumentType;
+        var removalLock = request.Kind == "space" && !isRemoval && await WorkspaceRemovalRules.Requests(db).AnyAsync(a => a.SpaceId == request.SpaceId && (a.Status == "pending" || a.Status == "approved"), ct);
+        var newer = await db.ApprovalRequests.AnyAsync(a => a.Id > id && a.Kind == request.Kind && (request.Kind != "space" || (a.DocType == WorkspaceRemovalRules.DocumentType) == isRemoval) &&
             (request.Kind == "verification" ? a.SubmittedBy == request.SubmittedBy : request.Kind == "space" ? a.SpaceId == request.SpaceId : request.Kind == "expert" ? a.ExpertId == request.ExpertId : a.CompanyId == request.CompanyId), ct);
-        var related = request.Kind == "verification" ? null : await db.ApprovalRequests.AsNoTracking().Where(a => a.Kind == "verification" && a.SubmittedBy == user.Id).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
+        var related = request.Kind == "verification" || isRemoval ? null : await db.ApprovalRequests.AsNoTracking().Where(a => a.Kind == "verification" && a.SubmittedBy == user.Id).OrderByDescending(a => a.Id).FirstOrDefaultAsync(ct);
         var files = await db.ApprovalDocuments.AsNoTracking().Where(d => d.ApprovalId == id || related != null && d.ApprovalId == related.Id).OrderBy(d => d.Id).ToListAsync(ct);
         var portfolioUrl = user.Role == "expert" ? VerificationDocumentRules.ReadPortfolioUrl((related ?? request).Note) : null;
         var proofCount = files.Count + (portfolioUrl is null ? 0 : 1);
@@ -103,9 +107,9 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
             VerificationStatus = related?.Status,
             PortfolioUrl = portfolioUrl,
             Files = files.Select(d => new ApprovalFileCard(d.Id, d.FileName, d.MimeType, d.SizeBytes, d.DocumentType ?? request.DocType)).ToList(),
-            CanReview = request.Status == "pending" && actor != user.Id
+            CanReview = request.Status == "pending" && actor != user.Id && !removalLock
         };
-        if (target is Space workspace && workspace.OwnerId == user.Id)
+        if (!isRemoval && target is Space workspace && workspace.OwnerId == user.Id)
             page.Workspace = await AdminApplicationDetails.WorkspaceAsync(db, workspace, request.Id, ct);
         else if (target is Expert profile && profile.UserId == user.Id)
             page.Expert = await AdminApplicationDetails.ExpertAsync(db, profile, ct);
@@ -119,13 +123,21 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
                 Company c when c.Id == user.CompanyId && c.Status == "pending" && user.Role is "user" or "company" => null,
                 _ => "The target is missing, no longer pending or does not belong to this applicant. You may decline this request without changing unrelated records."
             };
-        if (page.ApprovalIssue is null && target is Space listing)
+        if (isRemoval)
+        {
+            page.ApprovalIssue = actor == user.Id || newer || user.Status != "active" || user.Role != "owner" || target is not Space removed || removed.OwnerId != user.Id
+                ? "The request no longer matches an eligible workspace owner." : 
+                await WorkspaceRemovalRules.Requests(db).AnyAsync(a => a.SpaceId == request.SpaceId && a.Status == "approved", ct)
+                    ? "This workspace was already archived." : await WorkspaceRemovalRules.BlockingIssueAsync(db, removed.Id, user.Id, ct);
+        }
+        else if (removalLock) page.ApprovalIssue = "A removal request is pending or this workspace is archived. Review the removal request separately.";
+        else if (page.ApprovalIssue is null && target is Space listing)
         {
             var issues = await NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceSetupRules.IssuesAsync(db, listing, ct);
             if (issues.Count > 0) page.ApprovalIssue = "The owner must finish the workspace setup before approval. " + string.Join(" ", issues);
         }
         page.CanApprove = page.CanReview && page.ApprovalIssue is null;
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Request = request, Applicant = user, Target = target, Workspace = page.Workspace, Expert = page.Expert, Files = files, FileHashes = fileHashes, Newer = newer, Related = related }))));
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { Request = request, Applicant = user, Target = target, Workspace = page.Workspace, Expert = page.Expert, Files = files, FileHashes = fileHashes, Newer = newer, Related = related, RemovalLock = removalLock, Issue = page.ApprovalIssue }))));
         return new(request, user, target, files, newer, hash, page);
     }
 
@@ -189,7 +201,20 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         var approve = review.Decision == "approved"; if (approve && !state.Page.CanApprove) throw new AdminOperationException(state.Page.ApprovalIssue!);
         // Declining an obsolete/mismatched request closes only the request; it must not suspend an unrelated/current provider.
         var targetChanged = false;
-        if (!state.Newer)
+        var isRemoval = state.Request.Kind == "space" && state.Request.DocType == WorkspaceRemovalRules.DocumentType;
+        if (isRemoval && approve && state.Target is Space removed)
+        {
+            db.Attach(removed);
+            removed.Status = "paused";
+            db.Entry(removed).Property(s => s.Name).IsModified = true;
+            foreach (var pending in await db.ApprovalRequests.Where(a => a.SpaceId == removed.Id && a.Kind == "space" && a.DocType != WorkspaceRemovalRules.DocumentType && a.Status == "pending").ToListAsync(ct))
+            {
+                pending.Status = "withdrawn";
+                pending.DecidedAt = DateTime.UtcNow;
+                pending.Note = "Workspace removal approved; publication request closed.";
+            }
+        }
+        else if (!isRemoval && !state.Newer)
         {
             if (state.Target is Space space && space.OwnerId == applicant && space.Status == "pending")
             { db.Attach(space); space.Status = approve ? "active" : "rejected"; targetChanged = true; }
@@ -210,7 +235,7 @@ public sealed class AdminApprovalsService(NexusDbContext db, IDataProtectionProv
         var request = await db.ApprovalRequests.SingleAsync(a => a.Id == review.Id, ct);
         request.Status = review.Decision; request.DecidedBy = actor; request.DecidedAt = DateTime.UtcNow;
         db.AuditLog.Add(new AuditLog { ActorId = actor, Action = "admin_approval_" + review.Decision, Detail = $"Approval {review.Id}; decision {review.Decision}; note: {review.Note}" });
-        db.Notifications.Add(new Notification { UserId = applicant, Type = approve ? "approved" : "declined", Title = $"Application #{review.Id} reviewed", Href = $"/Common/Notifications/Approval/{review.Id}", Body = review.Note ?? (approve ? "Your application was approved. Sign in again if your access has changed." : "Your application was declined. Review your submission and contact support if needed.") });
+        db.Notifications.Add(new Notification { UserId = applicant, Type = approve ? "approved" : "declined", Title = isRemoval ? (approve ? "Workspace removal approved" : "Workspace removal declined") : $"Application #{review.Id} reviewed", Href = isRemoval ? "/Owners/Inventory" : $"/Common/Notifications/Approval/{review.Id}", Body = isRemoval ? (approve ? "Your workspace was archived. Historical reservations and payments were retained." : "Your workspace remains unchanged. " + review.Note) : review.Note ?? (approve ? "Your application was approved. Sign in again if your access has changed." : "Your application was declined. Review your submission and contact support if needed.") });
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
     }
 }

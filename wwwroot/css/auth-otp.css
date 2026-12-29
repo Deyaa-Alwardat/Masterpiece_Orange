@@ -1,0 +1,113 @@
+
+/* NEXUS smoked-glass verification. Presentation only; login.js owns all OTP state. */
+html:root body[data-auth-page="register"] #main .reg-email {
+  --otp-surface:#171b31; --otp-edge:#42425e; --otp-rim:#b9a5ff; --otp-ink:#f2f1fc; --otp-muted:#aeb6ce;
+  --otp-cell:#111629; --otp-fill:#262044; --otp-active:#bba8ff; --otp-link:#bcaaff; --otp-shadow:#01041224;
+  position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"icon title" "icon help" "address address" "challenge challenge" "status status";align-items:center;justify-items:stretch;gap:0 13px;margin:2px 0 0;padding:23px 24px 21px;border-radius:20px;border:1px solid var(--otp-edge);text-align:start;color:var(--otp-ink);
+  background:linear-gradient(150deg,#8e77c51a 0%,transparent 36%),linear-gradient(145deg,#12162b,#1a2035 75%,#171a2e);
+  box-shadow:inset 0 1px 0 #ffffff14,0 16px 28px -21px #0008;backdrop-filter:blur(16px);
+}
+html:root[data-theme="light"] body[data-auth-page="register"] #main .reg-email{
+  --otp-surface:#f5f2fd;--otp-edge:#d9d2ef;--otp-rim:#987ce9;--otp-ink:#24213c;--otp-muted:#676681;
+  --otp-cell:#f9f8fe;--otp-fill:#f0e9fa;--otp-active:#7956e5;--otp-link:#6644c4;--otp-shadow:#5a3f8d18;
+  background:linear-gradient(150deg,#fff 0%,#f7f4ff 60%,#eeeaf7 100%);box-shadow:inset 0 1px 0 #fff,0 13px 27px -19px #836cad4d;
+}
+html:root body[data-auth-page="register"] #main .reg-email::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 auto auto 0;height:1px;width:62%;background:linear-gradient(90deg,transparent,var(--otp-rim),transparent);opacity:.75;
+}
+html:root body[data-auth-page="register"] #main .reg-email::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;background:radial-gradient(ellipse at 85% 100%,#7c5cff10,transparent 48%);opacity:.7;
+}
+html:root body[data-auth-page="register"] #main .reg-email:has(#regEmailChallenge:not([hidden]))::before{animation:otp-rim-sheen .9s cubic-bezier(.18,.8,.3,1) both}
+@keyframes otp-rim-sheen{0%{transform:translateX(-110%);opacity:0}35%{opacity:1}100%{transform:translateX(60%);opacity:.55}}
+html:root body[data-auth-page="register"] #main .reg-email-icon {
+  grid-area:icon;align-self:start;width:46px;height:46px;border-radius:12px;background:linear-gradient(150deg,#7c5cff25,#7c5cff0d);color:var(--otp-rim);border:1px solid #9271ef40;box-shadow:inset 0 1px 0 #ffffff13;margin:0;
+}
+html:root body[data-auth-page="register"] #main .reg-email-icon svg{width:23px;height:23px}
+html:root body[data-auth-page="register"] #main .reg-email h3 {grid-area:title;margin:0;line-height:1.24;font-size:23px;font-weight:680;letter-spacing:-.018em;color:var(--otp-ink);text-align:start}
+html:root body[data-auth-page="register"] #main #regEmailHelp {grid-area:help;margin:4px 0 0;line-height:1.6;font-size:13px;color:var(--otp-muted);text-align:start}
+html:root body[data-auth-page="register"] #main .reg-email-address{
+  grid-area:address;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:49px;width:100%;margin:20px 0 0;padding:12px 15px;border-radius:11px;background:var(--otp-cell);border:1px solid var(--otp-edge);font-size:14px;font-weight:650;letter-spacing:.005em;color:var(--otp-ink);line-height:1.4;overflow-wrap:anywhere;text-align:start;
+  box-shadow:inset 0 1px 0 #ffffff08,0 5px 14px var(--otp-shadow);transition:background .35s,border-color .35s,padding .35s;
+}
+html:root body[data-auth-page="register"] #main .reg-email-address::after{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--otp-rim);box-shadow:0 0 10px #7c5cff75}
+html:root body[data-auth-page="register"] #main .reg-email:has(#regEmailChallenge:not([hidden])) .reg-email-address{min-height:0;margin-top:11px;padding:4px 0;background:transparent;border-color:transparent;box-shadow:none;color:var(--otp-muted);font-size:13px;border-radius:0}
+html:root body[data-auth-page="register"] #main .reg-email:has(#regEmailChallenge:not([hidden])) .reg-email-address::after{display:none}
+html:root body[data-auth-page="register"] #main #regEmailChallenge{
+  grid-area:challenge;display:block;justify-self:stretch;position:relative;width:100%;margin:12px 0 0;min-width:0;border-top:1px solid var(--otp-edge);padding-top:15px;
+  animation:otp-challenge-in .5s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes otp-challenge-in{from{opacity:0;transform:translateY(-7px);clip-path:inset(0 0 95% 0 round 8px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 8px)}}
+html:root body[data-auth-page="register"] #main #regEmailChallenge label{display:block;margin:0 0 11px;font-size:12px;font-weight:650;line-height:1.4;color:var(--otp-muted);text-align:start}
+html:root body[data-auth-page="register"] #main .reg-code-entry{position:relative;isolation:isolate}
+html:root body[data-auth-page="register"] #main .reg-code-entry input{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:5;font-size:16px;cursor:text}
+html:root body[data-auth-page="register"] #main .reg-code-slots{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;width:100%;animation:otp-split .55s cubic-bezier(.22,.75,.24,1) both
+}
+@keyframes otp-split{from{gap:0}to{gap:9px}}
+html:root body[data-auth-page="register"] #main .reg-code-slots span{
+  position:relative;display:grid;place-items:center;height:clamp(42px,4.4vw,58px);border-radius:11px;border:1px solid var(--otp-edge);
+  background:var(--otp-cell);box-shadow:inset 0 1px 0 #ffffff08,0 5px 13px var(--otp-shadow);color:var(--otp-ink);font-size:25px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;
+  transition:background .22s,border .22s,box-shadow .22s;animation:otp-cell-cut .55s cubic-bezier(.22,.75,.24,1) both;
+}
+@keyframes otp-cell-cut{from{border-radius:2px}to{border-radius:11px}}
+html:root body[data-auth-page="register"] #main .reg-code-slots span:empty::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--otp-muted);opacity:.24}
+html:root body[data-auth-page="register"] #main .reg-code-slots span:not(:empty){background:var(--otp-fill);border-color:#7c5cff75;box-shadow:inset 0 1px 0 #ffffff11,0 5px 13px var(--otp-shadow)}
+html:root body[data-auth-page="register"] #main .reg-code-entry:focus-within .is-current{
+  outline:0;outline-offset:0;border-color:var(--otp-active);box-shadow:0 0 0 3px #7c5cff27,inset 0 1px 0 #ffffff16,0 0 15px #7c5cff19;
+}
+html:root body[data-auth-page="register"] #main .reg-code-entry:focus-within span.is-current:empty::after{width:2px;height:24px;background:var(--otp-active);opacity:1;border-radius:2px;animation:otp-caret 1s steps(2,start) infinite}
+@keyframes otp-caret{to{opacity:.3}}
+html:root body[data-auth-page="register"] #main .reg-code-entry input[aria-invalid="true"] + .reg-code-slots span{border-color:#ef7187;box-shadow:0 0 0 1px #ef718722}
+html:root body[data-auth-page="register"] #main .reg-code-clock{display:inline-flex;align-items:center;gap:5px;margin:14px 0 0;font-size:12px;line-height:1.4;color:var(--otp-muted)}
+html:root body[data-auth-page="register"] #main #regCodeTime{font-size:12px;font-weight:700;color:var(--otp-ink);font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:6px;background:var(--otp-fill)}
+html:root body[data-auth-page="register"] #main #regCodeTime:empty{display:none}
+html:root body[data-auth-page="register"] #main #sendCode{float:inline-end;min-height:28px;padding:4px 0;margin:10px 0 0;border:0;background:none;color:var(--otp-link);font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
+html:root body[data-auth-page="register"] #main #sendCode:focus-visible{outline:2px solid var(--otp-active);outline-offset:4px;border-radius:5px}
+html:root body[data-auth-page="register"] #main #sendCode:disabled{color:var(--otp-muted);opacity:.62;cursor:default}
+html:root body[data-auth-page="register"] #main .reg-code-status{grid-area:status;max-width:none;width:100%;margin:10px 0 0;padding-top:12px;border-top:1px solid var(--otp-edge);text-align:start;font-size:12px;line-height:1.5;color:var(--otp-muted);overflow-wrap:anywhere;animation:otp-status-in .3s both}
+html:root body[data-auth-page="register"] #main .reg-code-status:empty{display:none}
+@keyframes otp-status-in{from{opacity:0}to{opacity:1}}
+html[dir="rtl"] body[data-auth-page="register"] #main .reg-email h3{letter-spacing:0}
+@media(max-width:460px){
+ html:root body[data-auth-page="register"] #main .reg-email{padding:19px 15px;gap:0 10px;grid-template-columns:42px minmax(0,1fr)}
+ html:root body[data-auth-page="register"] #main .reg-email-icon{width:42px;height:42px}
+ html:root body[data-auth-page="register"] #main .reg-email h3{font-size:21px}
+ html:root body[data-auth-page="register"] #main .reg-code-slots{gap:5px;animation:otp-split-mobile .55s both}
+ html:root body[data-auth-page="register"] #main .reg-code-slots span{font-size:22px;border-radius:8px;height:43px;animation:none}
+ html:root body[data-auth-page="register"] #main .reg-code-clock{font-size:11px}
+ html:root body[data-auth-page="register"] #main #sendCode{font-size:11px}
+}
+@keyframes otp-split-mobile{from{gap:0}to{gap:5px}}
+@media(prefers-reduced-motion:reduce){
+ html:root body[data-auth-page="register"] #main .reg-email,html:root body[data-auth-page="register"] #main .reg-email *,html:root body[data-auth-page="register"] #main .reg-email::before,html:root body[data-auth-page="register"] #main .reg-code-slots span::after{animation:none!important;transition:none!important}
+}
+
+/* Compact symbolic OTP result cards. */
+html:root body[data-auth-page="register"] #main .reg-email[data-otp-result]{--otp-result-color:#91dce6;--otp-result-line:#29d6f053;--otp-result-wash:#29d6f009;grid-template-columns:1fr;grid-template-areas:"result";width:min(100%,310px);max-width:310px;margin:8px auto;padding:15px 18px 17px;border-radius:18px;border-color:var(--otp-result-line);min-height:0;box-shadow:0 10px 24px -18px #0008;background:linear-gradient(145deg,#181e32,#12182a)}
+html:root body[data-auth-page="register"] #main .reg-email[data-otp-result="rejected"]{--otp-result-color:#ed93a4;--otp-result-line:#df799087;--otp-result-wash:#ed93a40c}
+html:root[data-theme="light"] body[data-auth-page="register"] #main .reg-email[data-otp-result]{--otp-result-color:#087c91;--otp-result-line:#148f9e55;--otp-result-wash:#148f9e0b;background:linear-gradient(145deg,#fff,#f3f7fa)}
+html:root[data-theme="light"] body[data-auth-page="register"] #main .reg-email[data-otp-result="rejected"]{--otp-result-color:#b43e55;--otp-result-line:#b43e5555;--otp-result-wash:#b43e5508;background:linear-gradient(145deg,#fff,#fff6f7)}
+html:root body[data-auth-page="register"] #main .reg-email[data-otp-result]>:not(.reg-otp-result){display:none!important}
+html:root body[data-auth-page="register"] #main .reg-email[data-otp-result]::before{background:linear-gradient(90deg,transparent,var(--otp-result-color),transparent)}
+html:root body[data-auth-page="register"] #main .reg-email[data-otp-result]::after{background:radial-gradient(ellipse at 50% 60%,var(--otp-result-wash),transparent 64%)}
+html:root body[data-auth-page="register"] #main form:has(.reg-email[data-otp-result]:not([hidden])) .register-actions{display:none!important}
+html:root body[data-auth-page="register"] #main .reg-otp-result{grid-area:result;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;animation:nx-otp-result-in .5s cubic-bezier(.2,.75,.25,1) both}
+html:root body[data-auth-page="register"] #main .reg-otp-result[hidden],html:root body[data-auth-page="register"] #main .reg-otp-retry[hidden]{display:none!important}
+html:root body[data-auth-page="register"] #main .reg-otp-result-label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--otp-result-line);color:var(--otp-result-color);background:var(--otp-result-wash);border-radius:7px;font-size:10px;font-weight:730;letter-spacing:.65px;padding:4px 8px}
+html:root body[data-auth-page="register"] #main .reg-otp-result-label i{width:6px;height:6px;background:currentColor;border-radius:50%}
+html:root body[data-auth-page="register"] #main .reg-otp-finger-shell{position:relative;width:124px;height:124px;display:grid;place-items:center;color:var(--otp-result-color);border:1px solid var(--otp-result-line);border-radius:50%;margin:4px 0;background:radial-gradient(ellipse,var(--otp-result-wash),transparent 70%)}
+html:root body[data-auth-page="register"] #main .reg-otp-finger-shell::before{content:"";position:absolute;inset:7px;border:1px dashed var(--otp-result-line);border-radius:50%;opacity:.7}
+html:root body[data-auth-page="register"] #main .reg-otp-finger{width:103px;height:103px;transform:rotate(-8deg);overflow:visible;filter:drop-shadow(0 0 1px var(--otp-result-line));stroke-width:3.25}
+html:root body[data-auth-page="register"] #main .reg-otp-finger path{stroke-dasharray:320;stroke-dashoffset:320;animation:nx-otp-finger-draw 1.1s cubic-bezier(.3,.8,.25,1) forwards;animation-delay:calc(var(--i)*.045s)}
+html:root body[data-auth-page="register"] #main .reg-otp-scan{position:absolute;left:12%;width:76%;height:1px;top:15%;background:linear-gradient(90deg,transparent,var(--otp-result-color),transparent);opacity:0;animation:nx-otp-finger-scan 1.15s .18s both}
+html:root body[data-auth-page="register"] #main .reg-otp-badge{position:absolute;bottom:1px;right:0;width:35px;height:35px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--otp-result-color);background:var(--otp-surface);color:var(--otp-result-color);opacity:0;box-shadow:0 0 0 3px var(--otp-surface);animation:nx-otp-badge .4s 1.2s both}
+html:root body[data-auth-page="register"] #main .reg-otp-badge svg{width:20px;height:20px;stroke-width:2.4}
+html:root body[data-auth-page="register"] #main .reg-otp-result-copy strong{display:block;font-size:19px;font-weight:710;line-height:1.25;margin:0;color:var(--otp-ink)}
+html:root body[data-auth-page="register"] #main .reg-otp-result-copy p{font-size:12px;line-height:1.5;color:var(--otp-muted);margin:5px 0 0}
+html:root body[data-auth-page="register"] #main .reg-otp-result-copy{animation:nx-otp-result-in .4s 1.15s both}
+html:root body[data-auth-page="register"] #main .reg-otp-retry{display:block;min-height:40px;width:100%;margin:5px 0 0;border:1px solid var(--otp-result-line);border-radius:9px;color:var(--otp-result-color);font-weight:680;font-size:13px;background:var(--otp-result-wash);cursor:pointer}
+html:root body[data-auth-page="register"] #main .reg-otp-retry:hover{border-color:var(--otp-result-color)}
+html:root body[data-auth-page="register"] #main .reg-otp-retry:focus-visible{outline:2px solid var(--otp-result-color);outline-offset:3px}
+@keyframes nx-otp-finger-draw{to{stroke-dashoffset:0}}@keyframes nx-otp-finger-scan{0%{top:15%;opacity:0}18%{opacity:.65}85%{opacity:.65}100%{top:85%;opacity:0}}@keyframes nx-otp-badge{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:none}}@keyframes nx-otp-result-in{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html:root body[data-auth-page="register"] #main .reg-otp-finger path{stroke-dashoffset:0!important}html:root body[data-auth-page="register"] #main .reg-otp-badge,html:root body[data-auth-page="register"] #main .reg-otp-result-copy{opacity:1!important;transform:none!important}}

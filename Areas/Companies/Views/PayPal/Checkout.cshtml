@@ -1,3 +1,4 @@
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
 @using System.Globalization
 @model CompanyOrganisationPage
 @{
@@ -5,13 +6,21 @@
     ViewData["CompanyInvoiceCheckout"] = true;
     var bill = Model.Invoice!;
     var payment = Model.PayPalPayment!;
-    var complete = payment.Status == "completed";
-    var needsReview = payment.Status == "review";
+    var complete = payment.Status == "completed" && bill.Status == "paid";
+    var needsReview = payment.Status == "review" || (payment.Status == "completed" && !complete);
     var ended = payment.Status == "expired" || payment.CreatedAt.AddMinutes(30) <= DateTime.UtcNow;
 }
 <partial name="~/Areas/Companies/Views/Organisation/_Header.cshtml" model="Model" />
 <partial name="~/Areas/Companies/Views/Organisation/_CompanyPaymentProgress.cshtml" model="Model" />
-<div class="dpay-grid nx-paypal-checkout cic-paypal-compact" data-payment-reservation="@(Model.Lines.Count==1&&(Model.Lines[0].BookingId.HasValue||Model.Lines[0].ConsultationId.HasValue)?"true":"false")">
+@if (complete)
+{
+    var items = Model.Lines.Select(line => (line.Description, line.Amount.ToString("F2", CultureInfo.InvariantCulture) + " " + bill.Currency, false)).ToList();
+    var discount = Model.PromotionDiscount > 0 ? Model.PromotionDiscount.ToString("F2", CultureInfo.InvariantCulture) + " " + bill.Currency : null;
+    <partial name="~/Views/Shared/_PaymentReceiptMotion.cshtml" model='new PaymentReceiptMotion(payment.CaptureId ?? payment.Id.ToString(), bill.InvoiceNumber, "PayPal Sandbox", payment.AmountUsd.ToString("F2", CultureInfo.InvariantCulture), "USD", "Company invoice payment verified", "PayPal Sandbox only. No real money transferred. Open the company invoice for the full accounting record.", "Invoice total", payment.AmountJod.ToString("F2", CultureInfo.InvariantCulture) + " JOD", payment.CompletedAt, items, discount, "1 JOD = " + payment.UsdPerJod.ToString("0.######", CultureInfo.InvariantCulture) + " USD")' />
+}
+<div class="dpay-grid nx-paypal-checkout cic-paypal-compact @(complete ? "nx-provider-completed" : "")" data-payment-reservation="@(Model.Lines.Count==1&&(Model.Lines[0].BookingId.HasValue||Model.Lines[0].ConsultationId.HasValue)?"true":"false")">
+    @if (!complete)
+    {
     <aside class="dpay-panel dpay-summary">
         <span class="mb-eyebrow">PAYMENT SUMMARY</span><h2 data-no-i18n>@bill.InvoiceNumber</h2>
         <div class="cic-amount"><span>Invoice total</span><strong dir="ltr" data-no-i18n>@payment.AmountJod.ToString("F2", CultureInfo.InvariantCulture) <small>JOD</small></strong></div>
@@ -20,11 +29,11 @@
         </dl>
         <details class="cic-history"><summary>Currency conversion</summary><p class="mb-footnote" dir="ltr" data-no-i18n>1 JOD = @payment.UsdPerJod.ToString("0.######", CultureInfo.InvariantCulture) USD</p></details>
     </aside>
+    }
     <section class="dpay-panel cic-paypal-method">
-        <h2>@(complete ? "Company invoice paid" : needsReview ? "Payment needs review" : ended ? "Checkout expired" : "Pay with PayPal")</h2>
+        @if (!complete) { <h2>@(needsReview ? "Payment needs review" : ended ? "Checkout expired" : "Pay with PayPal")</h2> }
         @if (complete)
         {
-            <p>PayPal Sandbox verified the payment. The invoice is marked paid.</p>
             <a class="btn btn-primary" asp-controller="Organisation" asp-action="Invoice" asp-route-id="@bill.Id">View paid invoice</a>
         }
         else if (needsReview)

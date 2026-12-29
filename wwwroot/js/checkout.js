@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ${!isCo ? `<label class="pay"><input type="radio" name="pm" value="wallet" checked><span><b>NEXUS wallet</b><small>Available ${NX.jod(wallet.balance)}</small></span></label>` : ""}
           </div>${!isCo ? `<div class="banner" id="lowBal" role="status" hidden><span>Your wallet balance is ${NX.jod(wallet.balance)}. <a href="${NX.page("user-wallet", { topup: 1 })}">Add funds</a></span></div>` : ""}
           ${over ? `<div class="banner" role="status">${NX.ic("alert")}<span>Paying takes this month's spend to ${NX.jod(billing.monthSpend + b.fee)}, above your monthly budget of ${NX.jod(billing.budget)}.</span></div>` : ""}
-          <p class="hint">${isCo ? "Company accounts have no wallet. Confirmed bookings are added to your month-end invoice." : "Wallet activity is simulated sample data. No real funds are transferred."}</p></div>
+          <p class="hint">${isCo ? "Company accounts have no wallet. Confirmed bookings are added to your month-end invoice." : "Wallet activity is recorded in the sandbox. No real funds are transferred."}</p></div>
           <label class="chk"><input type="checkbox" id="agree"> I accept the cancellation policy and terms.</label><div class="err" id="agree-e" role="alert"></div>
           <button class="btn btn-primary btn-lg" id="paySubmit" type="submit"><span>Pay</span> ${NX.jod(b.fee)}</button>
         </form>

@@ -7,8 +7,16 @@
  string Money(decimal amount)=>amount.ToString("0.00",CultureInfo.InvariantCulture)+" JOD";
  var option=Model.Options.FirstOrDefault(o=>o.SpaceId==Model.SelectedSpaceId);
 }
-<a class="dp-back" asp-action="Index" asp-route-id="@Model.PlanId">← Back to suggestions</a>
-@if(option is null){<section class="dp-panel dp-empty"><h1>This plan needs a fresh look</h1><p>@(Model.Error??"Availability or prices have changed. Open your suggestions to choose a current option.")</p><a class="btn btn-primary" asp-action="Index" asp-route-id="@Model.PlanId">See current suggestions</a></section>}
+<a class="dp-back" asp-action="Index" asp-route-id="@(Model.BookedDetails is null?Model.PlanId:null)">← Back to suggestions</a>
+@if(Model.BookedDetails is {} booked){
+<section class="dp-detail-header"><span class="dp-ai-label">MY PLAN</span><h1>Submitted reservation requests</h1><p data-no-i18n>@Model.Form.Date.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)</p></section>
+<article class="dp-panel dp-detail-page"><div class="dp-option-body"><div class="dp-detail-summary"><span>Recorded total</span><strong data-no-i18n>@Money(booked.BookingTotal+(booked.SessionTotal??0))</strong></div>
+<div class="dp-itinerary">
+<section><span class="dp-event-icon"><svg class="i"><use href="#i-building"/></svg></span><div><b data-no-i18n>@booked.SpaceName · B-@booked.BookingId</b><small data-no-i18n>@booked.BookingStatus · @booked.BookingPayment</small><a href="/Users/Bookings/Details/@booked.BookingId?kind=spaces">Booking details</a></div><strong data-no-i18n>@Money(booked.BookingTotal)</strong></section>
+@if(booked.SessionId is int sessionId){<section><span class="dp-event-icon"><svg class="i"><use href="#i-video"/></svg></span><div><b>Expert session · S-@sessionId</b><small data-no-i18n>@booked.SessionStatus · @booked.SessionPayment</small><a href="/Users/Bookings/Details/@sessionId?kind=sessions">Session details</a></div><strong data-no-i18n>@Money(booked.SessionTotal??0)</strong></section>}
+</div><p class="dp-footnote">Requests follow their own approval and payment steps. Open the booking details for the current status.</p><a class="btn btn-primary" asp-controller="Bookings" asp-action="Index">My bookings</a></div></article>
+}
+else if(option is null){<section class="dp-panel dp-empty"><h1>This plan needs a fresh look</h1><p>@(Model.Error??"Availability or prices have changed. Open your suggestions to choose a current option.")</p><a class="btn btn-primary" asp-action="Index" asp-route-id="@Model.PlanId">See current suggestions</a></section>}
 else{
 var spaceLink=QueryHelpers.AddQueryString("/Spaces/Spaces/Details",new Dictionary<string,string?>{{"id",option.SpaceId.ToString()},{"date",Model.Form.Date.ToString("yyyy-MM-dd")},{"durationType",Model.Form.DurationType},{"startTime",Model.Form.StartTime?.ToString("HH:mm")},{"endTime",Model.Form.EndTime?.ToString("HH:mm")},{"unitIds",string.Join(',',option.UnitIds)},{"people",Model.Form.People.ToString()},{"type",option.UnitType=="desk"?null:option.UnitType}});
 <section class="dp-detail-header"><span class="dp-ai-label"><svg class="i"><use href="#i-spark"/></svg><span>YOUR SELECTED PLAN</span></span><h1 data-no-i18n>@option.Name</h1><p data-no-i18n>@option.Location · @Model.Form.Date.ToString("dd MMM yyyy",CultureInfo.InvariantCulture)</p></section>

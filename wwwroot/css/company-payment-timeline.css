@@ -163,3 +163,91 @@ html:root body.nx-unified .pg-main .cic-paypal-compact #nxPayPalMessage:empty{di
 /* Keep the two page-level checkout actions together at the trailing edge. */
 html:root body .pg-main .company-payment-back{justify-content:flex-end!important;gap:10px}
 html:root body .pg-main .company-payment-back .nx-invoice-file{margin-inline-start:0}
+
+/* Match member checkout: short icon timeline, compact invoice detail cards, clear outstanding action. */
+html:root body[data-server-page="company-settings"] .pg-main:has(.cic-grid,.cic-paypal-compact) .pg-head{margin-block:0 10px!important;padding-block:8px 0!important;gap:10px!important}
+html:root body[data-server-page="company-settings"] .pg-main:has(.cic-grid,.cic-paypal-compact) .pg-head h1{font-size:clamp(24px,2.2vw,31px)!important;line-height:1.3!important;margin:0!important}
+html:root body[data-server-page="company-settings"] .pg-main:has(.cic-grid,.cic-paypal-compact) .pg-head p{font-size:13px!important;margin:4px 0!important;line-height:1.45!important}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact{max-width:680px!important;width:100%;margin:0 auto 9px!important;padding:6px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;box-sizing:border-box}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-steps{gap:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-steps li{position:relative;isolation:isolate;display:grid!important;grid-template-rows:35px auto!important;justify-items:center;align-content:start;padding:0 4px!important;gap:6px!important;border:0!important;border-radius:0!important;background:none!important;text-align:center}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-steps li:not(:last-child)::after{display:block!important;content:"";position:absolute;top:17px!important;inset-inline-start:calc(50% + 24px)!important;inset-inline-end:auto!important;width:calc(100% - 48px)!important;height:2px;background:var(--line-2);z-index:-1;transform:none!important}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-steps li[data-state=complete]::after{background:var(--mint-t,#16865b)!important}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-circle{display:grid;place-items:center;width:35px;height:35px;min-width:35px;background:var(--panel);color:var(--muted);border:1px solid var(--line-2);border-radius:50%}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact .cpt-circle svg{width:19px;height:19px}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact li[data-state=complete] .cpt-circle{background:var(--mint-bg,#e4f8ef);color:var(--mint-t,#16865b);border-color:var(--mint-t,#16865b)}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact li[data-state=current] .cpt-circle{background:#6847dd;color:#fff;border:0;box-shadow:0 0 0 3px var(--violet-bg)}
+html:root body[data-server-page="company-settings"] #pg .cpt-compact li>b{font-size:12px!important;line-height:1.35!important}
+html:root body[data-server-page="company-settings"] #pg .company-payment-back{max-width:1000px!important;margin:0 auto 9px!important;justify-content:flex-end!important;gap:7px!important}
+html:root body[data-server-page="company-settings"] #pg .company-payment-back :is(.nx-pay-back,.nx-invoice-file){min-height:36px!important;padding:6px 11px!important;font-size:12px!important;border-radius:8px!important;line-height:1.35!important}
+html:root body[data-server-page="company-settings"] #pg .company-payment-back .nx-invoice-file{order:1}
+html:root body[data-server-page="company-settings"] #pg .company-payment-back :is(.nx-pay-back,.nx-pay-back-form){order:2}
+html:root body[data-server-page="company-settings"] #pg .cic-grid{max-width:1000px!important;gap:12px!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;align-items:start}
+html:root body[data-server-page="company-settings"] #pg .cic-grid :is(.cic-summary,.cic-payment){padding:14px!important;border-radius:12px!important;min-width:0}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-card-heading{margin:0 0 9px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-kicker{font-size:10px!important;letter-spacing:.04em!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-card-heading h2{font-size:19px!important;margin:4px 0!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-status{font-size:11px!important;padding:5px 8px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-review-badge{background:var(--amber-bg,#f6ecd7)!important;color:var(--amber-t,#926000)!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-amount{background:var(--violet-bg)!important;color:var(--text)!important;box-shadow:none!important;border:1px solid var(--line)!important;border-radius:9px!important;padding:11px 13px!important;margin:0 0 9px!important;gap:5px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-amount span{color:var(--muted)!important;font-size:12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-amount strong{color:var(--violet-t)!important;font-size:27px!important;line-height:1.2!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-amount small{color:var(--violet-t)!important;font-size:12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-history{padding:8px 10px!important;margin:6px 0 0!important;border-radius:8px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-history summary{font-size:12px!important;line-height:1.4!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-payment .mw-panel-heading{margin:0 0 10px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-payment .mw-panel-heading h2{font-size:20px!important;line-height:1.3!important;margin:0 0 5px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-payment .mw-panel-heading p{font-size:13px!important;line-height:1.45!important;margin:0!important}
+html:root body[data-server-page="company-settings"] #pg .cic-resuming .cic-payment .mw-panel-heading p{background:var(--amber-bg,#f6ecd7);color:var(--amber-t,#926000);padding:10px;border-radius:8px;margin:8px 0!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid .cic-resume-paypal{min-height:42px!important;font-size:13px!important;border-radius:8px!important;width:100%!important}
+@media(max-width:800px){html:root body[data-server-page="company-settings"] #pg .cic-grid{grid-template-columns:minmax(0,1fr)!important}html:root body[data-server-page="company-settings"] #pg .cpt-compact li>b{font-size:11px!important}}
+/* Invoice method chooser only: aligned content, two balanced payment options, visible invoice costs. */
+html:root body[data-server-page="company-settings"] #pg:has([data-cic-method-select]) .pg-head{width:100%;max-width:960px;margin:0 auto 12px!important;padding:8px 0!important;box-sizing:border-box}
+html:root body[data-server-page="company-settings"] #pg:has([data-cic-method-select]) .cpt-compact{max-width:680px!important;margin:0 auto 10px!important}
+html:root body[data-server-page="company-settings"] #pg:has([data-cic-method-select]) .company-payment-back{max-width:960px!important;margin:0 auto 10px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]){max-width:960px!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:14px!important;align-items:start}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) :is(.cic-summary,.cic-payment){padding:16px!important;border-radius:12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-amount{margin-block:0 10px!important;padding:13px 15px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-amount strong{font-size:30px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-cost-details{background:var(--panel);padding:10px 12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-cost-details .cic-lines{margin:9px 0 0!important;gap:0!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-cost-details .cic-lines>div{padding:6px 0!important;font-size:12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-form{gap:12px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-methods{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:8px!important;padding:12px!important;min-height:105px!important;position:relative;border-radius:10px!important;box-shadow:none!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method input[type=radio]{grid-column:2;grid-row:1;align-self:start;justify-self:end;accent-color:var(--violet-t);width:17px!important;height:17px!important;box-shadow:none!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method :is(.mw-brand,.nx-paypal-wordmark){grid-column:1;grid-row:1;width:92px!important;height:38px!important;min-height:38px!important;min-width:0!important;max-width:100%!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method .mw-method-copy{grid-column:1/-1;grid-row:2;min-width:0}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method .mw-method-copy strong{font-size:14px!important;line-height:1.3}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method .mw-method-copy small{font-size:12px!important;line-height:1.35}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method:has(input:checked){border:1.5px solid var(--violet-t)!important;background:var(--violet-bg)!important;box-shadow:0 0 0 1px var(--violet-t)!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method:focus-within{outline:none!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-method:has(input:focus-visible){outline:2px solid var(--violet-t)!important;outline-offset:3px!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-form>button[type=submit]{min-height:44px!important;border-radius:9px!important;font-size:14px!important;margin:0!important}
+html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .cic-reference-alt{padding:9px 11px!important;border-radius:8px!important;margin-block-start:10px!important}
+@media(max-width:800px){html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) :is(.cic-summary,.cic-payment){padding:13px!important}}
+@media(max-width:360px){html:root body[data-server-page="company-settings"] #pg .cic-grid:has([data-cic-method-select]) .mw-methods{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Company checkout parity: same member checkout hierarchy, without a wallet. */
+html:root body.cic-member-flow[data-server-page="company-settings"] #pg .company-invoice-checkout.nx-payment-studio{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;max-width:1080px!important;gap:16px!important;margin:9px auto 24px!important;align-items:start!important}
+html:root body.cic-member-flow[data-server-page="company-settings"] #pg .cic-summary.mw-intro{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html:root body.cic-member-flow #pg .cic-member-order{position:relative;text-align:start!important}
+html:root body.cic-member-flow #pg .cic-member-order>.cic-member-status{position:absolute;inset-block-start:18px;inset-inline-end:18px;padding:5px 9px!important;border-radius:999px;font-size:11px!important}
+html:root body.cic-member-flow #pg .cic-member-order>.cic-member-invoice-note{font-size:13px!important;margin:0 0 10px!important}
+html:root body.cic-member-flow #pg .cic-member-order>.cic-history{margin:8px 0!important;padding:9px 10px!important;border:1px solid var(--line);border-radius:8px;background:var(--fill)}
+html:root body.cic-member-flow #pg .cic-member-order .cic-history summary{cursor:pointer;font-size:13px!important;font-weight:600;color:var(--violet-t)}
+html:root body.cic-member-flow #pg .cic-member-order .cic-lines>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px!important}
+html:root body.cic-member-flow #pg .cic-payment .mw-methods{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html:root body.cic-member-flow #pg .cic-payment .mw-method{display:grid!important;grid-template-columns:minmax(0,1fr) 21px!important;grid-template-rows:46px auto!important;min-height:108px!important;padding:11px!important}
+html:root body.cic-member-flow #pg .cic-payment .mw-method input{grid-column:2;grid-row:1;justify-self:end;align-self:start}
+html:root body.cic-member-flow #pg .cic-payment .mw-method :is(.mw-brand,.nx-paypal-wordmark){grid-column:1;grid-row:1}
+html:root body.cic-member-flow #pg .cic-payment .mw-method .mw-method-copy{grid-column:1/-1;grid-row:2}
+html:root body.cic-member-flow #pg .cic-payment .cic-reference-alt{margin:10px 0 0!important;padding:9px 10px!important;border-radius:8px!important}
+@media(max-width:800px){html:root body.cic-member-flow[data-server-page="company-settings"] #pg .company-invoice-checkout.nx-payment-studio{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:360px){html:root body.cic-member-flow #pg .cic-payment .mw-methods{grid-template-columns:1fr!important}}
+html:root body[data-server-page="company-settings"] .cic-change-method-form{margin:9px 0 0!important;display:flex;justify-content:center}
+html:root body[data-server-page="company-settings"] .cic-change-method-form>.btn,html:root body .nx-company-paypal-window .nx-company-switch-method{width:100%!important;min-height:42px!important;border:1px solid var(--line-2)!important;background:var(--panel)!important;color:var(--violet-t)!important;font-size:13px!important;border-radius:9px!important}
+html:root body .nx-company-paypal-window .nx-company-switch-method{margin-block-start:9px!important}
+/* Payment notices are content-sized, not full-width panels. */
+html:root body[data-server-page="company-settings"] #pg:has(:is(.company-invoice-checkout,.nx-paypal-checkout))>.cb-alert[role="alert"]{display:flex!important;align-items:center;gap:9px;inline-size:fit-content!important;width:fit-content!important;max-width:min(100%,750px)!important;min-height:0!important;height:auto!important;box-sizing:border-box;padding:10px 14px!important;margin:8px 0 12px!important;font-size:13px!important;line-height:1.5!important;border-radius:10px!important}
+html:root body[data-server-page="company-settings"] #pg:has(:is(.company-invoice-checkout,.nx-paypal-checkout))>.cb-alert[role="alert"]::before{content:"!";display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;font-weight:750;color:var(--err);background:var(--pink-bg)}

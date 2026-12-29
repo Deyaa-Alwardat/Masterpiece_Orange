@@ -11,6 +11,8 @@ using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Entities.Payments;
 using NEXUS_Masterpiece_Orange.Areas.Users.Services;
+using NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
+using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
 using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 using NEXUS_Masterpiece_Orange.Core.Interfaces;
 using NEXUS_Masterpiece_Orange.Infrastructure.Data;
@@ -20,7 +22,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.Controllers;
 [Area("Users"), Authorize(Roles = "user")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class BookingsController(MemberBookingsService pages, IBookingWorkflowService bookings, ConsultationWorkflowService sessions,
-    IUserProfileService profiles, NexusDbContext db, SimulatedPaymentService payments, PayPalOptions paypalOptions, LoyaltyService loyalty, ILogger<BookingsController> logger) : Controller
+    IUserProfileService profiles, NexusDbContext db, SimulatedPaymentService payments, PayPalOptions paypalOptions, LoyaltyService loyalty, DeskServiceRequestService deskServices, ILogger<BookingsController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(MemberBookingsQuery query, CancellationToken ct)
@@ -29,6 +31,16 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
         {
             var page = await pages.ListAsync(UserId, query, ct);
             page.Profile = await profiles.GetProfileAsync(UserId, ct);
+            if (page.Items.Any(item => item.Kind == "spaces" && !item.CompanyBooking && item.Status == "confirmed" && item.PaymentStatus == "paid"))
+            {
+                try
+                {
+                    var active = (await deskServices.MemberChoicesAsync(UserId, ct)).Select(choice => choice.BookingId).ToHashSet();
+                    foreach (var item in page.Items.Where(item => item.Kind == "spaces" && !item.CompanyBooking))
+                        item.CanRequestDeskAssistance = active.Contains(item.Id);
+                }
+                catch (Exception ex) when (IsDatabaseError(ex)) { logger.LogWarning(ex, "Could not load desk assistance eligibility for the booking list."); }
+            }
             return View(page);
         }
         catch (Exception ex) when (IsDatabaseError(ex)) { return Unavailable(ex); }
@@ -77,6 +89,25 @@ public sealed class BookingsController(MemberBookingsService pages, IBookingWork
                 var bytes=NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusInvoicePdf.Create(heading,item.Reference,page.Profile?.Name??"NEXUS member",item.PaymentLabel,facts,charges,item.HasRefundOutcome ? item.NetRecordedPayment : item.Total,"JOD",note,
                     totalLabel:item.HasRefundOutcome ? (item.RefundMatchesRecord ? "NET RETAINED" : "NET RECORDED") : "TOTAL");
                 return File(bytes,"application/pdf",$"NEXUS-Reservation-{item.Reference}.pdf");
+            }
+            // Ownership was already verified by DetailsAsync. Keep assistance independent
+            // of the booking/payment record and query the very same server eligibility path
+            // used by CreateAsync, scoped to this one personal workspace reservation.
+            if (page.Item is { Kind: "spaces", CompanyBooking: false } workspace)
+            {
+                try
+                {
+                    var choices = await deskServices.MemberChoicesAsync(UserId, ct, workspace.Id);
+                    workspace.CanRequestDeskAssistance = choices.Count > 0;
+                    var history = await deskServices.GetMineAsync(UserId, ct, true, workspace.Id);
+                    IReadOnlyList<DeskCatalogItem> catalog = choices.Count > 0 ? await deskServices.CatalogAsync(ct) : [];
+                    page.DeskAssistance = new MemberDeskServicesPage(choices, catalog, history);
+                }
+                catch (Exception ex) when (IsDatabaseError(ex))
+                {
+                    logger.LogWarning(ex, "Could not load the booking assistance panel.");
+                    page.DeskAssistance = new MemberDeskServicesPage([], [], [], "Assistance is temporarily unavailable. Refresh to try again.");
+                }
             }
             return View(page);
         }

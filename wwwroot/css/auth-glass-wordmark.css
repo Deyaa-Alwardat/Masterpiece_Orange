@@ -1,0 +1,42 @@
+/* Approved rounded glass composition. Login/recovery only; no registration rules. */
+body[data-page=login]::before{display:none}
+body[data-page=login]{background:radial-gradient(ellipse at 43% 52%,#24485466,transparent 52%),radial-gradient(ellipse at 85% 25%,#6b43834a,transparent 50%),#0a0d20}
+html[data-theme=light] body[data-page=login]{background:radial-gradient(ellipse at 40% 50%,#d1eeee,transparent 55%),radial-gradient(ellipse at 85% 25%,#e4d9f6,transparent 60%),#f4f5fb}
+body[data-page=login] .nav .wrap{width:min(92%,1160px)}
+#main{padding:20px 0 42px;min-height:calc(100svh - 78px)}
+.auth{width:min(92%,1160px);grid-template-columns:1.1fr 1fr;gap:8px;min-height:600px}
+#stage{position:absolute;left:-30px;top:0;width:940px;height:600px;z-index:0;pointer-events:none}
+#art{width:940px;height:560px;aspect-ratio:auto;isolation:auto}
+#art canvas{cursor:default;border-radius:0;pointer-events:none}
+#art:before,#art:after,#caption,#swipe,#trace,#closer,#further,#orbitReset,.projector-dust,.stage-copy,.guest{display:none!important}
+#orbit{pointer-events:auto;right:auto;left:120px;bottom:3px;border:1px solid var(--gl-edge);background:var(--gl-field)}
+#orbit button{width:34px;height:34px;font-size:15px}
+.panel-wrap{grid-column:2;z-index:1}
+#authCard{min-height:620px;padding:36px 36px 29px;border-radius:76px;background:linear-gradient(125deg,#f2eaff25,#1c233ae8 48%,#1b2742df);border:1px solid #eee7ff47;backdrop-filter:blur(32px) saturate(130%);box-shadow:0 32px 80px #0005,inset 1px 1px 1px #ffffff36,inset -1px -1px 1px #aec5ff16}
+html[data-theme=light] #authCard{background:linear-gradient(130deg,#ffffffd9,#f4f1ffb8);border-color:#ffffff;box-shadow:0 24px 65px #42456720,inset 0 1px 1px #fff}
+#authCard::before{background:none}
+#authCard::after{inset:-2px;width:auto;height:auto;translate:none;border:2px solid var(--role-color,#a78bfa);border-radius:inherit;background:none;filter:none;opacity:0;animation:glassRim 1s ease-out}
+#authCard.glass-rim::after{animation:glassRimAlternate 1s ease-out}
+.form-stack{gap:18px}.form-title{font-size:32px;letter-spacing:-.025em}.form-sub{font-size:14px;min-height:42px;line-height:1.5}
+#sceneCap{font-size:12px;font-weight:500;margin-bottom:9px}
+#orbitNav{padding:0;background:none;border:0;box-shadow:none;gap:6px}
+#orbitNav button{border:1px solid var(--gl-edge);background:#090e232b;border-radius:15px;min-height:63px;font-size:11px;padding:7px 3px;box-shadow:none}
+html[data-theme=light] #orbitNav button{background:#ffffff55}
+#orbitNav button[aria-checked=true]{background:#8660ef40;border-color:#a890ff;color:var(--gl-ink)}
+html[data-theme=light] #orbitNav button[aria-checked=true]{background:#ebe4ff;border-color:#8d6dd4}
+#authCard .fl input{height:49px;font-size:16px;border-radius:15px}
+#authCard .fl label{font-size:13px;font-weight:500}
+.fl::before{top:40px}.eye{top:27px;translate:none}
+#authCard .go{border-radius:25px;background:linear-gradient(105deg,#9870f0,#7151d9);min-height:49px}
+.auth-switch{border-top:1px solid var(--gl-edge);padding-top:19px;margin-top:23px;font-size:13px;min-height:40px}
+body[data-page=login] #authSwitch[hidden]{display:block!important;visibility:hidden}
+#authCard .err{font-size:13px}.glass-error{animation:glassShake .45s}
+@keyframes glassShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glassRim{0%{opacity:0}35%{opacity:.45;box-shadow:0 0 20px var(--role-color)}100%{opacity:0}}
+@keyframes glassRimAlternate{0%{opacity:0}35%{opacity:.45;box-shadow:0 0 20px var(--role-color)}100%{opacity:0}}
+@media(max-width:930px){#main{padding:0 0 30px;min-height:0}.auth{width:min(94%,540px);grid-template-columns:1fr;gap:6px;min-height:0}#stage{position:relative;left:auto;top:auto;width:100%;height:240px}#art{width:100%;height:240px}.panel-wrap{grid-column:1}#authCard{border-radius:44px;padding:28px 26px;min-height:570px}#orbit{left:12px;bottom:8px}#authCard::after{display:block}.form-title{font-size:29px}}
+@media(max-width:420px){#authCard{padding:27px 20px;border-radius:38px}#orbitNav{gap:4px}#orbitNav button{font-size:10px}.form-stack{gap:16px}}
+@media(prefers-reduced-motion:reduce){#authCard,#authCard::after{animation:none!important;transition:none!important}}
+
+/* Motion settles after four seconds; the removed pause control is no longer needed. */
+#orbit{display:none!important}

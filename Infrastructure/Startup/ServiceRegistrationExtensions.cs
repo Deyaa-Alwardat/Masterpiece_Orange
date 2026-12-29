@@ -27,6 +27,7 @@ public static class ServiceRegistrationExtensions
 
         // Core infrastructure
         services.AddSingleton(TimeProvider.System);
+        services.AddHttpContextAccessor();
         services.AddSingleton<LoginThrottle>();
         services.AddSingleton<RegistrationCodes>();
         services.AddDbContext<NexusDbContext>(options =>

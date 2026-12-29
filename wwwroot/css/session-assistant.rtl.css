@@ -32,3 +32,41 @@ html:root body[data-server-page="expert-meetings"] .em-details .sa-panel .sa-que
 html:root body[data-server-page="expert-meetings"] .em-details .sa-panel .sa-questions li+li{margin-top:5px}
 html:root body[data-server-page="expert-meetings"] .em-details .sa-panel .sa-share{padding:11px;margin-block-start:12px;border-radius:9px}
 html:root body[data-server-page="expert-meetings"] .em-details>a.link{color:var(--violet-t);font-size:13px;font-weight:600}
+
+/* Readable AI takeaway: compact sections, accessible task progress, no hidden follow-ups. */
+.sa-panel .sa-spark .sa-section-icon {display:grid;place-items:center;width:100%;height:100%}
+.sa-panel .sa-spark svg {width:25px;height:25px}
+.sa-panel .sa-published .sa-stage-title {border-bottom:1px solid var(--line);cursor:default;padding-block:12px}
+.sa-panel .sa-published>.sa-body{padding-top:13px}
+.sa-panel .sa-shared-meta{gap:8px;margin-bottom:14px;font-size:12px}
+.sa-panel .sa-chip{line-height:1.3;border-radius:7px;padding:6px 9px;font-size:12px;font-weight:650}
+.sa-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sa-result-section{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);box-sizing:border-box}
+.sa-result-overview{grid-column:1/-1;background:color-mix(in srgb,var(--panel) 94%,#936bd1 6%);border-inline-start:3px solid var(--violet-t,#7550b5)}
+.sa-result-heading{display:flex;align-items:center;gap:8px;font-size:15px!important;font-weight:700!important;line-height:1.35!important;margin:0 0 10px!important;color:var(--text)!important}
+.sa-result-heading .sa-section-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--violet-bg,#936bd120);color:var(--violet-t,#7550b5);flex:none}
+.sa-result-heading svg{width:17px;height:17px}
+.sa-panel .sa-result-section .sa-summary{font-size:15px!important;line-height:1.7!important;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.sa-panel .sa-result-tasks .sa-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.sa-panel .sa-result-tasks .sa-progress h4{margin:0!important}
+.sa-panel .sa-result-tasks .sa-progress>span{font-size:12px;color:var(--violet-t,#7550b5);background:var(--violet-bg,#936bd120);padding:4px 7px;border-radius:7px;font-weight:700;white-space:nowrap}
+.sa-panel .sa-result-tasks .sa-progress progress{grid-column:1/-1;height:6px;margin:0 0 5px}
+.sa-panel .sa-result-tasks .sa-tasks{margin:4px 0 0;padding:0}
+.sa-panel .sa-result-tasks .sa-tasks li{padding:8px 0;line-height:1.5;font-size:14px;align-items:center}
+.sa-panel .sa-result-tasks .sa-tasks li:last-child{border-bottom:0;padding-bottom:0}
+.sa-panel .sa-result-tasks .sa-tasks form{gap:9px}
+.sa-panel .sa-result-tasks .sa-check{width:30px;height:30px;font-size:16px;border-radius:8px}
+.sa-panel .sa-result-tasks .sa-done .sa-check{background:#10b98118;color:var(--mint-t,#008965);border-color:#10b98155}
+.sa-panel .sa-result-follow ul{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.sa-panel .sa-result-follow li+li{margin-top:8px}
+.sa-result-tasks:only-child,.sa-result-tasks:last-child:nth-child(2),.sa-result-follow:last-child:nth-child(2){grid-column:1/-1}
+.sa-panel .sa-review{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.sa-panel .sa-review>summary{font-size:15px;color:var(--violet-t,#7550b5);padding:4px 0}
+.sa-panel .sa-review .sa-edit-list{border:1px solid var(--line);border-radius:10px;padding:10px;margin-block:10px;background:var(--fill)}
+.sa-panel .sa-review .sa-edit-list>summary{padding:0;font-size:14px}
+.sa-panel .sa-review .sa-edit-list>summary small{display:inline;color:var(--muted);font-size:12px;margin-inline-start:5px}
+.sa-panel .sa-review textarea{min-height:96px}
+.sa-panel .sa-feedback:not(:empty){width:fit-content;max-width:100%;padding:7px 11px;border-radius:8px;background:#10b98113;line-height:1.5;margin-bottom:8px}
+@media(max-width:750px){.sa-result-grid{grid-template-columns:minmax(0,1fr)}.sa-result-overview{grid-column:auto}.sa-result-section{padding:11px}}
+/* The expert modal may be narrower than the viewport. */
+html:root body[data-server-page="expert-meetings"] .em-details .sa-result-grid{grid-template-columns:minmax(0,1fr)}

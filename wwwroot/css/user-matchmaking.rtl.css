@@ -1204,3 +1204,57 @@ html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts{displ
 html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts .i{width:17px;height:17px;flex:none}
 html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts:hover{background:var(--violet-bg)}
 @media(max-width:500px){html:root body[data-page="experts"] #dlg.ce-public-dialog .ce-back-experts{font-size:12px;padding:7px 8px}}
+
+/* Member AI shortlist: a readable recommendation card, not a full-width stretched panel. */
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai{
+inline-size:100%;max-inline-size:760px!important;min-inline-size:0;margin:12px auto!important;box-sizing:border-box;
+padding:16px 18px!important;gap:9px 12px!important;border-radius:14px!important;align-content:start;
+}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-facts{padding-block:9px!important;gap:8px 12px!important;font-size:13px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-fit{margin:0!important;padding:5px 8px!important;font-size:12px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .why{font-size:14px!important;line-height:1.6!important;margin:0!important;overflow-wrap:anywhere}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-evidence{margin:0!important;font-size:13px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.pills{margin:0!important;gap:6px}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0!important;padding:2px 0!important;min-width:0}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .m-foot{padding-block-start:10px!important;margin-top:2px!important;gap:10px;align-items:center;flex-wrap:wrap}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .m-foot .btn{min-height:42px;font-size:13px!important;white-space:normal}
+@media(max-width:540px){html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai{padding:12px!important;gap:9px!important}.match-real-ai .m-foot .btn{width:100%}}
+
+
+/* Align the shortlist heading and card, with a distinct session-information column. */
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut{max-inline-size:900px!important;margin-inline:auto!important;min-width:0}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .recommended-heading{margin:0 0 12px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .recommended-heading h2{font-size:23px!important;line-height:1.3;margin:4px 0!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .recommended-heading p{font-size:13px!important;line-height:1.5;margin:4px 0 0!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai{max-inline-size:100%!important;margin:0 0 12px!important;grid-template-columns:auto minmax(0,1fr) minmax(190px, .5fr)!important;gap:8px 14px!important;align-items:start}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-rank{grid-column:3;grid-row:1;justify-self:end}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-facts{grid-column:1/-1;grid-row:2}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-fit{grid-column:1/3;grid-row:3}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .why{grid-column:1/3;grid-row:4}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-evidence{grid-column:1/3;grid-row:5}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.pills{grid-column:1/3;grid-row:6}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail{grid-column:3;grid-row:3/7;align-self:stretch;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px!important;padding:12px!important;border:1px solid var(--line);border-radius:10px;background:var(--fill);overflow-wrap:anywhere}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail>*{max-inline-size:100%;min-inline-size:0;white-space:normal}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .m-foot{grid-column:1/-1;grid-row:7}
+@media(max-width:740px){
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai{grid-template-columns:auto minmax(0,1fr) auto!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai :is(.mt-ai-fit,.why,.mt-ai-evidence,.pills,.ex-avail,.m-foot){grid-column:1/-1!important;grid-row:auto!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail{flex-direction:row;justify-content:flex-start;align-items:center;flex-wrap:wrap;padding:9px!important}
+}
+
+
+/* Visual hierarchy for the AI result: identity, price, suitability, available slot, action. */
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai{border:1px solid var(--line-2)!important;box-shadow:0 3px 12px #24143c08;background:var(--panel)!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai h3{font-size:19px!important;line-height:1.35;margin:0!important;overflow-wrap:anywhere}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .sub{font-size:13px!important;line-height:1.4}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-rank{background:color-mix(in srgb,var(--violet-t) 10%,var(--panel));border:0!important;font-size:13px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-facts>b{margin-inline-start:auto;color:var(--text);font-size:18px!important;font-weight:750;line-height:1.35}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-facts>b span{font-size:12px!important;font-weight:500;color:var(--muted)}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .why>b{display:block;margin-block-end:3px;font-size:13px;color:var(--text)}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-evidence summary{width:fit-content;color:var(--violet-t);font-weight:600;text-decoration:none;padding:3px 0}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail{background:color-mix(in srgb,var(--violet-t) 4%,var(--panel));justify-content:flex-start;gap:8px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail .av{display:grid!important;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:3px 7px;max-inline-size:100%;white-space:normal;font-size:13px!important;padding:8px!important;border-radius:8px}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail .av small{grid-column:2;color:var(--muted);font-size:11px!important}
+html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai>.ex-avail .wh{white-space:normal}
+@media(max-width:540px){html:root body[data-page="experts"][data-card-role="user"] #mmRoot #mtOut .match-real-ai .mt-ai-facts>b{margin-inline-start:0;flex-basis:100%;font-size:16px!important}}
+

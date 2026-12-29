@@ -25,12 +25,15 @@ internal static partial class CompanyChat
     private static bool Has(string q,string pattern) => Regex.IsMatch(q,pattern,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
     private static string Money(decimal n) => n.ToString("0.00",CultureInfo.InvariantCulture)+" JOD";
 
+    private static bool InvoiceTotalFollowup(string q) => Has(q,@"^(?:و|طيب\s+)?(?:(?:قديش|قدش|اديش|كم|شو|ايش|how much)\s+)?(?:مجموعهم|اجماليهم|المجموع|الاجمالي|their total|total of them|total combined)$");
     internal static string? Match(string text, AssistantConversation.State? prior)
     {
         var q = Clean(text);
         var insight=InsightsIntent(q,prior);
         if(insight==Private) return Private;
+        if(Has(q,@"^(?:(?:\u0634\u0648|\u0627\u064a\u0634|\u0643\u0645|\u0627\u0639\u0631\u0636|\u0648\u0631\u062c\u064a\u0646\u064a|\u062c\u064a\u0628\u0644\u064a|\u0641\u0631\u062c\u064a\u0646\u064a)\s+(?:\u0647\u064a\s+|\u0641\u064a\s+)?)?(?:\u062d\u062c\u0648\u0632\u0627\u062a|\u062d\u062c\u0648\u0627\u0632\u062a|\u062d\u062c\u0632|\u0645\u0648\u0627\u0639\u064a\u062f)\s+(?:\u0627\u0644\u0641\u0631\u064a\u0642|\u0641\u0631\u064a\u0642\u064a|\u0641\u0631\u064a\u0642\u0646\u0627|\u0627\u0644\u0634\u0631\u0643\u0647|\u0634\u0631\u0643\u062a\u064a|\u0634\u0631\u0643\u062a\u0646\u0627|\u0627\u0644\u062a\u064a\u0645)(?:\s+(?:\u0627\u0644\u062c\u0627\u064a\u0647|\u0627\u0644\u0642\u0627\u062f\u0645\u0647|\u0627\u0644\u062d\u0627\u0644\u064a\u0647|\u0627\u0644\u064a\u0648\u0645|\u0628\u0643\u0631\u0627))?$")) return Work;
         if (AssistantRecordFollowup.BuyerReference("company", text) is not null) return VerifiedReferenceRequest(text)?null:Unknown;
+        if(prior?.Intent==Invoices&&InvoiceTotalFollowup(q))return Invoices;
         if (prior?.Intent is (Invoices or Pay) && Has(q,@"^(?:و|طيب\s*)?(?:قديش|قدش|اديش|كم|شو|ايش|how much)\s*(?:المبلغ المطلوب|المبلغ المستحق|المبلغ|علينا|المجموع|الاجمالي|total|do we owe|is due)?$")) return Pay;
         if(insight is not null) return insight;
         if (Has(q,@"حساب شركه ثاني|حجوزات شركه ثاني|رصيد شركه ثاني|another compan|other compan|credit card number|باسورد|كلمه السر")) return null;
@@ -109,6 +112,7 @@ internal static partial class CompanyChat
         var reply=new AssistantReply{Intent=intent,Kind="company_answer",Language=request.Language,
             Source=T("Your company records in NEXUS","سجلات شركتك في NEXUS")};
         var q=Clean(request.Prompt); var utc=DateTime.UtcNow; var jordan=BookingTime.JordanNow; var today=DateOnly.FromDateTime(jordan);
+        if(intent==Invoices && prior?.Intent==Invoices && InvoiceTotalFollowup(q)){var previous=prior.Questions.Reverse().Select(Clean).FirstOrDefault(x=>Has(x,@"فاتور|فواتير|invoice|billing statement"));if(previous is not null)q=previous;}
         if(await TryInsightsAsync(db,own,reply,intent,q,today,utc,ct)) return (reply,null);
         if (intent == Menu)
         {

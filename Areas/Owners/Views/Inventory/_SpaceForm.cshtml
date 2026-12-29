@@ -1,27 +1,83 @@
 @using NEXUS_Masterpiece_Orange.Areas.Users.ViewModels
 @model OwnerInventoryPage
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{var googleMapsKey=Configuration["GoogleMaps:ApiKey"]??Configuration["GOOGLE_MAPS_API_KEY"];}
 <dialog id="spaceDialog" class="oi-dialog" aria-labelledby="spaceDialogTitle"><header><div><span class="oi-eyebrow">WORKSPACE DETAILS</span><h2 id="spaceDialogTitle">@(Model.Edit.Id==0?"Add a space":"Edit listing")</h2></div><button type="button" class="btn btn-ghost" data-close-dialog aria-label="Close">×</button></header>
-<p>@(Model.Edit.Id==0 ? "Start with the details, then add desks, rooms and photos. Submit the complete workspace for review when you are ready." : Model.Selected?.Status is "active" or "paused" ? "Saving changes returns this listing to draft for admin review. Existing reservations are kept." : "Save your changes, then review the complete workspace before submitting it.")</p>
+<form asp-action="Save" method="post" class="oi-form" id="ownerSpaceDetailsForm" data-inventory-submit><input asp-for="Edit.Id" type="hidden" /><input asp-for="Edit.Version" type="hidden" /><input asp-for="Edit.CreateToken" type="hidden" />
+<div class="oi-space-form-body">
+<p class="oi-space-intro">@(Model.Edit.Id==0 ? "Start with the details, then add desks, rooms and photos. Submit the complete workspace for review when you are ready." : Model.Selected?.Status is "active" or "paused" ? "Saving changes returns this listing to draft for admin review. Existing reservations are kept." : "Save your changes, then review the complete workspace before submitting it.")</p>
 @if(!ViewData.ModelState.IsValid){<div class="oi-notice error" role="alert" tabindex="-1"><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div>@if(ViewData["InventoryConflict"] is true){<a asp-action="Index" asp-route-space="@Model.Selected?.Id">Reload the latest inventory</a>}</div>}
-<form asp-action="Save" method="post" class="oi-form" data-inventory-submit><input asp-for="Edit.Id" type="hidden" /><input asp-for="Edit.Version" type="hidden" /><input asp-for="Edit.CreateToken" type="hidden" />
-<div class="oi-field"><label asp-for="Edit.Name">Space name</label><input asp-for="Edit.Name" maxlength="120" minlength="2" required /><span asp-validation-for="Edit.Name"></span></div>
-<div class="oi-field"><label asp-for="Edit.Area">Neighbourhood</label><input asp-for="Edit.Area" maxlength="80" minlength="2" required /><span asp-validation-for="Edit.Area"></span></div>
-<div class="oi-field"><label asp-for="Edit.City">Governorate</label><select asp-for="Edit.City">@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City"></span></div>
-<div class="oi-field"><label asp-for="Edit.Address">Address</label><input asp-for="Edit.Address" maxlength="200" /><span asp-validation-for="Edit.Address"></span></div>
+<div class="oi-form oi-space-form-fields">
+<div class="oi-field"><label asp-for="Edit.Name">Space name <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.Name" maxlength="120" minlength="2" required /><span asp-validation-for="Edit.Name"></span></div>
+<div class="oi-field"><label asp-for="Edit.Area">Neighbourhood <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.Area" maxlength="80" minlength="2" required /><span asp-validation-for="Edit.Area"></span></div>
+<div class="oi-field"><label asp-for="Edit.City">Governorate <span class="oi-required-mark" aria-hidden="true">*</span></label><select asp-for="Edit.City" required>@foreach(var city in UpdateProfileRequest.Governorates){<option value="@city">@city</option>}</select><span asp-validation-for="Edit.City"></span></div>
+<div class="oi-field"><label asp-for="Edit.Address">Address  <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.Address" maxlength="200" required /><span asp-validation-for="Edit.Address"></span></div>
 <div class="oi-field oi-wide">
-    <label asp-for="Edit.MapLocation">Map pin (optional)</label>
-    <input asp-for="Edit.MapLocation" maxlength="1000" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false"
-           placeholder="Latitude, longitude or a full map pin link" aria-describedby="ownerMapHelp" />
-    <p id="ownerMapHelp" class="oi-help">On Google Maps, right-click the workspace entrance and copy the coordinates. You can also paste a full Google Maps link containing the pin. The pin is public when the workspace is approved.</p>
-    <span asp-validation-for="Edit.MapLocation" class="validation"></span>
+    <label asp-for="Edit.MapLocation">Workspace location <span class="oi-required-mark" aria-hidden="true">*</span></label>
+    <section class="oi-location-picker" id="ownerLocationPicker" aria-label="Choose workspace location">
+        <div class="oi-location-top">
+            <span class="oi-location-icon" aria-hidden="true"><svg class="i"><use href="#i-pin"/></svg></span>
+            <div class="oi-location-copy"><strong id="ownerLocationSummary">Choose the workspace entrance</strong><small id="ownerLocationStatus" role="status">No pin selected yet.</small></div>
+        </div>
+        @if(!string.IsNullOrWhiteSpace(googleMapsKey))
+        {
+            <section class="oi-google-interactive" id="ownerGooglePicker" data-api-key="@googleMapsKey" aria-label="Google Maps location picker">
+                <div class="oi-google-interactive-head">
+                    <div class="oi-location-step-copy"><strong id="ownerGoogleTitle">Choose the entrance inside Google Maps</strong><small id="ownerGoogleHelp">Click the exact workspace entrance to place a pin, then confirm.</small></div>
+                    <button type="button" class="btn btn-primary" id="ownerGoogleOpen" aria-expanded="false" aria-controls="ownerGooglePanel">Choose in Google Maps</button>
+                </div>
+                <div class="oi-google-panel" id="ownerGooglePanel" hidden>
+                    <div class="oi-google-canvas" id="ownerGoogleCanvas" aria-label="Google Maps interactive location selector"></div>
+                    <p id="ownerGoogleStatus" class="oi-help" role="status">Loading Google Maps.</p>
+                    <div class="oi-map-actions">
+                        <button type="button" class="btn btn-ghost" id="ownerGoogleCancel">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="ownerGoogleConfirm" disabled>Confirm location</button>
+                    </div>
+                </div>
+            </section>
+        }
+        <div class="oi-location-steps">
+            <div class="oi-location-step">
+                <span class="oi-location-step-number" aria-hidden="true">1</span>
+                <div class="oi-location-step-copy"><strong id="ownerMapStepOne">Find the exact entrance</strong><small id="ownerMapStepOneHelp">Search for your workspace address in Google Maps.</small></div>
+                <a class="btn btn-primary oi-google-primary" id="ownerMapSearch" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span id="ownerGoogleSearchLabel">Open Google Maps</span><span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="oi-location-step oi-location-step-input">
+                <span class="oi-location-step-number" aria-hidden="true">2</span>
+                <div class="oi-location-step-copy"><strong id="ownerMapStepTwo">Paste the location</strong><small id="ownerMapStepTwoHelp">On a computer, right-click the exact pin and copy coordinates. On mobile, hold the location and copy its coordinates.</small></div>
+                <div class="oi-location-alt"><p class="oi-help" id="ownerMapHelp">Paste coordinates or a full Google Maps URL that contains a pin. Short share links and directions links do not contain a verified pin.</p>
+                    <div class="oi-location-input"><input asp-for="Edit.MapLocation" maxlength="1000" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false"
+                           placeholder="Latitude, longitude or full pin URL" aria-describedby="ownerMapHelp"/><button type="button" class="btn btn-ghost" id="ownerMapClear" hidden>Clear</button></div>
+                    <span asp-validation-for="Edit.MapLocation" class="validation"></span>
+                    <a id="ownerMapVerify" class="oi-map-verify-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" hidden>View selected pin in Google Maps ↗</a>
+                </div>
+            </div>
+        </div>
+        <div class="oi-location-alternate"><div><strong id="ownerMapAlternateTitle">Prefer to choose directly here?</strong><small id="ownerMapAlternateHelp">Use the built-in map instead.</small></div><button type="button" class="btn btn-secondary" id="ownerMapOpen" aria-expanded="false" aria-controls="ownerMapPanel" hidden>Choose on map</button></div>
+        <div id="ownerMapPanel" class="oi-map-panel" hidden>
+            <div class="oi-map-search-row"><button type="button" class="btn btn-secondary" id="ownerMapCityJump">Jump to governorate</button></div>
+            <p class="oi-help" id="ownerMapInstructions">Drag, zoom and tap the exact entrance.</p><span class="sr" id="ownerMapKeyboardHelp">Keyboard: arrows to move, plus/minus to zoom, Enter to select the center.</span>
+            <div class="oi-map-viewport" id="ownerMapViewport" tabindex="0" role="group" aria-label="Interactive workspace map" aria-describedby="ownerMapInstructions ownerMapKeyboardHelp">
+                <div class="oi-map-tiles" id="ownerMapTiles" aria-hidden="true"></div>
+                <div class="oi-map-crosshair" aria-hidden="true"></div>
+                <span class="oi-map-marker" id="ownerMapMarker" aria-hidden="true" hidden><svg viewBox="0 0 32 42"><path d="M16 40C12 33 2 23 2 16A14 14 0 0 1 30 16c0 7-10 17-14 24Z" fill="#7754f5" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg></span>
+                <div class="oi-map-zoom" aria-label="Map zoom"><button type="button" class="btn" id="ownerMapZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="ownerMapZoomOut" aria-label="Zoom out">−</button></div>
+                <div class="oi-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+            </div>
+            <p id="ownerMapState" class="oi-help oi-map-state" role="status">Loading map…</p>
+            <div class="oi-map-actions"><button type="button" class="btn btn-ghost" id="ownerMapCancel">Cancel</button><button type="button" class="btn btn-secondary" id="ownerMapCenter">Select center</button><button type="button" class="btn btn-primary" id="ownerMapConfirm" disabled>Confirm location</button></div>
+        </div>
+    </section>
 </div>
-<p class="oi-help oi-wide">Default prices apply to each desk or room unless you set a custom unit price.</p>
-<div class="oi-field"><label asp-for="Edit.DailyPrice">Default daily price (JOD)</label><input asp-for="Edit.DailyPrice" type="number" min="1" max="100000" step="0.01" required /><span asp-validation-for="Edit.DailyPrice"></span></div>
-<div class="oi-field"><label asp-for="Edit.HourlyPrice">Default hourly price (JOD)</label><input asp-for="Edit.HourlyPrice" type="number" min="0.5" max="100000" step="0.01" required /><span asp-validation-for="Edit.HourlyPrice"></span></div>
-<div class="oi-field"><label asp-for="Edit.Opens">Opens at</label><input asp-for="Edit.Opens" type="time" value="@Model.Edit.Opens.ToString("HH:mm")" required /></div><div class="oi-field"><label asp-for="Edit.Closes">Closes at</label><input asp-for="Edit.Closes" type="time" value="@Model.Edit.Closes.ToString("HH:mm")" required /></div>
-<div class="oi-field oi-wide"><label asp-for="Edit.Description">Description</label><textarea asp-for="Edit.Description" rows="3" maxlength="500"></textarea><span asp-validation-for="Edit.Description"></span></div>
+<p class="oi-help oi-wide">All fields marked with * are required. Amenities and add-on services are optional.</p><p class="oi-help oi-wide">Default prices apply to each desk or room unless you set a custom unit price.</p>
+<div class="oi-field"><label asp-for="Edit.DailyPrice">Default daily price (JOD) <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.DailyPrice" type="number" min="1" max="100000" step="0.01" required /><span asp-validation-for="Edit.DailyPrice"></span></div>
+<div class="oi-field"><label asp-for="Edit.HourlyPrice">Default hourly price (JOD) <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.HourlyPrice" type="number" min="0.5" max="100000" step="0.01" required /><span asp-validation-for="Edit.HourlyPrice"></span></div>
+<div class="oi-field"><label asp-for="Edit.Opens">Opens at <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.Opens" type="time" value="@Model.Edit.Opens.ToString("HH:mm")" required /><span asp-validation-for="Edit.Opens"></span></div><div class="oi-field"><label asp-for="Edit.Closes">Closes at <span class="oi-required-mark" aria-hidden="true">*</span></label><input asp-for="Edit.Closes" type="time" value="@Model.Edit.Closes.ToString("HH:mm")" required /><span asp-validation-for="Edit.Closes"></span></div>
+<div class="oi-field oi-wide"><label asp-for="Edit.Description">Description  <span class="oi-required-mark" aria-hidden="true">*</span></label><textarea asp-for="Edit.Description" rows="3" maxlength="500" required></textarea><span asp-validation-for="Edit.Description"></span></div>
 <label class="oi-check oi-wide"><input asp-for="Edit.InstantApproval" /><span>Instant approval for new reservation requests</span></label>
 <fieldset class="oi-wide"><legend>Amenities</legend><div class="oi-choices">@foreach(var amenity in Model.Amenities){<label class="oi-check"><input name="Edit.AmenityIds" type="checkbox" value="@amenity.Id" checked="@Model.Edit.AmenityIds.Contains(amenity.Id)" /><span data-no-i18n>@amenity.Label</span></label>}</div>@if(Model.Amenities.Count==0){<p class="oi-help">No amenities have been configured by the platform yet.</p>}</fieldset>
 <fieldset class="oi-wide"><legend>Add-on services</legend><p class="oi-help">Optional extras charged once per booking. A price of zero means included.</p>@for(int i=0;i<Model.Addons.Count;i++){var addon=Model.Addons[i];var draft=Model.Edit.Addons.FirstOrDefault(a=>a.Id==addon.Id);<div class="oi-addon"><input name="Edit.Addons[@i].Id" type="hidden" value="@addon.Id" /><label class="oi-check"><input name="Edit.Addons[@i].Enabled" type="checkbox" value="true" checked="@(draft?.Enabled==true)" /><span data-no-i18n>@addon.Name</span></label><label><span>Price (JOD)</span><input name="Edit.Addons[@i].Price" value="@((draft?.Price??0).ToString("0.00",System.Globalization.CultureInfo.InvariantCulture))" type="number" min="0" max="100000" step="0.01" aria-label="@addon.Name" /></label></div>}@if(Model.Addons.Count==0){<p class="oi-help">No add-on services have been configured by the platform yet.</p>}</fieldset>
+</div>
+</div>
 <footer class="oi-wide"><button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button><button class="btn btn-primary" type="submit" disabled="@(ViewData["InventoryConflict"] is true)">Save and continue</button></footer>
 </form></dialog>

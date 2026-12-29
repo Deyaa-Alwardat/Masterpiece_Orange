@@ -149,7 +149,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             var rows = FilterBookings(owner, q);
             page.Count = await rows.CountAsync(ct);
             q.Page = Math.Clamp(q.Page, 1, page.Pages);
-            var ordered = q.When is "upcoming" or "today" ? rows.OrderBy(b => b.Date).ThenBy(b => b.Start).ThenBy(b => b.Id) : rows.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id);
+            var ordered = rows.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id);
             page.Bookings = await ordered.Skip((q.Page - 1) * 6).Take(6).ToListAsync(ct);
         }
 
@@ -190,7 +190,7 @@ public sealed class OwnerBookingsService(NexusDbContext db, IUserProfileService 
             return null;
         // The details page already shows the full reservation for personal bookings.
         // Issue the same guarded approval token there, without a second review page.
-        var directApproval = (intent is null or "approve") &&
+        var directApproval = intent is null &&
             page.Booking is { CompanyBooking: false } personal && personal.Allows("approve");
         if (directApproval)
             intent = "approve";

@@ -42,7 +42,7 @@ public class WalletTopUpService(NexusDbContext db)
 
     public async Task<IReadOnlyList<WalletTopUpResponse>> PendingAsync(CancellationToken ct) =>
         await db.WalletTopUps.AsNoTracking().Where(item => item.Status == "requested")
-            .OrderBy(item => item.RequestedAt)
+            .OrderByDescending(item => item.RequestedAt).ThenByDescending(item => item.Id)
             .Select(item => new WalletTopUpResponse(item.Id, item.Amount, item.Reference, item.Status, item.RequestedAt, item.ResolvedAt))
             .ToListAsync(ct);
 

@@ -1,5 +1,10 @@
 /* pattern rules for strings built from a variable + fixed text (regex -> replacement) */
 NX.i18n.rules = [
+  [/^Expires at (\d\d:\d\d) UTC\. Duplicate submissions are prevented by server-side idempotency\.$/, "تنتهي المهلة الساعة $1 بالتوقيت العالمي. يمنع الخادم تكرار تنفيذ الطلب."],
+  [/^Workspace reservation B-(\d+)$/, "حجز مساحة العمل B-$1"],
+  [/^Expert session S-(\d+)$/, "جلسة خبير S-$1"],
+  [/^Company invoice #(\d+)$/, "فاتورة الشركة رقم $1"],
+  [/^NEXUS plan (.+)$/, "خطة NEXUS $1"],
   [/^Request B-(\d+) expired without payment and its units were released\.$/, "انتهت مهلة الطلب B-$1 دون دفع وأصبحت وحداته متاحة."],
   [/^Review B-(\d+) before (.+) \(Amman\)\.$/, "راجع الطلب B-$1 قبل $2 بتوقيت عمّان."],
   [/^Task (\d+)$/, "المهمة $1"],

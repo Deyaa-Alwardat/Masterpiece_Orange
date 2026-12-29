@@ -7,7 +7,7 @@
             <span class="mb-eyebrow">YOUR NEXUS WALLET</span>
             <h2 id="walletBalanceTitle">Available balance</h2>
             <strong class="mw-balance-amount" data-no-i18n>@MemberBookingItem.Money(Model.Balance) <small>JOD</small></strong>
-            @if (Model.SimulationEnabled) { <span class="mw-test-badge">DEMO MODE · No real money</span> }
+            @if (Model.SimulationEnabled) { <span class="mw-test-badge">SANDBOX · No real money</span> }
         </div>
     </div>
     <div class="mw-overview-actions"><p>One place for your balance and every payment.</p>
@@ -40,7 +40,7 @@ else { <div class="mw-table-wrap" tabindex="0" role="region" aria-label="Wallet 
 }
 @if (Model.SimulationEnabled || Model.Payments.Count > 0)
 {
-<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>Payment history</h2><p>Simulated payments only. Pending checkouts expire after 10 minutes.</p></div></header>
+<section class="mb-panel mw-ledger"><header><span class="mw-ledger-icon" aria-hidden="true"><svg class="i"><use href="#i-clock" /></svg></span><div><h2>Payment history</h2><p>Test payment records only. Pending checkouts expire after 10 minutes.</p></div></header>
 @if (Model.Payments.Count == 0) { <p>No payments yet.</p> }
 else { <div class="mw-table-wrap" tabindex="0" role="region" aria-label="Payment history"><table class="mw-payments"><caption class="sr">Payment history</caption><thead><tr><th>Reference</th><th>Method</th><th><span>Date &amp; time</span><small class="mw-column-note">Amman time</small></th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>@foreach (var row in Model.Payments) { var status = row.Status == "pending" && row.ExpiresAt <= DateTime.UtcNow ? "expired" : row.Status; <tr><td data-no-i18n>TEST-@row.Id</td><td>@MemberWalletPage.ProviderName(row.Provider)</td><td><partial name="_WalletDate" model="row.CreatedAt" /></td><td data-no-i18n>@MemberBookingItem.Money(row.Amount) JOD</td><td><partial name="_WalletPaymentStatus" model="status" /></td><td>@if (Model.SimulationEnabled) { @if (status == "pending") { <a asp-action="Checkout" asp-route-id="@row.Id">Continue checkout</a> } else { <a asp-action="Checkout" asp-route-id="@row.Id">View payment</a> <a class="nx-invoice-file btn btn-ghost" asp-action="Checkout" asp-route-id="@row.Id" asp-route-download="pdf"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Receipt PDF</span></a> } }</td></tr> }</tbody></table></div> }
 <p class="mb-footnote">Showing your latest 20 checkouts. Receipts are not tax invoices.</p></section>

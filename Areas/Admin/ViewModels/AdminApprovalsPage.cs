@@ -7,7 +7,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Admin.ViewModels;
 public sealed class AdminApprovalsQuery
 {
     [RegularExpression("^(pending|reviewed)$")] public string Tab { get; set; } = "pending";
-    [RegularExpression("^(space|expert|company|verification)$")] public string? Kind { get; set; }
+    [RegularExpression("^(space|expert|company|verification|removal)$")] public string? Kind { get; set; }
     [StringLength(100)] public string? Search { get; set; }
     [Range(1, 1000000)] public int Page { get; set; } = 1;
 }
@@ -23,6 +23,7 @@ public sealed class ApprovalCard
     public string? Title { get; set; }
     public string? Note { get; set; }
     public string? DocumentType { get; set; }
+    public bool IsRemoval => Kind == "space" && DocumentType == NEXUS_Masterpiece_Orange.Areas.Owners.Services.WorkspaceRemovalRules.DocumentType;
     public DateTime Submitted { get; set; }
     public DateTime? Decided { get; set; }
     public string? Reviewer { get; set; }
@@ -53,9 +54,9 @@ public sealed class AdminApprovalsPage
     public string? Decision { get; set; }
     public string? Note { get; set; }
     public string? Error { get; set; }
-    public static readonly string[] Kinds = ["space", "expert", "company", "verification"];
+    public static readonly string[] Kinds = ["space", "expert", "company", "verification", "removal"];
     public static string KindLabel(string kind) => kind switch
-    { "space" => "Workspace application", "expert" => "Expert application", "company" => "Company application", "verification" => "Verification documents", _ => kind };
+    { "removal" => "Workspace removal request", "space" => "Workspace application", "expert" => "Expert application", "company" => "Company application", "verification" => "Verification documents", _ => kind };
 }
 public sealed record ApprovalContact(string? Phone, string? City, string? Bio, bool HasAvatar);
 public sealed record ApprovalImage(int Id, string Kind, string Revision, bool IsCover = false);

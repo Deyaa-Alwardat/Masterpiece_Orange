@@ -1,0 +1,4 @@
+@import url('./assistant-presence.css?v=20261229-compact3');
+/* Keep the launcher at the safe screen edge; text inherits Arabic direction. */
+.pa-presence-greeting{direction:rtl}
+

@@ -1,0 +1,288 @@
+@using System.Globalization
+@using System.Text.Json
+@using NEXUS_Masterpiece_Orange.Areas.Common.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@model MotionDashboard
+@{
+    var serializer = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var numberCulture = CultureInfo.InvariantCulture;
+    var date = BookingTime.JordanNow.ToString("dddd, dd MMM", numberCulture);
+    var heading = string.IsNullOrWhiteSpace(Model.Heading) ? Model.Overview : Model.Heading;
+    var sizes = new[] { ".3s", ".4s", ".5s", ".6s" };
+    string Number(decimal value, string unit = "") => value.ToString(unit == "JOD" ? "0.00" : "0.##", numberCulture);
+}
+<link rel="stylesheet" href="/shared/css/dashboard-motion.css" asp-append-version="true" data-nx-logical />
+<script src="/shared/js/dashboard-motion.js" asp-append-version="true" defer></script>
+<div class="nxm-shell" data-nxm-dashboard data-role="@Model.Role">
+    <script type="application/json" data-nxm-data>@Html.Raw(JsonSerializer.Serialize(new { Model.Points, Model.Series, Model.Slices, Model.Endpoint, Model.Discrete, Model.RingUnit }, serializer))</script>
+    <section class="nxm-hero nxm-enter" style="--d:.14s" aria-labelledby="nxm-title">
+        <div class="nxm-heading">
+            <div>
+                <div class="nxm-eyebrow"><span>@Model.Overview</span><span aria-hidden="true"> · </span><time datetime="@BookingTime.JordanNow.ToString("yyyy-MM-dd")" data-nxm-date data-no-i18n>@date</time></div>
+                <h1 id="nxm-title">
+                    @if (Model.Role == "user" && heading != "Your dashboard")
+                    {
+                        <span data-no-i18n data-nxm-greeting>Good morning,</span> <bdi data-no-i18n>@heading</bdi><span aria-hidden="true">.</span>
+                    }
+                    else if (Model.Role == "admin") { <span data-nxm-label>@heading</span> }
+                    else { <span dir="auto" data-no-i18n>@heading</span> }
+                </h1>
+                <p>@Model.Subtitle</p>
+            </div>
+            <a class="nxm-primary" href="@Model.Primary.Url"><span>@Model.Primary.Label</span> <svg class="i" aria-hidden="true"><use href="#i-arrow-r" /></svg></a>
+        </div>
+        <div class="nxm-metrics">
+            @for (var index = 0; index < Model.Metrics.Length; index++)
+            {
+                var metric = Model.Metrics[index];
+                <a class="nxm-metric nxm-enter" href="@metric.Link.Url" style="--d:@sizes[index]">
+                    <small>@metric.Label</small>
+                    <strong dir="ltr"><span data-num="@(metric.Value.HasValue ? Number(metric.Value.Value, metric.Unit) : null)" data-nxm-month-total="@(Model.Endpoint != null && index == 3 ? "true" : "false")" data-no-i18n>@(metric.Value.HasValue ? Number(metric.Value.Value, metric.Unit) : "–")</span> <sub>@metric.Unit</sub></strong>
+                    <span class="nxm-note">@metric.Link.Label <span aria-hidden="true">↗</span></span>
+                    <svg aria-hidden="true" viewBox="0 0 65 32">
+                        <use class="nxm-metric-symbol" href="@("#i-" + metric.Link.Icon)" x="33" y="1" width="30" height="30" />
+                    </svg>
+                </a>
+            }
+        </div>
+    </section>
+    <div class="nxm-content">
+        @{
+            string[] regions = ["chart", "mix", "feature", "action", "quick"];
+        }
+        @foreach (var region in regions)
+        {
+            switch (region)
+            {
+                case "chart":
+        <section class="nxm-panel nxm-chart nxm-enter" style="--d:.45s" data-nxm-region="chart" aria-labelledby="nxm-chart-title">
+            <div class="nxm-head">
+                <div><h2 id="nxm-chart-title">@Model.ChartTitle</h2><p>@Model.ChartSubtitle</p></div>
+                @if (!Model.Discrete)
+                {
+                    <div class="nxm-toggle" role="group" aria-label="Choose period">
+                        <button type="button" data-period="3" aria-pressed="false">3 months</button>
+                        <button type="button" class="nxm-on" data-period="6" aria-pressed="true">6 months</button>
+                    </div>
+                }
+            </div>
+            <div data-nxm-plot></div>
+            <div data-nxm-legend class="nxm-legend">
+                @for (var index = 0; index < Model.Series.Length; index++)
+                {
+                    <span><i class="nxm-dot nxm-tone-@index" aria-hidden="true"></i>@Model.Series[index]</span>
+                }
+            </div>
+            <details class="nxm-chart-table"><summary>Chart data</summary><div data-nxm-table></div></details>
+        </section>
+                    break;
+                case "mix":
+        <section class="nxm-panel nxm-mix nxm-enter" data-nxm-region="mix" style="--d:.43s" aria-labelledby="nxm-ring-title">
+            <div class="nxm-head"><div><h2 id="nxm-ring-title">@Model.RingTitle</h2><p>@Model.RingSubtitle</p></div><span class="nxm-period-note" data-nxm-ring-period data-no-i18n></span></div>
+            @if (Model.Role is "user" or "expert")
+            {
+                <div class="nxm-ring" data-nxm-ring></div>
+                <div class="nxm-split" data-nxm-split></div>
+            }
+            else if (Model.Role == "admin")
+            {
+                <dl class="nxm-community">
+                    @for (var index = 0; index < Model.Slices.Length; index++)
+                    {
+                        var slice = Model.Slices[index];
+                        <div><dt>@slice.Label</dt><dd data-num="@Number(slice.Value)" data-no-i18n>@Number(slice.Value)</dd></div>
+                    }
+                </dl>
+            }
+            else
+            {
+                var total = Model.Slices.Sum(slice => Math.Max(0M, slice.Value));
+                var ratio = total > 0 ? Math.Clamp(Model.Slices.FirstOrDefault()?.Value / total ?? 0M, 0M, 1M) : 0M;
+                @if (Model.Role == "owner")
+                {
+                    <div class="nxm-capacity">
+                        <svg viewBox="0 0 240 125" aria-hidden="true">
+                            <path d="M 18,111 A 102,102 0 0 1 222,111" fill="none" stroke="var(--edge)" stroke-width="14" stroke-linecap="round" pathLength="100" />
+                            @if (ratio > 0)
+                            {
+                                <path class="nxm-gauge-value" d="M 18,111 A 102,102 0 0 1 222,111" fill="none" stroke="#7c5cff" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="@Number(ratio * 100) 100" style="--nxm-share:@Number(ratio * 100)" />
+                            }
+                        </svg>
+                        <div><strong data-no-i18n>@(total > 0 ? Number(decimal.Round(ratio * 100)) + "%" : "—")</strong><small>Occupied</small></div>
+                    </div>
+                }
+                else if (Model.Role == "company")
+                {
+                    <div class="nxm-budget-value"><strong data-num="@Number(total, Model.RingUnit)" data-no-i18n>@Number(total, Model.RingUnit)</strong><small>@Model.RingUnit</small></div>
+                }
+                @if (Model.Role != "owner" && total > 0)
+                {
+                    <div class="nxm-composition-bar" aria-hidden="true">
+                        @for (var index = 0; index < Model.Slices.Length; index++)
+                        {
+                            var share = Math.Max(0M, Model.Slices[index].Value) / total * 100M;
+                            if (share > 0) { <span class="nxm-tone-@index" style="flex-basis:@Number(share)%"></span> }
+                        }
+                    </div>
+                }
+                <dl class="nxm-slice-list">
+                    @for (var index = 0; index < Model.Slices.Length; index++)
+                    {
+                        var slice = Model.Slices[index];
+                        <div><dt><i class="nxm-dot nxm-tone-@index"></i>@slice.Label</dt><dd dir="ltr" data-no-i18n>@Number(slice.Value, Model.RingUnit) @(Model.RingUnit == "JOD" ? "JOD" : "")</dd></div>
+                    }
+                </dl>
+                @if (Model.Slices.Length == 0) { <p class="nxm-empty">No activity to show</p> }
+                @if (Model.Role == "company")
+                {
+                    <a class="nxm-team-link" href="/Companies/Organisation/Team"><svg class="i" aria-hidden="true"><use href="#i-users" /></svg><span>Team members</span><strong data-no-i18n>@Model.TeamSize</strong><span aria-hidden="true">↗</span></a>
+                }
+            }
+        </section>
+                    break;
+                case "feature":
+        <section class="nxm-panel nxm-feature nxm-enter" data-nxm-region="feature" style="--d:.47s" aria-labelledby="nxm-feature-title">
+            <div class="nxm-head">
+                <div><h2 id="nxm-feature-title">@Model.Feature.Title</h2><p>@Model.Feature.Subtitle</p></div>
+                @if (Model.Role == "user")
+                {
+                    <a class="nxm-minilink" href="@Model.Feature.Link.Url" aria-label="@Model.Feature.Link.Label">↗</a>
+                }
+            </div>
+            @if (Model.Role == "admin")
+            {
+                <div class="nxm-review-board">
+                    @foreach (var queue in Model.FirstRows)
+                    {
+                        <a class="nxm-review-item" href="@queue.Url">
+                            <span class="nxm-review-icon"><svg class="i" aria-hidden="true"><use href="@("#i-" + queue.Icon)" /></svg></span>
+                            <strong data-num="@queue.Value" data-no-i18n>@queue.Value</strong>
+                            <span class="nxm-review-copy"><b>@queue.Title</b><small>@queue.Detail</small></span>
+                            <svg class="i nxm-review-arrow" aria-hidden="true"><use href="#i-arrow-r" /></svg>
+                        </a>
+                    }
+                </div>
+                <div class="nxm-bookingfoot"><a class="nxm-cta" href="@Model.Feature.Link.Url">@Model.Feature.Link.Label <span aria-hidden="true">↗</span></a></div>
+            }
+            else
+            {
+                @if (!string.IsNullOrWhiteSpace(Model.Feature.Name))
+                {
+                    <div class="nxm-photo nxm-feature-visual">
+                        <img class="nxm-feature-image" src="@Model.Feature.Photo" alt="" />
+                        @if (!string.IsNullOrEmpty(Model.Feature.Stamp))
+                        {
+                            <span class="nxm-stamp" data-no-i18n>@Model.Feature.Stamp</span>
+                        }
+                        <div class="nxm-photo-caption">
+                            <h3 dir="auto" data-no-i18n>@Model.Feature.Name</h3>
+                            <p dir="auto" data-no-i18n data-nxm-date-label="@(Model.Role is "user" or "company" ? "yes" : "no")">@Model.Feature.Detail</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="nxm-feature-empty">
+                        <svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg>
+                        <span>@Model.Feature.Detail</span>
+                    </p>
+                }
+                <div class="nxm-bookingfoot">
+                    @if (!string.IsNullOrEmpty(Model.Feature.Status))
+                    {
+                        <span class="nxm-badge" data-state="@Model.Feature.Status">@Model.Feature.Status</span>
+                    }
+                    <a class="nxm-cta" href="@Model.Feature.Link.Url">@Model.Feature.Link.Label <span aria-hidden="true">↗</span></a>
+                </div>
+            }
+
+        @if (Model.Rating is { } rating)
+        {
+            <section class="nxm-rating" aria-labelledby="nxm-rating-title">
+                <div>
+                    <h3 id="nxm-rating-title">Member feedback</h3>
+                    @if (rating.ReviewCount > 0 && rating.Average is decimal average)
+                    {
+                        <div class="nxm-rating-line">
+                            <strong dir="ltr" data-no-i18n>@average.ToString("0.0", numberCulture) / 5</strong>
+                            <span class="nxm-stars" aria-hidden="true" style="--nxm-rating:@Number(Math.Clamp(average, 0, 5) * 20)%"><span>★★★★★</span><span>★★★★★</span></span>
+                        </div>
+                        <small><span data-no-i18n>@rating.ReviewCount</span> <span>@(rating.ReviewCount == 1 ? "Review" : "Reviews")</span></small>
+                    }
+                    else { <p>No reviews yet</p> }
+                </div>
+                <a href="/Experts/Feedback" class="nxm-minilink">View feedback <span aria-hidden="true">↗</span></a>
+            </section>
+        }
+        </section>
+                    break;
+                case "action":
+        <section class="nxm-panel nxm-action nxm-enter" style="--d:.68s" data-nxm-region="action" aria-labelledby="nxm-rows-title">
+            <div class="nxm-head"><div><h2 id="nxm-rows-title">@Model.RowsTitle</h2><p>@Model.RowsSubtitle</p></div><a class="nxm-minilink" href="@Model.RowsLink.Url">@Model.RowsLink.Label <span aria-hidden="true">↗</span></a></div>
+            <div class="nxm-mini-action">
+                @for (var index = Model.Role == "admin" ? 1 : 0; index < 2; index++)
+                {
+                    var rows = index == 0 ? Model.FirstRows : Model.SecondRows;
+                    <div class="nxm-rows @(index == 1 ? "nxm-schedule" : "")">
+                        @if (Model.Role != "user" && Model.Role != "admin")
+                        {
+                            var label = Model.Role switch
+                            {
+                                "owner" => index == 0 ? "Pending requests" : "Today’s arrivals",
+                                "expert" => index == 0 ? "Incoming requests" : "Confirmed appointments",
+                                "company" => index == 0 ? "Open invoices" : "Team schedule",
+                                _ => ""
+                            };
+                            <h3 class="nxm-list-label">@label</h3>
+                        }
+                        @if (index == 0 && (Model.Role == "owner" || Model.Role == "expert"))
+                        {
+                            <div data-nxm-request-slot></div>
+                        }
+                        else
+                        {
+                            @if (rows.Length == 0) { <p class="nxm-empty">No records to show</p> }
+                            @await Html.PartialAsync("/Views/Shared/_MotionRows.cshtml", rows.Take(3), new ViewDataDictionary(ViewData) { ["MotionStaticTitle"] = Model.Role == "user" && index == 0, ["MotionDateAfterTitle"] = Model.Role == "owner" })
+                            @if (rows.Length > 3)
+                            {
+                                <details class="nxm-inline-more">
+                                    <summary>Show more</summary>
+                                    @await Html.PartialAsync("/Views/Shared/_MotionRows.cshtml", rows.Skip(3), new ViewDataDictionary(ViewData) { ["MotionStaticTitle"] = Model.Role == "user" && index == 0, ["MotionDateAfterTitle"] = Model.Role == "owner" })
+                                </details>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+            <div class="nxm-details" data-nxm-supplements>
+        @if (Model.Extra is { Length: > 0 })
+        {
+            <details>
+                <summary>@(Model.Role == "user" ? "Payment reminders" : "Account details")</summary>
+                <div class="nxm-rows">@await Html.PartialAsync("/Views/Shared/_MotionRows.cshtml", Model.Extra, new ViewDataDictionary(ViewData) { ["MotionStaticTitle"] = true })</div>
+            </details>
+        }
+    </div>
+        </section>
+                    break;
+                case "quick":
+        <section class="nxm-panel nxm-enter" style="--d:.78s" data-nxm-region="quick" aria-labelledby="nxm-quick-title">
+            <div class="nxm-head"><div><h2 id="nxm-quick-title">Quick access</h2><p>Useful links for your workday</p></div></div>
+            <div class="nxm-rows">
+                @foreach (var link in Model.QuickLinks)
+                {
+                    <a href="@link.Url" class="nxm-row">
+                        <span class="nxm-bub"><svg class="i" aria-hidden="true"><use href="@("#i-" + link.Icon)" /></svg></span>
+                        <span class="nxm-row-copy"><b>@link.Label</b><small>@link.Description</small></span>
+                        <span class="nxm-money" aria-hidden="true">↗</span>
+                    </a>
+                }
+            </div>
+        </section>
+                    break;
+            }
+        }
+    </div>
+</div>
+
+

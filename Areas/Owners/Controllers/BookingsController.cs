@@ -32,7 +32,7 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
     }
 
     [HttpGet]
-    public async Task<IActionResult> Details(int id, string kind = "booking", string? intent = null, bool partial = false, CancellationToken ct = default)
+    public async Task<IActionResult> Details(int id, string kind = "booking", string? intent = null, bool partial = false, bool quick = false, CancellationToken ct = default)
     {
         try
         {
@@ -46,6 +46,7 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
                 };
             }
 
+            page.ReturnToList = quick;
             return partial ? PartialView("_Details", page) : View(page);
         }
         catch (Exception ex) when (DatabaseError(ex))
@@ -85,7 +86,7 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
             TempData["OwnerBookingsError"] = "We could not confirm the result. Refresh the latest booking or service request before trying again.";
         }
 
-        if (form.Kind == "booking" && form.Action == "approve")
+        if (form.Kind == "booking" && form.Action == "approve" && !form.ReturnToList)
             return RedirectToAction(nameof(Details), new { id = form.Id });
 
         return RedirectToAction(nameof(Index), new { tab = form.Kind == "service" ? "services" : "bookings" });

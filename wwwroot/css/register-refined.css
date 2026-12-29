@@ -1,0 +1,159 @@
+/* Registration presentation only; shared authentication owns all form state. */
+html:root body[data-auth-page="register"] {
+  --reg-edge:#30364d;--reg-ink:#f2f3fc;--reg-muted:#b2bbd0;
+  --reg-surface:#141a2e;--reg-input:#101628;--reg-choice:#1a2036;
+  background:radial-gradient(ellipse at 15% 25%,#1b2441 0,transparent 48%),#0b1020!important;
+}
+html:root[data-theme="light"] body[data-auth-page="register"] {
+  --reg-edge:#e1e3ee;--reg-ink:#20243e;--reg-muted:#626980;
+  --reg-surface:#ffffffed;--reg-input:#fff;--reg-choice:#f7f7fc;
+  background:radial-gradient(ellipse at 9% 15%,#e5e7f6 0,transparent 50%),#f5f5fa!important;
+}
+html:root body[data-auth-page="register"] .register-header {width:min(calc(100% - 64px),1240px);margin:22px auto;min-height:40px}
+html:root body[data-auth-page="register"] #main {
+  & .auth {width:min(calc(100% - 64px),1240px);max-width:1240px;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:0;align-items:stretch;border:1px solid var(--reg-edge)!important;border-radius:28px!important;background:var(--reg-surface)!important;box-shadow:0 20px 65px #10132a12!important;overflow:hidden;margin-bottom:32px}
+  & #stage {align-self:stretch;justify-content:flex-start;gap:0;padding:38px 28px 22px;border:0;border-radius:0;background:radial-gradient(ellipse at 15% 0%,#383262,transparent 60%),#141a2f;color:#f6f4ff;overflow:hidden;min-height:580px}
+  & #stage .sp-head {position:relative;z-index:2;padding:0 10px;margin-bottom:27px;text-align:start}
+  & #stage .sp-kicker {font-size:10px;color:#bba9ff;letter-spacing:.17em;margin-bottom:18px}
+  & #stage .sp-head h1 {font-size:clamp(30px,3vw,43px);line-height:1.14;letter-spacing:-.035em;max-width:420px;margin:0 0 15px;color:#f6f4ff}
+  & #stage .sp-head p {color:#bec3d7;font-size:14px;line-height:1.65;max-width:365px;margin:0}
+  & #stage #scene.sr-scene {border-radius:20px;border:1px solid #ffffff24;aspect-ratio:1.28;box-shadow:0 20px 48px #04071555;margin:0;flex:none;background:#20263b}
+  & #scene .sp-photo {object-fit:cover}
+  & #scene .sp-camera {transition:transform .65s cubic-bezier(.2,.75,.25,1),filter .4s}
+  & #scene .sp-pin:not([aria-pressed="true"]),& #scene :is(.sr-scene-state,.sp-scene-label,.living-motion-control,.living-walker) {display:none!important}
+  & #scene .sp-pin {font-size:12px;min-height:35px;backdrop-filter:blur(12px)}
+  & #stage .sp-status {margin-top:20px;padding:0 10px;min-height:54px;color:#f1efff;gap:16px;border:0;background:none}
+  & #stage .sp-status strong {font-size:16px;line-height:1.4}
+  & #stage .sp-status small {font-size:12px;line-height:1.6;color:#b7bfd6;margin-top:5px}
+  & #stage .sp-reset {display:none!important}
+  & #stage .sp-credit {font-size:9px;color:#9ba5bf;margin-top:auto;padding-top:20px;line-height:1.5;text-align:start;padding-inline:10px}
+  & .panel-wrap {align-items:stretch;background:var(--reg-surface)}
+  & #authCard {padding:34px 38px 24px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;backdrop-filter:none;color:var(--reg-ink)}
+  & #authRoot>.form-stack {gap:21px}
+  & #authCard .form-title {color:var(--reg-ink);font-size:30px;line-height:1.25;letter-spacing:-.03em}
+  & #authCard .form-sub {color:var(--reg-muted);font-size:13px;line-height:1.6;margin-top:7px}
+  & .register-progress {gap:10px;padding-bottom:2px}
+  & .register-progress li {font-size:11px;gap:6px;color:var(--reg-muted);padding-bottom:11px}
+  & .register-progress li::after {height:2px;background:var(--reg-edge)}
+  & .register-progress li[aria-current="step"] {color:var(--reg-ink)}
+  & .register-progress li>span {width:23px;height:23px;border-radius:50%;background:var(--reg-choice);border-color:var(--reg-edge)}
+  & .register-progress li[aria-current="step"]>span {background:#7351df;color:#fff}
+  & #sceneCap {font-size:12px;font-weight:600;color:var(--reg-ink);margin-bottom:9px}
+  & #orbitNav {gap:8px}
+  & #orbitNav .pt {min-height:62px;border-radius:11px;padding:10px 12px;grid-template-columns:29px minmax(0,1fr);gap:3px 10px;background:var(--reg-choice);border-color:var(--reg-edge)}
+  & #orbitNav .pt .pt-dot {width:29px;height:29px;border-radius:8px;background:transparent!important;color:var(--reg-muted)!important}
+  & #orbitNav .pt .pt-dot svg {width:21px;height:21px}
+  & #orbitNav .pt .pt-lbl {color:var(--reg-ink)!important;font-size:13px}
+  & #orbitNav .sr-role-detail {font-size:10.5px;line-height:1.4;color:var(--reg-muted)}
+  & #orbitNav .pt.on {background:color-mix(in srgb,#7651e0 11%,var(--reg-surface))!important;border-color:#9474ed!important;box-shadow:inset 0 0 0 .5px #9474ed!important}
+  & #orbitNav .pt.on .pt-dot {background:#7351df!important;color:#fff!important}
+  & .reg-panel {gap:15px 14px}
+  & .reg-panel .fl {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:start}
+  & #authCard .reg-panel .fl>label {position:static;grid-row:1;display:block;transform:none!important;inset:auto;font-size:13px;line-height:1.4;font-weight:550;color:var(--reg-ink);margin:0;pointer-events:auto;background:none;padding:0}
+  & #authCard .reg-panel .fl>input {grid-row:2;height:48px;min-height:48px;padding:12px 13px;font-size:14px;line-height:1.5;border:1px solid var(--reg-edge);border-radius:10px;background:var(--reg-input);color:var(--reg-ink);box-shadow:0 1px 2px #09102b04}
+  & #authCard .reg-panel .fl.has-eye>input {padding-inline-end:46px}
+  & #authCard .reg-panel .fl>.eye {position:absolute;top:30px;bottom:auto;transform:none;translate:none;height:40px;width:40px;inset-inline-end:4px;display:grid;place-items:center;padding:0}
+  & #authCard .reg-panel .fl>.err {grid-row:3;font-size:12px;line-height:1.4}
+  & #authCard .reg-panel .fl>.err:empty {display:none}
+  & #authCard .reg-panel .wd-control-trigger {height:48px;min-height:48px;padding:11px 13px;font-size:14px;border-radius:10px;border:1px solid var(--reg-edge);background:var(--reg-input);color:var(--reg-ink)}
+  & #authCard .reg-panel .fl>input:focus {outline:2px solid #8b69e65c;outline-offset:1px;border-color:#8060d9!important;box-shadow:none}
+  & .register-actions {margin-top:0;gap:10px}
+  & #authCard .go {min-height:48px;background:#7350d7;border-radius:11px;box-shadow:0 5px 14px #7049db1a;font-size:14px}
+  & #authCard .go:hover {background:#6440c7;filter:none}
+  & .register-actions .reg-back {min-height:48px;border-radius:11px;background:var(--reg-choice);border-color:var(--reg-edge);color:var(--reg-ink);font-size:13px}
+  & .auth-switch {font-size:12px;margin-top:20px;color:var(--reg-muted)}
+  & .guest {font-size:11px;padding-top:14px;margin-top:18px;border-color:var(--reg-edge);color:var(--reg-muted)}
+  & .demo-note {display:none!important}
+  & .password-guide {padding:15px;border:1px solid var(--reg-edge);background:var(--reg-choice)}
+  & .password-guide>p {color:var(--reg-ink);font-size:12px}
+  & .password-guide .pw-rules {grid-template-columns:1fr 1fr;gap:8px}
+  & .password-guide .pw-rules li {font-size:11px;color:var(--reg-muted)}
+  & .password-guide .pw-rules li.ok {color:#15976a}
+  & .vf-reg {border-color:var(--reg-edge);background:transparent}
+  & #stage:not([data-step="details"]) .sp-camera {filter:brightness(.36) saturate(.7)}
+  & .sr-beacon>span {width:105px;background:#241d4c99;box-shadow:0 0 0 8px #c2d7ff13,0 0 50px #7654ff55;border:1px solid #b6a1ff80}
+  & #stage .sr-beacon strong {display:block;font-size:16px;font-weight:600}
+}
+/* Keep the illustration panel's own contrast in both themes. */
+html:root[data-theme="light"] body[data-auth-page="register"] #main #stage,
+html:root body[data-auth-page="register"] #main #stage {
+  background:radial-gradient(ellipse at 15% 0%,#383262,transparent 60%),#141a2f!important;
+  color:#f6f4ff;
+}
+html[dir="rtl"] body[data-auth-page="register"] #main .auth {direction:rtl}
+html[dir="rtl"] body[data-auth-page="register"] #main #stage .sp-head h1 {letter-spacing:0;line-height:1.4}
+html[dir="rtl"] body[data-auth-page="register"] #main #authCard .form-title {letter-spacing:0;font-size:28px}
+html[dir="rtl"] body[data-auth-page="register"] #main #authCard .reg-panel .fl>input[type="email"] {direction:ltr;text-align:start}
+@media(max-width:1100px) {
+  html:root body[data-auth-page="register"] #main .auth {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);width:calc(100% - 40px)}
+  html:root body[data-auth-page="register"] #main #authCard {padding:28px}
+  html:root body[data-auth-page="register"] #main #stage {padding:30px 20px}
+  html:root body[data-auth-page="register"] #main .reg-s1 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root body[data-auth-page="register"] #main .reg-s1>.fl:has(:is(#fTitle,#fCity,#fCompany)) {grid-column:1/-1}
+}
+@media(max-width:780px) {
+  html:root body[data-auth-page="register"] .register-header {width:calc(100% - 32px);margin:16px auto}
+  html:root body[data-auth-page="register"] .register-brand {font-size:21px}
+  html:root body[data-auth-page="register"] .register-home span {display:none}
+  html:root body[data-auth-page="register"] .register-home {min-width:40px;min-height:40px;display:grid;place-items:center}
+  html:root body[data-auth-page="register"] #main {
+    & .auth {width:min(calc(100% - 24px),550px);grid-template-columns:1fr;border-radius:22px}
+    & #stage {min-height:0;padding:16px 20px;display:block!important}
+    & #stage .sp-head {display:block!important;padding:0;margin:0}
+    & #stage .sp-head h1 {font-size:23px;max-width:none;margin:0;letter-spacing:-.02em}
+    & #stage .sp-head :is(.sp-kicker,p),& #stage :is(#scene,.sp-status,.sp-credit,.sr-mobile-jump) {display:none!important}
+    & #authCard {padding:24px 20px 20px}
+    & #authCard .form-title {font-size:26px}
+    & #authRoot>.form-stack {gap:20px}
+    & #orbitNav .pt {padding:10px 9px;min-height:65px;gap:4px 8px;grid-template-columns:26px minmax(0,1fr)}
+    & #orbitNav .pt .pt-dot {width:26px;height:28px}
+    & #orbitNav .sr-role-detail {font-size:10px}
+    & .register-progress {gap:8px}
+    & .register-progress li {display:grid;gap:6px;font-size:10px;align-content:start}
+    & #authCard .reg-panel .fl>input,& #authCard .reg-panel .wd-control-trigger {font-size:16px}
+    & .reg-s1 {grid-template-columns:1fr}
+    & .password-guide .pw-rules {grid-template-columns:1fr}
+  }
+}
+/* Compact desktop composition: reduce the scene and spacing, never crop the form. */
+@media(min-width:781px) {
+  html:root body[data-auth-page="register"] .register-header {width:min(calc(100% - 48px),1120px);margin:14px auto}
+  html:root body[data-auth-page="register"] #main {
+    & .auth {width:min(calc(100% - 48px),1120px);max-width:1120px;margin-bottom:18px}
+    & #stage {min-height:0;padding:26px 24px 20px}
+    & #stage .sp-head {margin-bottom:20px;padding:0 4px}
+    & #stage .sp-kicker {margin-bottom:12px}
+    & #stage .sp-head h1 {font-size:32px;margin-bottom:12px}
+    & #stage .sp-head p {font-size:13px;line-height:1.55}
+    & #stage #scene.sr-scene {width:calc(100% + 32px);margin-inline:-16px;aspect-ratio:1.79;border-radius:16px}
+    & #scene .sp-photo {object-fit:contain}
+    & #stage .sp-status {margin-top:16px;padding:0 4px;min-height:44px}
+    & #stage .sp-credit {padding-top:16px;padding-inline:4px}
+    & #authCard {padding:20px 28px 14px}
+    & #authCard .form-title {font-size:27px}
+    & #authRoot>.form-stack {gap:12px}
+    & .reg-panel {gap:9px 12px}
+    /* Reserve the three detail rows used by the largest desktop role. */
+    & #regS1 {min-height:226px;align-content:start;animation:none!important}
+    & #authCard .reg-panel .fl>input,& #authCard .reg-panel .wd-control-trigger {height:44px;min-height:44px}
+    & #authCard .reg-panel .fl>.eye {top:27px}
+    & #authCard .go,& .register-actions .reg-back {min-height:44px}
+    & #orbitNav .pt {min-height:54px;padding:8px 10px}
+    & .auth-switch {margin-top:14px}
+    & .guest {margin-top:12px;padding-top:10px}
+  }
+  html:root body[data-auth-page="register"][data-role="company"] #main .reg-s1>.fl:has(#fCity) {grid-column:auto}
+}
+@media(min-width:1101px) {
+  html:root body[data-auth-page="register"] #main {
+    & #orbitNav {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    & #orbitNav .pt {grid-template-columns:minmax(0,1fr);grid-template-rows:24px auto;justify-items:center;gap:5px;padding:8px 5px;min-height:62px;text-align:center}
+    & #orbitNav .pt .pt-dot {grid-column:1;grid-row:1;width:25px;height:25px}
+    & #orbitNav .pt .pt-dot svg {width:18px;height:18px}
+    & #orbitNav .pt .pt-lbl {grid-column:1;grid-row:2;text-align:center;font-size:12px}
+    & #orbitNav .sr-role-detail {display:none}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html:root body[data-auth-page="register"] #main :is(.sp-camera,.sp-pin,.sr-beacon svg,.sr-step-arrive,.auth-body) {animation:none!important;transition:none!important}
+}

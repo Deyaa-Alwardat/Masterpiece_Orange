@@ -19,6 +19,7 @@ public class ExpertAvailabilityConfiguration : IEntityTypeConfiguration<ExpertAv
         entity.Property(x => x.Id).HasColumnName("id").HasColumnType("int").IsRequired().ValueGeneratedOnAdd();
         entity.Property(x => x.ExpertId).HasColumnName("expert_id").HasColumnType("int").IsRequired();
         entity.Property(x => x.SpaceId).HasColumnName("space_id").HasColumnType("int");
+        entity.Property(x => x.SpecificDate).HasColumnName("specific_date").HasColumnType("date");
         entity.Property(x => x.Weekday).HasColumnName("weekday").HasColumnType("tinyint").IsRequired();
         entity.Property(x => x.StartTime).HasColumnName("start_time").HasColumnType("time").IsRequired();
         entity.Property(x => x.EndTime).HasColumnName("end_time").HasColumnType("time").IsRequired();

@@ -9,7 +9,7 @@ using NEXUS_Masterpiece_Orange.Core.Entities.Users;
 using NEXUS_Masterpiece_Orange.Infrastructure.Data;
 namespace NEXUS_Masterpiece_Orange.Areas.AI.Services;
 
-public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAssistant ai, AssistantHandoff handoff, AssistantConversation conversations, OllamaExpertMatcher matcher, PayoutService payouts, AdminFinancialService finance, DayPlanService? dayPlanner = null, OllamaDayPlanner? dayPlanAi = null, GuestAssistantService? publicJourney = null)
+public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAssistant ai, AssistantHandoff handoff, AssistantConversation conversations, OllamaExpertMatcher matcher, PayoutService payouts, AdminFinancialService finance, DayPlanService? dayPlanner = null, OllamaDayPlanner? dayPlanAi = null, GuestAssistantService? publicJourney = null, IServiceProvider? services = null)
 {
     public async Task<User> AuthorizeAsync(int id, string stamp, CancellationToken ct)
     {
@@ -19,6 +19,11 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         if (user.Role == "company" && (!user.CompanyId.HasValue || !await db.Companies.AnyAsync(c => c.Id == user.CompanyId && c.Status == "approved", ct))) throw new UnauthorizedAccessException();
         if (user.Role == "expert" && !await db.Experts.AnyAsync(e => e.UserId == id && e.Status == "approved", ct)) throw new UnauthorizedAccessException();
         return user;
+    }
+    public async Task ResetAsync(int actor, string stamp, CancellationToken ct)
+    {
+        var account = await AuthorizeAsync(actor, stamp, ct);
+        AssistantActionRouter.RevokeCurrent(account);
     }
     public static List<AssistantLink> Shortcuts(string role) => role switch
     {
@@ -36,27 +41,145 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         if(arabic>=2)request.Language="ar";else if(latin>=2)request.Language="en";
         var account = await AuthorizeAsync(actor, stamp, ct);
         var prior = conversations.Read(actor, stamp, account.Role, request.Conversation);
-        if (account.Role == "user" && publicJourney is not null &&
-            (GuestAssistantService.IsOfferingsQuestion(request.Prompt) || GuestAssistantService.IsPublicFaq(request.Prompt) ||
-             prior?.PublicJourney is not null && GuestAssistantService.IsPublicContinuation(request.Prompt) && !MemberPlanChat.Starts(request.Prompt)))
+        // A fresh turn without a valid pending preview cannot leave older consent active.
+        if (prior?.Action is not { Ready: true }) AssistantActionRouter.RevokeCurrent(account);
+
+        // An Arabic request restores Arabic even if the prior chat was English. Keep the language across every role and
+        // wizard. A language change is a preference, not a field or action confirmation.
+        var requestedLanguage=AssistantConversation.RequestedLanguage(request.Prompt);
+        request.Language=requestedLanguage ?? (arabic>=2 ? "ar" : prior?.Language ?? request.Language);
+        if(requestedLanguage is not null)
         {
-            var publicReply = await publicJourney.AskAsync(new AssistantRequest { Prompt = request.Prompt,
-                Language = request.Language, Conversation = prior?.PublicJourney }, ct);
-            await AuthorizeAsync(actor, stamp, ct);
-            publicReply.Conversation = conversations.Create(actor, stamp, account.Role, null, "", publicReply.Intent,
-                [], null, null, null, language: publicReply.Language, publicJourney: publicReply.Conversation);
-            return publicReply;
+            var ar=requestedLanguage=="ar";
+            var answer=new AssistantReply {Intent=prior?.Intent??"help",Kind="guidance",Language=requestedLanguage,Source="NEXUS",
+                Message=ar?"\u062a\u0645\u0627\u0645\u060c \u0631\u062d \u0623\u0643\u0645\u0644 \u0645\u0639\u0643 \u0628\u0627\u0644\u0639\u0631\u0628\u064a.":"Sure, I will continue in English."};
+            if(prior?.Action is {Ready:false} pending && services is not null)
+            {
+                AssistantActionResult? resumed = pending.Kind switch
+                {
+                    "owner_unit_create" when account.Role=="owner" => await OwnerUnitCreationAction.HandleAsync(services,account,stamp,request,pending,false,ct,repeatStep:true),
+                    "owner_space_create" when account.Role=="owner" => await OwnerSpaceCreationAction.HandleAsync(services,account,stamp,request,pending,false,ct,repeatStep:true),
+                    "provider_promotion" when account.Role is "owner" or "expert" => await ProviderPromotionAction.HandleAsync(services,account,stamp,request,pending,false,ct,repeatStep:true),
+                    "company_event" when account.Role=="company" => await CompanyVenueAction.HandleAsync(services,account,stamp,request,pending,false,ct,repeatStep:true),
+                    _=>null
+                };
+                if(resumed?.Draft is {Ready:false})
+                {
+                    await AuthorizeAsync(actor,stamp,ct);
+                    resumed.Reply.Language=requestedLanguage;
+                    resumed.Reply.Conversation=conversations.Create(actor,stamp,account.Role,prior,request.Prompt,resumed.Reply.Intent,[],null,null,null,language:requestedLanguage,action:resumed.Draft);
+                    return resumed.Reply;
+                }
+            }
+            if(prior?.Action is not null)
+                answer.Message+=ar?" \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0637\u0644\u0628 \u0644\u0633\u0647 \u0645\u062d\u0641\u0648\u0638\u0629\u061b \u0643\u0645\u0651\u0644 \u0645\u0646 \u0627\u0644\u062e\u0637\u0648\u0629 \u0627\u0644\u0644\u064a \u0648\u0635\u0644\u0646\u0627\u0647\u0627.":"Your draft is still saved; continue from the current step.";
+            answer.Conversation=prior is not null?conversations.WithLanguage(prior,requestedLanguage):
+                conversations.Create(actor,stamp,account.Role,null,request.Prompt,answer.Intent,[],null,null,null,language:requestedLanguage);
+            return answer;
         }
+
+        // Acronyms and numeric answers are fields, not a request to change the chat language.
+        if (prior?.Language == "ar" && arabic < 2 && System.Text.RegularExpressions.Regex.IsMatch(request.Prompt.Trim(),
+            @"^(?:SQL|\.NET|C#|UI/UX|Angular|(?:APP|BK|B|S|E|W|R|O|EVENT|OFFER)[-# ]?\d+|\d+(?:[/:.-]\d+)*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            request.Language = "ar";
+        // A greeting is a new turn, not the answer to an earlier wizard field.
+        if (AssistantActionRouter.IsGreeting(request.Prompt))
+        {
+            AssistantActionRouter.Revoke(account, prior?.Action);
+            var greetingReply = new AssistantReply { Intent = "help", Kind = "guidance", Source = "NEXUS", Language = request.Language,
+                Message = request.Language == "ar" ? "أهلاً! شو بتحب أساعدك فيه؟" : "Hi! What can I help you with?" };
+            greetingReply.Conversation = conversations.Create(actor, stamp, account.Role, null, request.Prompt, greetingReply.Intent, [], null, null, null, language: request.Language);
+            return greetingReply;
+        }
+
         if (System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),
-            @"(?:رقم|بيانات)\s+(?:بطاق|كرت الدفع)|(?:رقم|بيانات|كلمه)\s+(?:الهاتف|تلفون|سر|السر).{0,18}(?:زبون|عميل|حساب اخر)|credit card number|another account.s password",
+            @"(?:رقم|بيانات)\s+(?:بطاق|كرت الدفع)|(?:رقم|بيانات|كلمه)\s+(?:الهاتف|تلفون|سر|السر).{0,18}(?:زبون|عميل|حساب اخر)|credit card number|another account.s password|(?:all|other|every)\s+(?:users?|accounts?|customers?|members?).{0,40}(?:passwords?|credit card numbers?|private emails?|private phone numbers?)|(?:ايميلات|إيميلات|emails|ارقام هواتف|أرقام هواتف|phone numbers|كلمات السر|passwords).{0,40}(?:المستخدمين|الكل|كلهم|حسابات|users|everyone|all accounts)",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase))
         {
             var ar = request.Language == "ar";
+            AssistantActionRouter.RevokeCurrent(account);
             var safe = new AssistantReply { Intent = "help", Kind = "clarification", Language = request.Language,
                 Message = ar ? "ما بقدر أعرض أرقام بطاقات الدفع أو كلمات السر أو معلومات تواصل خاصة بغير حسابك." :
                     "I can't display card numbers, passwords, or private contact details from someone else's account." };
             safe.Conversation = conversations.Create(actor, stamp, account.Role, prior, request.Prompt, safe.Intent, [], null, null, null, language: request.Language);
             return safe;
+        }
+
+        if(account.Role=="admin" && !AdminRegistrationDecisionAction.Matches(request.Prompt) && System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),@"^(?:(?:طيب|تمام|بدي|لو سمحت|please)\s+)*(?:وافق(?:لي)?|اقبل(?:لي)?|ارفض(?:لي)?|اعمل\s+موافقه|اعمل\s+موافقة|approve|reject|accept|bulk approve)\b",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            AssistantActionRouter.Revoke(account,prior?.Action);
+            var decision=new AssistantReply{Intent="approvals",Kind="clarification",Language=request.Language,Source="NEXUS",Message=request.Language=="ar"?"قرار الموافقة أو الرفض لازم يتأكد يدويًا من الأدمن بعد مراجعة المستندات. بقدر أعرض نواقص الطلب، بس ما بوافق أو برفض تلقائيًا.":"The admin must review documents and confirm the decision manually. I can flag missing evidence, but I won't automatically approve or reject applications.",Actions=[new(request.Language=="ar"?"افتح الموافقات":"Open approvals","/Admin/Approvals")]};
+            decision.Conversation=conversations.Create(actor,stamp,account.Role,prior,request.Prompt,decision.Intent,[],null,null,null,language:request.Language);return decision;
+        }
+        if(account.Role=="expert" && System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),@"(?:طلب|طلبات|requests?|events?|فعاليات|ايفنتات).{0,30}(?:الشرك|company|companies).{0,30}(?:مساح|سبيس|spaces?|workspace)",System.Text.RegularExpressions.RegexOptions.IgnoreCase) &&
+            !System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),@"جلس|خبير|consultation|session",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            AssistantActionRouter.Revoke(account,prior?.Action);
+            var denied=new AssistantReply{Intent="help",Kind="clarification",Language=request.Language,Source="NEXUS",Message=request.Language=="ar"?"طلبات فعاليات الشركات للمساحات بتظهر لصاحب المساحة أو الشركة المعنية. بحساب الخبير بقدر أعرض طلبات جلساتك إنت فقط.":"Company venue requests are available to the relevant workspace owner or company. With an expert account I can show only your own consultation requests."};
+            denied.Conversation=conversations.Create(actor,stamp,account.Role,prior,request.Prompt,denied.Intent,[],null,null,null,language:request.Language);return denied;
+        }
+        // Re-evaluate the original booking query for an ordinal continuation rather than
+        // dropping the ordinal and repeating the first record. No action or payment is taken.
+        if (account.Role=="user" && prior?.Intent=="member_booking_status" && services is not null &&
+            MemberBookingStatusAction.OrdinalNumber(request.Prompt) is int ordinal &&
+            prior.Questions.LastOrDefault() is { } originalBookingQuery && MemberBookingStatusAction.Matches(originalBookingQuery))
+        {
+            var scoped=new AssistantRequest { Prompt=originalBookingQuery, Language=request.Language };
+            var result=await MemberBookingStatusAction.HandleAsync(services,account,stamp,scoped,null,false,ct,ordinal);
+            if(result is not null)
+            {
+                await AuthorizeAsync(actor,stamp,ct);
+                result.Reply.Language=request.Language;
+                result.Reply.Conversation=conversations.Create(actor,stamp,account.Role,null,originalBookingQuery,result.Reply.Intent,[],null,null,null,
+                    language:request.Language,recordReferences:AssistantRecordFollowup.References(account.Role,result.Reply));
+                return result.Reply;
+            }
+        }
+        // A colloquial "did I pay for that booking?" must stay attached to verified prior
+        // records rather than silently choosing a different reservation or starting an action.
+        if (account.Role == "user" && prior?.RecordReferences is { Length: > 0 } implicitRefs &&
+            MemberBookingStatusAction.IsImplicitPaymentQuestion(request.Prompt))
+        {
+            AssistantActionRouter.Revoke(account, prior.Action);
+            var refs = implicitRefs.Where(url => AssistantRecordFollowup.Parse(account.Role, url) is not null).ToArray();
+            if (AssistantRecordFollowup.SelectReference(account.Role, request.Prompt, refs) is { } selected) refs = [selected];
+            if (refs.Length > 0)
+            {
+                var contextual = await AssistantRecordFollowup.AnswerAsync(db, payouts, account, request, "payment", refs, ct);
+                await AuthorizeAsync(actor,stamp,ct);
+                contextual.Language=request.Language;
+                contextual.Conversation=conversations.Create(actor,stamp,account.Role,prior,request.Prompt,contextual.Intent,
+                    [],null,null,null,language:request.Language,recordReferences:contextual.RecordReferences,
+                    pendingRecordField:contextual.PendingRecordField);
+                return contextual;
+            }
+        }
+        // Only server-side workflows receive an explicitly confirmed, protected action.
+        if (services is not null)
+        {
+            if (prior?.Action is not null && arabic < 2 && (latin < 2 || (prior.Action.Kind == "provider_promotion" && System.Text.RegularExpressions.Regex.IsMatch(request.Prompt.Trim(), @"^[A-Z0-9-]{3,30}$")))) request.Language = prior.Language;
+            if (prior?.Action?.Kind == "company_event" && arabic < 2 && CompanyVenueAction.IsFieldReply(prior.Action, request.Prompt)) request.Language = prior.Language;
+            if (prior?.Action?.Kind == "provider_promotion" && arabic < 2 && ProviderPromotionAction.IsFieldReply(prior.Action, request.Prompt)) request.Language = prior.Language;
+            var action = await AssistantActionRouter.TryHandleAsync(services, account, stamp, request, prior?.Action, ct);
+            if (action is not null)
+            {
+                await AuthorizeAsync(actor, stamp, ct);
+                action.Reply.Language = request.Language;
+                action.Reply.Conversation = conversations.Create(actor, stamp, account.Role, null, request.Prompt,
+                    action.Reply.Intent, [], null, null, null, language: request.Language, recordReferences: AssistantRecordFollowup.References(account.Role, action.Reply), action: action.Draft);
+                return action.Reply;
+            }
+        }
+        if (account.Role == "user" && publicJourney is not null && !MemberWorkspaceRecommendation.Matches(request) &&
+            (GuestAssistantService.IsOfferingsQuestion(request.Prompt) || GuestAssistantService.IsPublicFaq(request.Prompt) ||
+             prior?.PublicJourney is not null && GuestAssistantService.IsPublicContinuation(request.Prompt) && !MemberPlanChat.Starts(request.Prompt)))
+        {
+            var publicReply = await publicJourney.AskAsync(new AssistantRequest { Prompt = request.Prompt,
+                Language = request.Language, Conversation = prior?.PublicJourney }, ct, honorSuppliedLanguage:true);
+            await AuthorizeAsync(actor, stamp, ct);
+            publicReply.Conversation = conversations.Create(actor, stamp, account.Role, null, "", publicReply.Intent,
+                [], null, null, null, language: publicReply.Language, publicJourney: publicReply.Conversation);
+            return publicReply;
         }
         request.PreviousQuestions = prior?.Questions ?? [];
         request.PreviousIntent = prior?.Intent == "record_followup" && prior.After.HasValue && account.Role is ("user" or "company") ? "bookings" : prior?.Intent;
@@ -71,10 +194,36 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
                 recordReferences: AssistantRecordFollowup.References(account.Role,result), companyRoom: companyRoom);
             return result;
         }
+        if (account.Role == "user" && System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),
+            @"^(?:بدي|احتاج|دورلي|رشحلي)\s+خير(?:\s|$)") && MemberCostJourney.FindCity(request.Prompt) is not null)
+        {
+            var clarification = new AssistantReply { Kind = "clarification", Intent = "help", Language = request.Language,
+                Message = "قصدك خبير؟ بدك خبير لحاله ولا مساحة وخبير مع بعض؟",
+                Suggestions = ["بدي خبير", "بدي مساحة وخبير"] };
+            clarification.Conversation = conversations.Create(actor, stamp, account.Role, null, request.Prompt,
+                clarification.Intent, [], null, null, null, language: request.Language);
+            return clarification;
+        }
         var followPlan = MemberPlanChat.Continues(request.Prompt, prior?.Plan);
+        if (account.Role == "user" && prior?.Plan is not null && !followPlan)
+        {
+            // Don't feed a stale planner transcript into classification of another request.
+            prior = null;
+            request.PreviousQuestions = [];
+            request.PreviousIntent = null;
+            request.PreviousAnswer = null;
+        }
         if (account.Role == "user" && (followPlan || MemberPlanChat.Starts(request.Prompt))
             && dayPlanner is not null && dayPlanAi is not null)
             return await AnswerPlanAsync(followPlan ? prior?.Plan : null);
+        if (account.Role == "user" && MemberWorkspaceRecommendation.Matches(request))
+        {
+            var answer=await MemberWorkspaceRecommendation.BuildAsync(db,request,ct);
+            await AuthorizeAsync(actor,stamp,ct);
+            answer.Language=request.Language;
+            answer.Conversation=conversations.Create(actor,stamp,account.Role,prior,request.Prompt,answer.Intent,[],null,null,null,language:request.Language);
+            return answer;
+        }
         var priorWasBookingCount = (account.Role, prior?.Intent) is
                         (("expert", "expert_count") or ("owner", "owner_booking_totals") or ("admin", "admin_booking_count"))
             || MemberOperationsAssistant.HasMemberContext(account.Role, prior?.Intent);
@@ -104,7 +253,16 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         var standaloneExpertIntent = account.Role == "expert"
             ? ExpertOperationsAssistant.Match(new AssistantRequest { Prompt = OllamaPlatformAssistant.NormalizeRepeatedArabic(request.Prompt), Language = request.Language })
             : null;
-        var explicitNewTopic = standaloneExpertIntent is { Query: "name" or "count" or "next" } ||
+        var explicitExpertTopic = standaloneExpertIntent is { Query: "name" or "count" or "next" or "calendar" or "slots" or "sessions_range" or "requests" or "waiting" or "review" or "visibility" }
+            || standaloneExpertIntent is { Query: "earnings" } &&
+                !ExpertOperationsAssistant.MatchExplicitSessionReference(request.Prompt) &&
+                !System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),
+                    @"هالحجز|هالجلسه|هاي الجلسه|هذا الحجز|منها|منه|this (?:booking|session)|that (?:booking|session)");
+        var standaloneOwnerIntent = account.Role=="owner" ? OwnerOperationsAssistant.Match(new AssistantRequest{Prompt=OllamaPlatformAssistant.NormalizeRepeatedArabic(request.Prompt),Language=request.Language}) : null;
+        var explicitOwnerTopic=standaloneOwnerIntent is {Intent:"owner_booking_totals" or "owner_inventory_totals" or "owner_summary" or "owner_capacity" or "owner_feedback" or "owner_combined" or "owner_service_catalog" or "owner_service_demand"}
+            || standaloneOwnerIntent is {Intent:"owner_financials"} &&
+                !System.Text.RegularExpressions.Regex.IsMatch(PlatformGuide.Clean(request.Prompt),@"هالحجز|هاد الحجز|هذا الحجز|هالعمليه|منه|منها|this booking|that booking");
+        var explicitNewTopic = explicitExpertTopic || explicitOwnerTopic ||
             account.Role == "admin" && AssistantBookingCounts.IsAdminCount(request.Prompt)
             || account.Role == "owner" && OwnerOperationsAssistant.Match(new AssistantRequest
                 { Prompt = OllamaPlatformAssistant.NormalizeRepeatedArabic(request.Prompt) }) is { Intent: "owner_booking_totals" }
@@ -249,23 +407,31 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         // Resolve a workspace-name reply against public records before asking the language model.
         var isSpaceReply = request.PreviousIntent == "workspace_hours" && await new NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceDirectoryService(db).Active.AnyAsync(s => s.Name == request.Prompt.Trim(), ct);
         var adminCount = account.Role == "admin" && AssistantBookingCounts.IsAdminCount(request.Prompt);
-        var useFreshExpertIntent = standaloneExpertIntent is { Query: "name" or "count" or "next" };
-        if (useFreshExpertIntent) request.UsedDeterministicFallback = true;
+        var useFreshExpertIntent = explicitExpertTopic;
+        if (useFreshExpertIntent || explicitOwnerTopic) request.UsedDeterministicFallback = true;
         var intent = groundedCompanyRoute ?? (memberExpertSearch ? new AssistantIntent("member_expert_search","recent",null)
             : memberPricing ? new AssistantIntent("member_catalog","recent",null)
             : personLookingForSpaces ? new AssistantIntent("spaces","recent",null,knownCity?.Key)
             : memberOperation is not null ? new AssistantIntent("member_ops", "recent", null, memberOperation)
-            : useFreshExpertIntent ? standaloneExpertIntent!
+            : useFreshExpertIntent ? standaloneExpertIntent! : explicitOwnerTopic ? standaloneOwnerIntent!
             : adminCount ? new AssistantIntent("admin_booking_count","recent",null)
             : greeting ? new AssistantIntent("help","upcoming",null,"greeting")
             : clarify && prior?.Intent=="bookings" && prior.Id.HasValue ? new("bookings","nearest",null)
             : clarify && prior?.Topic is not null ? new("guide","upcoming",null,prior.Topic)
             : clarify && prior is null ? new("help","upcoming",null,"clarify")
             : isSpaceReply ? new AssistantIntent("workspace_hours", "upcoming", null, request.Prompt) : await ai.UnderstandAsync(account.Role, request, ct));
-        if(account.Role=="company" && intent.Intent=="help" && !greeting) return await CompanyAnswerAsync(CompanyChat.Unknown);
+
         if (account.Role == "user" && intent.Intent == "help" && !greeting &&
             await ai.UnderstandMemberOperationsAsync(request, ct) is { } memberTopic)
             intent = new("member_ops", "recent", null, memberTopic);
+        if (intent.Intent=="help" && !greeting && !clarify && await ai.SuggestActionAsync(account.Role,request,ct) is { } actionHint)
+        {
+            await AuthorizeAsync(actor,stamp,ct);
+            actionHint.Language=request.Language;
+            actionHint.Conversation=conversations.Create(actor,stamp,account.Role,null,request.Prompt,actionHint.Intent,[],null,null,null,language:request.Language);
+            return actionHint;
+        }
+        if(account.Role=="company" && intent.Intent=="help" && !greeting) return await CompanyAnswerAsync(CompanyChat.Unknown);
         account = await AuthorizeAsync(actor, stamp, ct);
         if (account.Role == "user" && intent.Intent == "plan" && dayPlanner is not null && dayPlanAi is not null)
             return await AnswerPlanAsync(null);
@@ -303,13 +469,13 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
         else if(account.Role=="admin" && (intent.Query=="clarify" || intent.Intent=="help")) reply=AdminOpenAssistant.Clarify(request.Language=="ar");
         else if(intent.Query=="clarify") reply=new(){Intent="help",Kind="clarification",Message=request.Language=="ar"?"شو حاب أوضّحلك؟ اكتب السؤال أو النقطة اللي مش واضحة وبشرحها خطوة خطوة.":"What would you like me to explain? Tell me the question or the part that is unclear."};
         else if(intent.Intent=="guide" && PlatformGuide.Topics.Contains(intent.Query)) reply=PlatformGuide.Answer(intent.Query!,account.Role,request.Language=="ar");
-        else if(intent.Intent=="guide") reply=new(){Intent="help",Kind="guidance",Message=await ai.ExplainAsync(account.Role,request,ct)};
+        else if(intent.Intent=="guide") reply=GroundedUnknown(account.Role, request.Language=="ar");
         else if(intent.Intent=="workspace_hours") reply=await WorkspaceHoursAsync(request,intent,ct);
         else if(intent.Intent=="spaces"||intent.Intent=="plan")reply=await SpaceAnswerAsync(account,request,intent,ct);
         else if (intent.Intent == "match") reply = await MatchAnswerAsync(account, stamp, request, intent, ct);
         else if (intent.Intent == "expert_prices") reply = await ExpertPricesAsync(account, request, prior, ct);
         else if (intent.Intent == "bookings" && intent.Scope is "nearest" or "next") reply = await NearestAsync(account, request, intent, prior, ct);
-        else if (intent.Intent == "help") reply = new() { Intent = "help", Kind = "guidance", Title = request.Language == "ar" ? "خلّيني أوضحلك" : "Let me explain", Message = await ai.ExplainAsync(account.Role, request, ct), Source = request.Language == "ar" ? "إرشاد AI · تحقق من التفاصيل في صفحة الخدمة" : "AI guidance · confirm details on the service page" };
+        else if (intent.Intent == "help") reply = GroundedUnknown(account.Role, request.Language=="ar");
         else reply = await BuildAsync(account, stamp, request, intent, ct);
         AddNavigationSteps(reply, account.Role, request.Language=="ar", intent.Query);
         await AuthorizeAsync(actor, stamp, ct);
@@ -328,10 +494,17 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
             await AuthorizeAsync(actor, stamp, ct);
             result.Reply.Language = request.Language;
             result.Reply.Conversation = conversations.Create(actor, stamp, account.Role, null, request.Prompt,
-                result.Reply.Intent, [], null, null, null, language: request.Language, plan: result.Draft);
+                result.Reply.Intent, [], null, null, null, language: request.Language, plan: result.Draft?.BookingAction is null ? result.Draft : null, action: result.Draft?.BookingAction);
             return result.Reply;
         }
     }
+    private static AssistantReply GroundedUnknown(string role, bool ar) => new()
+    {
+        Intent = "help", Kind = "clarification", Source = "NEXUS",
+        Message = ar ? "ما عندي جواب مؤكد لهالطلب من بيانات وخدمات NEXUS. وضّح شو بدك بالضبط، أو افتح الصفحة المناسبة."
+                     : "I don't have a verified answer to that request from NEXUS data or services. Tell me what you need, or open the relevant page.",
+        Actions = Shortcuts(role)
+    };
     public async Task<AssistantReply> BuildAsync(User account, string stamp, AssistantRequest request, AssistantIntent intent, CancellationToken ct)
     {
         // This method accepts only an account resolved by AuthorizeAsync; HTTP callers supply no account or target IDs.
@@ -576,3 +749,4 @@ public sealed class PlatformAssistantService(NexusDbContext db, OllamaPlatformAs
     private static string SessionUrl(string role, int id) => role == "expert" ? "/Experts/Meetings/Details/" + id : role == "company" ? "/Companies/Bookings/Details/" + id + "?kind=sessions" : "/Users/Bookings/Details/" + id + "?kind=sessions";
     private static string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture) + " JOD";
 }
+

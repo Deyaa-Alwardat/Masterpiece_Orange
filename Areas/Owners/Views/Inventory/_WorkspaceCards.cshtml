@@ -14,13 +14,34 @@
                     @if(dots>0){<div class="sp-dots" style="--cols:@Math.Min(6,Math.Max(1,(int)Math.Ceiling(dots/2d)))" aria-hidden="true">@for(var i=0;i<dots;i++){<i class="@(i<Math.Min(item.Blocked,dots)?"bz":"")" style="--k:@i"></i>}</div>}else{<span class="os-card-empty">Add desks &amp; rooms to get started</span>}
                 </div>
                 <div class="sp-info">
-                    <span class="oi-status" data-state="@item.Status">@Status(item.Status)</span>
+                    <span class="oi-status" data-state="@(item.Archived ? "archived" : item.RemovalPending ? "pending" : item.Status)">@(item.Archived ? "Archived" : item.RemovalPending ? "Removal requested" : Status(item.Status))</span>
                     <h3 id="workspaceCard-@item.Id" data-no-i18n>@item.Name</h3><span class="loc" data-no-i18n>@item.Area · @item.City</span>
                     <p class="owner-unit-breakdown"><b data-no-i18n>@item.Desks</b> desks · <b data-no-i18n>@item.PrivateRooms</b> private · <b data-no-i18n>@item.MeetingRooms</b> meeting rooms &amp; halls</p>
                     <div class="sp-am">@foreach(var amenity in item.Amenities){<span data-no-i18n>@amenity</span>}</div>
                     <div class="sp-meta"><span><b data-no-i18n>@item.Daily.ToString("0.00",CultureInfo.InvariantCulture)</b> <small>JOD / day</small></span><span class="os-card-rating">@if(item.Rating.HasValue){<span aria-hidden="true">★</span><b data-no-i18n>@item.Rating.Value.ToString("0.0",CultureInfo.InvariantCulture)</b>}else{<span>Not rated yet</span>}</span></div>
                     <p class="os-card-secondary"><span data-no-i18n>@item.Hourly.ToString("0.00",CultureInfo.InvariantCulture)</span> <span>JOD / hour</span> · <b data-no-i18n>@item.Blocked</b> <span>blocked units</span></p>
-                    <div class="os-card-actions">@if(item.Status=="active"){<a class="btn btn-secondary" href="/Spaces/Spaces/Details/@item.Id">Preview</a>}else{<a class="btn btn-secondary os-card-edit" asp-action="Index" asp-route-space="@item.Id" asp-route-edit="true" asp-route-step="1"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span>Edit details</span><span class="sr" data-no-i18n>@item.Name</span></a>}<a class="sp-cta" asp-action="Index" asp-route-space="@item.Id">Manage workspace <svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a></div>
+                    <div class="os-card-actions @((item.Archived || item.RemovalPending) ? "os-removal-readonly" : "")">
+                    @if(item.Archived || item.RemovalPending){<a class="btn btn-secondary" asp-action="Index" asp-route-space="@item.Id">View removal status</a>}
+                    else{
+                    @if(item.Status=="active"){<a class="btn btn-secondary" href="/Spaces/Spaces/Details/@item.Id">Preview</a>}else{<a class="btn btn-secondary os-card-edit" asp-action="Index" asp-route-space="@item.Id" asp-route-edit="true" asp-route-step="1"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span>Edit details</span><span class="sr" data-no-i18n>@item.Name</span></a>}<a class="sp-cta" asp-action="Index" asp-route-space="@item.Id">Manage workspace <svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
+                    @if(item.Status == "draft" && item.CanDeleteDraft){
+                        <form asp-action="DeleteDraft" method="post" class="os-card-delete-form" data-confirm="Delete this draft workspace?" data-delete-draft data-workspace-name="@item.Name">
+                            <input name="SpaceId" value="@item.Id" type="hidden"/>
+                            <input name="Version" value="@Convert.ToBase64String(item.RowVersion)" type="hidden"/>
+                            <input name="Confirmed" value="false" type="hidden"/>
+                            <button type="submit" class="os-card-delete"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span class="os-delete-en" data-no-i18n>Delete draft</span><span class="os-delete-ar" lang="ar" data-no-i18n>حذف المسودة</span><span class="sr" data-no-i18n>@item.Name</span></button>
+                        </form>
+                    }
+                    else {
+                        <form asp-action="RequestRemoval" method="post" class="os-card-delete-form" data-confirm="Request workspace removal?" data-request-removal data-workspace-name="@item.Name">
+                            <input name="SpaceId" value="@item.Id" type="hidden"/>
+                            <input name="Version" value="@Convert.ToBase64String(item.RowVersion)" type="hidden"/>
+                            <input name="Confirmed" value="false" type="hidden"/>
+                            <button type="submit" class="os-card-delete"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span class="os-delete-en" data-no-i18n>Request removal</span><span class="os-delete-ar" lang="ar" data-no-i18n>طلب إزالة</span><span class="sr" data-no-i18n>@item.Name</span></button>
+                        </form>
+                    }
+                    }
+                    </div>
                 </div>
             </div>
         </article>

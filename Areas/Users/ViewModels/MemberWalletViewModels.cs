@@ -6,7 +6,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Users.ViewModels;
 public sealed class StartTestPayment
 {
     public Guid RequestId { get; set; } = Guid.NewGuid();
-    [Required, RegularExpression("^(cliq|card|paypal)$")]
+    [Required, RegularExpression("^(cliq|paypal)$")]
     public string Provider { get; set; } = "cliq";
     [StringLength(60)]
     public string? DebtorAlias { get; set; }
@@ -62,5 +62,5 @@ public sealed class MemberWalletPage : MemberBookingsPage
     public string Purpose { get; set; } = "Add funds to your wallet";
     public static string TransactionLabel(string type) => type switch { "topup" => "Wallet top-up", "booking" => "Workspace booking", "consultation" => "Expert session", "refund" => "Refund", "payout" => "Payout", "adjustment" => "Adjustment", _ => "Transaction" };
     public static string ProviderName(string provider) => provider switch
-    { "card" => "Test Card (Sandbox Demo)", "orange_money" => "Orange Money", "cliq" => "CliQ · JoPACC", _ => "Unavailable" };
+    { "card" => "Test Card (Sandbox)", "orange_money" => "Orange Money", "cliq" => "CliQ · JoPACC", _ => "Unavailable" };
 }

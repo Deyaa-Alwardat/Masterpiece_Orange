@@ -1,0 +1,111 @@
+/* Existing-unit booking access only; never shown on unit creation. */
+#unitDialog .os-unit-availability[hidden] {display:none!important;}
+#unitDialog .os-unit-availability {
+  display:grid;gap:12px;min-width:0;border:1px solid var(--line-2);
+  border-radius:14px;padding:16px;background:var(--panel);
+}
+#unitDialog .os-unit-availability-head {
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+}
+#unitDialog .os-unit-availability-head h3 {font-weight:750;font-size:16px;margin:0 0 5px;color:var(--text);}
+#unitDialog .os-unit-availability-head p,#unitDialog .os-unit-availability > p {margin:0;line-height:1.55;font-size:12px;color:var(--muted);}
+#unitDialog .os-unit-availability-toggle {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px;
+  background:var(--fill);border:1px solid var(--line);border-radius:11px;cursor:pointer;
+}
+#unitDialog .os-unit-availability-toggle span {font-size:14px;font-weight:650;color:var(--text);}
+#unitDialog .os-unit-availability-toggle input[type=checkbox] {appearance:none;box-sizing:border-box;inline-size:42px!important;block-size:24px!important;min-inline-size:42px;border:1px solid var(--line-2);border-radius:20px;background:var(--panel);position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s,border-color .15s;}
+#unitDialog .os-unit-availability-toggle input[type=checkbox]::before {content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:16px;block-size:16px;border-radius:50%;background:var(--muted);transition:inset-inline-start .15s,background .15s;}
+#unitDialog .os-unit-availability-toggle input[type=checkbox]:checked {background:var(--violet-t);border-color:var(--violet-t);}
+#unitDialog .os-unit-availability-toggle input[type=checkbox]:checked::before {inset-inline-start:21px;background:white;}
+#unitDialog .os-unit-availability-toggle input[type=checkbox]:focus-visible {outline:2px solid var(--cyan-t);outline-offset:3px;}
+#unitDialog .os-unit-availability-toggle input[type=checkbox]:disabled {cursor:not-allowed;opacity:.65;}
+.os-unit-booking-state {display:inline-flex;align-items:center;justify-content:center;gap:6px;inline-size:max-content;max-inline-size:100%;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:750;line-height:1.3;color:var(--mint-t);background:var(--mint-bg);border:1px solid color-mix(in srgb,var(--mint-t) 25%,transparent);}
+.os-unit-booking-state::before {content:"";inline-size:7px;block-size:7px;flex:none;background:currentColor;border-radius:50%;}
+.os-unit-booking-state[data-state="blocked"] {color:var(--amber-t);background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber-t) 25%,transparent);}
+#unitDialog .os-new-unit-availability-note {margin:0;padding:11px 13px;border:1px solid var(--line);background:var(--fill);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.6;}
+@media(prefers-reduced-motion:reduce){#unitDialog .os-unit-availability-toggle input[type=checkbox],#unitDialog .os-unit-availability-toggle input[type=checkbox]::before{transition:none;}}
+/* Inventory count editing and independent per-unit availability entry point. */
+html:root body.owner-workspace-editor[data-page="owner-inventory"] #spaceUnits .os-current-counts>div {min-height:78px;padding:11px 13px!important;}
+html:root body.owner-workspace-editor[data-page="owner-inventory"] #spaceUnits .os-batch {align-items:start;}
+html:root body[data-page="owner-inventory"] #spaceUnits .os-batch-options {border:1px solid var(--line);border-radius:10px;padding:2px 12px 6px;background:var(--fill);min-width:0;}
+#spaceUnits .os-batch-options>summary {padding-block:9px;font-size:13px;color:var(--text);}
+#spaceUnits .os-batch-options>div {margin-block:8px 10px;max-width:240px;}
+#spaceUnits .os-batch-actions {display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;border-block-start:1px solid var(--line);padding-block-start:13px;min-width:0;}
+#spaceUnits .os-batch-actions #batchPreview {margin:0;flex:1 1 260px;min-width:0;font-size:13px;line-height:1.5;font-weight:600;color:var(--text);}
+#spaceUnits .os-batch-buttons {display:flex;align-items:center;gap:9px;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;}
+#spaceUnits .os-batch-buttons .btn {min-height:43px;white-space:normal;text-align:center;padding:9px 14px;}
+#spaceUnits #ownerUnitList {scroll-margin-block-start:100px;}
+#spaceUnits #ownerUnitList>summary:focus-visible {outline:2px solid var(--violet-t);outline-offset:4px;border-radius:5px;}
+#spaceUnits .os-unit .os-unit-booking-state {font-size:11px;line-height:1.3;align-self:flex-start;}
+@media(max-width:760px){#spaceUnits .os-batch-actions {flex-wrap:wrap;}#spaceUnits .os-batch-actions #batchPreview{flex-basis:100%;}#spaceUnits .os-batch-buttons {flex-basis:100%;justify-content:stretch;}#spaceUnits .os-batch-buttons>.btn {flex:1 1 135px;}}
+/* Unit dialog: the management section stays in the scroll body and actions remain anchored. */
+html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog[open] {
+  display:flex;flex-direction:column;isolation:isolate;overflow:hidden;padding:0!important;
+  inline-size:min(680px,calc(100vw - 28px));max-inline-size:calc(100vw - 28px);
+  max-block-size:calc(100vh - 28px);max-block-size:calc(100dvh - 28px);
+  border-radius:16px;scroll-padding:0;
+}
+html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog > header {
+  position:static;inset:auto;flex:0 0 auto;min-inline-size:0;background:var(--panel);
+  margin:0!important;padding:16px 24px;border-block-end:1px solid var(--line);
+}
+html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog > header h2{margin-block:5px 4px;}
+html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog > header p{margin:0;line-height:1.5;}
+html:root body[data-page="owner-inventory"] #unitDialog > #unitForm.oi-form {
+  display:flex;flex-direction:column;flex:1 1 auto;min-block-size:0;min-inline-size:0;
+  margin:0;padding:0!important;gap:0!important;
+}
+#unitDialog .oi-unit-form-body {min-inline-size:0;min-block-size:0;flex:1 1 auto;padding:16px 24px 20px;}
+#unitDialog[open] .oi-unit-form-body {overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain;scroll-padding-block:16px;position:relative;isolation:isolate;}
+#unitDialog .oi-unit-form-body>.oi-notice {margin:0 0 14px;}
+#unitDialog .oi-unit-form-fields {min-inline-size:0;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm > footer {
+  position:static;inset:auto;flex:0 0 auto;min-inline-size:0;margin:0;display:flex;gap:10px;
+  padding:13px 24px;background:var(--panel);border-block-start:1px solid var(--line);
+}
+html:root body[data-page="owner-inventory"] #unitDialog .os-unit-availability-toggle input[type=checkbox] {
+  width:42px!important;height:24px!important;min-height:24px!important;max-height:24px!important;
+  min-width:42px!important;max-width:42px!important;padding:0!important;
+}
+@media(max-width:680px) {
+  html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog[open] {inline-size:calc(100vw - 20px);max-inline-size:calc(100vw - 20px);max-block-size:calc(100vh - 20px);max-block-size:calc(100dvh - 20px);}
+  html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog > header {padding:12px 16px;}
+  #unitDialog .oi-unit-form-body {padding:14px 16px 18px;}
+  html:root body[data-page="owner-inventory"] #unitDialog #unitForm > footer {padding:10px 16px;}
+  #unitDialog #unitForm > footer .btn {min-width:0;flex:1 1 auto;min-block-size:44px;white-space:normal;}
+}
+@media(max-height:480px){html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog > header{padding-block:8px;}html:root body[data-page="owner-inventory"] #unitDialog #unitForm > footer{padding-block:7px;}}
+
+/* Unit and event hall data, including inherited or custom prices, share one grid. */
+html:root body[data-page="owner-inventory"] #unitDialog .os-modal-fields{padding:14px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px}
+html:root body[data-page="owner-inventory"] #unitDialog .os-modal-fields>.oi-form{gap:12px 16px!important}
+html:root body[data-page="owner-inventory"] #unitDialog #unitPriceOptions[hidden]{display:none!important}
+#unitDialog .os-inline-price-heading{padding-block-start:10px;border-block-start:1px solid var(--line);display:grid;gap:3px;margin-block-start:2px}
+#unitDialog .os-inline-price-heading strong{font-size:14px;color:var(--text);line-height:1.4}
+#unitDialog .os-inline-price-heading small{font-size:12px;color:var(--muted);line-height:1.55}
+html:root body[data-page="owner-inventory"] #unitDialog .os-unit-fixed-type .os-unit-type-label{display:block!important;color:var(--text)!important;font-weight:600;margin-block-end:6px;font-size:14px!important}
+html:root body[data-page="owner-inventory"] #unitDialog .os-unit-fixed-type strong{display:flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--fill);font-size:14px;font-weight:650;color:var(--text)}
+html:root body[data-page="owner-inventory"] #unitDialog .oi-unit-form-fields label{margin-block-end:6px}
+html:root body[data-page="owner-inventory"] #unitDialog .oi-unit-form-fields input:not([type=hidden]):not([type=checkbox]),html:root body[data-page="owner-inventory"] #unitDialog .oi-unit-form-fields select{min-height:44px;padding-block:8px}
+html:root body[data-page="owner-inventory"] #unitDialog .os-new-unit-availability-note{padding:9px 12px!important;font-size:12px!important}
+/* Compact event-hall creation: the type is already declared by the title, and all fields remain in the form. */
+html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog[open]:has(#unitForm[data-create-hall="true"]){inline-size:min(620px,calc(100vw - 28px));}
+html:root body[data-page="owner-inventory"] #unitDialog:has(#unitForm[data-create-hall="true"])>header{padding:15px 20px;align-items:flex-start;}
+html:root body[data-page="owner-inventory"] #unitDialog:has(#unitForm[data-create-hall="true"])>header h2{font-size:24px;line-height:1.25;margin-block:4px 5px;}
+html:root body[data-page="owner-inventory"] #unitDialog:has(#unitForm[data-create-hall="true"])>header p{font-size:14px;max-width:50ch;line-height:1.5;}
+html:root body[data-page="owner-inventory"] #unitDialog>header [data-close-dialog]{box-sizing:border-box;min-width:36px;width:36px;height:36px;min-height:36px;padding:0!important;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--panel);box-shadow:none!important;}
+html:root body[data-page="owner-inventory"] #unitDialog>header [data-close-dialog]:focus:not(:focus-visible){outline:none;}
+html:root body[data-page="owner-inventory"] #unitDialog>header [data-close-dialog]:focus-visible{outline:2px solid var(--violet-t);outline-offset:2px;box-shadow:none!important;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-unit-form-body{padding:14px 20px 16px;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-modal-fields{border:0!important;padding:0!important;background:transparent!important;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-modal-fields>legend{font-size:14px;font-weight:700;padding:0;margin-block-end:10px;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-modal-fields>.oi-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px!important;align-items:start;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-unit-fixed-type{display:none!important;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-field:has([name="UnitEdit.Zone"]){grid-column:auto!important;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-field{min-width:0;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-field input:not([type=hidden]),html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-field select{box-sizing:border-box;width:100%;min-height:44px;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-inline-price-heading{grid-column:1/-1;padding-block-start:10px;margin-block-start:2px;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-new-unit-availability-note{font-size:12px!important;line-height:1.5;margin-block-start:4px;}
+html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"]>footer{padding:12px 20px;justify-content:flex-end;}
+@media(max-width:480px){html:root body[data-page="owner-inventory"] #unitDialog.oi-dialog[open]:has(#unitForm[data-create-hall="true"]){inline-size:calc(100vw - 20px);}html:root body[data-page="owner-inventory"] #unitDialog:has(#unitForm[data-create-hall="true"])>header{padding:12px 14px;}html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .oi-unit-form-body{padding:12px 14px;}html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"] .os-modal-fields>.oi-form{grid-template-columns:minmax(0,1fr);gap:10px!important;}html:root body[data-page="owner-inventory"] #unitDialog #unitForm[data-create-hall="true"]>footer{padding:10px 14px;}}

@@ -55,3 +55,34 @@
     .nx-reservation [aria-current] span { box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 16%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .nx-reservation li { transition: none; } }
+
+/* Lightweight reservation timeline: completed, current, upcoming. */
+html:root body ol.nx-reservation{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;width:min(100%,960px)!important;max-width:100%!important;margin:10px auto 22px!important;padding:12px 10px 10px!important;list-style:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;box-sizing:border-box!important}
+html:root body ol.nx-reservation>li{display:grid!important;grid-template-rows:34px auto!important;justify-items:center!important;align-items:center!important;align-content:start!important;gap:7px!important;padding:0 3px!important;min-width:0!important;text-align:center!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important}
+html:root body ol.nx-reservation>li>span{position:relative;z-index:1;width:34px!important;height:34px!important;border:1.5px solid var(--line-2)!important;border-radius:50%!important;background:var(--panel)!important;color:var(--muted)!important;box-shadow:none!important;font-weight:700!important;font-size:14px!important}
+html:root body ol.nx-reservation>li>b{font-size:13px!important;line-height:1.35!important;max-width:100%;font-weight:600!important;text-align:center!important;white-space:normal!important}
+html:root body ol.nx-reservation>li:not(:last-child)::after{position:absolute!important;content:""!important;top:16px!important;inset-inline-start:calc(50% + 22px)!important;inset-inline-end:auto!important;width:calc(100% - 44px)!important;height:2px!important;background:var(--line-2)!important;opacity:1!important;transform:none!important;border-radius:4px}
+html:root body ol.nx-reservation>li.done::after{background:color-mix(in srgb,var(--mint-t) 65%,var(--line))!important}
+html:root body ol.nx-reservation>li.done{color:var(--text)!important}
+html:root body ol.nx-reservation>li.done>span{background:var(--mint-bg)!important;color:var(--mint-t)!important;border:1px solid color-mix(in srgb,var(--mint-t) 40%,var(--line))!important}
+html:root body ol.nx-reservation>li[aria-current="step"]{color:var(--violet-t)!important}
+html:root body ol.nx-reservation>li[aria-current="step"]>span{background:#6847dd!important;color:#fff!important;border:0!important;box-shadow:0 0 0 3px var(--violet-bg)!important}
+html:root body ol.nx-reservation>li[aria-current="step"]>b{font-weight:750!important}
+@media(max-width:600px){html:root body ol.nx-reservation{margin:8px auto 15px!important;padding:8px 0!important}html:root body ol.nx-reservation>li{grid-template-rows:29px auto!important;gap:5px!important;padding:0 2px!important}html:root body ol.nx-reservation>li>span{width:29px!important;height:29px!important;font-size:12px!important}html:root body ol.nx-reservation>li>b{font-size:11px!important}html:root body ol.nx-reservation>li:not(:last-child)::after{top:14px!important;inset-inline-start:calc(50% + 18px)!important;width:calc(100% - 36px)!important}}
+
+/* Meaningful pictograms for each reservation stage; completed stages gain a check. */
+html:root body ol.nx-reservation{width:min(100%,780px)!important;margin-block:5px 12px!important;padding:9px 4px 5px!important}
+html:root body ol.nx-reservation>li>span{width:38px!important;height:38px!important;font-size:0!important;overflow:visible!important}
+html:root body ol.nx-reservation>li{grid-template-rows:38px auto!important;gap:6px!important}
+html:root body ol.nx-reservation>li:not(:last-child)::after{top:18px!important;inset-inline-start:calc(50% + 25px)!important;width:calc(100% - 50px)!important}
+html:root body ol.nx-reservation>li>span::before{content:"";position:absolute;inset:0;margin:auto;display:block;width:20px;height:20px;background:currentColor;mask:var(--nx-progress-icon) center/contain no-repeat}
+html:root body ol.nx-reservation>li:nth-child(1){--nx-progress-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2'/%3E%3C/svg%3E")}
+html:root body ol.nx-reservation>li:nth-child(2){--nx-progress-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V2h6v2M8 10h8M8 14h8m-8 4h5'/%3E%3C/svg%3E")}
+html:root body ol.nx-reservation>li:nth-child(3){--nx-progress-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v5c0 5 3.2 8 8 10 4.8-2 8-5 8-10V6l-8-3Z'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+html:root body ol.nx-reservation>li:nth-child(4){--nx-progress-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 10h18M7 15h3m4 0h3'/%3E%3C/svg%3E")}
+html:root body ol.nx-reservation>li:nth-child(5){--nx-progress-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E")}
+html:root body ol.nx-reservation>li.done>span::after{content:"\2713";position:absolute;inset-block-end:-3px;inset-inline-end:-3px;width:15px;height:15px;display:grid;place-items:center;border:1px solid var(--panel);border-radius:50%;background:#16835c;color:white;font-size:10px;line-height:1}
+html:root body ol.nx-reservation>li[aria-current="step"]>span{animation:nx-progress-emphasis .8s ease-out both}
+@keyframes nx-progress-emphasis{0%{transform:scale(.9)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+@media(max-width:600px){html:root body ol.nx-reservation>li{grid-template-rows:32px auto!important}html:root body ol.nx-reservation>li>span{width:32px!important;height:32px!important}html:root body ol.nx-reservation>li>span::before{width:17px;height:17px}html:root body ol.nx-reservation>li:not(:last-child)::after{top:15px!important;inset-inline-start:calc(50% + 19px)!important;width:calc(100% - 38px)!important}}
+@media(prefers-reduced-motion:reduce){html:root body ol.nx-reservation>li[aria-current="step"]>span{animation:none}}

@@ -46,6 +46,7 @@ public sealed class AdminFinancialRecord
     public string? Note { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ResolvedAt { get; set; }
+    public string ReferenceLabel => Kind == "payouts" ? NEXUS_Masterpiece_Orange.Areas.Payments.ViewModels.ProviderPayoutFlow.DisplayMethod(Reference ?? "") : Kind == "invoices" && System.Text.RegularExpressions.Regex.Match(Reference ?? "", @"^DEMO-(CLIQ|CARD)-[0-9]+-([0-9A-F]{8})$") is { Success: true } match ? (match.Groups[1].Value == "CLIQ" ? "CliQ" : "Card") + " · Internal ref. " + match.Groups[2].Value : Reference ?? "";
     public bool Pending => Kind switch { "invoices" => Status == "pending", "topups" => Status == "requested", _ => Status is "requested" or "approved" };
     public string DisplayReference => (Kind == "payouts" ? "PAY-" : Kind == "topups" ? "TOP-" : "INVREF-") + Id;
 }
@@ -66,11 +67,13 @@ public sealed class AdminFinancialPage
     public int PendingTopUps { get; set; }
     public int PendingInvoices { get; set; }
     public int Total { get; set; }
-    public int Pages => Math.Max(1, (int)Math.Ceiling(Total / 12.0));
+    public const int PageSize = 4;
+    public int RecordPageSize => Query.Tab == "revenue" ? 3 : PageSize;
+    public int Pages => Math.Max(1, (Total + RecordPageSize - 1) / RecordPageSize);
     public List<AdminFinancialRecord> Records { get; set; } = [];
     public List<AdminInvoiceDocumentItem> InvoiceDocuments { get; set; } = [];
     public int InvoiceDocumentCount { get; set; }
-    public int InvoiceDocumentPages => Math.Max(1,(InvoiceDocumentCount+9)/10);
+    public int InvoiceDocumentPages => Math.Max(1,(InvoiceDocumentCount+PageSize-1)/PageSize);
     public List<AdminRevenueItem> Ledger { get; set; } = [];
     public List<AdminJoPaccItem> JoPaccTransactions { get; set; } = [];
     public decimal JoPaccSucceededVolume { get; set; }

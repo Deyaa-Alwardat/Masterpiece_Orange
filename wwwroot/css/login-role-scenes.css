@@ -1,0 +1,62 @@
+/* Quiet role-specific onboarding art, shared composition for every account type. */
+body[data-page=login]{background:radial-gradient(ellipse at 23% 51%,#232b4b75,transparent 53%),radial-gradient(ellipse at 83% 20%,#402d5f38,transparent 55%),#0b1020}
+html[data-theme=light] body[data-page=login]{background:radial-gradient(ellipse at 23% 50%,#e8e6f4,transparent 55%),radial-gradient(ellipse at 83% 20%,#e9e1f34d,transparent 55%),#f7f8fc}
+#main{padding:16px 0 34px;min-height:calc(100svh - 78px)}
+.auth{width:min(92%,1160px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;min-height:620px}
+#stage{position:relative;inset:auto;width:100%;height:560px;grid-column:1;pointer-events:none}
+#art{position:relative;width:100%;height:100%;aspect-ratio:auto;isolation:isolate}
+#art canvas,#orbit,#caption,#trace,.stage-copy{display:none!important}
+.nx-role-illustration{display:block;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;user-select:none;position:relative;z-index:1}
+.nx-scene-ready .nx-role-illustration{opacity:1}
+#art:before{display:block!important;position:absolute;content:'';inset:12% 4% 12%;background:radial-gradient(ellipse,var(--role-color,#9d8ac4),transparent 70%);opacity:.055;transform:none;border:0;border-radius:50%;filter:blur(15px);box-shadow:none;z-index:0}
+#art:after{display:none!important}
+.nx-scene-pulse:before{animation:nx-role-light .95s ease-out}
+.panel-wrap{grid-column:2}
+#authCard{padding:34px 34px 27px;border-radius:48px;min-height:620px;background:linear-gradient(130deg,#eae7ff15,#1b233be8);border-color:#d6daee2c;box-shadow:0 24px 65px #02051536,inset 0 1px 0 #ffffff24}
+html[data-theme=light] #authCard{background:linear-gradient(130deg,#ffffffee,#fcfbffd9);border-color:#fff;box-shadow:0 24px 65px #44507613,inset 0 1px 0 #fff}
+#authCard::after,#authCard.glass-rim::after{opacity:0;animation:none!important}
+.form-title{font-size:31px}.form-sub{min-height:42px;font-size:14px}.form-stack{gap:17px}
+#orbitNav{gap:6px}#orbitNav button{min-height:63px;border-radius:14px}
+#authCard .go{border-radius:16px;box-shadow:0 7px 20px #6941e823,inset 0 1px 0 #ffffff30}
+.auth-switch{padding-top:18px;margin-top:22px}
+@keyframes nx-role-light{0%,100%{opacity:.055}45%{opacity:.13}}
+@media(max-width:930px){.auth{width:min(94%,520px);grid-template-columns:1fr;gap:10px;min-height:0}#main{padding:0 0 28px;min-height:0}#stage{height:235px;grid-column:1}#art{height:235px}.panel-wrap{grid-column:1}.nx-role-illustration{width:88%;margin:auto}#authCard{border-radius:32px;padding:26px 23px;min-height:590px}.form-title{font-size:28px}}
+@media(max-width:420px){#orbitNav{gap:4px}#orbitNav button{font-size:10px}#authCard{padding:25px 20px}.form-stack{gap:16px}}
+@media(prefers-reduced-motion:reduce){.nx-scene-pulse:before,.nx-role-illustration{animation:none!important;transition:none!important}}
+
+/* Brief role-change projection, followed by a quiet stationary light base. */
+.nx-role-illustration{z-index:2}
+.nx-holo-platform{position:absolute;bottom:6%;left:8%;width:84%;height:7.5%;border-radius:50%;border:1px solid #62ddd6a6;background:radial-gradient(ellipse,#60d9d51b,transparent 68%);box-shadow:0 0 16px #5bdbd52a,inset 0 0 12px #74dfdd18;z-index:1;transform:rotate(-3deg);pointer-events:none}
+.nx-holo-platform:after{content:'';position:absolute;inset:7px 15%;border-radius:50%;border:1px solid #b09ae85c}
+.nx-holo-beam{position:absolute;inset:4% 3% 10%;clip-path:polygon(20% 0,80% 0,96% 100%,4% 100%);background:linear-gradient(0deg,#66dfd649,#8b8ffb12 60%,transparent);opacity:0;z-index:0;pointer-events:none}
+.nx-holo-scan{position:absolute;left:10%;width:80%;height:2px;top:90%;background:linear-gradient(90deg,transparent,#79e3dcaa,#b7a6fa99,transparent);box-shadow:0 0 16px #69e8df88;opacity:0;z-index:3;pointer-events:none}
+.nx-projecting .nx-holo-beam{animation:nx-projection-beam .72s ease-out both}
+.nx-projecting .nx-holo-platform{animation:nx-projection-base .72s ease-out both}
+.nx-projecting .nx-holo-scan{animation:nx-projection-scan .68s ease-out both}
+.nx-projecting .nx-role-illustration{animation:nx-projection-reveal .64s cubic-bezier(.2,.65,.25,1) both}
+
+.nx-character-motion{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin-inline:auto;
+  object-fit:contain;
+  z-index:2;
+  pointer-events:none;
+}
+#art.nx-character-moving > .nx-character-motion{display:block!important}
+#art.nx-character-moving > .nx-role-illustration{visibility:hidden}
+.nx-scene-elements{position:absolute;inset:0;width:100%;height:100%;margin-inline:auto;z-index:3;pointer-events:none;overflow:visible}
+.nx-elements-arriving{animation:nx-scene-settle 2.4s cubic-bezier(.22,.61,.36,1) both}
+@keyframes nx-scene-settle{0%,100%{transform:translateY(0)}45%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.nx-elements-arriving{animation:none!important}}
+@media(max-width:930px){.nx-scene-elements{width:88%}}
+@media(max-width:930px){.nx-character-motion{width:88%}}
+html[data-theme=light] .nx-holo-platform{border-color:#39a6a080}
+@keyframes nx-projection-beam{0%{opacity:0}20%{opacity:.85}65%{opacity:.32}100%{opacity:0}}
+@keyframes nx-projection-base{0%,100%{box-shadow:0 0 16px #5bdbd52a,inset 0 0 12px #74dfdd18}25%{box-shadow:0 0 30px #5bdbd578,inset 0 0 20px #74dfdd55}}
+@keyframes nx-projection-scan{0%{top:90%;opacity:0}12%{opacity:.75}80%{opacity:.25}100%{top:7%;opacity:0}}
+@keyframes nx-projection-reveal{0%{clip-path:inset(94% 0 0);opacity:.4}100%{clip-path:inset(0);opacity:1}}
+@media(max-width:930px){.nx-holo-platform{width:195px;left:calc(50% - 97.5px);height:20px;bottom:5%}.nx-holo-platform:after{inset:4px 15%}.nx-holo-beam{left:calc(50% - 112px);right:auto;width:224px}.nx-holo-scan{left:calc(50% - 100px);width:200px}}
+@media(prefers-reduced-motion:reduce){.nx-holo-beam,.nx-holo-scan{display:none}.nx-projecting .nx-holo-platform,.nx-projecting .nx-role-illustration{animation:none!important}.nx-role-illustration{clip-path:none!important}}

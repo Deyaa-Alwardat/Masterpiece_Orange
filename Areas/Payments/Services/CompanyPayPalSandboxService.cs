@@ -62,6 +62,20 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         if (expired) return OrderAction.Review;
         return state == "APPROVED" && canCapture && noPaymentReported ? OrderAction.Capture : OrderAction.Wait;
     }
+    internal static bool CanAbandonOrder(JsonElement order, PayPalPayment payment)
+    {
+        if (payment.Status != "pending" || payment.CaptureId is not null || payment.WalletTransactionId is not null) return false;
+        if (DecideOrder(order, payment, true, false) == OrderAction.Close) return true;
+        // PayPal can create a CAPTURE-intent order awaiting payer interaction before
+        // the customer approves it. No authorization or capture exists at this stage.
+        // The same invoice/payment lock blocks all local capture paths when we close it.
+        return order.TryGetProperty("status", out var status) && status.GetString() == "PAYER_ACTION_REQUIRED" &&
+            order.TryGetProperty("intent", out var intent) && intent.ValueKind == JsonValueKind.String && intent.GetString() == "CAPTURE" &&
+            order.TryGetProperty("purchase_units", out var units) && units.ValueKind == JsonValueKind.Array && units.GetArrayLength() == 1 &&
+            units[0].ValueKind == JsonValueKind.Object &&
+            units[0].TryGetProperty("custom_id", out var reference) && reference.ValueKind == JsonValueKind.String &&
+            reference.GetString() == payment.Id.ToString("N") && !units[0].TryGetProperty("payments", out _);
+    }
     private async Task<Booking?> EligibleBooking(CompanyInvoice invoice, CancellationToken ct)
     {
         if (invoice.Status is not ("issued" or "overdue") || invoice.Currency != "JOD" || invoice.Total is < 1 or > 2000) return null;
@@ -143,7 +157,7 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         return payment.OrderId;
     }
 
-    // Going back may release a local checkout only before any external PayPal order exists.
+    // Explicit method change releases only an unstarted or provider-verified uncaptured order.
     public async Task<int> AbandonUnstartedAsync(int actor, string stamp, Guid id, CancellationToken ct)
     {
         var visible=await ReadAsync(actor,stamp,id,ct)??throw new PayPalException("Checkout not found.");
@@ -153,10 +167,18 @@ public sealed class CompanyPayPalSandboxService(NexusDbContext db, PayPalOptions
         var current=await Payments.SingleAsync(p=>p.Id==id && p.CompanyInvoiceId==invoice.Id,ct);
         if(current.UserId!=actor||current.SecurityStamp!=stamp||current.Environment!=options.Mode||current.MerchantId!=options.MerchantId)throw new UnauthorizedAccessException();
         if(current.Status=="expired"){await tx.CommitAsync(ct);return invoice.Id;}
-        if(current.Status!="pending"||current.OrderId is not null||current.CaptureId is not null)
-            throw new PayPalException("This checkout already has a PayPal order. Check its payment status before changing methods.");
+        if(current.Status!="pending"||current.CaptureId is not null)
+            throw new PayPalException("This payment is already confirmed or needs review. Check its status before changing methods.");
         var attempt=await db.PaymentAttempts.SingleAsync(a=>a.InvoiceId==invoice.Id&&a.IdempotencyKey==Key(current.Id)&&a.Provider==Provider,ct);
-        if(attempt.Status!="pending")throw new PayPalException("The payment status changed. Check the invoice.");
+        if(attempt.Status!="pending"||attempt.ExternalPaymentId is not null)throw new PayPalException("The payment status changed. Check the invoice.");
+        if(current.OrderId is not null)
+        {
+            EnsureEnabled();
+            // Invoice lock serializes method changes with CreateOrder/Capture/Reconcile.
+            using var order=await gateway.SendAsync(HttpMethod.Get,"v2/checkout/orders/"+current.OrderId,null,null,ct);
+            if(!CanAbandonOrder(order.RootElement,current))
+                throw new PayPalException("PayPal has not verified this order as unpaid and unapproved. Check its payment status before changing methods.");
+        }
         ClosePending(current,attempt,DateTime.UtcNow);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

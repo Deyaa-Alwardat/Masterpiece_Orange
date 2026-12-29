@@ -15,7 +15,7 @@ public sealed class OwnerFloorPlanService(NexusDbContext db, IUserProfileService
     public async Task<OwnerFloorPlanPage?> LoadAsync(int owner, string stamp, int spaceId, CancellationToken ct)
     {
         var space = await db.Spaces.AsNoTracking().SingleOrDefaultAsync(s => s.Id == spaceId && s.OwnerId == owner && db.Users.Any(u => u.Id == owner && u.Role == "owner" && u.Status == "active" && u.SecurityStamp == stamp), ct);
-        if (space is null) return null;
+        if (space is null || await WorkspaceRemovalRules.Requests(db).AnyAsync(a => a.SpaceId == spaceId && (a.Status == "pending" || a.Status == "approved"), ct)) return null;
         var image = await db.SpaceImages.Where(i => i.SpaceId == spaceId && i.Kind == "floor").OrderByDescending(i => i.Id).Select(i => (int?)i.Id).FirstOrDefaultAsync(ct);
         var layout = await db.SpaceFloorPlans.AsNoTracking().SingleOrDefaultAsync(p => p.SpaceId == spaceId && p.ImageId == image, ct);
         var units = await db.Units.AsNoTracking().Where(u => u.SpaceId == spaceId).OrderBy(u => u.UnitType).ThenBy(u => u.Code).Take(200).ToListAsync(ct);
@@ -38,6 +38,7 @@ public sealed class OwnerFloorPlanService(NexusDbContext db, IUserProfileService
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM dbo.users WITH (UPDLOCK,HOLDLOCK) WHERE id={owner}", ct);
         if (!await db.Users.AnyAsync(u => u.Id == owner && u.Role == "owner" && u.Status == "active" && u.SecurityStamp == stamp, ct)) throw new UnauthorizedAccessException();
         var space = await db.Spaces.SingleOrDefaultAsync(s => s.Id == form.SpaceId && s.OwnerId == owner, ct) ?? throw new KeyNotFoundException();
+        await WorkspaceRemovalRules.EnsureEditableAsync(db, space.Id, ct);
         if (!VersionMatches(form.Version, space.RowVersion)) throw new DbUpdateConcurrencyException();
         if (!await db.SpaceImages.AnyAsync(i => i.Id == form.ImageId && i.SpaceId == space.Id && i.Kind == "floor", ct)) throw new ValidationException("Upload the floor-plan image for this workspace first.");
         var units = await db.Units.Where(u => u.SpaceId == space.Id).OrderBy(u => u.Id).ToListAsync(ct);

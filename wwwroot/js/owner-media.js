@@ -1,6 +1,25 @@
 /* Workspace photo galleries: local selections are separate from saved SQL images. */
 document.addEventListener('DOMContentLoaded', () => {
   const t = text => window.NX.i18n.t(text);
+  // Put the required cover and optional gallery into one, compact upload workspace.
+  const photosPanel=document.getElementById("spaceImages");
+  if(photosPanel){
+    const ar=document.documentElement.dir==="rtl",tr=(en,a)=>ar?a:en;
+    const cover=photosPanel.querySelector(":scope>.os-cover-section"), extras=photosPanel.querySelector(":scope>.os-media-card:not(.os-cover-section):not(.os-optional-plan)");
+    if(cover&&extras){
+      const grid=document.createElement("div");grid.className="os-photo-upload-workspace";cover.before(grid);grid.append(cover,extras);photosPanel.classList.add("os-media-compact");
+      const intro=photosPanel.querySelector(":scope>p.oi-help");if(intro){intro.dataset.noI18n="";intro.textContent=tr("Save the required cover first. Extra photos and a floor plan are optional.","احفظي صورة الغلاف المطلوبة أولًا؛ الصور الإضافية والمخطط اختياريان.");}
+      const note=cover.querySelector(".os-cover-instruction");if(note){note.dataset.noI18n="";note.textContent=tr("Choose a photo and save it. You can also set a gallery photo as the cover.","اختاري صورة واحفظيها. يمكنك أيضًا تعيين صورة من المعرض كغلاف.");}
+      const coverPicker=cover.querySelector(".os-file-picker"), galleryPicker=extras.querySelector(".os-file-picker");
+      if(coverPicker&&galleryPicker&&!coverPicker.querySelector("svg")){const icon=galleryPicker.querySelector("svg");if(icon)coverPicker.prepend(icon.cloneNode(true));}
+      if(galleryPicker){const sub=galleryPicker.querySelector(":scope>span");if(sub){sub.dataset.noI18n="";sub.textContent=tr("Up to 4 extra photos · JPG, PNG, WebP · 3 MB each","حتى 4 صور إضافية · JPG أو PNG أو WebP · 3 ميغابايت للصورة");}
+        const redundant=galleryPicker.nextElementSibling;if(redundant?.matches("p.oi-help"))redundant.hidden=true;
+      }
+      const floor=photosPanel.querySelector(":scope>.os-optional-plan");if(floor){const caption=floor.querySelector("summary");if(caption){caption.dataset.noI18n="";caption.textContent=tr("Floor plan (optional) · arrange units manually","مخطط الأرضية (اختياري) · ترتيب الوحدات يدويًا");}
+        const explanation=floor.querySelector(":scope>p.oi-help");if(explanation){explanation.dataset.noI18n="";explanation.textContent=tr("Upload a top-view plan only if you want to position units manually. Otherwise NEXUS uses the automatic 3D layout.","ارفعي مخططًا علويًا فقط لترتيب الوحدات يدويًا، وإلا يستخدم NEXUS الترتيب ثلاثي الأبعاد التلقائي.");}
+      }
+    }
+  }
   const viewer = document.getElementById('ownerPhotoViewer');
   const image = document.getElementById('photoViewerImage');
   let gallery = [], current = 0, opener;
@@ -73,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       preview.replaceChildren(); clear.hidden = selected.length === 0;
       const valid = validate();
       submit.disabled = locked || !valid || selected.length === 0;
-      count.textContent = selected.length ? t('Selected images — not saved yet:') + ' ' + selected.length : '';
+      count.textContent = selected.length ? (input.id === 'workspaceCover' ? t('Cover selected - not saved yet. Click Save cover image.') : t('Selected images - not saved yet:') + ' ' + selected.length) : '';
       count.hidden = !selected.length;
       selected.forEach((file, index) => {
         const figure = document.createElement('figure'); figure.className = 'os-photo-card';

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using NEXUS_Masterpiece_Orange.Areas.AI.ViewModels;
+using NEXUS_Masterpiece_Orange.Areas.Consultations.Services;
 using NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.Services;
 using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels;
@@ -43,18 +44,30 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
         if (Has(s, @"\b(?:contact support|contact (?:the )?(?:team|admin|administration|nexus)|support email|how (?:do|can) i reach (?:you|support))\b|كيف.{0,16}(?:اتواصل|اتصل|اوصل).{0,15}(?:الاداره|الدعم|نيكسس|معكم)|(?:تواصل|اتواصل) مع (?:الاداره|الدعم)|ايميل (?:الاداره|الدعم)|كيف اتواصل")) return "contact";
         var online = Has(s, @"اون\s*لاين|عن بعد|\bonline\b");
         var inPerson = Has(s, @"اون\s*سايت|وجها لوجه|حضوري|بالموقع|بالمكان|لازم اروح|\bon[ -]?site\b|\bin[ -]?person\b");
-        if ((online || inPerson) && (online && inPerson ||
+        if ((online || inPerson) && !Has(s,@"^(?:بدي|اريد|حاب|حابه|دور|ابحث|رشح|اقترح|احجز|جهز|find|recommend|book|i want|i need)\b") && (online && inPerson ||
             Has(s, @"\b(?:book|booking|reserve|session|consultation|workspace|expert|desk|room)\b|احجز|الحجز|حجز|جلسه|استشار|خبير|مكتب|مساح|غرف")))
             return "booking_mode";
         if (Has(s, @"(?:[اب]?سجل(?:ت)?|تسجيل|اعمل)\s*(?:تسجيل\s*)?(?:ال)?دخول|\b(?:sign[\s-]?in|log[\s-]?in|login)\b"))
             return "login";
+        // Treat login and account creation as distinct intents, with common colloquial modifiers,
+        // spelling variants and platform references. Avoid interpreting session/booking requests as account creation.
+        if (Has(s, @"(?:كيف|شلون|وين|بدي|ممكن|اريد|طريقة|خطوات).{0,22}(?:افوت|ادخل|الدخول|فوتني).{0,12}(?:(?:ع|عال|على|ل|الى|علي)?\s*(?:ال)?حسابي|حساب موجود)|\b(?:access my account|sign into my account|how (?:do|can) i log in)\b"))
+            return "login";
+        var registerVerb = Has(s, @"(?:^|[^\p{L}])(?:[ابن]?سجل(?:ني)?|التسجيل|تسجيل|انضم|انشاء|انشئ|افتح|اعمل|اسوي|انش. لي)(?!\p{L})|\b(?:register|sign[ -]?up)\b");
+        var accountScope = Has(s, @"(?:حساب(?: جديد)?|اكاونت|اكونت|اكونت جديد|(?:ب(?:ال|ل)?|في\s+|ع(?:ال|لى)?\s*|بال|بل|بالـ)?منصه|(?:ب|في\s+|ع|على\s+)?الموقع|نيكسس|nexus)|\b(?:account|platform|website)\b");
+        var howToRegister = Has(s, @"^(?:(?:شو|ايش|ما هي|ما|كيف|شلون|وين|طريقة|طريقه|خطوات|بدي|ممكن|حاب|حابه|اريد|حابب)\s+)*(?:(?:بقدر|بقدرش|بامكاني|اقدر|ممكن|فيني|بدي|بقدر اعمل|اقدر اعمل)\s+)*(?:[ابن]?سجل(?:ني)?|التسجيل|تسجيل|انضم)(?:\s+(?:جديد|من جديد))?[؟?!.\s]*$|\b(?:how (?:do|can) i register|how (?:do|can) i sign up)\b");
+        var nonAccountObject = Has(s, @"(?:[ابن]?سجل(?:ني)?|التسجيل|تسجيل)\s+(?:في\s+)?(?:جلسه|موعد|حجز|فعاليه|ايفنت|حضور|دوره|ورشه)|\bregister\s+(?:for\s+)?(?:an?\s+)?(?:event|session|workshop|booking)\b");
+        if (registerVerb && !nonAccountObject && (accountScope || howToRegister))
+            return "requirements";
+        if (RegistrationRole(s) is not null && Has(s, @"(?:اسجل|سجلني|تسجيل|انضم|اعمل حساب|افتح حساب|انش. حساب|register|sign up|create an account)")) return "requirements";
+        if (Has(s, @"^(?:كيف|شلون|how)\s*(?:بقدر|بدي|ممكن|فيني|do i|can i)?\s*(?:احجز|أحجز|الحجز|book|reserve)\s*(?:مساحه|مكتب|غرفه|خبير|جلسه(?: مع خبير)?|a workspace|a room|a desk|an expert|a session)?[؟?!\.\s]*$")) return "booking_steps";
         if ((Has(s, @"(?:مطلوب|معلومات|بيانات|اوراق|لازم اعبي|وثائق)") &&
              Has(s, @"(?:اعمل حساب|افتح حساب|انش. حساب|اسجل حساب|حساب جديد|التسجيل|ريجستر|register|sign up)")) ||
             Has(s, @"^(?:شو|ايش|ما)\s+(?:هي\s+)?(?:ال)?(?:بيانات|معلومات)\s+(?:ال)?مطلوب"))
             return "requirements";
         if (Has(s, @"\b(?:how.*(?:sign in|log in)|login requirements|sign.in details|forgot my password)\b|كيف (?:اسجل|اعمل) دخول|كيف (?:افوت|ادخل) (?:عال|على )?حساب|مطلوب.{0,22}(?:لتسجيل الدخول|للدخول)|نسيت (?:كلمه السر|كلمه المرور|الباسورد)")) return "login";
         if (Has(s, @"\b(?:registration requirements|what (?:information|details|documents) (?:do i need|are required)|what do i need to (?:register|sign up)|how.*register (?:as|a))\b|شو (?:مطلوب|لازم|الاوراق|المعلومات|البيانات)|شو (?:بحتاج|بحتاج).{0,16}(?:اسجل|التسجيل)|متطلبات (?:فتح حساب|التسجيل|الخبير|الشركه|صاحب المساحه|العضو|اليوزر)|كيف اسجل (?:كخبير|كشركه|كصاحب مساحه)")) return "requirements";
-        if (Has(s, @"\b(?:create an account|sign up|open an account|register for nexus)\b|اعمل حساب|انش. حساب|افتح حساب|حساب جديد|كيف اسجل")) return "requirements";
+        if (Has(s, @"\b(?:create an account|sign up|open an account|register for nexus)\b|اعمل حساب|انش. حساب|افتح حساب|حساب جديد")) return "requirements";
         return null;
     }
 
@@ -72,13 +85,14 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
 
     private static string? RequestedFeature(string text)
     {
-        if (Has(text, @"\b(?:printing|printer|print)\b|طباع|برنتر")) return "printing";
-        if (Has(text, @"\b(?:coffee|espresso|cappuccino)\b|قهو|كابتشينو|اسبرسو")) return "coffee";
-        if (Has(text, @"\b(?:wi[ -]?fi|internet)\b|واي فاي|انترنت|نت سريع")) return "wifi";
-        if (Has(text, @"\b(?:parking|car park)\b|مواقف|مصف سيارات|باركنج|باركينج")) return "parking";
-        if (Has(text, @"\bprojector\b|بروجكتر|بروجيكتر|جهاز عرض")) return "projector";
-        if (Has(text, @"\b(?:water|mineral water)\b|مياه|مي مجاني|مي مجانيه|المي|المياه")) return "water";
-        return null;
+        var found=new List<string>();
+        if (Has(text, @"\b(?:printing|printer|print)\b|طباع|برنتر")) found.Add("printing");
+        if (Has(text, @"\b(?:coffee|espresso|cappuccino)\b|قهو|كابتشينو|اسبرسو")) found.Add("coffee");
+        if (Has(text, @"\b(?:wi[ -]?fi|internet)\b|واي فاي|انترنت|نت سريع")) found.Add("wifi");
+        if (Has(text, @"\b(?:parking|car park)\b|مواقف|مصف سيارات|باركنج|باركينج")) found.Add("parking");
+        if (Has(text, @"\bprojector\b|بروجكتر|بروجيكتر|جهاز عرض")) found.Add("projector");
+        if (Has(text, @"\b(?:water|mineral water)\b|مياه|مي مجاني|مي مجانيه|المي|المياه")) found.Add("water");
+        return found.Count==0?null:string.Join(",",found);
     }
 
     private static bool MatchesFeature(string code, string label, string feature)
@@ -96,12 +110,21 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
         };
     }
 
-    public async Task<AssistantReply> AskAsync(AssistantRequest request, CancellationToken ct)
+    public async Task<AssistantReply> AskAsync(AssistantRequest request, CancellationToken ct,bool honorSuppliedLanguage=false)
     {
         var prompt = request.Prompt.Trim();
         var q = PlatformGuide.Clean(prompt).Replace('ة', 'ه').Replace('ى', 'ي');
         var prior = conversations.Read(0, GuestStamp, "guest", request.Conversation);
-        var ar = Has(prompt, @"[\u0600-\u06ff]") || !Has(prompt, @"[A-Za-z]") && (prior?.Language ?? request.Language) == "ar" || prior?.Language == "ar" && Has(prompt, @"^\s*(?:sql|\.?net|c#|ui/ux)\s*[?!.]?\s*$");
+
+        var requestedLanguage=AssistantConversation.RequestedLanguage(prompt);
+        if(requestedLanguage is not null)
+        {
+            var languageReply=new AssistantReply {Intent=prior?.Intent??"guest_help",Kind="guidance",Source="NEXUS",Language=requestedLanguage,Message=requestedLanguage=="ar"?"\u062a\u0645\u0627\u0645\u060c \u0631\u062d \u0623\u0643\u0645\u0644 \u0645\u0639\u0643 \u0628\u0627\u0644\u0639\u0631\u0628\u064a.":"Sure, I will continue in English."};
+            languageReply.Conversation=prior is not null?conversations.WithLanguage(prior,requestedLanguage):conversations.Create(0,GuestStamp,"guest",null,"",languageReply.Intent,[],null,null,null,language:requestedLanguage);
+            return languageReply;
+        }
+
+        var ar=honorSuppliedLanguage?request.Language=="ar":Has(prompt,@"[\u0600-\u06ff]{2}") || (prior is not null?prior.Language=="ar":!Has(prompt,@"[A-Za-z]")&&request.Language=="ar");
         string T(string en, string arabic) => ar ? arabic : en;
         var r = new AssistantReply { Intent = "guest_help", Kind = "guidance", Language = ar ? "ar" : "en",
             Source = T("Published NEXUS information", "معلومات NEXUS المنشورة") };
@@ -111,13 +134,13 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
         var specialty = known;
         var rememberedPeople = 0;
         var unitType = "any";
-        var feature = RequestedFeature(q);
+        var feature = RequestedFeature(q); var maxBudget=MemberWorkspaceRecommendation.Budget(prompt,false);
         int? spaceId = null;
         AssistantReply Done()
         {
             r.Conversation = conversations.Create(0, GuestStamp, "guest", null, "", r.Intent,
                 [], date?.ToDateTime(TimeOnly.MinValue), city?.Name, spaceId, language: r.Language,
-                recordReferences: [unitType, rememberedPeople.ToString(CultureInfo.InvariantCulture), specialty ?? "", feature ?? ""]);
+                recordReferences: [unitType, rememberedPeople.ToString(CultureInfo.InvariantCulture), specialty ?? "", feature ?? "",maxBudget?.ToString(CultureInfo.InvariantCulture)??""]);
             return r;
         }
         AssistantLink BrowseSpaces() => new(T("Browse spaces", "تصفح المساحات"), "/Spaces/Spaces");
@@ -134,6 +157,12 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                     "بتقدري تحجزي من موقع NEXUS أونلاين. إذا حجزتي مكتب أو غرفة، بتروحي عالمساحة بالموعد. أما جلسة الخبير فممكن تكون أونلاين أو حضوري، حسب المواعيد والخيارات اللي مفعّلها الخبير. لتأكيد طلب الحجز لازم تسجّلي دخولك.");
                 r.Suggestions = ar ? ["كيف أحجز مساحة؟", "بدي خبير", "كيف أسجّل دخول؟"]
                     : ["How do I book a workspace?", "Find an expert", "How do I sign in?"];
+            }
+            else if (faq == "booking_steps")
+            {
+                r.Message = T("Browse workspaces or experts, choose a suitable date, time and available option, then review price and details. Sign in to send the request; some reservations require provider approval before payment. You can explore as a guest, but the chat does not book or pay for you.",
+                    "تصفحي المساحات أو الخبراء، اختاري الموعد والوقت والخيار المتاح، وبعدين راجعي السعر والتفاصيل. سجلي دخولك حتى ترسلي الطلب؛ بعض الحجوزات بدها موافقة مقدم الخدمة قبل الدفع. كزائر بتقدري تتصفحي، بس الشات ما بحجز أو بدفع عنك.");
+                r.Actions = [new(T("Browse workspaces","تصفحي المساحات"),"/Spaces/Spaces"),new(T("Find an expert","ابحثي عن خبير"),"/Home/Experts"),SignIn()];
             }
             else if (faq == "contact")
             {
@@ -193,8 +222,8 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
         {
             r.Intent = "guest_overview";
             r.Message = T(
-                "NEXUS offers three things: 1) reserve a desk, private office or meeting room; 2) find an expert and book a consultation; 3) request services offered by your workspace during a booking. Which one should we explore?",
-                "NEXUS بتقدّم 3 شغلات: ١) تحجز مكتب أو غرفة خاصة أو غرفة اجتماع. ٢) تلاقي خبير وتحجز جلسة استشارة. ٣) تطلب خدمات بتوفرها المساحة أثناء الحجز. بأي وحدة بدك نبلّش؟");
+                "NEXUS helps you with three things:\n\n1. **Workspaces** — browse desks, private offices and meeting rooms.\n2. **Experts** — find an expert and book a consultation.\n3. **Desk services** — explore services offered by workspaces during a booking.\n\nYou can explore without an account. Sign in when you are ready to book. Which one interests you?",
+                "منصة NEXUS بتساعدك بثلاث شغلات:\n\n١. **مساحات العمل**: تصفّح المكاتب والغرف الخاصة وغرف الاجتماعات.\n٢. **الخبراء**: تلاقي خبير مناسب وتحجز جلسة استشارة.\n٣. **خدمات المساحات**: تتعرّف على الخدمات المتوفرة أثناء الحجز.\n\nبتقدر تستكشف بدون حساب، ولما تحب تحجز سجّل دخولك. شو بتحب نبدأ فيه؟");
             r.Suggestions = ar ? ["حجز مساحة", "جلسة مع خبير", "خدمات أثناء الحجز"] : ["Book a workspace", "Meet an expert", "Services during a booking"];
             return Done();
         }
@@ -229,23 +258,22 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                           select new { service.Name, service.Code, link.Price, Workspace = space.Name, SpaceId = space.Id };
             if (feature is not null)
             {
+                var needed=feature.Split(',',StringSplitOptions.RemoveEmptyEntries);
                 var paid = (await catalog.OrderBy(x=>x.Price).Take(350).ToListAsync(ct))
-                    .Where(x=>MatchesFeature(x.Code,x.Name,feature))
-                    .Select(x=>new {x.SpaceId,x.Workspace, Detail=x.Name + " · " + Money(x.Price)}).ToList();
+                    .SelectMany(x=>needed.Where(f=>MatchesFeature(x.Code,x.Name,f)).Select(f=>new {x.SpaceId,x.Workspace,Feature=f,Detail=x.Name+" · "+Money(x.Price)})).ToList();
                 var amenities = (await (from link in db.SpaceAmenities.AsNoTracking()
                     join amenity in db.Amenities.AsNoTracking() on link.AmenityId equals amenity.Id
                     join space in active on link.SpaceId equals space.Id
                     select new {amenity.Code,amenity.Label,SpaceId=space.Id,Workspace=space.Name}).Take(350).ToListAsync(ct))
-                    .Where(x=>MatchesFeature(x.Code,x.Label,feature))
-                    .Select(x=>new {x.SpaceId,x.Workspace,Detail=x.Label + T(" · Listed amenity"," · من مرافق المساحة")});
-                foreach (var s in paid.Concat(amenities).GroupBy(x=>new {x.SpaceId,x.Workspace}).Take(3))
+                    .SelectMany(x=>needed.Where(f=>MatchesFeature(x.Code,x.Label,f)).Select(f=>new {x.SpaceId,x.Workspace,Feature=f,Detail=x.Label+T(" · Listed amenity"," · من مرافق المساحة")}));
+                foreach (var s in paid.Concat(amenities).GroupBy(x=>new {x.SpaceId,x.Workspace}).Where(g=>needed.All(f=>g.Any(x=>x.Feature==f))).Take(3))
                     r.Cards.Add(new(s.Key.Workspace,string.Join("\n",s.Select(x=>x.Detail).Distinct()),null,
                         new(T("See the workspace","شوفي المساحة"),"/Spaces/Spaces/Details/"+s.Key.SpaceId)));
                 r.Message = r.Cards.Count > 0
-                    ? T("These public listings mention that feature. Any shown price is for the named workspace.",
-                        "هاي المساحات مذكور عندها هالخدمة أو المرفق. إذا مبين سعر، فهو خاص بالمساحة المذكورة.")
-                    : T("I couldn't verify that feature in the selected public listings. I can't confirm it without a published listing.",
-                        "ما قدرت أتأكد من هالخدمة بالمساحات المنشورة حسب طلبك. ما بقدر أأكد إنها موجودة بدون ما تكون مذكورة بالوصف.");
+                    ? T("These public listings mention all requested features. Any shown price is for the named workspace.",
+                        "هاي المساحات مذكور عندها كل الخدمات أو المرافق اللي طلبتيها. إذا مبين سعر، فهو خاص بالمساحة المذكورة.")
+                    : T("I couldn't verify all requested features together in any matching public listing. I can't confirm it without a published listing.",
+                        "ما قدرت أتأكد من وجود كل الخدمات المطلوبة مع بعض بالمساحات المنشورة. ما بقدر أأكد وجودها بدون دليل من الموقع.");
                 r.Suggestions = ar ? ["خدمات أثناء الحجز","حجز مساحة","كيف أتواصل مع الإدارة؟"] : ["Services during a booking","Book a workspace","How do I contact support?"];
                 return Done();
             }
@@ -276,7 +304,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
             return Done();
         }
 
-        if (OllamaPlatformAssistant.IsGreeting(prompt))
+        if (AssistantActionRouter.IsGreeting(prompt))
         {
             r.Message = T("Hi! You can ask me about spaces, prices, opening hours or experts without creating an account.",
                 "أهلًا! بتقدر تسألني عن المساحات، الأسعار، الدوام أو الخبراء بدون ما تعمل حساب.");
@@ -314,6 +342,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
             MemberCostJourney.WantsNearbySpaces(prompt);
         var resumed = !wantsExpert && !wantsSpace && (city is not null || asksHours || asksPrice || asksLocation || asksAvailability ||
              Has(q, @"^[\p{L}\d][\p{L}\d .#+/&-]{1,38}$") && prior?.Intent == "guest_expert");
+        if(resumed && maxBudget is null && decimal.TryParse(prior?.RecordReferences?.ElementAtOrDefault(4),NumberStyles.Number,CultureInfo.InvariantCulture,out var storedBudget))maxBudget=storedBudget;
         if (resumed && city is null) city = JordanGovernorates.Find(prior?.Kind);
         if (resumed && date is null && prior?.After is { } d) date = DateOnly.FromDateTime(d);
         if (resumed && prior?.Intent == "guest_expert") wantsExpert = true;
@@ -366,7 +395,9 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                 }
             }
             var published = await experts.GetPublicAsync(null, city?.Name, null, ct);
-            var rows = published.Where(e => any ||
+            var guestFee=await ConsultationWorkflowService.ReadRateAsync(db,"consultation_user_fee",6m,ct);
+            decimal GuestTotal(decimal rate)=>rate+Math.Round(rate*guestFee/100m,2);
+            var rows = published.Where(e => (!maxBudget.HasValue||GuestTotal(e.HourlyRate)<=maxBudget.Value)).Where(e=>any ||
                 (MemberExpertJourney.KnownSpecialty(specialty ?? "") is not null
                     ? MemberExpertJourney.SupportsKnownTopic(e, specialty!)
                     : e.Skills.Any(s => PlatformGuide.Clean(s).Contains(PlatformGuide.Clean(specialty ?? ""))))).Take(12);
@@ -387,7 +418,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                     if (slots.Count == 0) continue;
                     detail += T(" · Available online: ", " · مواعيد أونلاين متاحة: ") + string.Join(", ", slots.Take(3).Select(s => s.Time.ToString("HH:mm")));
                 }
-                r.Cards.Add(new(e.Name, detail, T("Base session rate: ", "سعر الجلسة الأساسي: ") + Money(e.HourlyRate),
+                r.Cards.Add(new(e.Name, detail, T("1 hour incl. fee: ", "ساعة شاملة الرسوم: ") + Money(GuestTotal(e.HourlyRate)),
                     new(T("Open expert profile", "شوف صفحة الخبير"), "/Home/Experts?expert=" + e.Id)));
                 if (r.Cards.Count == 3) break;
             }
@@ -400,6 +431,7 @@ public sealed class GuestAssistantService(NexusDbContext db, WorkspaceDirectoryS
                     : asksAvailability ? T("I couldn't verify an online time over the next week for that specialty and location.",
                                                 "ما قدرت أأكد موعد أونلاين بالأسبوع الجاي لهالتخصص وبهالمدينة.")
                     : T("I couldn't verify an expert who matches those filters in the public directory.", "ما لقيت خبير مطابق لهالشروط في الدليل العام.");
+            if(maxBudget.HasValue) r.Message+=T($" Maximum one-hour total: {Money(maxBudget.Value)} including booking fee.",$" الحد الأعلى لجلسة ساعة: {Money(maxBudget.Value)} شاملة رسوم الحجز.");
             if (r.Cards.Count == 0) r.Actions = [BrowseExperts()];
             return Done();
         }

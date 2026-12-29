@@ -5,10 +5,7 @@
 @{
     Layout = null;
     var account = new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = "expert", name = Model.Profile?.Name ?? User.Identity?.Name ?? "", email = Model.Profile?.Email ?? User.FindFirstValue(ClaimTypes.Email) ?? "", avatar = Model.Profile?.HasAvatar == true ? Url.Action("Avatar", "Profile", new { area = "Experts", v = Convert.ToBase64String(Model.Profile.RowVersion) }) : null };
-    var hasEarnings = Model.Earnings.Any(p => p.value != 0);
-    var hasFormats = Model.Formats.Any(p => p.value > 0);
     var hasReviews = Model.ReviewsCount > 0;
-    string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture) + " JOD";
 }
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261223-expert2"></script>
@@ -26,19 +23,13 @@
 } else if (Model.Status == "missing") {
  <section class="panel card ed-empty"><h2>Expert profile unavailable</h2><p>Your account does not have an expert profile yet. Please contact support.</p><a class="btn btn-secondary" href="/Home/Contact">Contact us</a></section>
 } else {
+    <text>@await Html.PartialAsync("/Views/Shared/_MotionDashboard.cshtml", NEXUS_Masterpiece_Orange.Areas.Common.ViewModels.MotionDashboard.Expert(Model))</text>
+
  @if (Model.Status != "approved") {
-  <div class="banner ed-notice" role="status"><svg class="i"><use href="#i-clock" /></svg><div><strong>@(Model.Status == "pending" ? "Profile under review." : "Profile not approved.")</strong><p>@(Model.Status == "pending" ? "An admin is checking your profile. You will appear in the expert directory once approved." : "Your expert profile is not currently available for new sessions. Contact support for help.")</p></div></div>
+  <div data-nxm-keep="notice" class="banner ed-notice" role="status"><svg class="i"><use href="#i-clock" /></svg><div><strong>@(Model.Status == "pending" ? "Profile under review." : "Profile not approved.")</strong><p>@(Model.Status == "pending" ? "An admin is checking your profile. You will appear in the expert directory once approved." : "Your expert profile is not currently available for new sessions. Contact support for help.")</p></div></div>
  }
 
-<div class="ed-dashboard-context"><span><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> Amman time</span><a class="link" href="/Experts/Meetings?tab=requests">Review session requests</a></div>
- <div class="g4">
-  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-inbox" /></svg><span>New requests</span></span><strong>@Model.RequestsCount</strong><small>Waiting for your answer</small></section>
-  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg><span>Upcoming sessions</span></span><strong>@Model.UpcomingCount</strong><small>Confirmed and paid</small></section>
-  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-wallet" /></svg><span>Available balance</span></span><strong data-no-i18n>@Money(Model.Available)</strong><small>Completed earnings after reserved payouts</small></section>
-  <section class="stat"><span class="ed-stat-label"><svg class="i" aria-hidden="true"><use href="#i-star" /></svg><span>Average rating</span></span><strong data-no-i18n>@(Model.Rating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "—")</strong><small><span data-no-i18n>@Model.ReviewsCount</span> <span>reviews</span></small></section>
- </div>
- <div class="g-main mt"><div class="stack">
-  <section class="panel card"><div class="panel-h"><h2>Session requests</h2><a class="link" href="/Experts/Meetings?tab=requests">View all</a></div>
+<section data-nxm-keep="requests" class="panel card"><div class="panel-h"><h2>Session requests</h2><a class="link" href="/Experts/Meetings?tab=requests">View all</a></div>
   @if (Model.Requests.Count == 0) { <div class="ed-compact-empty"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><div><h3>No pending requests</h3><p>New session requests from members appear here.</p></div></div> }
   @foreach (var session in Model.Requests) {
    <article class="li ed-session"><time class="ed-date" datetime="@session.Date.ToString("yyyy-MM-dd")"><b>@session.Date.Day</b><span>@session.Date.ToString("MMM yyyy", CultureInfo.InvariantCulture)</span></time><div class="grow"><h3>@session.Name</h3><p><span data-no-i18n>@session.Time.ToString("HH:mm")</span> · <span>@(session.Mode == "online" ? "Online" : "In person")</span>@if (session.Space is not null) { <span> · @session.Space</span> }</p><p class="ed-topic" data-no-i18n>@session.Topic</p></div>
@@ -50,25 +41,13 @@
   @if(Model.RequestsCount > 20) { <p class="hint">Showing the next 20 requests. More requests appear after you respond.</p> }
   @if(Model.Requests.Count>0){<p class="hint ed-note">Accepting a request asks the member to pay. It does not confirm a paid session or credit your earnings.</p>}
   </section>
-  <section class="panel card"><div class="panel-h"><h2>Upcoming sessions</h2><a class="link" href="/Experts/Calendar"><span>Calendar</span> <span aria-hidden="true">→</span></a></div>
-  @if (Model.Upcoming.Count == 0) { <div class="ed-compact-empty"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><div><h3>No confirmed sessions yet.</h3><p>Confirmed and paid</p></div></div> }
-  @foreach (var session in Model.Upcoming) {
-   <article class="li ed-session"><time class="ed-date" datetime="@session.Date.ToString("yyyy-MM-dd")"><b>@session.Date.Day</b><span>@session.Date.ToString("MMM yyyy", CultureInfo.InvariantCulture)</span></time><div class="grow"><h3>@session.Name</h3><p><span data-no-i18n>@session.Time.ToString("HH:mm")</span> · <span>@(session.Mode == "online" ? "Online" : "In person")</span></p><p class="ed-topic" data-no-i18n>@session.Topic</p>@if(session.Space is not null){<p>@session.Space</p>}</div><span class="ed-badge" data-status="confirmed">Confirmed</span></article>
-  }
-  @if(Model.Upcoming.Count>0){<p class="hint ed-note">All session times are shown in Amman time. Sessions complete automatically after their scheduled end.</p>}
-  </section>
-  <section class="panel card ed-earnings-panel"><div class="panel-h"><h2>Net earnings</h2><span class="sub">Last 6 months, JOD</span></div>@if(hasEarnings){<div id="edEarnings"><ul class="ed-chart-fallback">@foreach(var point in Model.Earnings){<li>@point.label <strong data-no-i18n>@Money(point.value)</strong></li>}</ul></div>}else{<div class="ed-zero-trend" aria-label="Net earnings per month"><div class="ed-zero-months">@foreach(var point in Model.Earnings){<div><b data-no-i18n>@point.value.ToString("0.00",CultureInfo.InvariantCulture)</b><span class="ed-zero-mark" aria-hidden="true"></span><small data-no-i18n>@point.label</small></div>}</div><p class="hint">Earnings appear after your first completed session.</p></div>}</section>
- </div><div class="stack">
-  @if(hasFormats){<section class="panel card"><div class="panel-h"><h2>Session formats</h2></div><div id="edFormats"><ul class="ed-chart-fallback">@foreach(var point in Model.Formats){<li><span>@point.label</span><strong>@point.value</strong></li>}</ul></div></section>}
-  @if(hasReviews){<section class="panel card"><div class="panel-h"><h2>Rating breakdown</h2></div><div id="edStars"><ul class="ed-chart-fallback">@foreach(var point in Model.Stars){<li>@point.label <strong>@point.value</strong></li>}</ul></div></section>
-  <section class="panel card"><div class="panel-h"><h2>Recent feedback</h2></div>
+@if (hasReviews) {
+<section data-nxm-keep="ratings" class="panel card"><div class="panel-h"><h2>Rating breakdown</h2></div><div id="edStars"><ul class="ed-chart-fallback">@foreach(var point in Model.Stars){<li>@point.label <strong>@point.value</strong></li>}</ul></div></section>
+<section data-nxm-keep="feedback" class="panel card"><div class="panel-h"><h2>Recent feedback</h2></div>
   @if(Model.Feedback.Count == 0){<p class="hint">Reviews appear after completed sessions.</p>}
   @foreach(var review in Model.Feedback){<article class="ed-feedback"><strong class="ed-stars" aria-label="@review.Rating out of 5">@(new string('★',review.Rating))</strong>@if(!string.IsNullOrWhiteSpace(review.Comment)){<p data-no-i18n>@review.Comment</p>}<time datetime="@review.CreatedAt.ToString("O")">@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(review.CreatedAt,DateTimeKind.Utc),NEXUS_Masterpiece_Orange.Areas.Payments.Services.BookingTime.Jordan).ToString("yyyy-MM-dd")</time></article>}
-  </section>}
-  @if(!hasFormats || !hasReviews){<section class="panel card ed-compact-insights"><div class="panel-h"><h2>Insights</h2></div>@if(!hasFormats){<div class="ed-insight ed-insight-counts"><div><h3>Session formats</h3><div class="ed-format-counts"><span><svg class="i" aria-hidden="true"><use href="#i-video"/></svg><span>Online</span><b>0</b></span><span><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span>In person</span><b>0</b></span></div></div></div>}@if(!hasReviews){<div class="ed-insight ed-insight-counts"><div><h3>Rating breakdown</h3><div class="ed-rating-counts">@foreach(var point in Model.Stars){<div><span data-no-i18n>@point.label</span><span class="ed-rating-track" aria-hidden="true"></span><b data-no-i18n>@point.value</b></div>}</div><p class="hint">Reviews appear after completed sessions.</p></div></div>}</section>}
-  <section class="panel card"><div class="panel-h"><h2>Earnings this month</h2></div><div class="row"><span class="muted">Completed (net)</span><b data-no-i18n>@Money(Model.EarnedThisMonth)</b></div><div class="row"><span class="muted">Upcoming (net)</span><b data-no-i18n>@Money(Model.UpcomingEarnings)</b></div><a class="btn btn-ghost btn-block" href="/Experts/Wallet">Open wallet</a></section>
- </div></div>
- <script id="ed-chart-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(new {earnings=Model.Earnings,stars=Model.Stars,formats=Model.Formats,reviews=Model.ReviewsCount}))</script>
+  </section>
+}
 }
 </div>
 <dialog id="expertDecision" class="ed-dialog" aria-labelledby="edDecisionTitle"><h2 id="edDecisionTitle">Review session request</h2><p id="edDecisionClient" data-no-i18n></p><p id="edDecisionCopy"></p><div class="ed-dialog-actions"><button type="button" class="btn btn-secondary" data-ed-close>Go back</button><button type="button" class="btn btn-primary" id="edConfirm">Confirm</button></div></dialog>

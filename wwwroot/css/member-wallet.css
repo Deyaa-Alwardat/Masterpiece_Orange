@@ -577,3 +577,84 @@ html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-butto
 html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button:focus-visible{outline:2px solid var(--violet-t);outline-offset:2px}
 html:root body[data-server-page="wallet"] #pg :is(.mw-page-controls,.mb-pagination)[hidden]{display:none!important}
 @media(max-width:760px){html:root body[data-portal="user"][data-server-page="wallet"] .pg-main #pg:has(.mw-overview) .mw-overview{padding:15px;gap:12px}html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-controls{justify-content:space-between;gap:6px}html:root body[data-portal="user"][data-server-page="wallet"] #pg .mw-page-button{padding:8px 10px}}
+
+/* Focused reservation checkout: summary and payment options above the fold. */
+html:root body.mw-reservation-checkout #pg .mw-checkout-grid.nx-payment-studio{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;max-width:1080px!important;gap:16px!important;margin:9px auto 24px!important;align-items:start!important}
+html:root body.mw-reservation-checkout #pg .mw-intro{padding:0!important;min-width:0}
+html:root body.mw-reservation-checkout #pg .mw-intro>h2,html:root body.mw-reservation-checkout #pg .mw-intro>p{display:none!important}
+html:root body.mw-reservation-checkout #pg>.mw-test-badge{display:block!important;width:fit-content!important;max-width:100%;margin:6px auto 8px!important;font-size:12px!important;padding:6px 11px!important;border-radius:8px!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card{margin:0!important;background:var(--panel)!important;color:var(--text)!important;padding:18px!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card :is(h3,strong,b){color:var(--text)!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card :is(p,.nx-visit span,.nx-visit time,.mw-order-total span,small){color:var(--muted)!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card .mb-eyebrow{color:var(--violet-t)!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card .mw-order-icon{width:36px!important;height:36px!important;background:var(--violet-bg)!important;color:var(--violet-t)!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card h3{font-size:19px!important;margin:10px 0 7px!important}
+html:root body.mw-reservation-checkout #pg .nx-visit{font-size:13px!important;gap:4px!important;margin:8px 0!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card .mw-order-total{border:0!important;background:var(--violet-bg)!important;padding:11px!important;border-radius:9px!important;margin:12px 0 0!important}
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card .mw-order-total strong{color:var(--violet-t)!important;font-size:25px!important}
+html:root body.mw-reservation-checkout #pg .mw-assurances{margin:10px 0!important;gap:6px!important;padding:0!important;font-size:12px!important}
+html:root body.mw-reservation-checkout #pg .mw-payment-panel{padding:18px!important;border-radius:14px!important}
+html:root body.mw-reservation-checkout #pg .mw-panel-heading{margin-bottom:11px!important}
+html:root body.mw-reservation-checkout #pg .mw-panel-heading .mb-eyebrow{display:none!important}
+html:root body.mw-reservation-checkout #pg .mw-panel-heading h2{font-size:21px!important;margin:0 0 5px!important}
+html:root body.mw-reservation-checkout #pg .mw-panel-heading p{font-size:13px!important;margin:0!important}
+html:root body.mw-reservation-checkout #pg .mw-discount-entry{gap:8px!important;padding:11px!important;border-radius:10px!important;background:var(--fill)!important}
+html:root body.mw-reservation-checkout #pg .mw-discount-heading .mb-eyebrow{display:none!important}
+html:root body.mw-reservation-checkout #pg .mw-discount-heading h3{font-size:16px!important;margin:2px 0!important}
+html:root body.mw-reservation-checkout #pg .mw-wallet-pay{min-height:43px!important;width:100%;justify-content:center;border-radius:8px!important;font-size:14px!important}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse{border-block-start:1px solid var(--line);padding-block:7px 0}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse summary{font-size:13px;font-weight:650;color:var(--violet-t);cursor:pointer;padding:3px 0}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse[open]>p{margin:7px 0!important;font-size:12px!important}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse .mw-discount-form>div{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse .mw-discount-form input{min-width:0!important;height:39px!important;padding:7px 9px!important}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse .mw-discount-form .btn{min-height:39px!important;padding:7px 11px!important;font-size:12px!important;width:auto!important}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse>a{display:inline-block;margin-block-start:6px;color:var(--violet-t);font-size:12px}
+html:root body.mw-reservation-checkout #pg .mw-method-separator{margin:10px 0!important;font-size:12px!important}
+html:root body.mw-reservation-checkout #pg .mw-methods{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important}
+html:root body.mw-reservation-checkout #pg .mw-method{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;gap:7px!important;min-height:86px!important;padding:10px!important;border-radius:10px!important;min-width:0}
+html:root body.mw-reservation-checkout #pg .mw-method>input{grid-column:2;grid-row:1;align-self:start}
+html:root body.mw-reservation-checkout #pg .mw-method>:is(.nx-paypal-wordmark,.mw-brand){grid-column:1;grid-row:1;max-width:100%;width:auto!important;height:30px!important;object-fit:contain;justify-self:start}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy{grid-column:1/-1;grid-row:2;min-width:0}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy strong{font-size:13px!important}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy small{font-size:11px!important;line-height:1.4!important}
+html:root body.mw-reservation-checkout #pg .mw-form .mb-footnote{font-size:12px!important;line-height:1.5!important;margin:5px 0!important}
+html:root body.mw-reservation-checkout #pg .mw-form>button[type=submit]{min-height:43px!important;border-radius:9px!important;font-size:14px!important}
+html:root body.mw-reservation-checkout #pg .member-document-nav{margin:0 auto 10px!important;max-width:1080px;display:flex;justify-content:space-between}
+html:root body.mw-reservation-checkout #pg .member-document-nav .nx-pay-back{order:2!important;margin-inline-start:auto}
+html:root body.mw-reservation-checkout #pg .member-document-nav .nx-invoice-file{order:1!important;margin:0!important}
+@media(max-width:800px){html:root body.mw-reservation-checkout #pg .mw-checkout-grid.nx-payment-studio{grid-template-columns:minmax(0,1fr)!important}html:root body.mw-reservation-checkout #pg .mw-payment-panel{padding:12px!important}}
+@media(max-width:420px){html:root body.mw-reservation-checkout #pg .mw-coupon-collapse .mw-discount-form>div{grid-template-columns:1fr!important}html:root body.mw-reservation-checkout #pg .mw-coupon-collapse .mw-discount-form .btn{width:100%!important}}
+
+/* Show the two available external providers; balance/coupon checkout remains a separate flow. */
+html:root body.mw-reservation-checkout #pg .mw-discount-heading[hidden],html:root body.mw-reservation-checkout #pg .mw-discount-links a[hidden],html:root body.mw-reservation-checkout #pg .mw-method-separator[hidden],html:root body.mw-reservation-checkout #pg .mw-panel-heading p[hidden]{display:none!important}
+html:root body.mw-reservation-checkout #pg .mw-discount-entry{padding:0!important;margin:9px 0 0!important;border:0!important;background:none!important}
+html:root body.mw-reservation-checkout #pg .mw-coupon-collapse{border:1px solid var(--line)!important;border-radius:8px;padding:8px 10px;background:var(--fill)}
+html:root body.mw-reservation-checkout #pg .mw-form .mw-duplicate-total{display:none!important}
+html:root body.mw-reservation-checkout #pg .mw-methods{gap:10px!important}
+html:root body.mw-reservation-checkout #pg .mw-method{grid-template-columns:minmax(0,1fr) 21px!important;grid-template-rows:46px auto!important;min-height:108px!important;align-items:start!important;padding:11px!important;border-radius:12px!important;background:var(--panel)!important}
+html:root body.mw-reservation-checkout #pg .mw-method:has(input:checked){background:var(--violet-bg)!important;border-color:var(--violet-t)!important;box-shadow:0 0 0 1px var(--violet-t)!important}
+html:root body.mw-reservation-checkout #pg .mw-method .nx-paypal-wordmark{display:flex;align-items:center;justify-content:center;min-width:86px;height:36px!important;padding:0!important;border:0!important;background:none!important;font-size:20px!important}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-brand{width:88px!important;height:38px!important;object-fit:contain!important;justify-self:start}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy strong{font-size:13px!important;margin-block-end:2px}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy small{font-size:11px!important;line-height:1.4!important}
+html:root body.mw-reservation-checkout #pg .mw-method .mw-method-copy{align-self:start}
+
+/* Payment summary as a compact set of scannable reservation facts. */
+html:root body.mw-reservation-checkout #pg .nx-payment-studio .mw-order-card .nx-visit{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;margin-block:12px!important;direction:inherit!important}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-row{display:flex!important;gap:7px;align-items:center;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--fill);margin:0!important;line-height:1.4!important;font-size:13px!important;text-align:start!important;overflow-wrap:anywhere}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-name{grid-column:1/-1;color:var(--text)!important;font-size:16px!important;border:0;background:none;padding:0 0 4px!important}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-row:last-child:nth-child(even){grid-column:1/-1}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-icon{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--violet-bg);color:var(--violet-t)!important}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-icon .i{width:15px;height:15px}
+html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-value{color:var(--text)!important;min-width:0;font-size:inherit!important}
+html:root body.mw-reservation-checkout #pg .mw-assurances{padding:9px 11px!important;background:var(--fill);border:1px solid var(--line);border-radius:9px;font-size:12px!important}
+html:root body.mw-reservation-checkout #pg .mw-assurances li{font-size:12px!important;line-height:1.4!important}
+html:root body.mw-reservation-checkout #pg .member-document-nav{justify-content:flex-end!important;align-items:center!important;gap:7px!important;margin-block:1px 10px!important}
+html:root body.mw-reservation-checkout #pg .member-document-nav .nx-pay-back,html:root body.mw-reservation-checkout #pg .member-document-nav .nx-invoice-file{margin:0!important;min-height:36px!important;padding:6px 10px!important;font-size:12px!important;border-radius:8px!important}
+@media(max-width:420px){html:root body.mw-reservation-checkout #pg .nx-visit .mw-visit-row{font-size:12px!important;padding:7px!important}}
+
+/* Align the essential sandbox disclosure with the actual payment form. */
+html:root body.mw-reservation-checkout #pg .mw-aligned-payment-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap;gap:8px!important}
+html:root body.mw-reservation-checkout #pg .mw-aligned-payment-heading h2{margin:0!important}
+html:root body.mw-reservation-checkout #pg .mw-aligned-payment-heading>.mw-test-badge{display:inline-flex!important;align-items:center;flex:0 1 auto;width:auto!important;max-width:100%;margin:0!important;padding:5px 9px!important;font-size:11px!important;line-height:1.4!important;letter-spacing:0!important;border-radius:7px!important}
+@media(max-width:520px){html:root body.mw-reservation-checkout #pg .mw-aligned-payment-heading{align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important}}

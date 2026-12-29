@@ -12,7 +12,7 @@ public class AdminManagementService(NexusDbContext dbContext)
         // Join the queue to submitter names while returning only the fields the admin needs.
         var requests = await dbContext.ApprovalRequests.AsNoTracking()
             .Where(item => item.Status == "pending")
-            .OrderBy(item => item.SubmittedAt)
+            .OrderByDescending(item => item.SubmittedAt).ThenByDescending(item => item.Id)
             .ToListAsync(cancellationToken);
         var userIds = requests.Select(item => item.SubmittedBy).Distinct().ToArray();
         var users = await dbContext.Users.AsNoTracking().Where(item => userIds.Contains(item.Id))

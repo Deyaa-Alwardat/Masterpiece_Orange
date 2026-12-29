@@ -37,6 +37,7 @@ internal static class AssistantRecordFollowup
         q = Regex.Replace(q, @"^(?:(?:طيب+|تمام+|ok(?:ay)?|and|so)\s*[,،:]?\s*)+", "", RegexOptions.IgnoreCase);
         if (q.Length is 0 or > 105) return null;
         bool H(string pattern) => Regex.IsMatch(q, "^(?:و\\s*|and\\s+)?(?:" + pattern + ")$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (H(@"(?:قديش|كم|شو)?\s*(?:مجموعهم|اجماليهم|مجموع الحجوزات|اجمالي الحجوزات|المجموع الكلي|total of them|their total|how much altogether|total combined)")) return "group_total";
         const string record = @"(?:ه(?:اد|اي|ذا|ذه)(?:\s+(?:الحجز|الجلسه|الموعد))?|(?:نفس\s+)?(?:الحجز|الجلسه|الموعد)(?:\s+(?:هاد|هاي|هذا))?|(?:this|that|the|same)\s+(?:booking|session|reservation)|it)";
         if (H(@"(?:امتي|امتا|متي|لايمتي|لاي وقت|امتى).{0,22}(?:ادفع|اسدد)(?:ه|ها)?|(?:شو|متي) (?:مهله|اخر موعد) الدفع|payment deadline|when (?:do i|must i) pay|pay by when")) return "deadline";
         const string suffix = @"(?:\s+(?:بالزبط|بالضبط|هل[اأ]|هسا|الان|again|exactly|now))?";
@@ -107,6 +108,22 @@ internal static class AssistantRecordFollowup
         {
             var item = Parse(account.Role, url)!.Value;
             return (item.Session ? "S-" : "B-") + item.Id;
+        }
+        if(field=="group_total" && account.Role is ("user" or "company"))
+        {
+            var keys=references.Select(url=>Parse(account.Role,url)).Where(k=>k.HasValue).Select(k=>k!.Value).Distinct().Take(12).ToArray();
+            if(keys.Length==0){reply.Kind="clarification";reply.Message=T("Which bookings do you want to add together?","أي حجوزات بدك أجمعهم؟");return reply;}
+            var values=new List<decimal>();
+            foreach(var groupKey in keys)
+            {
+                decimal? total=groupKey.Session
+                    ? await db.Consultations.AsNoTracking().Where(c=>c.Id==groupKey.Id&&(account.Role=="user"&&c.UserId==account.Id&&c.Payer=="user"&&c.CompanyId==null||account.Role=="company"&&account.CompanyId.HasValue&&c.Payer=="company"&&c.CompanyId==account.CompanyId)).Select(c=>(decimal?)c.TotalFee).SingleOrDefaultAsync(ct)
+                    : await db.Bookings.AsNoTracking().Where(b=>b.Id==groupKey.Id&&(account.Role=="user"&&b.UserId==account.Id&&b.Payer=="user"&&b.CompanyId==null||account.Role=="company"&&account.CompanyId.HasValue&&b.Payer=="company"&&b.CompanyId==account.CompanyId)).Select(b=>(decimal?)b.TotalFee).SingleOrDefaultAsync(ct);
+                if(total is null){reply.Kind="clarification";reply.Message=T("I couldn't verify all of those records in your account, so I won't guess a total.","ما قدرت أتأكد من كل السجلات بحسابك، فما رح أخمّن المجموع.");return reply;}
+                values.Add(total.Value);
+            }
+            reply.Kind="account";reply.RecordReferences=references;reply.Message=T($"The saved total of the {values.Count} referenced bookings and sessions is {values.Sum():0.00} JOD. This adds those specific records, not a new payment.",$"مجموع المبالغ المسجلة للـ{values.Count} حجوزات وجلسات اللي حكينا عنهم هو {values.Sum():0.00} JOD. جمعت السجلات المذكورة فقط، وما بدأت أي دفعة.");
+            return reply;
         }
         if (references.Length != 1)
         {

@@ -5,14 +5,16 @@
 @{
  Layout=null;
  var user=new{id=User.FindFirstValue(ClaimTypes.NameIdentifier),role="owner",name=Model.Profile?.Name??User.Identity?.Name??"",email=Model.Profile?.Email??"",avatar=Model.Profile?.HasAvatar==true?Url.Action("Avatar","Profile",new{area="Owners",v=Convert.ToBase64String(Model.Profile.RowVersion)}):null};
- string State(string s)=>s switch{"draft"=>"Draft","active"=>"Active","pending"=>"Under review","paused"=>"Paused",_=>"Rejected"};
+ string State(string s)=>s switch{"draft"=>"Draft","active"=>"Active","pending"=>"Under review","paused"=>"Paused","archived"=>"Archived",_=>"Rejected"};
  var selected=Model.Selected;
  var conflict=ViewData["InventoryConflict"] is true;
 }
 <!doctype html><html lang="en"><head><meta charset="utf-8" /><script src="/shared/js/i18n-boot.js?v=20261223-promos1"></script><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex" /><meta name="referrer" content="same-origin" /><meta name="color-scheme" content="dark light" /><title>Space inventory | NEXUS</title><link rel="icon" href="/assets/favicon.svg" />
-<link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/owner-inventory-sql.css?v=20261207-cover5" />
-<link rel="stylesheet" href="/css/owner-setup.css?v=20261222-halls"/><link rel="stylesheet" href="/css/space.css?v=20261207-cover5"/><link rel="stylesheet" href="/shared/css/space-card.css?v=20261207-cover5"/>
+<link rel="stylesheet" href="/shared/css/base.css?v=20261223-scale2" /><link rel="stylesheet" href="/shared/components/navbar.css?v=20261212-compact-nav1" /><link rel="stylesheet" href="/shared/components/portal.css?v=20261223-unified2" /><link rel="stylesheet" href="/shared/css/system.css?v=20261209-nav3" /><link rel="stylesheet" href="/css/owner-inventory-sql.css?v=20261228-locationpicker" />
+<link rel="stylesheet" href="/css/owner-setup.css?v=20261228-removal-contrast"/><link rel="stylesheet" href="/css/space.css?v=20261207-cover5"/><link rel="stylesheet" href="/shared/css/space-card.css?v=20261207-cover5"/>
 <link rel="stylesheet" href="/css/owner-portal.css?v=20261223-unified2" />
+<link rel="stylesheet" href="/css/owner-space-dialog.css?v=20261228-scrollframe" />
+<link rel="stylesheet" href="/css/owner-unit-availability.css?v=20261228-unit-access" />
 <script defer src="/js/owner-portal.js?v=20261222-owner-reports"></script>
 </head><body data-root="/" data-portal="owner" data-page="owner-inventory" data-server-page="owner-inventory" data-open-dialog="@Model.Dialog" data-setup-step="@Model.Step">
 <a href="#pg" class="oi-skip">Skip to inventory</a><script id="nx-server-user" type="application/json">@Html.Raw(JsonSerializer.Serialize(user))</script><div id="nx-portal"></div><div id="ownerInventoryContent">
@@ -22,20 +24,26 @@ else {
 @if(TempData["InventoryMessage"] is string message){<div class="oi-notice success" role="status" tabindex="-1">@message</div>}
 @if(!ViewData.ModelState.IsValid){<div class="oi-notice error" role="alert" tabindex="-1"><strong>Please check the highlighted fields.</strong><div asp-validation-summary="All"></div><a asp-action="Index" asp-route-space="@selected?.Id" data-reload-inventory>Reload the latest inventory</a></div>}
 @if(selected is null){<div class="oi-toolbar"><a class="btn btn-primary" href="/Owners/Inventory?new=true"><svg class="i"><use href="#i-plus" /></svg><span>Add a space</span></a></div>
-<form method="get" class="oi-panel oi-filters" role="search"><div><label for="inventorySearch">Find a workspace</label><input id="inventorySearch" name="q" value="@Model.Q" maxlength="80" placeholder="Search by name, neighbourhood or governorate" /></div><div><label for="inventoryStatus">Listing status</label><select id="inventoryStatus" name="status"><option value="">All statuses</option>@foreach(var status in new[]{"draft","active","pending","paused","rejected"}){<option value="@status" selected="@(status==Model.Status)">@State(status)</option>}</select></div><button class="btn btn-secondary" type="submit">Search</button>@if(Model.Q!=""||Model.Status!=""){<a class="link" href="/Owners/Inventory">Clear filters</a>}</form>}
-@if(selected is not null){<partial name="_Setup" model="Model" />}
+<form method="get" class="oi-panel oi-filters" role="search"><div><label for="inventorySearch">Find a workspace</label><input id="inventorySearch" name="q" value="@Model.Q" maxlength="80" placeholder="Search by name, neighbourhood or governorate" /></div><div><label for="inventoryStatus">Listing status</label><select id="inventoryStatus" name="status"><option value="">All statuses</option>@foreach(var status in new[]{"draft","active","pending","paused","rejected","archived"}){<option value="@status" selected="@(status==Model.Status)">@State(status)</option>}</select></div><button class="btn btn-secondary" type="submit">Search</button>@if(Model.Q!=""||Model.Status!=""){<a class="link" href="/Owners/Inventory">Clear filters</a>}</form>}
+@if(selected is not null && Model.RemovalLocked){
+<section class="oi-panel"><span class="oi-status" data-state="@(Model.Archived ? "archived" : "pending")">@(Model.Archived ? "Archived" : "Removal requested")</span><h2 data-no-i18n>@selected.Name</h2><p>@(Model.Archived ? "This workspace is no longer public or bookable. Historical bookings and financial records are preserved." : "An administrator will review your request. The listing stays in its current state until a decision is made.")</p><a href="/Owners/Inventory" class="btn btn-secondary">Back to your spaces</a></section>
+}else if(selected is not null){<partial name="_Setup" model="Model" />}
 @if(selected is null){
-<section class="oi-list" aria-label="Your workspaces"><header class="oi-section-head"><h2>Your spaces</h2><span class="oi-help"><b data-no-i18n>@Model.Count</b> <span>matching spaces</span></span></header>
+<section id="owner-space-results" class="oi-list" aria-label="Your workspaces"><header class="oi-section-head"><h2>Your spaces</h2><span class="oi-help"><b data-no-i18n>@Model.Count</b> <span>matching spaces</span></span></header>
 @if(Model.Items.Count==0){<div class="oi-panel oi-empty"><svg class="i"><use href="#i-building" /></svg><h3>@(Model.Q!=""||Model.Status!=""?"No spaces match your filters":"Your first workspace starts here")</h3><p>List your workspace, add its desks and rooms, and submit it for admin approval.</p><a class="btn btn-primary" href="/Owners/Inventory?new=true">Add a space</a></div>}
 <partial name="_WorkspaceCards" model="Model" />
-@if(Model.Pages>1){<nav class="oi-pagination" aria-label="Inventory pages">@if(Model.Page>1){<a class="btn btn-ghost" asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page-1)">Previous</a>}<span><span>Page</span> <b data-no-i18n>@Model.Page / @Model.Pages</b></span>@if(Model.Page<Model.Pages){<a class="btn btn-ghost" asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page+1)">Next</a>}</nav>}
+@if(Model.Pages>1){<nav class="oi-pagination" aria-label="Inventory pages">
+@if(Model.Page>1){<a class="btn btn-secondary" asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page-1)" asp-fragment="owner-space-results">Previous</a>}else{<button class="btn btn-secondary" type="button" disabled>Previous</button>}
+<span class="oi-page-indicator" aria-current="page"><span>Page</span> <b data-no-i18n>@Model.Page / @Model.Pages</b></span>
+@if(Model.Page<Model.Pages){<a class="btn btn-primary" asp-action="Index" asp-route-q="@Model.Q" asp-route-status="@Model.Status" asp-route-page="@(Model.Page+1)" asp-fragment="owner-space-results">Next</a>}else{<button class="btn btn-secondary" type="button" disabled>Next</button>}
+</nav>}
 </section>
 }
-<partial name="_SpaceForm" model="Model" />
-@if(selected is not null){<partial name="_UnitForm" model="Model" />}
+@if(!Model.RemovalLocked){<partial name="_SpaceForm" model="Model" />}
+@if(selected is not null && !Model.RemovalLocked){<partial name="_UnitForm" model="Model" />}
 }
 </div>
 <partial name="_PhotoViewer" />
 <dialog id="inventoryConfirm" class="oi-dialog oi-confirm" aria-labelledby="inventoryConfirmTitle"><header><h2 id="inventoryConfirmTitle">Review workspace change</h2><button type="button" class="btn btn-ghost" data-close-dialog aria-label="Close">×</button></header><p id="inventoryConfirmCopy"></p><footer><button type="button" class="btn btn-secondary" data-close-dialog>Go back</button><button type="button" class="btn btn-primary" id="inventoryConfirmButton">Confirm</button></footer></dialog>
-<script src="/shared/js/paths.js?v=20261223-promos1"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261223-promos1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261223-promos1"></script><script src="/shared/js/room3d.js?v=20261207-cover5"></script><script src="/js/owner-inventory-sql.js?v=20261222-halls"></script><script src="/js/owner-media.js?v=20261207-cover5"></script><script src="/js/owner-setup.js?v=20261222-halls"></script>
+<script src="/shared/js/paths.js?v=20261223-promos1"></script><script src="/shared/js/auth.js?v=20261204-expert-profile1"></script><script src="/shared/js/ui.js?v=20261223-promos1"></script><script src="/shared/js/format.js?v=20261109"></script><script src="/shared/components/portal-shell.js?v=20261223-promos1"></script><script src="/shared/js/room3d.js?v=20261207-cover5"></script><script src="/js/owner-location-picker.js?v=20261228-google-first"></script><script src="/js/owner-google-map-picker.js?v=20261228-google-inline"></script><script src="/js/owner-space-validation.js?v=20261228-pinprecision"></script><script src="/js/owner-inventory-sql.js?v=20261228-unit-access"></script><script src="/js/owner-media.js?v=20261227-setupgate"></script><script src="/js/owner-setup.js?v=20261228-removal"></script>
 </body></html>

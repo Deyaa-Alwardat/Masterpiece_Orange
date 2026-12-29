@@ -14,62 +14,39 @@
     <link rel="icon" href="../assets/favicon.svg?v=20261127" type="image/svg+xml" />
     <link rel="stylesheet" href="../shared/css/base.css?v=20261223-scale2" />
     <link rel="stylesheet" href="../shared/components/navbar.css?v=20261212-compact-nav1" />
-    <link rel="stylesheet" href="../shared/components/footer.css?v=20261212-logo-mail1" />
-    <link rel="stylesheet" href="../css/login.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/css/charts.css?v=20261203-type1" />
-    <link rel="stylesheet" href="../shared/css/system.css?v=email-code-message3" />
-    <link rel="stylesheet" href="../css/login-arranged.css?v=20261215-login-network2" />
-    <link rel="stylesheet" href="../css/login-studio.css?v=14" />
-  </head>
+    <link rel="stylesheet" data-nx-logical href="../css/auth-projector.css?v=20261227-p5" />
+    <link rel="stylesheet" data-nx-logical href="../css/auth-glass-wordmark.css?v=20261228-restored1" />
+    <link rel="stylesheet" data-nx-logical href="../css/login-role-scenes.css?v=20261229-elements2" />
+</head>
   <body data-root="../" data-page="login" data-auth-page="login" data-role="user">
     <div id="nx-navbar" data-active=""></div>
 
     <main id="main">
       <section class="auth">
-        <div id="stage" aria-hidden="true">
-          <svg width="0" height="0" aria-hidden="true">
-            <defs>
-              <clipPath id="studioCurve" clipPathUnits="objectBoundingBox">
-                <path d="M0 0H.91 C1.12 .36 .78 .48 .97 1H0Z"/>
-              </clipPath>
-            </defs>
-          </svg>
-          <div class="studio-art">
-            <svg viewBox="0 0 1122 1402" aria-hidden="true">
-              <defs>
-                <radialGradient id="studioBeam">
-                  <stop stop-color="currentColor" stop-opacity=".17"/>
-                  <stop offset=".45" stop-color="currentColor" stop-opacity=".08"/>
-                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-                </radialGradient>
-                <radialGradient id="studioPool">
-                  <stop stop-color="currentColor" stop-opacity=".14"/>
-                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-                </radialGradient>
-                <filter id="studioSoft"><feGaussianBlur stdDeviation="22"/></filter>
-              </defs>
-              <g class="studio-lamp-light">
-                <ellipse cx="330" cy="632" rx="172" ry="182" fill="url(#studioBeam)" filter="url(#studioSoft)"/>
-                <ellipse cx="322" cy="807" rx="239" ry="85" fill="url(#studioPool)" filter="url(#studioSoft)"/>
-                <ellipse cx="322" cy="508" rx="84" ry="9" transform="rotate(-10 322 508)" fill="currentColor" opacity=".20"/>
-              </g>
-              <g class="steam" fill="none" stroke="white" stroke-width="5" stroke-linecap="round">
-                <path d="M730 768 C694 730 765 713 725 666"/>
-                <path d="M749 765 C714 728 786 711 746 672"/>
-              </g>
-            </svg>
+        <div id="stage" data-no-i18n>
+          <div class="stage-copy" hidden><span id="stEye"></span><span id="stH"></span></div>
+          <div id="scene">
+            <div id="art">
+              <canvas tabindex="0" role="img"></canvas>
+              <div id="orbit">
+                <button type="button" id="further">−</button>
+                <button type="button" id="orbitReset">↺</button>
+                <button type="button" id="closer">+</button>
+                <button type="button" id="motion">Ⅱ</button>
+              </div>
+              <span id="swipe"></span>
+            </div>
+            <div id="caption"><h1></h1><p></p></div>
           </div>
-          <!-- The shared role selector moves into the form on initialization. -->
-          <div hidden>
-            <div class="stage-copy"><span id="stEye"></span><span id="stH"></span></div>
-            <div id="scene"><canvas></canvas></div>
-            <div class="portals" id="orbitNav"></div>
-            <p class="scene-cap" id="sceneCap"></p>
-          </div>
+          <div hidden><p id="sceneCap"></p><div id="orbitNav" data-no-i18n></div></div>
         </div>
+        <svg id="trace" aria-hidden="true">
+          <defs><linearGradient id="lightpath"><stop stop-color="#77deff" stop-opacity="0"/><stop offset=".7" stop-color="#88eaff"/><stop offset="1" stop-color="#a586ff"/></linearGradient></defs>
+          <path id="flow" stroke="url(#lightpath)" pathLength="100"/><path id="signal" pathLength="100"/>
+        </svg>
         <div class="panel-wrap">
           <div class="auth-card" id="authCard">
-            <div class="card-glow" aria-hidden="true"></div>
+            <div class="card-glow" aria-hidden="true"><i id="shine"></i></div>
             <div id="authRoot" class="auth-body"></div>
             <p class="auth-switch" id="authSwitch"><span id="authSwitchCopy">New to NEXUS?</span> <a class="link" id="authSwitchLink" href="/Users/Account/Register?role=user">Create account</a></p>
             <p class="guest">
@@ -79,10 +56,7 @@
             </p>
           </div>
         </div>
-      
-          <p class="demo-note">
-            <svg class="i"><use href="#i-shield" /></svg> Your account is protected and stored securely in the NEXUS database.
-          </p>
+
       </section>
     </main>
 
@@ -99,8 +73,9 @@
     <script src="../shared/js/ui.js?v=20261223-promos1"></script>
     <script src="../shared/js/format.js?v=20261109"></script>
     <script src="../shared/js/charts.js?v=20261109"></script>
-    <script src="../js/login-scene.js?v=20261215-login-network2"></script>
-    <script src="../js/login.js?v=20261215-auth-stable1"></script>
+    <script src="../js/login-character-motion.js?v=20261229-elements2"></script>
+    <script src="../js/login-role-scenes.js?v=20261229-character1"></script>
+    <script src="../js/login.js?v=20261227-projector4"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         const actions = document.querySelector(".nav-actions");
@@ -117,5 +92,5 @@
         actions.prepend(home);
       });
     </script>
-  </body>
+</body>
 </html>

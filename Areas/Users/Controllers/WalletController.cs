@@ -47,7 +47,7 @@ public sealed class WalletController(NexusDbContext db, SimulatedPaymentService 
         if (!payments.Enabled && !paypalOptions.Enabled && !jopacc.Enabled) return NotFound();
         try
         {
-            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Enabled ? "paypal" : jopacc.Enabled ? "cliq" : "card" } };
+            var model = new MemberWalletPage { Title = "Choose a payment method", Form = new() { ReservationId = reservationId, Kind = kind, Provider = paypalOptions.Ready ? "paypal" : "cliq" } };
             if (reservationId.HasValue)
             {
                 if (kind is not ("spaces" or "sessions")) return NotFound();

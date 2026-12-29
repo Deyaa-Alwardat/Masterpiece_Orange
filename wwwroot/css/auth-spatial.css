@@ -1,0 +1,92 @@
+
+/* NEXUS spatial-auth: presentation only. The existing account flow owns forms and security. */
+html:root body[data-auth-page] {--sp-bg:#090d1d;--sp-panel:#151a2f;--sp-text:#f3f4ff;--sp-muted:#b8bfd3;--sp-line:#31374e;--sp-violet:#7c5cff;--sp-field:#0e1325;--sp-active:#251f48;background:var(--sp-bg)!important;background-image:none!important}
+html:root[data-theme="light"] body[data-auth-page] {--sp-bg:#f3f3f8;--sp-panel:#fff;--sp-text:#171c34;--sp-muted:#666d85;--sp-line:#dedfeb;--sp-field:#f8f8fc;--sp-active:#f1edff}
+html:root body[data-auth-page] #main {width:100%;max-width:none;margin:0;padding:0}
+html:root body[data-auth-page] #main .auth {width:min(94%,1520px);max-width:1520px;min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:24px;align-items:stretch;margin:0 auto 30px;padding:0;background:none!important;border:0!important;border-radius:0!important;overflow:visible;box-shadow:none!important;direction:ltr}
+html:root body[data-auth-page="login"] #main .auth {margin-top:84px}
+html:root body[data-auth-page] #main :is(.auth,.panel-wrap,#authCard)::before,html:root body[data-auth-page] #main :is(.auth,.panel-wrap,#authCard)::after,html:root body[data-auth-page] #main .card-glow {display:none!important}
+html:root body[data-auth-page] #main #stage {display:flex!important;flex-direction:column;align-items:stretch;position:relative;align-self:start;min-width:0;width:100%;height:auto;min-height:0;margin:0;padding:30px;border:1px solid var(--sp-line);border-radius:25px;clip-path:none;background:linear-gradient(145deg,#242b41 0%,#101528 70%);color:#fff;overflow:hidden;gap:17px;box-shadow:0 20px 55px #06091622}
+html:root[data-theme="light"] body[data-auth-page] #main #stage {background:linear-gradient(145deg,#fdfdff,#e8e7f3);color:#161a34;box-shadow:0 15px 45px #36304d0b}
+.sp-kicker {color:#b8a9ff;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;line-height:1.4}
+html[data-theme="light"] .sp-kicker {color:#694ace}
+.sp-head h1 {font:700 clamp(29px,3.1vw,47px)/1.13 var(--f-head);letter-spacing:-.035em;margin:9px 0 7px;color:inherit}
+html[dir="rtl"] .sp-head {direction:rtl;text-align:start}.sp-head p {font-size:15px;margin:0;color:#c2c7d7;line-height:1.55}
+html[data-theme="light"] .sp-head p {color:#646b81}
+html:root body[data-auth-page] #main #scene {display:block!important;position:relative;inset:auto;align-self:stretch;width:100%;height:auto;min-height:0;aspect-ratio:1.79;flex:none;margin:0;padding:0;border:1px solid #ffffff30;border-radius:17px;isolation:isolate;overflow:hidden;background:#0d1723;opacity:1;transform:none;direction:ltr;box-shadow:0 14px 35px #0003}
+.sp-camera {position:absolute;inset:0;transform-origin:var(--sp-origin,50% 50%);transform:scale(var(--sp-scale,1));transition:transform 850ms cubic-bezier(.16,1,.3,1),transform-origin 850ms cubic-bezier(.16,1,.3,1);will-change:transform}
+.sp-photo {width:100%;height:100%;display:block;object-fit:contain}
+.sp-scene-label {position:absolute;z-index:2;inset:14px auto auto 14px;background:#111628dc;color:#f4f2ff;padding:7px 11px;border-radius:8px;font-size:11px;font-weight:650;letter-spacing:.065em;border:1px solid #ffffff42;backdrop-filter:blur(8px)}
+.sp-pin {position:absolute;z-index:3;display:flex;align-items:center;gap:7px;top:var(--py);left:var(--px);min-height:35px;padding:6px 10px;border-radius:100px;border:1px solid #ffffff7e;background:#151b2de8;color:white;font-size:13px;line-height:1.2;font-weight:650;white-space:nowrap;box-shadow:0 3px 12px #0007;cursor:pointer;transform:translate(-50%,-50%) scale(calc(1 / var(--sp-scale,1)));transition:background .25s,box-shadow .25s,opacity .25s}
+.sp-pin b{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#ffffff1a;color:#d7caff;font-size:11px;flex:none}
+.sp-pin[aria-pressed="true"]{background:#684dea;border-color:#e4d9ff;box-shadow:0 0 0 4px #7c5cff55,0 5px 23px #33209b99}
+.sp-pin[aria-pressed="true"] b{background:#ffffff30;color:white}
+.sp-pin:focus-visible,.sp-reset:focus-visible {outline:3px solid #29d6f0;outline-offset:3px}
+.sp-pin::after {content:"";position:absolute;left:50%;top:100%;height:18px;width:1px;background:#fff;box-shadow:0 1px 3px #0306138f}
+.sp-pin::before {content:"";position:absolute;left:calc(50% - 4px);top:calc(100% + 15px);width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #fff6}
+.sp-camera[data-focus="true"] .sp-pin:not([aria-pressed="true"]){opacity:0;pointer-events:none;visibility:hidden}
+.sp-pin:disabled{opacity:.75;cursor:default}
+.sp-status{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:12px 14px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff08;color:inherit}
+html[data-theme="light"] .sp-status{border-color:#d9d8e8;background:#fff8}
+.sp-status strong {font-size:15px;display:block;font-weight:700;line-height:1.3}
+.sp-status small {font-size:12px;display:block;color:#b8bfd3;margin-top:4px;line-height:1.4}
+html[data-theme="light"] .sp-status small{color:#666d85}
+.sp-reset{white-space:nowrap;padding:9px 12px;border:1px solid #ffffff35;color:#f2edff;background:#141a2e;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;min-height:40px}
+html[data-theme="light"] .sp-reset{background:white;border-color:#d7d4e7;color:#563bc1}
+.sp-credit{font-size:11px;color:#a2a9bf;line-height:1.4;margin:0}
+html[data-theme="light"] .sp-credit{color:#6f768a}.sp-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+html[dir="rtl"] :is(.sp-status,.sp-credit){direction:rtl}
+html:root body[data-auth-page] #main .panel-wrap {display:flex;align-items:stretch;justify-content:center;padding:0;margin:0;min-height:0;width:100%;max-width:none;overflow:visible;direction:inherit;perspective:none}
+html:root body[data-auth-page] #main #authCard {display:flex;flex-direction:column;justify-content:flex-start;width:100%;max-width:none;min-height:0;height:auto;padding:clamp(22px,2.5vw,37px);margin:0;border:1px solid var(--sp-line)!important;border-radius:25px;box-shadow:0 12px 40px #0b102219!important;background:var(--sp-panel)!important;color:var(--sp-text);overflow:visible;animation:none;backdrop-filter:none;transform:none!important}
+html[dir="rtl"] body[data-auth-page] #main #authCard{direction:rtl}
+html:root body[data-auth-page] #main #authRoot {min-height:0;flex:none}
+html:root body[data-auth-page] #main #authRoot>.form-stack{gap:16px;display:flex;flex-direction:column}
+html:root body[data-auth-page] #main .form-title {font-size:clamp(25px,2.45vw,35px);line-height:1.24;letter-spacing:-.025em;color:var(--sp-text);font-weight:700;margin:0}
+html:root body[data-auth-page] #main .form-title+.form-sub {display:block!important;font-size:14px;line-height:1.4;color:var(--sp-muted);margin:7px 0 0}
+html:root body[data-auth-page] #main :is(.login-role-selector,.register-role-selector){padding:0;margin:0;border:0;display:block;min-width:0}
+html:root body[data-auth-page] #main :is(.login-role-slot,.register-role-slot)[hidden] {display:none!important}
+html:root body[data-auth-page] #main #sceneCap {text-align:start;color:var(--sp-muted);margin:0 0 8px;min-height:0;font-size:12px;line-height:1.5;font-weight:600}
+html:root body[data-auth-page] #main #orbitNav{position:static;display:grid;inset:auto;transform:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;height:auto;min-height:0;margin:0;padding:0;pointer-events:auto}
+html:root body[data-auth-page] #main #orbitNav .pt{position:relative;inset:auto;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:9px;width:100%;min-width:0;max-width:none;height:auto;min-height:48px;padding:8px 9px;transform:none;opacity:1;border:1px solid var(--sp-line);border-radius:10px;background:var(--sp-field);color:var(--sp-text);box-shadow:none;text-align:start}
+html:root body[data-auth-page] #main #orbitNav .pt.on {color:var(--sp-text);border-color:#8d74ff!important;background:var(--sp-active)!important;box-shadow:inset 3px 0 #7c5cff!important}
+html[dir="rtl"] body[data-auth-page] #main #orbitNav .pt.on{box-shadow:inset -3px 0 #7c5cff!important}
+html:root body[data-auth-page] #main #orbitNav .pt-dot {display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:7px;background:#7c5cff20!important;border:0!important;box-shadow:none!important;color:var(--sp-text)!important;font-size:12px;font-weight:700}
+html:root body[data-auth-page] #main #orbitNav .pt.on .pt-dot {background:#7c5cff!important;color:white!important}
+html:root body[data-auth-page] #main #orbitNav .pt-lbl {display:block;min-height:0;text-align:start;color:inherit!important;font-size:13px;font-weight:600;line-height:1.3;padding:0;white-space:normal;background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none}
+html:root body[data-auth-page] #main #orbitNav .pt-action,html:root body[data-auth-page] #main #orbitNav .pt::before,html:root body[data-auth-page] #main #orbitNav .pt::after {display:none!important}
+html:root body[data-auth-page="login"] #main #orbitNav .pt[data-r="admin"]{grid-column:1/-1;min-height:39px;padding:5px 10px}
+html:root body[data-auth-page="login"] #main #orbitNav .pt[data-r="admin"] .pt-dot{width:26px;height:26px}
+html:root body[data-auth-page] #main #orbitNav .pt:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}
+html:root body[data-auth-page] #main #authCard .fl input {min-height:52px;height:52px;background:var(--sp-field);border:1px solid var(--sp-line);border-radius:10px;color:var(--sp-text);font-size:14px}
+html:root body[data-auth-page] #main #authCard .fl label {font-size:13px;color:var(--sp-muted)}
+html:root body[data-auth-page] #main #authCard .fl.bad input {border-color:var(--danger,#e0455d)}
+html:root body[data-auth-page] #main #authCard .fl input:focus{border-color:#7c5cff!important;outline:2px solid #7c5cff;outline-offset:2px}
+html:root body[data-auth-page] #main #authCard .go{background:#7c5cff;color:white;min-height:50px;border-radius:11px;font-weight:700;font-size:15px}
+html:root body[data-auth-page] #main .auth-switch {font-size:13px;margin:17px 0 0;color:var(--sp-muted);text-align:center}
+html:root body[data-auth-page] #main .guest {font-size:12px;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--sp-line);color:var(--sp-muted);text-align:center}
+html:root body[data-auth-page] #main a.link{color:#b8a8ff;font-weight:650}
+html:root[data-theme="light"] body[data-auth-page] #main a.link{color:#6245d5}
+html:root body[data-auth-page] #main .demo-note{display:block!important;grid-column:1/-1;margin:0;padding:0;color:var(--sp-muted);font-size:11px;text-align:center;line-height:1.5}
+html:root body[data-auth-page] #main .demo-note svg{width:14px;height:14px;vertical-align:middle}
+html:root body[data-auth-page="register"] #main .reg-panel {gap:12px}
+html:root body[data-auth-page="register"] #main .register-progress li {font-size:11px;line-height:1.3;min-width:0}
+html:root body[data-auth-page="register"] #main .register-progress li>span {width:24px;height:24px}
+html:root body[data-auth-page="register"] #main .register-progress {gap:8px}
+html:root body[data-auth-page="register"] #main .register-actions{padding:0}
+html:root body[data-auth-page="register"] #main .reg-panel .wd-control-trigger {min-height:52px;height:52px;font-size:14px;border-radius:10px;background:var(--sp-field);border:1px solid var(--sp-line)}
+html:root body[data-auth-page="register"] .register-header{width:min(94%,1520px);margin:18px auto;max-width:1520px}
+html:root body[data-auth-page="register"] .register-brand{color:var(--sp-text)}
+html:root body[data-auth-page="register"] .register-utilities{display:flex;align-items:center;gap:9px}
+html:root body[data-auth-page="register"] .register-utilities :is(.lang-btn,.theme-btn){background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:10px;width:40px;height:40px}
+@media(min-width:1021px){html:root body[data-auth-page="register"] #main .reg-s1{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1020px){html:root body[data-auth-page] #main .auth{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:15px;width:96%}html:root body[data-auth-page] #main #stage{padding:22px;gap:13px}.sp-head h1{font-size:33px}.sp-head p{font-size:13px}.sp-pin{font-size:11px;padding:5px 8px;gap:4px}.sp-pin b{width:19px;height:19px;font-size:10px}.sp-credit{font-size:10px}.sp-status strong{font-size:13px}.sp-status small{font-size:11px}}
+@media(max-width:780px){html:root body[data-auth-page] #main .auth{grid-template-columns:1fr;width:calc(100% - 24px);gap:12px}html:root body[data-auth-page="login"] #main .auth{margin-top:75px}html:root body[data-auth-page] #main #stage{padding:16px;gap:11px;border-radius:18px}html:root body[data-auth-page] #main #authCard{padding:24px 20px;border-radius:18px}.sp-head h1{font-size:29px}.sp-head p{font-size:13px}.sp-status{min-height:0;padding:10px}.sp-pin{font-size:10px;min-height:27px;padding:4px 7px}.sp-pin b{height:18px;width:18px}.sp-pin::before,.sp-pin::after{display:none}.sp-scene-label{font-size:9px;top:9px;left:9px;padding:4px 7px}.sp-credit{font-size:10px}.sp-kicker{font-size:10px}.sp-reset{font-size:11px;min-height:35px}.register-home span{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.sp-camera,.sp-pin{transition:none!important;will-change:auto}html:root body[data-auth-page] #main .auth-body{animation:none!important}}
+
+/* A shared desktop baseline and unobstructed mobile pin labels. */
+@media(min-width:781px){html:root body[data-auth-page] #main #stage{align-self:stretch}.sp-credit{margin-top:auto}}
+@media(max-width:780px){.sp-scene-label{left:auto;right:9px;top:9px}.sp-pin[data-r="user"]{--py:23%!important}}
+html:root body[data-auth-page="register"] .register-brand>svg{width:40px;height:40px;flex:none}
+html:root body[data-auth-page="register"] .register-brand{font-weight:750;font-size:23px}
+@media(max-width:540px){html:root body[data-auth-page="register"] .register-brand{font-size:19px}html:root body[data-auth-page="register"] .register-brand>svg{width:34px;height:34px}}
+@view-transition { navigation: none; }

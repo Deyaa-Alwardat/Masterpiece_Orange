@@ -22,7 +22,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         q = (q ?? "").Trim();
         if (q.Length > 80)
             q = q[..80];
-        status = status is "draft" or "active" or "paused" or "pending" or "rejected" ? status : "";
+        status = status is "draft" or "active" or "paused" or "pending" or "rejected" or "archived" ? status : "";
         var model = new OwnerInventoryPage
         {
             Profile = await profiles.GetProfileAsync(ownerId, ct),
@@ -30,12 +30,23 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
             Status = status
         };
         var mine = db.Spaces.AsNoTracking().Where(s => s.OwnerId == ownerId);
-        var filtered = mine.Where(s => (q == "" || s.Name.Contains(q) || s.Area.Contains(q) || s.City.Contains(q)) && (status == "" || s.Status == status));
+        var removals = WorkspaceRemovalRules.Requests(db);
+        var filtered = mine.Where(s => (q == "" || s.Name.Contains(q) || s.Area.Contains(q) || s.City.Contains(q)) &&
+            (status == "" || status == "archived" && removals.Any(a => a.SpaceId == s.Id && a.Status == "approved") ||
+            status == s.Status && !removals.Any(a => a.SpaceId == s.Id && a.Status == "approved")));
         model.Count = await filtered.CountAsync(ct);
         model.Page = Math.Clamp(page, 1, model.Pages);
-        model.Items = await filtered.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id).Skip((model.Page - 1) * 9).Take(9).Select(s => new OwnerInventoryCard(s.Id, s.Name, s.City, s.Area, s.Status, s.DailyPrice, s.HourlyPrice, db.Units.Count(u => u.SpaceId == s.Id), db.Units.Count(u => u.SpaceId == s.Id && u.IsBlocked), db.SpaceImages.Where(i => i.SpaceId == s.Id && i.Kind == "photo").OrderByDescending(i => i.IsCover).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault()) { Rating = s.RatingAvg, Desks = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "desk"), PrivateRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "private"), MeetingRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "team") }).ToListAsync(ct);
+        model.Items = await filtered.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.Id).Skip((model.Page - 1) * OwnerInventoryPage.PageSize).Take(OwnerInventoryPage.PageSize).Select(s => new OwnerInventoryCard(s.Id, s.Name, s.City, s.Area, s.Status, s.DailyPrice, s.HourlyPrice, db.Units.Count(u => u.SpaceId == s.Id), db.Units.Count(u => u.SpaceId == s.Id && u.IsBlocked), db.SpaceImages.Where(i => i.SpaceId == s.Id && i.Kind == "photo").OrderByDescending(i => i.IsCover).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefault()) { RowVersion = s.RowVersion, Rating = s.RatingAvg, Desks = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "desk"), PrivateRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "private"), MeetingRooms = db.Units.Count(u => u.SpaceId == s.Id && u.UnitType == "team") }).ToListAsync(ct);
         model.Edit.CreateToken = tokens.Protect(JsonSerializer.Serialize(new Creation(ownerId, stamp, Guid.NewGuid(), DateTime.UtcNow.AddHours(1))));
         var cardIds = model.Items.Select(s => s.Id).ToArray();
+        var deletable = await DeletableDrafts(mine.Where(s => cardIds.Contains(s.Id))).Select(s => s.Id).ToListAsync(ct);
+        var removalStates = await removals.Where(a => a.SpaceId.HasValue && cardIds.Contains(a.SpaceId.Value) && (a.Status == "pending" || a.Status == "approved")).Select(a => new { a.SpaceId, a.Status }).ToListAsync(ct);
+        foreach (var card in model.Items)
+        {
+            card.CanDeleteDraft = deletable.Contains(card.Id);
+            card.Archived = removalStates.Any(a => a.SpaceId == card.Id && a.Status == "approved");
+            card.RemovalPending = removalStates.Any(a => a.SpaceId == card.Id && a.Status == "pending");
+        }
         var cardAmenities = await (from link in db.SpaceAmenities.AsNoTracking()
                                    join amenity in db.Amenities on link.AmenityId equals amenity.Id
                                    where cardIds.Contains(link.SpaceId)
@@ -48,6 +59,8 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
             if (model.Selected is null)
                 throw new KeyNotFoundException();
             var s = model.Selected;
+            model.Archived = await removals.AnyAsync(a => a.SpaceId == s.Id && a.Status == "approved", ct);
+            model.RemovalPending = await removals.AnyAsync(a => a.SpaceId == s.Id && a.Status == "pending", ct);
             var hours = ReadHours(s.OpeningHours);
             model.Edit = new()
             {
@@ -99,7 +112,67 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         return model;
     }
 
-    public async Task<int> SaveSpaceAsync(int ownerId, string stamp, OwnerSpaceEdit form, CancellationToken ct)
+    // Only draft inventory with no relationship/history beyond the owner's own setup may be deleted.
+    // Keep non-setup dependencies even when their database FK happens to cascade.
+    private IQueryable<Space> DeletableDrafts(IQueryable<Space> spaces) => spaces.Where(s =>
+        s.Status == "draft" && (s.RatingAvg == null || s.RatingAvg == 0) &&
+        !db.Bookings.Any(b => b.SpaceId == s.Id) &&
+        !db.BookingUnits.Any(b => db.Units.Any(u => u.SpaceId == s.Id && u.Id == b.UnitId)) &&
+        !db.ServiceRequests.Any(r => db.Units.Any(u => u.SpaceId == s.Id && u.Id == r.UnitId)) &&
+        !db.Consultations.Any(c => c.SpaceId == s.Id) &&
+        !db.Experts.Any(e => e.HomeSpaceId == s.Id) &&
+        !db.ExpertAvailability.Any(a => a.SpaceId == s.Id) &&
+        !db.Offers.Any(o => o.SpaceId == s.Id) &&
+        !db.CompanyVenueOffers.Any(o => o.SpaceId == s.Id) &&
+        !db.ApprovalRequests.Any(a => a.SpaceId == s.Id) &&
+        !db.Threads.Any(t => t.SpaceId == s.Id) &&
+        !db.FavoriteSpaces.Any(f => f.SpaceId == s.Id) &&
+        !db.AiRecommendations.Any(a => a.SpaceId == s.Id) &&
+        !db.SpaceFloorPlans.Any(p => p.SpaceId != s.Id && db.SpaceImages.Any(i => i.SpaceId == s.Id && i.Id == p.ImageId)));
+
+    public async Task DeleteDraftAsync(int ownerId, string stamp, OwnerDraftDelete form, CancellationToken ct)
+    {
+        Validator.ValidateObject(form, new ValidationContext(form), true);
+        if (!form.Confirmed) throw new ValidationException("Confirm the draft deletion before continuing.");
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireOwnerAsync(ownerId, stamp, ct);
+        var space = await OwnedAsync(ownerId, form.SpaceId, form.Version, ct);
+        if (!await DeletableDrafts(db.Spaces.Where(s => s.OwnerId == ownerId && s.Id == space.Id)).AnyAsync(ct))
+            throw new ValidationException("Only unpublished drafts with no booking, approval or other history can be deleted. Your workspace was kept.");
+        // The floor plan references its image without cascading; remove it first inside this transaction.
+        var plan = await db.SpaceFloorPlans.SingleOrDefaultAsync(p => p.SpaceId == space.Id, ct);
+        if (plan is not null)
+        {
+            db.SpaceFloorPlans.Remove(plan);
+            await db.SaveChangesAsync(ct);
+        }
+        // Space inventory (images, units, amenities and services) cascades by its existing FK mappings.
+        // All historical dependencies were checked above; the database also protects non-cascading FKs.
+        db.Spaces.Remove(space);
+        db.AuditLog.Add(new AuditLog { ActorId = ownerId, Action = "owner_draft_deleted", Detail = $"Workspace {space.Id} draft deleted." });
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+    public async Task RequestRemovalAsync(int ownerId, string stamp, OwnerDraftDelete form, CancellationToken ct)
+    {
+        Validator.ValidateObject(form, new ValidationContext(form), true);
+        if (!form.Confirmed) throw new ValidationException("Confirm the removal request before continuing.");
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await RequireOwnerAsync(ownerId, stamp, ct);
+        var space = await OwnedAsync(ownerId, form.SpaceId, form.Version, ct);
+        if (space.Status == "draft" && await DeletableDrafts(db.Spaces.Where(s => s.Id == space.Id)).AnyAsync(ct))
+            throw new ValidationException("This unpublished draft can be deleted directly.");
+        var request = new ApprovalRequest { SpaceId = space.Id, SubmittedBy = ownerId, Kind = "space", DocType = WorkspaceRemovalRules.DocumentType, Status = "pending", SubmittedAt = DateTime.UtcNow, Note = "Owner requested workspace removal. Historical records will be retained." };
+        db.ApprovalRequests.Add(request);
+        db.Entry(space).Property(s => s.Name).IsModified = true;
+        await db.SaveChangesAsync(ct);
+        foreach (var admin in await db.Users.Where(u => u.Role == "admin" && u.Status == "active").Select(u => u.Id).ToListAsync(ct))
+            db.Notifications.Add(new Notification { UserId = admin, Type = "request", Title = "Workspace removal requested", Href = $"/Admin/Approvals/Details/{request.Id}", Body = "An owner requests archival of a workspace. Review outstanding reservations and payments before approving." });
+        Audit(ownerId, "owner_removal_requested", space.Id);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+    public async Task<int> SaveSpaceAsync(int ownerId, string stamp, OwnerSpaceEdit form, CancellationToken ct, OwnerUnitBatch? initialUnits = null, int initialHallCapacity = 0)
     {
         Validator.ValidateObject(form, new ValidationContext(form), true);
         foreach (var addon in form.Addons)
@@ -108,6 +181,15 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
             if (decimal.Round(addon.Price, 2) != addon.Price)
                 throw new ValidationException("Prices must use at most two decimal places.");
         }
+
+        if (initialUnits is not null)
+        {
+            Validator.ValidateObject(initialUnits, new ValidationContext(initialUnits), true);
+            if (form.Id != 0 || !initialUnits.UseTotals || initialHallCapacity != 0 && (initialHallCapacity <= OwnerUnitEdit.MeetingRoomCapacity || initialHallCapacity > OwnerUnitEdit.MaximumHallCapacity) ||
+                initialUnits.Desks + initialUnits.PrivateRooms + initialUnits.TeamRooms + (initialHallCapacity > 0 ? 1 : 0) is < 1 or > 200)
+                throw new ValidationException("Initial workspace units are invalid.");
+        }
+        else if (initialHallCapacity != 0) throw new ValidationException("Initial hall must be part of workspace creation.");
 
         Creation? creation = null;
         if (form.Id == 0)
@@ -164,7 +246,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         space.DailyPrice = form.DailyPrice;
         space.HourlyPrice = form.HourlyPrice;
         space.Address = Clean(form.Address);
-        if (!NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.TryParse(form.MapLocation,out var pin))
+        if (!NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.TryParse(form.MapLocation,out var pin) || pin is null)
             throw new ValidationException(NEXUS_Masterpiece_Orange.Areas.Spaces.Services.WorkspaceLocation.ValidationMessage);
         space.MapLatitude = pin?.Latitude;
         space.MapLongitude = pin?.Longitude;
@@ -179,6 +261,21 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
         db.SpaceAmenities.RemoveRange(await db.SpaceAmenities.Where(a => a.SpaceId == space.Id).ToListAsync(ct));
         db.SpaceServices.RemoveRange(await db.SpaceServices.Where(a => a.SpaceId == space.Id && !db.Services.Any(s => s.Id == a.ServiceId && s.Code == WorkspaceBookingRules.ComplimentaryWaterCode)).ToListAsync(ct));
         await db.SaveChangesAsync(ct);
+        if (initialUnits is not null)
+        {
+            void Add(int count, string type, string prefix, int capacity, string zone)
+            {
+                for (int i=1; i<=count; i++)
+                {
+                    var code=prefix+"-"+i.ToString("D2");
+                    db.Units.Add(new Unit { SpaceId=space.Id, Code=code, Name=code, UnitType=type, Capacity=capacity, Zone=zone });
+                }
+            }
+            Add(initialUnits.Desks,"desk","D",1,initialUnits.Zone);
+            Add(initialUnits.PrivateRooms,"private","P",initialUnits.PrivateCapacity,initialUnits.Zone);
+            Add(initialUnits.TeamRooms,"team","M",initialUnits.TeamCapacity,initialUnits.Zone);
+            if(initialHallCapacity>0)Add(1,"team","H",initialHallCapacity,"social");
+        }
         db.SpaceAmenities.AddRange(form.AmenityIds.Select(id => new SpaceAmenity { SpaceId = space.Id, AmenityId = id }));
         db.SpaceServices.AddRange(form.Addons.Where(a => a.Enabled).Select(a => new SpaceService { SpaceId = space.Id, ServiceId = a.Id, Price = a.Price }));
         await WorkspaceDrafts.SaveAsync(db, space, ct);
@@ -425,6 +522,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
 
         if (parsed.Length != 8 || !space.RowVersion.SequenceEqual(parsed))
             throw new DbUpdateConcurrencyException();
+        await WorkspaceRemovalRules.EnsureEditableAsync(db, space.Id, ct);
         return space;
     }
 
@@ -443,7 +541,7 @@ public sealed class OwnerInventoryService(NexusDbContext db, IUserProfileService
     private async Task SubmitForReviewAsync(Space space, int ownerId, CancellationToken ct)
     {
         space.Status = "pending";
-        if (!await db.ApprovalRequests.AnyAsync(a => a.SpaceId == space.Id && a.Kind == "space" && a.Status == "pending", ct))
+        if (!await db.ApprovalRequests.AnyAsync(a => a.SpaceId == space.Id && a.Kind == "space" && a.DocType != WorkspaceRemovalRules.DocumentType && a.Status == "pending", ct))
         {
             var request = new ApprovalRequest { SpaceId = space.Id, SubmittedBy = ownerId, Kind = "space", Status = "pending", SubmittedAt = DateTime.UtcNow };
             db.ApprovalRequests.Add(request);

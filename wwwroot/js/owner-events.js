@@ -4,7 +4,50 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
  const NX=window.NX,root=document.querySelector('.vq-owner');if(!root)return;
  document.body.classList.add('owner-events-studio');document.body.dataset.themedControls='';
  const t=value=>NX.i18n.t(value);
- root.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');NX.FormControls?.enhance(root);
+
+ // The workspace chooser uses the same themed select, opening in-flow below its field.
+ root.querySelectorAll('.vq-choose select').forEach((select,i)=>{
+   if(!select.id)select.id='vqWorkspaceSelect'+(i+1);
+   const label=select.closest('label');if(label)label.htmlFor=select.id;
+   select.dataset.nxOpenDown='';
+ });
+ root.querySelectorAll('select').forEach(select=>select.dataset.nxSelect='');
+ if(!NX.FormControls&&typeof initWorkspaceControls==='function')initWorkspaceControls();
+ NX.FormControls?.enhance(root);
+ const chooser=root.querySelector('.vq-choose');
+ if(chooser)chooser.addEventListener('submit',()=>{
+   const form=new FormData(chooser);
+   try{sessionStorage.setItem('nx-venue-availability-check',JSON.stringify({id:String(form.get('id')),space:String(form.get('spaceId')),at:Date.now()}));}catch{}
+ });
+ // The GET action already checked the database. Present the rendered result without another submission.
+ const action=root.querySelector('.vq-owner-action'),selected=action?.querySelector('.vq-owner-space'),offer=action?.querySelector('[data-vq-offer]'),unavailable=action?.querySelector('.vq-cannot');
+ if(selected&&(offer||unavailable)){
+   const dlg=document.createElement('dialog');dlg.className='vq-availability-dialog';dlg.setAttribute('aria-labelledby','vqAvailabilityTitle');
+   const head=document.createElement('header'),heading=document.createElement('h2'),cross=document.createElement('button');
+   heading.id='vqAvailabilityTitle';heading.textContent=t('Availability result');cross.type='button';cross.className='icon-btn';cross.setAttribute('aria-label',t('Close'));cross.textContent='x';head.append(heading,cross);
+   const body=document.createElement('div');body.className='vq-availability-body';
+   const state=document.createElement('div');state.className='vq-availability-state '+(offer?'is-available':'is-unavailable');
+   const mark=document.createElement('span');mark.className='vq-availability-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML=offer?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 7v6m0 4h.01"/></svg>';
+   const copy=document.createElement('div'),workspace=document.createElement('strong'),outcome=document.createElement('h3');
+   workspace.textContent=selected.querySelector('h2')?.textContent.trim()||'';workspace.dataset.noI18n='';outcome.textContent=t(offer?'Available for this request':'Cannot send an offer');copy.append(workspace,outcome);state.append(mark,copy);body.append(state);
+   if(offer){
+     const needed=Number(offer.dataset.needed),rooms=[...offer.querySelectorAll('[data-room-capacity]')];
+     const summary=document.createElement('p');summary.className='vq-muted';summary.textContent=t('Only rooms free on every requested day are shown.');
+     const metrics=document.createElement('div');metrics.className='vq-availability-metrics';
+     [[needed,t('Required capacity')],[rooms.length,t('Available rooms')]].forEach(([value,label])=>{const tile=document.createElement('div'),num=document.createElement('b'),name=document.createElement('span');num.textContent=String(value);name.textContent=label;tile.append(num,name);metrics.append(tile)});body.append(summary,metrics);
+     const list=document.createElement('ul');list.className='vq-availability-rooms';rooms.forEach(room=>{const li=document.createElement('li'),label=room.closest('label')?.querySelector('strong'),cap=room.closest('label')?.querySelector('small');const left=document.createElement('strong'),right=document.createElement('span');left.textContent=label?.textContent||'';left.dataset.noI18n='';right.textContent=cap?.textContent||'';li.append(left,right);list.append(li)});body.append(list);
+   }else{
+     const why=unavailable;why.classList.add('vq-result-reason');why.removeAttribute('role');body.append(why);
+     const details=action.querySelector('.vq-secondary');if(details)body.append(details);
+   }
+   const footer=document.createElement('footer'),next=document.createElement('button');next.type='button';next.className='btn btn-primary';next.textContent=t(offer?'Continue to offer':'Close');footer.append(next);
+   dlg.append(head,body,footer);document.body.append(dlg);cross.onclick=()=>dlg.close();next.onclick=()=>{dlg.close();if(offer)offer.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+   const reopen=document.createElement('button');reopen.type='button';reopen.className='btn btn-ghost vq-availability-reopen';reopen.textContent=t('View availability result');const line=document.createElement('div');line.className='vq-availability-result-line';const label=document.createElement('span');label.className='vq-availability-result-label'+(offer?' is-available':'');label.textContent=t(offer?'Available for this request':'Cannot send an offer');line.append(label,reopen);selected.after(line);reopen.onclick=()=>dlg.showModal();dlg.addEventListener('close',()=>reopen.focus({preventScroll:true}));
+   let checked=false;
+   try{const record=JSON.parse(sessionStorage.getItem('nx-venue-availability-check')||'null');sessionStorage.removeItem('nx-venue-availability-check');const url=new URL(location.href);checked=!!record&&Date.now()-record.at<120000&&record.id===url.searchParams.get('id')&&record.space===url.searchParams.get('spaceId');}catch{}
+   if(checked)dlg.showModal();
+ }
+
  const empty=root.querySelector('.vq-owner-empty');if(empty){
   empty.insertAdjacentHTML('afterbegin','<span class="oe-empty-icon" aria-hidden="true">'+NX.ic('briefcase')+'</span>');
   const heading=empty.querySelector('h2');if(heading)heading.textContent=t(root.querySelector('.vq-list-entry')?'Choose an event request':'Ready for your next event');
@@ -55,3 +98,5 @@ document.addEventListener('DOMContentLoaded',()=>queueMicrotask(()=>{
  root.querySelector('.vq-owner-offer button[type=submit]')?.insertAdjacentHTML('afterbegin',NX.ic('send'));
  root.querySelectorAll('.vq-owner-sent').forEach(card=>card.insertAdjacentHTML('afterbegin','<span class="oe-offer-icon" aria-hidden="true">'+NX.ic('file')+'</span>'));
 }));
+
+

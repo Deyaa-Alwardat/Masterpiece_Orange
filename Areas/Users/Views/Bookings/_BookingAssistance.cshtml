@@ -1,0 +1,87 @@
+@using NEXUS_Masterpiece_Orange.Areas.Spaces.ViewModels
+@using NEXUS_Masterpiece_Orange.Areas.Payments.Services
+@model MemberBookingDetails
+@{
+    var booking = Model.Item!;
+    var assistance = Model.DeskAssistance!;
+    var ready = assistance.Error is null && assistance.Choices.Count > 0 && assistance.Catalog.Count > 0;
+    string Icon(string code) => code switch { "desk_wifi" => "wifi", "desk_display" => "screen", "desk_maintenance" => "tools", "desk_hospitality" => "coffee", "desk_printing" => "printer", _ => "zap" };
+    string StatusLabel(string status) => status switch { "open" => "Received", "progress" => "In progress", "done" => "Completed", _ => status };
+}
+<section class="mb-panel mb-assistance-panel" id="booking-assistance" data-booking-assistance data-booking-id="@booking.Id" aria-labelledby="bookingAssistanceTitle">
+    <header class="mb-assistance-head">
+        <span class="mb-assistance-icon" aria-hidden="true"><svg class="i"><use href="#i-zap"/></svg></span>
+        <div><span class="mb-eyebrow">AT YOUR DESK</span><h2 id="bookingAssistanceTitle" tabindex="-1">Desk assistance</h2><p>Get help from the workspace owner during this reservation.</p></div>
+        <span class="mb-assistance-ref" data-no-i18n>@booking.Reference</span>
+    </header>
+    @if (TempData["BookingDeskServiceMessage"] is string message)
+    {
+        <p class="mb-assistance-notice success" role="status">@message</p>
+    }
+    @if (TempData["BookingDeskServiceError"] is string error)
+    {
+        <p class="mb-assistance-notice error" role="alert">@error</p>
+    }
+    @if (assistance.Error is string unavailable)
+    {
+        <p class="mb-assistance-notice error" role="alert">@unavailable</p>
+    }
+    else if (ready)
+    {
+        <form method="post" asp-area="Users" asp-controller="Services" asp-action="Create" class="mb-assistance-form" data-desk-service-form>
+            <input type="hidden" name="contextBookingId" value="@booking.Id" />
+            @if (assistance.Choices.Count == 1)
+            {
+                var choice = assistance.Choices[0];
+                <div class="mb-assistance-unit"><span>Reserved desk or room</span><strong data-no-i18n>@choice.UnitName</strong></div>
+                <input type="hidden" name="reservation" value="@choice.BookingId:@choice.UnitId" />
+            }
+            else
+            {
+                <label for="assistanceUnit">Choose your reserved desk or room</label>
+                <select required id="assistanceUnit" name="reservation">
+                    @foreach (var choice in assistance.Choices)
+                    {
+                        <option value="@choice.BookingId:@choice.UnitId" data-no-i18n>@choice.UnitName</option>
+                    }
+                </select>
+            }
+            <fieldset><legend>Choose one or more services</legend>
+                <div class="mb-assistance-options">
+                    @foreach (var entry in assistance.Catalog)
+                    {
+                        <label><input type="checkbox" name="serviceIds" value="@entry.Id" /><svg class="i" aria-hidden="true"><use href="#i-@Icon(entry.Code)" /></svg><span>@entry.Name</span></label>
+                    }
+                </div>
+            </fieldset>
+            <label for="bookingAssistanceNote">Additional details (optional)</label>
+            <textarea id="bookingAssistanceNote" name="note" maxlength="300" rows="2" placeholder="Tell the workspace owner what you need."></textarea>
+            <div class="mb-assistance-submit"><p><svg class="i" aria-hidden="true"><use href="#i-shield" /></svg>Assistance request only. No wallet charge.</p><button class="btn btn-primary" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send" /></svg><span>Send requests</span></button></div>
+        </form>
+    }
+    else
+    {
+        <p class="mb-assistance-inactive"><svg class="i" aria-hidden="true"><use href="#i-clock" /></svg><span>@(assistance.Choices.Count > 0 ? "Services are currently unavailable." : "New assistance requests are available only during an active, paid personal workspace reservation.")</span></p>
+    }
+    <div class="mb-assistance-history">
+        <div class="mb-assistance-history-head"><div><h3>Requests for this booking</h3><p>Follow your requests from received to completed.</p></div><a class="btn btn-secondary btn-sm" asp-area="Users" asp-controller="Bookings" asp-action="Details" asp-route-id="@booking.Id" asp-route-kind="spaces" asp-fragment="booking-assistance"><svg class="i" aria-hidden="true"><use href="#i-refresh" /></svg>Refresh</a></div>
+        @if (assistance.History.Count == 0)
+        {
+            <p class="mb-assistance-empty">No requests for this reservation yet.</p>
+        }
+        else
+        {
+            <div class="mb-assistance-tickets">
+            @foreach (var request in assistance.History)
+            {
+                var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc), BookingTime.Jordan);
+                <article class="mb-assistance-ticket" data-assistance-request-id="@request.Id">
+                    <div class="mb-assistance-ticket-top"><strong>@request.ServiceName</strong><span class="mb-assistance-status" data-status="@request.Status" aria-live="polite">@StatusLabel(request.Status)</span></div>
+                    <div class="mb-assistance-ticket-meta" data-no-i18n><span>@request.UnitLabel</span><span>R-@request.Id</span><time datetime="@DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc).ToString("O")">@local.ToString("dd MMM yyyy, HH:mm")</time></div>
+                    @if (!string.IsNullOrEmpty(request.Note)) { <p data-no-i18n>@request.Note</p> }
+                </article>
+            }
+            </div>
+        }
+    </div>
+</section>

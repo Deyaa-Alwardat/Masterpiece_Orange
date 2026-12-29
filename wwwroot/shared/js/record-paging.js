@@ -34,10 +34,11 @@
       if(!links.length)return;
       const which=a=>{const value=(a.getAttribute('rel')||'')+' '+(a.textContent||'').trim()+' '+(a.getAttribute('aria-label')||'');return /\bprev(?:ious)?\b|\u0627\u0644\u0633\u0627\u0628\u0642/i.test(value)?'prev':/\bnext\b|\u0627\u0644\u062a\u0627\u0644\u064a/i.test(value)?'next':null;};
       if(!links.some(a=>which(a)))return;
+      const controls=[...nav.querySelectorAll(':scope > a[href], :scope > button[disabled]')];
       nav.dataset.nxPagerReady='true';nav.classList.add('nx-record-pages','nx-server-pages');
-      for(const a of links){const k=which(a);if(k){a.classList.add('nx-page-button');a.dataset.nxPageAction=k;}}
-      if(!links.some(a=>which(a)==='prev'))nav.prepend(button('prev',true));
-      if(!links.some(a=>which(a)==='next'))nav.append(button('next',true));
+      for(const a of controls){const k=which(a);if(k){a.classList.add('nx-page-button');a.dataset.nxPageAction=k;}}
+      if(!controls.some(a=>which(a)==='prev'))nav.prepend(button('prev',true));
+      if(!controls.some(a=>which(a)==='next'))nav.append(button('next',true));
       if(!nav.getAttribute('aria-label'))nav.setAttribute('aria-label',T('Result pages','\u0635\u0641\u062d\u0627\u062a \u0627\u0644\u0646\u062a\u0627\u0626\u062c'));
     });
   }

@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const bookingWindow = Number(bookingSettings.bookingWindow) || 30;
   const workspaceCommissionRate = Number(bookingSettings.workspaceUserFee ?? 6) / 100;
   document.title = sp.name + " | NEXUS";
-  let hint = null;
+  let hint = null, checkingAvailability = false, availabilityRevision = 0;
   const preferred = source.initial.selection.length ? source.initial.selection.map(String) : (NX.qs("unitIds") || "").split(",");
   picked = sp.desks.concat(sp.rooms || []).filter(u => (preferred.includes(u.id) || preferred.includes(String(u.sqlId))) && !u.busy && !u.blocked).map(u => u.id);
   if(picked.length && sp.rooms.some(u => u.id === picked[0])) { const r = sp.rooms.find(u => u.id === picked[0]); unitType = r.type; people = people || NX.UNIT_TYPES[unitType].min; }
@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return options.join('');
   };
   const validHourlyPeriod = () => startTime&&endTime&&startTime<endTime&&hoursRanges().some(([lo,hi])=>minutes(startTime)>=lo&&minutes(endTime)<=hi);
-  const periodOk = () => !scheduleError&&(durationType==='daily'||validHourlyPeriod());
+  const periodOk = () => !checkingAvailability&&!scheduleError&&(durationType==='daily'||validHourlyPeriod());
   const canShowDesks = () => !isRoom()&&periodOk();
   const unitCount = () => durationType==='hourly'?(startTime&&endTime?(minutes(endTime)-minutes(startTime))/60:0):1;
   const baseAmount = () => {
@@ -102,7 +102,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (people > r.capacity) return `${r.name} fits up to ${r.capacity} people.`;
     return "";
   };
-  const ready = () => (isRoom() ? !!pickedRoom() && !peopleError() && periodOk() : picked.length > 0);
+  const ready = () => periodOk() && (isRoom() ? !!pickedRoom() && !peopleError() : picked.length > 0);
+  // Explain the next missing input rather than asking users to choose an already selected room.
+  const missingBookingInput = () => {
+    const tr=(en,ar)=>document.documentElement.lang==='ar'?ar:en;
+    if(checkingAvailability)return tr('Checking availability…','جارٍ التحقق من التوفر…');
+    if(!periodOk())return tr('Choose a valid date and time','اختر تاريخًا ووقتًا مناسبين');
+    if(isRoom()&&pickedRoom()){
+      return !people?tr('Enter number of people','أدخل عدد الأشخاص'):tr('Check number of people','تحقق من عدد الأشخاص');
+    }
+    return isRoom()?tr('Choose a room','اختر غرفة'):tr('Choose a desk','اختر مكتبًا');
+  };
   const commissionAmount = () => Math.round(baseAmount() * workspaceCommissionRate * 100) / 100;
   const servicesAmount = () => Math.round(svcList().reduce((a, k) => a + NX.servicePrice(sp, k), 0) * 100) / 100;
   const totalAmount = () => Math.round((baseAmount() + commissionAmount() + servicesAmount()) * 100) / 100;
@@ -111,7 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const hidden = (name,value) => `<input type="hidden" name="${name}" value="${esc(value)}">`;
     const action = user.role === "company" ? "/Companies/Booking/Review" : "/Spaces/Spaces/Review";
     const fields = {"__RequestVerificationToken":source.token(),"Selection.SpaceId":id,"Selection.BookingDate":date,"Selection.DurationType":durationType,"Selection.StartTime":startTime,"Selection.EndTime":endTime,"Selection.People":isRoom()?people:Math.max(1,picked.length)};
-    return `<form method="post" action="${action}" id="workspaceSelection">${Object.entries(fields).map(([k,v])=>hidden(k,v)).join("")}${picked.map(v=>hidden("Selection.UnitIds",sp.desks.concat(sp.rooms || []).find(u => u.id === v)?.sqlId || 0)).join("")}${svcList().map(v=>hidden("Selection.ServiceIds",v.slice(3))).join("")}<button type="submit" id="bGo" class="btn btn-primary btn-lg btn-block" ${ready()?"":"disabled"}>${ready()?"Review booking":isRoom()?"Choose a room":"Choose a desk"}</button></form>`;
+    return `<form method="post" action="${action}" id="workspaceSelection">${Object.entries(fields).map(([k,v])=>hidden(k,v)).join("")}${picked.map(v=>hidden("Selection.UnitIds",sp.desks.concat(sp.rooms || []).find(u => u.id === v)?.sqlId || 0)).join("")}${svcList().map(v=>hidden("Selection.ServiceIds",v.slice(3))).join("")}<button type="submit" id="bGo" class="btn btn-primary btn-lg btn-block" ${ready()?"":"disabled"}>${ready()?"Review booking":missingBookingInput()}</button></form>`;
   }
   function cta() {
     const period = durationType === "hourly" ? `${esc(NX.fmtTime(startTime))}–${esc(NX.fmtTime(endTime))} (${unitCount()} ${unitCount() === 1 ? "hour" : "hours"})` : "Full day";
@@ -121,15 +131,16 @@ document.addEventListener("DOMContentLoaded", async () => {
        <div class="row"><span class="muted">Capacity</span><b>${pickedRoom() ? `${people || "—"} of ${pickedRoom().capacity} people` : "—"}</b></div>` : `<div class="row"><span class="muted">Desks</span><b>${picked.length ? esc(picked.map((p) => +p.slice(1)).join(", ")) : "Not selected"}</b></div>`}
        <div class="row"><span class="muted">Base price</span><b>${NX.jod(baseAmount())}</b></div>
        <div class="row"><span class="muted">Service fee (${Math.round(workspaceCommissionRate * 1000) / 10}%)</span><b>${NX.jod(commissionAmount())}</b></div>
-       <div class="row"><span>Total</span><span class="total">${NX.jod(totalAmount())}</span></div>
+       
        ${svcList().length ? `<div class="row"><span class="muted">Services</span><b>${esc(NX.serviceNames(svcList()).join(", "))}</b></div>
        <div class="row"><span class="muted">Services total</span><b>${servicesAmount() ? NX.jod(servicesAmount()) : "Included"}</b></div>` : ""}
-       ${sp.instant ? "" : `<div class="row"><span class="muted">Status</span><b>Needs owner approval</b></div>`}`;
+       <div class="row sx-summary-total"><span>Total</span><span class="total">${NX.jod(totalAmount())}</span></div>
+       ${sp.instant ? "" : `<div class="row sx-summary-status"><span class="muted">Status</span><b>Needs owner approval</b></div>`}`;
     let action;
     if (!user) {
       /* a visitor who is not signed in: keep their choice and send them to sign-up, then straight back to review it */
       const rv = "space.html?" + new URLSearchParams({id,date,durationType,type:unitType,unitIds:picked.join(","),people,startTime,endTime}).toString();
-      action = `<a class="btn btn-primary btn-lg btn-block${ready() ? "" : " disabled"}" ${ready() ? "" : 'aria-disabled="true"'} href="${ready() ? NX.Auth.registerUrl(rv) : "#"}">${ready() ? "Create an account to book" : isRoom() ? "Choose a room" : "Choose a desk"}</a><p class="hint" style="margin-top:.6rem;text-align:center">Already a member? <a class="link" href="${NX.page("login", { role: "user", next: rv })}">Sign in</a> · Booking for a company? <a class="link" href="${NX.page("register", { role: "company", next: "company-booking.html" })}">Company account</a></p>`;
+      action = `<a class="btn btn-primary btn-lg btn-block${ready() ? "" : " disabled"}" ${ready() ? "" : 'aria-disabled="true"'} href="${ready() ? NX.Auth.registerUrl(rv) : "#"}">${ready() ? "Create an account to book" : missingBookingInput()}</a><p class="hint" style="margin-top:.6rem;text-align:center">Already a member? <a class="link" href="${NX.page("login", { role: "user", next: rv })}">Sign in</a> · Booking for a company? <a class="link" href="${NX.page("register", { role: "company", next: "company-booking.html" })}">Company account</a></p>`;
     }
     else if (!canBook)
       action = `<div class="note">You are signed in as ${esc(NX.ROLES[user.role].label.toLowerCase())}. Use a member or company account to book desks.</div>`;
@@ -169,9 +180,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function servicePicker() {
     const opts = svcOptions();
-    if (!opts.length) return "";
+    if (!opts.length) {
+      if(user?.role!=="user"&&user?.role!=="company")return "";
+      const ar=document.documentElement.lang==="ar";
+      return '<section class="ws-service-section ws-no-services" aria-labelledby="workspaceServicesTitle"><h3 id="workspaceServicesTitle">'+(ar?'\u0627\u0644\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u064a\u0629':'Optional add-ons')+'</h3><div><span>'+ic('check')+' '+(ar?'\u0645\u064a\u0627\u0647 \u0645\u062c\u0627\u0646\u064a\u0629':'Bottled water included free')+'</span><p>'+(ar?'\u0644\u0627 \u062a\u0648\u062c\u062f \u062e\u062f\u0645\u0627\u062a \u0625\u0636\u0627\u0641\u064a\u0629 \u0645\u0646\u0634\u0648\u0631\u0629 \u062d\u0627\u0644\u064a\u0627\u064b.':'This workspace has not published any optional add-ons.')+'</p></div></section>';
+    }
     const t=text=>NX.i18n?.t(text)||text;
-    return '<section class="ws-service-section" aria-labelledby="workspaceServicesTitle"><header class="ws-service-header"><span class="ws-section-symbol" aria-hidden="true">'+ic('zap')+'</span><div><h3 id="workspaceServicesTitle">'+esc(t('Make your day more comfortable'))+'</h3><p>'+esc(t('Optional extras from this workspace.'))+'</p></div><span class="ws-optional-tag">'+esc(t('Optional'))+'</span></header><div class="ws-service-grid" role="group" aria-label="'+esc(t('Add services to this booking'))+'">'+opts.map(k=>{
+    return '<section class="ws-service-section" aria-labelledby="workspaceServicesTitle"><header class="ws-service-header"><span class="ws-section-symbol" aria-hidden="true">'+ic('zap')+'</span><div><h3 id="workspaceServicesTitle">'+esc(t('Optional add-ons'))+'</h3><p>'+esc(t('Optional extras from this workspace.'))+'</p></div><span class="ws-optional-tag">'+esc(t('Optional'))+'</span></header><div class="ws-service-grid" role="group" aria-label="'+esc(t('Add services to this booking'))+'">'+opts.map(k=>{
       const service=NX.SERVICES[k],name=service.en;
       const kind=/coffee|قهو/i.test(name)?'coffee':/project|عرض/i.test(name)?'projector':/snack|وجبات|وجبة/i.test(name)?'snacks':/tea|شاي/i.test(name)?'tea':'other';
       const symbol=kind==='other'?ic(service.icon):'<svg class="i" aria-hidden="true"><use href="/assets/icons/bootstrap-services.svg#'+kind+'"/></svg>';
@@ -179,7 +194,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join('')+'</div><p class="ws-service-note">'+ic('shield')+'<span>'+esc(t('Only selected extras are added to your booking total.'))+'</span></p></section>';
   }
   /* ---------- 3D floor map: every zone and every room of the space ---------- */
-  let floor = null;
+  let floor = null, inspected = null, floorMode = null, floorView = null, floorCamera = null;
   const galleryCard = () => {
     const has = (sp.photos && sp.photos.length) || sp.pano;
     return has ? `<section class="card pad ph-card" aria-label="Photos"><div id="f3photos" class="ph-wrap"></div></section>` : "";
@@ -187,20 +202,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   const ZONES = { quiet: ["Quiet", "Focus time, no calls"], social: ["Social", "Talk and collaborate"] };
   const mapFocus = () => (isRoom() ? unitType : selectedZone || "all");
   const pickerCard = () => {
-    if (!NX.Room3D || !(sp.desks.length || (sp.rooms || []).length)) return "";
+    if (!NX.Room3D) return "";
     const total = sp.desks.length + (sp.rooms || []).length;
-    const placementNote = !sp.layout ? "Auto-arranged floor preview" : sp.layout.unplaced?.length ? "Some units are not placed on the floor plan yet. Use the list to choose them." : "Arranged on the owner's floor plan";
+
     const chips = isRoom() ? "" : `<div class="zf" role="group" aria-label="Filter the map by zone">
         <button type="button" data-zf="" aria-pressed="${!selectedZone}"><b>All desks</b><small>${freeN()} free</small></button>
         ${["quiet", "social"].filter((z) => zoneDesks(z).length).map((z) => `<button type="button" data-zf="${z}" aria-pressed="${selectedZone === z}"><b>${ZONES[z][0]}</b><small>${ZONES[z][1]} · ${zoneFreeN(z)} free</small></button>`).join("")}</div>`;
     const sel = picked.map((k) => sp.desks.concat(sp.rooms || []).find((u) => u.id === k)).filter(Boolean);
     const tray = sel.length
       ? `<ul class="sel-tray" aria-label="Your pick">${sel.map((u) => `<li><span class="sd"></span><b>${u.type ? esc(u.name) : "Desk " + (+String(u.id).replace(/\D/g, ""))}</b>${u.zone ? `<small>${ZONES[u.zone] ? ZONES[u.zone][0] : ""}</small>` : ""}<button type="button" data-unpick="${u.id}" aria-label="Remove">${ic("close")}</button></li>`).join("")}</ul>`
-      : `<p class="sel-empty">${ic("pointer") || ""}${isRoom() ? "Tap a glowing room on the map to pick it." : "Tap a green desk on the map to pick it."}</p>`;
+      : `<p class="sel-empty">${ic("pointer") || ""}${isRoom() ? "Inspect a marked room, then select it." : "Inspect a marked desk, then select it."}</p>`;
     const list = isRoom()
       ? ""
-      : `<details class="dl"${sp.layout?.unplaced?.length ? " open" : ""}><summary>${ic("list") || ""}<span>Prefer a list? Choose your desk here</span></summary>${["quiet", "social"].filter((z) => zoneDesks(z).length).map((z) => `<div class="dl-g"><h4><i class="z-${z}"></i>${ZONES[z][0]} zone <small>${zoneFreeN(z)} free</small></h4><div class="desks">${zoneDesks(z).map((d) => `<button type="button" class="desk${picked.includes(d.id) ? " sel" : ""}" data-desk="${d.id}" ${unavailable(d) ? "disabled" : ""} aria-pressed="${picked.includes(d.id)}" aria-label="Desk ${+d.id.slice(1)}, ${unavailable(d) ? "unavailable" : "available"}">${+d.id.slice(1)}</button>`).join("")}</div></div>`).join("")}</details>`;
-    return `<section class="pk" aria-label="Pick on the map"><div class="pk-h"><h3 class="zone-t">${ic("layers") || ""}Pick it on the map</h3><p class="hint">${isRoom() ? "Rooms are highlighted. Drag to turn the floor." : "Drag to turn the floor and tap a desk."}</p></div>${chips}<p class="hint">${esc(placementNote)}</p>
+      : `<details class="dl"${sp.layout?.unplaced?.length ? " open" : ""}><summary>${ic("list") || ""}<span>Prefer a list? Choose your desk here</span></summary>${["quiet", "social"].filter((z) => zoneDesks(z).length).map((z) => `<div class="dl-g"><h4><i class="z-${z}"></i>${ZONES[z][0]} zone <small>${zoneFreeN(z)} free</small></h4><div class="desks">${zoneDesks(z).map((d) => `<button type="button" class="desk${picked.includes(d.id) ? " sel" : ""}" data-desk="${d.id}" ${unavailable(d) || !periodOk() ? "disabled" : ""} aria-pressed="${picked.includes(d.id)}" aria-label="Desk ${+d.id.slice(1)}, ${unavailable(d) ? "unavailable" : "available"}">${+d.id.slice(1)}</button>`).join("")}</div></div>`).join("")}</details>`;
+    return `<section class="pk" aria-label="Pick on the map"><div class="pk-h"><h3 class="zone-t">${ic("layers") || ""}Pick it on the map</h3><p class="hint">${isRoom() ? "Rooms are highlighted. Drag to turn the floor." : "Drag to turn the floor and inspect a desk before selecting it."}</p></div>${chips}
       <div id="f3host" class="r3d-host"${total > 16 ? ' style="aspect-ratio:16/11"' : ""}></div>
       <div class="legend"><span><i></i>Available</span><span><i class="b"></i>Taken / blocked</span><span><i class="s"></i>Your pick</span></div>${tray}${list}</section>`;
   };
@@ -234,31 +249,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     const host = $("#f3host", root);
     if (!host || !NX.Room3D) return;
     try {
-      floor = NX.Room3D.mount(host, { desks: sp.desks, rooms: sp.rooms || [], picked, focus: mapFocus(), layout: sp.layout, onPick: pick3d, label: "3D floor map of " + sp.name });
-    } catch (e) { host.remove(); }
+      floor = NX.BookingExplorer.mount(host, { desks: sp.desks, rooms: sp.rooms || [], picked, focus: mapFocus(), layout: sp.layout, durationType, verified: periodOk(), inspected, mode: floorMode, view: floorView, camera: floorCamera,
+        singleRoom:true, onInspect: id => { inspected = id; }, onMode: mode => { floorMode = mode; }, onView: view => { floorView = view; }, onCamera: camera => { floorCamera = camera; }, onPick: pick3d, label: "3D floor map of " + sp.name });
+    } catch (e) { host.remove(); root.querySelector(".dl")?.setAttribute("open",""); }
   }
   function render() {
     root.innerHTML = `<a class="back" href="${user?.role === "owner" ? "/Owners/Inventory" : NX.page("spaces")}">${ic("arrow-l")} <span>${user?.role === "owner" ? "Back to my spaces" : "All spaces"}</span></a>
     ${source.initial.notice ? `<div class="note" role="alert">${esc(source.initial.notice)}</div>` : ""}<header class="sx-hero${sp.cover ? " sx-has-cover" : ""}" style="--h:${sp.hue}">${sp.cover ? `<img class="sx-cover-image" src="${esc(sp.cover)}" alt=""/><span class="sx-cover-shade" aria-hidden="true"></span>` : ""}<div class="ws-hero-content"><div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start"><h1>${esc(sp.name)}</h1>
       ${canSave ? `<button class="fav-b${fav ? " on" : ""}" id="favBtn" type="button" aria-pressed="${fav}" aria-label="Save space">${ic("heart")}</button>` : ""}</div>
-      <div class="meta"><span>${ic("pin")} ${esc(sp.area)}, ${esc(sp.city)}</span>${root.dataset.mapLink ? `<a class="ws-map-jump ws-map-directions" href="${esc(root.dataset.mapLink)}" target="_blank" rel="noopener noreferrer"><span>${root.dataset.mapExact === "true" ? "Get directions" : "Search the area"}</span></a>` : ""}${sp.rating ? `<span class="rate">${ic("star")}${sp.rating}</span>` : ""}<span><b>${freeN()}</b> of ${sp.desks.length} desks free</span>${(sp.rooms || []).length ? `<span><b>${(sp.rooms || []).length}</b> rooms</span>` : ""}<span><b>${NX.jod(sp.price)}</b> / desk / day</span><span><b>${NX.jod(sp.hourlyPrice)}</b> / desk / hour</span></div>
+      <div class="meta"><span>${ic("pin")} ${esc(sp.area)}, ${esc(sp.city)}</span>${root.dataset.mapLink ? `<a class="ws-map-jump ws-map-directions" href="${esc(root.dataset.mapLink)}" target="_blank" rel="noopener noreferrer">${ic("arrow-r")}<span>${root.dataset.mapExact === "true" ? "Get directions" : "Search the area"}</span></a>` : ""}${sp.rating ? `<span class="rate">${ic("star")}${sp.rating}</span>` : ""}<span>${ic("desk")} <b>${freeN()}</b> of ${sp.desks.length} desks free</span>${(sp.rooms || []).length ? `<span>${ic("building")} <b>${(sp.rooms || []).length}</b> rooms</span>` : ""}<span class="ws-rate-meta">${ic("wallet")} <b>${NX.jod(sp.price)}</b> / desk / day</span><span class="ws-rate-meta">${ic("clock")} <b>${NX.jod(sp.hourlyPrice)}</b> / desk / hour</span></div>
       ${sp.description ? `<p class="muted" style="max-width:46rem;margin-top:.6rem">${esc(sp.description)}</p>` : ""}
       <div class="chips-i">${sp.am.map((a) => `<span class="tag">${esc(NX.AMENITIES[a] || a)}</span>`).join("")}${sp.hours ? `<span class="tag">${ic("clock")} ${esc(sp.hours.replace(/\b\d{1,2}:\d{2}\b/g, (time) => NX.fmtTime(time)))}</span>` : ""}</div></div></header>
-    <div class="detail"><div class="stack-l" style="display:grid;gap:1.2rem;align-content:start">${galleryCard()}<div class="card pad">
-      <h2 class="h3">What would you like to book?</h2>
+    <div class="detail"><div class="stack-l" style="display:grid;gap:1.2rem;align-content:start">${user?.role==="user"?"":galleryCard()}<div class="card pad sx-booking-panel">
+      <h2 class="h3 sx-step-heading sx-step-one">What would you like to book?</h2>
       <div class="type-options" role="group" aria-label="Booking type">${["desk", "private", "team"].map((t) => {
         const free = t === "desk" ? freeN() : roomFree(t), total = t === "desk" ? sp.desks.length : roomsOf(t).length;
         return `<button type="button" class="type-choice${unitType === t ? " is-selected" : ""}" data-type="${t}" aria-pressed="${unitType === t}" ${total ? "" : "disabled"}><span class="zone-choice-icon">${ic(UT[t].icon)}</span><span class="zone-choice-copy"><b>${UT[t].label}</b><small>${UT[t].note}</small></span><span class="zone-choice-count">${total ? `${free} of ${total} free` : "Not offered"}</span></button>`;
       }).join("")}</div>
       ${isRoom() ? "" : `${hint ? `<div class="hint-d">You were looking at the “${esc(hint)}” — pick any free desk that suits you.</div>` : ""}
       `}
-      <div class="booking-period">
+      ${user?.role==="user" ? `<h3 class="sx-step-heading sx-step-two">${NX.i18n?.rtl?"اختاري التاريخ والمدة":"Choose date and booking length"}</h3>`:""}<div class="booking-period">
         <div class="field"><label for="durationType">Booking length</label><select id="durationType"><option value="daily"${durationType === "daily" ? " selected" : ""}>By day</option><option value="hourly"${durationType === "hourly" ? " selected" : ""}>By the hour</option></select></div>
         <div class="field"><label for="bookingDate">Date</label><input id="bookingDate" type="date" min="${NX.todayISO}" max="${NX.addDays(NX.todayISO, bookingWindow)}" value="${esc(date)}" required></div>
         ${durationType === "hourly" ? (() => { const range = hourlyRange(); return `<div class="field"><label for="startTime">Start time</label><select id="startTime">${timeOptions(range.first, Math.max(range.first, range.last - 30), startTime)}</select></div><div class="field"><label for="endTime">End time</label><select id="endTime">${timeOptions(range.first + 30, range.last, endTime,true)}</select></div>`; })() : `<div class="field"><span class="lb">Daily rate</span><b>${isRoom() ? "per room" : NX.jod(sp.price) + " / desk"}</b></div>`}
-      </div>${scheduleError ? `<p class="err" role="alert">${esc(scheduleError)}</p>` : ""}
+      </div>${checkingAvailability ? `<p class="hint" role="status">${NX.i18n?.rtl ? "جارٍ التحقق من التوفر…" : "Checking availability…"} </p>` : ""}${scheduleError ? `<p class="err" role="alert">${esc(scheduleError)}</p>` : ""}
       ${pickerCard()}${isRoom() ? roomList() : ""}
-    ${servicePicker()}</div>${reviews()}</div><aside class="sticky" id="side">${cta()}</aside></div>`;
+    ${servicePicker()}</div>${user?.role==="user"?galleryCard():""}${reviews()}</div><aside class="sticky" id="side">${cta()}</aside></div>`;
     if(ownerPreview){
       const nav=document.createElement('div');nav.className='owner-preview-bar';const copy=document.createElement('div');const label=document.createElement('strong');label.textContent=NX.i18n.t('Public workspace preview');const desc=document.createElement('span');desc.textContent=NX.i18n.t('See your published workspace as a visitor. No booking is submitted.');copy.append(label,desc);nav.append(copy);const manage=document.createElement('a');manage.className='btn btn-primary';manage.href='/Owners/Inventory?space='+encodeURIComponent(id);manage.textContent=NX.i18n.t('Manage workspace');nav.append(manage);root.querySelector('.back')?.after(nav);
       const summary=root.querySelector('#side>.card');if(summary){const h=summary.querySelector('h2');if(h)h.textContent=NX.i18n.t('Preview booking summary');const note=summary.querySelector('.note');if(note)note.textContent=NX.i18n.t('Preview only. Customers can complete a booking from their own accounts.');}
@@ -272,7 +288,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       const js=document.createElement("script");js.id="spaceFormControls";js.src="/js/workspace-controls.js";document.body.append(js);
     }
     mountFloor();
-    if (NX.photoGallery && $("#f3photos", root)) NX.photoGallery($("#f3photos", root), sp.photos, sp.name, sp.pano);
+    if (NX.photoGallery && $("#f3photos", root)) {
+      // The standalone workspace layout does not render the shared dialog.
+      if(!document.getElementById("dlg")){
+        const dialog=document.createElement("dialog");
+        dialog.id="dlg";dialog.className="dlg";dialog.setAttribute("aria-labelledby","dlg-t");
+        document.body.append(dialog);
+      }
+      NX.photoGallery($("#f3photos", root), sp.photos, sp.name, sp.pano);
+    }
+
+    if (user?.role==="user" && sp.cover) {
+      const host=$("#f3photos",root),cover=root.querySelector(".sx-hero .sx-cover-image"),first=host?.querySelector(".ph-t[data-i]"),pano=host?.querySelector(".ph-t[data-pano]");
+      if(cover&&(first||pano)){
+        const controls=document.createElement("div");controls.className="ws-cover-gallery-actions";
+        if(first){const b=document.createElement("button");b.type="button";b.innerHTML=ic("image")||ic("file");b.append(document.createTextNode((NX.i18n?.rtl?"عرض كل الصور":"View all photos")+" ("+(sp.photos?.length||1)+")"));b.addEventListener("click",()=>first.click());controls.append(b);}
+        if(pano){const b=document.createElement("button");b.type="button";b.textContent=NX.i18n?.rtl?"جولة 360°":"360° tour";b.addEventListener("click",()=>pano.click());controls.append(b);}
+        cover.after(controls);host.closest(".ph-card").hidden=true;
+      }
+    }
+
   }
   function setDefaultHourRange() {
     const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Amman',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -283,6 +318,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const next=Math.max(Math.ceil(range[0]/30)*30,earliest);startTime=fmtTime(next);endTime=fmtTime(Math.min(Math.floor(range[1]/30)*30,next+60));
   }
   async function refreshAvailability() {
+    const revision = ++availabilityRevision;
+    checkingAvailability = false;
     scheduleError = "";
     if (!date || date < NX.todayISO || date > NX.addDays(NX.todayISO, bookingSettings.bookingWindow)) {
       scheduleError = !date
@@ -300,13 +337,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       render();
       return;
     }
+    checkingAvailability = true;
+    render();
     try {
-      sp = await source.space(id, date, { durationType, startTime, endTime });
+      const next = await source.space(id, date, { durationType, startTime, endTime });
+      if (revision !== availabilityRevision) return;
+      sp = next;
       picked = picked.filter((uid) => !unavailable(sp.desks.concat(sp.rooms || []).find((u) => u.id === uid) || { busy: true }));
     } catch (error) {
+      if (revision !== availabilityRevision) return;
       scheduleError = error.message;
       picked = [];
     }
+    checkingAvailability = false;
     render();
   }
   root.addEventListener("click", async (e) => {
@@ -314,12 +357,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dc = target?.closest("[data-date]");
     if (dc) {
       date = dc.dataset.date;
-      sp = await source.space(id, date, { durationType, startTime, endTime });
       history.replaceState(null, "", here());
-      picked = picked.filter(
-        (p) => !unavailable(sp.desks.concat(sp.rooms || []).find((d) => d.id === p) || { busy: true }),
-      );
-      render();
+      await refreshAvailability();
       return;
     }
     const zf = target?.closest("[data-zf]");
@@ -348,6 +387,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     const rm = target?.closest("[data-room]");
     if (rm && !rm.disabled) {
+      if (!periodOk()) return;
+      inspected = rm.dataset.room;
       picked = [rm.dataset.room];
       const r = pickedRoom();
       if (people > r.capacity) people = r.capacity;
@@ -359,6 +400,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const d = target?.closest("[data-desk]");
     if (d && !d.disabled) {
       const k = d.dataset.desk;
+      if (!periodOk()) return;
+      inspected = k;
       togglePick(k);
       render();
       const s = $(`[data-desk="${k}"]`, root);
@@ -413,6 +456,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   root.addEventListener("submit", event => { if(event.target.id === "workspaceSelection") { const button=event.target.querySelector("button[type=submit]"); if(button.disabled){event.preventDefault();return;} button.disabled=true; } });
   window.addEventListener("pageshow", event => { if(event.persisted) render(); });
   render();
+  if(location.hash==="#workspaceServicesTitle")requestAnimationFrame(()=>document.getElementById("workspaceServicesTitle")?.scrollIntoView({block:"center"}));
   if(NX.qs("book") === "True" || NX.qs("book") === "true") requestAnimationFrame(()=>document.getElementById("spaceRoot").scrollIntoView({block:"start"}));
   } catch (error) {
     console.error("NEXUS space page failed to load:", error);
@@ -421,3 +465,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 });
+
+
+
+

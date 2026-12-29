@@ -12,7 +12,7 @@ public sealed class CompanyBookingsPage
     public int SpaceCount { get; set; }
     public int SessionCount { get; set; }
     public int Matches { get; set; }
-    public int Pages => Math.Max(1, (Matches + 7) / 8);
+    public int Pages => Math.Max(1, (Matches + 3) / 4);
     public string? Error { get; set; }
     public CompanyReservationItem? Detail { get; set; }
     public List<string> Units { get; set; } = [];

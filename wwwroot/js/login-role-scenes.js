@@ -1,0 +1,22 @@
+/* Role illustration adapter. Keeps native login.js, antiforgery and server authorization unchanged. */
+(()=>{'use strict';window.NX.LoginScene={create(scene,options){
+ const $=s=>document.querySelector(s),nav=$('#orbitNav'),art=$('#art'),card=$('#authCard'),canvas=art.querySelector('canvas');
+ const ids=['user','expert','owner','company','admin'],colors=['#9677df','#55aaa5','#c5a56a','#b68ac3','#7e9cc9'];
+ const ar=()=>document.documentElement.lang.startsWith('ar'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const descriptions={user:['A member working at a desk','عضو يعمل على حاسوبه في مساحة العمل'],expert:['An expert explaining an idea at a whiteboard','خبير يشرح فكرة على لوحة'],owner:['A workspace owner welcoming visitors','صاحبة مساحة تستقبل الزوار'],company:['A team discussing their work around a table','فريق يناقش عمله حول طاولة'],admin:['An administrator organizing the platform','مشرف ينظم العمل على المنصة']};
+ let current='',request=0,lastPulse=0,lastError=false,projectionTimer;const cache=new Map();
+ const image=document.createElement('img');image.className='nx-role-illustration';image.decoding='async';image.draggable=false;image.width=720;image.height=720;art.append(image);canvas.hidden=true;
+ const character=window.NX.createLoginCharacterMotion?.(art,image,reduced);
+ art.setAttribute('aria-busy','true');
+ for(const name of ['platform','beam','scan']){const layer=document.createElement('div');layer.className='nx-holo-'+name;layer.setAttribute('aria-hidden','true');art.append(layer)}
+ function project(){clearTimeout(projectionTimer);art.classList.remove('nx-projecting');if(reduced.matches)return;void art.offsetWidth;art.classList.add('nx-projecting');projectionTimer=setTimeout(()=>art.classList.remove('nx-projecting'),760)}
+ function load(id){if(!cache.has(id)){cache.set(id,new Promise((resolve,reject)=>{const img=new Image();img.src='/assets/login-roles/'+id+'.webp?v=20261228-art1';img.onload=()=>resolve(img);img.onerror=()=>{cache.delete(id);reject(new Error('illustration unavailable'))}}))}return cache.get(id)}
+ function pulse(){const now=performance.now();if(reduced.matches||now-lastPulse<600)return;lastPulse=now;art.classList.remove('nx-scene-pulse');void art.offsetWidth;art.classList.add('nx-scene-pulse')}
+ async function setRole(id){const index=Math.max(0,ids.indexOf(id));character?.stop();current=id;card.style.setProperty('--role-color',colors[index]);art.style.setProperty('--role-color',colors[index]);for(const b of nav.children){const active=b.dataset.r===id;b.setAttribute('aria-checked',String(active));b.tabIndex=active?0:-1}const ticket=++request;art.setAttribute('aria-busy','true');try{const ready=await load(id);if(ticket!==request)return;image.alt=descriptions[id][ar()?1:0];image.src=ready.src;await image.decode().catch(()=>{});if(ticket!==request)return;art.classList.add('nx-scene-ready');project();character?.play(id,720);art.removeAttribute('data-scene-error')}catch{if(ticket===request){art.dataset.sceneError='true';image.alt=descriptions[id][ar()?1:0]}}finally{if(ticket===request)art.setAttribute('aria-busy','false')}}
+ nav.setAttribute('role','radiogroup');nav.setAttribute('aria-labelledby','sceneCap');
+ for(const id of options.roles){const button=document.createElement('button');button.type='button';button.dataset.r=id;button.setAttribute('role','radio');button.innerHTML=options.icons[id]+'<span>'+options.labels[id]+'</span>';button.onclick=()=>options.onPick(id);button.addEventListener('pointerenter',()=>load(id).catch(()=>{}));button.addEventListener('focus',()=>load(id).catch(()=>{}));nav.append(button)}
+ nav.onkeydown=e=>{let i=options.roles.indexOf(current),delta={ArrowRight:ar()?-1:1,ArrowLeft:ar()?1:-1,ArrowDown:1,ArrowUp:-1}[e.key];if(delta===undefined&&!['Home','End'].includes(e.key))return;e.preventDefault();i=e.key==='Home'?0:e.key==='End'?options.roles.length-1:(i+delta+options.roles.length)%options.roles.length;options.onPick(options.roles[i]);nav.children[i].focus()};
+ card.addEventListener('focusin',e=>{if(e.target.matches('input'))pulse()});
+ new MutationObserver(()=>{const b=$('#fErr'),error=!!(b&&!b.hidden&&b.textContent.trim())||!!card.querySelector('.fl.bad');if(error&&!lastError&&!reduced.matches){card.classList.add('glass-error');setTimeout(()=>card.classList.remove('glass-error'),450)}lastError=error}).observe(card,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','aria-invalid']});
+ return{setRole,surge:pulse};
+}}})();

@@ -18,6 +18,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
   <Target Name="ValidateMemberPortalBootstrap" BeforeTargets="PrepareForBuild">
@@ -38,3 +39,4 @@
            Text="Member portal view %(MemberPortalPage.Identity) has a shell host but does not load the shared bootstrap." />
   </Target>
 </Project>
+

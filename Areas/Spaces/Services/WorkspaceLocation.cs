@@ -15,21 +15,28 @@ public sealed record WorkspaceMapPresentation(string Label, WorkspaceMapPin? Pin
 public static class WorkspaceLocation
 {
     public const string ValidationMessage = "Paste latitude and longitude from your map, or a full Google Maps link containing a pinned location.";
-    private const string Number = @"[+-]?[0-9]{1,3}(?:\.[0-9]{1,10})?";
+    private const string Number = @"[+-]?[0-9]{1,3}(?:\.[0-9]{1,24})?";
     private static readonly Regex Pair = new(@"^\s*(?<lat>"+Number+@")\s*,\s*(?<lon>"+Number+@")\s*$",RegexOptions.CultureInvariant);
     private static readonly Regex PlacePin = new(@"!3d(?<lat>"+Number+@")!4d(?<lon>"+Number+@")(?![\d.])",RegexOptions.CultureInvariant);
     private static readonly HashSet<string> GoogleHosts = new(StringComparer.OrdinalIgnoreCase)
     { "www.google.com", "google.com", "maps.google.com", "www.google.jo", "maps.google.jo" };
 
-    private static string Normalize(string s) => Regex.Replace(s.Replace('،',',').Replace('٫','.').Replace('−','-'),
-        @"[٠-٩۰-۹]",m=>((char)('0'+CharUnicodeInfo.GetDecimalDigitValue(m.Value[0]))).ToString());
+    // Google copies up to 16+ fractional digits. Accept up to 24 (within decimal precision)
+    // and round only after the original pair has passed its range checks.
+    private static string Normalize(string s)
+    {
+        s = Regex.Replace(s, @"[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "");
+        s = s.Replace('\u060c', ',').Replace('\u066b', '.').Replace('\u2212', '-');
+        return Regex.Replace(s, @"[\u0660-\u0669\u06f0-\u06f9]",
+            m => ((char)('0' + CharUnicodeInfo.GetDecimalDigitValue(m.Value[0]))).ToString());
+    }
 
     public static bool TryParse(string? input,out WorkspaceMapPin? pin)
     {
         pin=null;
         if(string.IsNullOrWhiteSpace(input))return true;
-        if(input.Length>1000 || input.Any(char.IsControl))return false;
-        var raw=Normalize(input.Trim());
+        if(input.Length>1000 || input.Trim().Any(char.IsControl))return false;
+        var raw=Normalize(input.Trim()).Trim();
         var match=Pair.Match(raw);
         if(!match.Success)
         {
@@ -37,12 +44,14 @@ public static class WorkspaceLocation
             var query=QueryHelpers.ParseQuery(uri.Query);
             if(GoogleHosts.Contains(uri.Host) && (uri.Host.StartsWith("maps.",StringComparison.OrdinalIgnoreCase)||uri.AbsolutePath.StartsWith("/maps",StringComparison.OrdinalIgnoreCase)))
             {
-                foreach(var key in new[]{"query","q","destination"})
+                // A directions URL is not a map pin, even when it carries an endpoint.
+                if(uri.AbsolutePath.StartsWith("/maps/dir",StringComparison.OrdinalIgnoreCase)||query.ContainsKey("destination"))return false;
+                foreach(var key in new[]{"query","q"})
                     if(query.TryGetValue(key,out var value)&&value.Count==1&&(match=Pair.Match(Normalize(value.ToString()))).Success)break;
                 // An @lat,lon segment merely centers the viewport. Do not treat it as a confirmed marker.
                 if(!match.Success && uri.AbsolutePath.StartsWith("/maps/place/",StringComparison.OrdinalIgnoreCase))
                 {
-                    var embedded=PlacePin.Matches(Uri.UnescapeDataString(uri.AbsolutePath));
+                    var embedded=PlacePin.Matches(Normalize(Uri.UnescapeDataString(uri.AbsolutePath)));
                     if(embedded.Count==1)match=embedded[0];
                 }
             }

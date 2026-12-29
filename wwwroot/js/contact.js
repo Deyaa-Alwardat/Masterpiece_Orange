@@ -53,3 +53,12 @@
   document.getElementById('contactOpenGmail').href=window.NX.emailCompose();
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(email);status.textContent=t('Email address copied.');}catch{const range=document.createRange();range.selectNodeContents(address);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent=t('Select and copy the email address above.');}});
 })();
+
+/* Reuse the platform's accessible themed dropdown rather than the OS popup. */
+(function(){
+ const subject=document.getElementById('contactTopic');
+ if(!subject)return;
+ subject.setAttribute('data-nx-open-down','');
+ if(window.NX?.FormControls){window.NX.FormControls.enhance(document.body);return;}
+ const script=document.createElement('script');script.src='/js/workspace-controls.js?v=20261228-contact';script.defer=true;document.head.append(script);
+})();

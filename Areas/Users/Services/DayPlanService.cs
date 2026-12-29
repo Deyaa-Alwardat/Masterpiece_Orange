@@ -52,6 +52,22 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         return criteria;
     }
 
+    public async Task<DayPlanBookedDetails?> ReadBookedAsync(int userId, string stamp, int planId, CancellationToken ct)
+    {
+        await RequireMemberAsync(userId,stamp,ct);
+        var key=planId.ToString(CultureInfo.InvariantCulture);
+        var json=await db.AiQueries.AsNoTracking().Where(q=>q.UserId==userId&&q.Purpose=="day_plan_booking"&&q.Prompt==key&&q.Status=="completed").OrderByDescending(q=>q.Id).Select(q=>q.InputJson).FirstOrDefaultAsync(ct);
+        if(json is null)return null;
+        DayPlanBookingRecord? record;
+        try{record=JsonSerializer.Deserialize<DayPlanBookingRecord>(json);}catch(JsonException){return null;}
+        if(record is null)return null;
+        var booking=await db.Bookings.AsNoTracking().SingleOrDefaultAsync(b=>b.Id==record.BookingId&&b.UserId==userId&&b.CompanyId==null&&b.SpaceId==record.SpaceId,ct);
+        if(booking is null)return null;
+        var spaceName=await db.Spaces.AsNoTracking().Where(s=>s.Id==booking.SpaceId).Select(s=>s.Name).SingleOrDefaultAsync(ct)??"Workspace";
+        var session=record.SessionId.HasValue?await db.Consultations.AsNoTracking().SingleOrDefaultAsync(s=>s.Id==record.SessionId&&s.UserId==userId&&s.CompanyId==null,ct):null;
+        return new(booking.SpaceId,booking.Id,spaceName,booking.Status,booking.PaymentStatus,booking.TotalFee,session?.Id,session?.Status,session?.PaymentStatus,session?.TotalFee);
+    }
+
     public async Task<DayPlanCriteria?> ReadAsync(int userId, string stamp, int id, CancellationToken ct)
     {
         await RequireMemberAsync(userId, stamp, ct);
@@ -96,7 +112,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             if (form.UnitType != "any") units = units.Where(u => u.UnitType == form.UnitType).ToList();
             var floor = await db.SpaceFloorPlans.AsNoTracking().SingleOrDefaultAsync(p => p.SpaceId == id, ct);
             var groups = new List<(List<Unit> Units, bool Mapped)>();
-            groups.AddRange(units.Where(u => u.UnitType != "desk" && u.Capacity >= form.People)
+            groups.AddRange(units.Where(u => u.UnitType != "desk" && (u.UnitType != "team" || form.People >= 2) && u.Capacity >= form.People)
                 .Select(u => (new List<Unit> { u }, false)));
             var desks = units.Where(u => !form.RoomOnly && u.UnitType == "desk").ToList();
             if (form.People <= 20 && desks.Count >= form.People)
@@ -195,7 +211,7 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
             exact.Notice = "New reservations are paused.";
             return (exact, requested.Date, false);
         }
-        int days = Math.Min(8, limit.DayNumber - requested.Date.DayNumber + 1);
+        int days = Math.Min(31, limit.DayNumber - requested.Date.DayNumber + 1);
         var horizon = requested.Date.AddDays(days - 1);
         List<DayPlanExpert> slots = requested.NeedExpert ? await ExpertChoicesAsync(requested, userId, stamp, ct, days, true) : [];
         for (int offset = 0; offset < days; offset++)
@@ -210,27 +226,68 @@ public sealed class DayPlanService(NexusDbContext db, WorkspaceDirectoryService 
         }
         if (requested.NeedExpert)
         {
-            var roomOnly = new DayPlannerPage { Form = requested.Copy() };
-            roomOnly.Form.NeedExpert = false;
-            roomOnly.Form.ExpertTopic = null;
-            await FindAsync(roomOnly, userId, stamp, true, ct, includeVisual: false, saveOnlyWithOptions: true);
-            if (roomOnly.Options.Count > 0)
-                return (roomOnly, horizon, true);
+            // An explicitly labelled workspace-only alternative is never passed off as a complete plan.
+            for(int offset=0;offset<days;offset++)
+            {
+                var roomOnly = new DayPlannerPage { Form = requested.Copy() };
+                roomOnly.Form.Date=requested.Date.AddDays(offset);
+                roomOnly.Form.NeedExpert = false;
+                roomOnly.Form.ExpertTopic = null;
+                await FindAsync(roomOnly, userId, stamp, true, ct, includeVisual: false, saveOnlyWithOptions: true);
+                if (roomOnly.Options.Count > 0)
+                    return (roomOnly, horizon, true);
+            }
         }
         return (exact, horizon, false);
+    }
+
+    private static IEnumerable<string> PublicSkills(IEnumerable<ExpertResponse> profiles) =>
+        profiles.SelectMany(e=>e.Skills.Count>0?e.Skills:[e.Title])
+            .Select(s=>s.Trim()).Where(s=>s.Length is >=2 and <=70 && s.Split(' ',StringSplitOptions.RemoveEmptyEntries).Length<=4)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    internal async Task<IReadOnlyList<string>> PublishedSpecialtiesAsync(CancellationToken ct)
+    {
+        var profiles=await experts.GetPublicAsync(null,null,null,ct);
+        // Represent different experts first instead of filling the chat with one profile's skills.
+        var groups=profiles.Select(p=>PublicSkills([p]).ToArray()).Where(a=>a.Length>0).ToArray();
+        return Enumerable.Range(0,groups.Select(a=>a.Length).DefaultIfEmpty(0).Max())
+            .SelectMany(i=>groups.Where(a=>a.Length>i).Select(a=>a[i]))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToArray();
+    }
+
+    internal async Task<string?> FindPublishedSpecialtyAsync(IEnumerable<string> turns,CancellationToken ct)
+    {
+        var profiles=await experts.GetPublicAsync(null,null,null,ct);
+        var fields=PublicSkills(profiles).Concat(profiles.Select(p=>p.Title)).Where(s=>s.Length>=2 && MemberCostJourney.FindCity(s) is null)
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(s=>s.Length).ToArray();
+        foreach(var turn in turns.Reverse())
+            foreach(var field in fields)
+                if(Regex.IsMatch(PlatformGuide.Clean(turn),@"(?<![\p{L}\d])"+Regex.Escape(PlatformGuide.Clean(field))+@"(?![\p{L}\d])",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
+                    return field;
+        return null;
     }
 
     private async Task<List<DayPlanExpert>> ExpertChoicesAsync(DayPlanCriteria form, int userId, string stamp, CancellationToken ct, int days = 1, bool chat = false)
     {
         var topic=(form.ExpertTopic??form.Prompt??"").Trim();
         IReadOnlyList<ExpertResponse> ranked;
-        if (MemberExpertJourney.KnownSpecialty(topic) is not null)
+        if(string.Equals(topic,MemberPlanChat.ComputerScienceTopic,StringComparison.OrdinalIgnoreCase))
+            ranked=(await experts.GetPublicAsync(null,null,form.MaxBudget,ct))
+                .Where(e=>new[]{"SQL",".NET / C#","Angular"}.Any(t=>MemberExpertJourney.SupportsKnownTopic(e,t)) ||
+                    Regex.IsMatch(e.Title+" "+string.Join(' ',e.Skills),@"\b(?:software engineering|software development|computer science|programming|databases?)\b|هندسة البرمجيات|علوم الحاسوب|قواعد البيانات",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant)).ToArray();
+        else if (MemberExpertJourney.KnownSpecialty(topic) is not null)
             ranked = (await experts.GetPublicAsync(null, null, form.MaxBudget, ct))
                 .Where(e => MemberExpertJourney.SupportsKnownTopic(e, topic)).ToArray();
         else
         {
+            var published=await experts.GetPublicAsync(null,null,form.MaxBudget,ct);
+            var exact=published.Where(e=>string.Equals(PlatformGuide.Clean(e.Title),PlatformGuide.Clean(topic),StringComparison.OrdinalIgnoreCase)||e.Skills.Any(s=>string.Equals(PlatformGuide.Clean(s),PlatformGuide.Clean(topic),StringComparison.OrdinalIgnoreCase))).ToArray();
+            if(exact.Length>0) ranked=exact;
+            else {
             var matched=await matcher.MatchAsync(userId,stamp,new(){Prompt="Expert help for: "+topic,Language=Regex.IsMatch(topic,@"[\u0600-\u06ff]")?"ar":"en",MaxPrice=form.MaxBudget},ct,assistantOnly:true,availableDate:chat ? null : form.Date);
             ranked = matched.Matches.Select(entry => entry.Expert).ToArray();
+            }
         }
         var feeValue = await db.Settings.Where(s => s.Name == "consultation_user_fee").Select(s => s.Value).SingleOrDefaultAsync(ct);
         var fee = decimal.TryParse(feeValue, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) && rate >= 0 ? rate : 6m;

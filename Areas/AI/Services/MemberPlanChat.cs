@@ -12,17 +12,22 @@ namespace NEXUS_Masterpiece_Orange.Areas.AI.Services;
 
 internal static class MemberPlanChat
 {
-    private static string Clean(string text) => PlatformGuide.Clean(text);
+    private static string Clean(string text) => PlatformGuide.Clean(OllamaPlatformAssistant.NormalizeRepeatedArabic(text)).Replace('ة','ه');
     private static bool Has(string text, string pattern) => Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase);
     private const string ExpertWords = @"\b(?:expert|consultant|advisor|consultation)\b|خبير|استشار";
     private static string Digits(string s) => Regex.Replace(s, @"[\u0660-\u0669\u06f0-\u06f9]",
         m => CharUnicodeInfo.GetDecimalDigitValue(m.Value[0]).ToString(CultureInfo.InvariantCulture));
+    internal const string ComputerScienceTopic = "Computer science / software engineering";
     private static string? KnownTopic(string text) =>
-        Has(text, @"(?<![a-z0-9])c\s*#|#\s*c(?![a-z])") ? ".NET / C#" : MemberExpertJourney.KnownSpecialty(text);
+        Has(text, @"(?<![a-z0-9])c\s*#|#\s*c(?![a-z])") ? ".NET / C#" :
+        MemberExpertJourney.KnownSpecialty(text) ??
+        (Has(Clean(text), @"(?:علم|علوم)\s+(?:ال)?حاسوب|(?:علم|علوم)\s+(?:ال)?كمبيوتر|computer\s+science|software\s+engineering|هندسه\s+(?:ال)?برمجيات|(?:^|\s)برمجه(?:\s|$)") ? ComputerScienceTopic : null);
 
     internal static int? People(string text)
     {
         var q = Digits(Clean(text));
+        if (Has(q, @"(?:^|\s)(?:شخص واحد|انا لحالي|لحالي|لوحدي|just me|only me|one person)(?:\s|$|[.؟!])")) return 1;
+        if (Has(q, @"(?:^|\s)(?:ل?شخص\s+واحد|ل?شخص\s+واحده|انا\s+لحالي|لحالي)(?=\s|$|[.?!])")) return 1;
         var count = Regex.Match(q, @"(?<!\d)(?<n>\d{1,3})\s*(?:اشخاص|شخص|افراد|ناس|people|persons?|participants?|attendees|seats)(?!\p{L})|\b(?:room|workspace)\s+for\s+(?<n>\d{1,3})(?!\d)");
         if (count.Success && int.TryParse(count.Groups["n"].Value, out var n) && n is >= 1 and <= 100) return n;
         var word = Regex.Match(q, @"(?<n>واحد|اثنين|اثنان|ثلاثه|ثلاث|اربعه|اربع|خمسه|خمس|سته|ست|سبعه|سبع|ثمانيه|ثمان|تسعه|تسع|عشره|عشر|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:اشخاص|شخص|افراد|ناس|people|persons?)(?!\p{L})");
@@ -62,22 +67,84 @@ internal static class MemberPlanChat
         return null;
     }
 
+    private const string SpaceWords = @"\b(?:workspace|space|room|desk|office)s?\b|مساح|غرف|مكتب|مكات";
+    private const string RequestWords = @"\b(?:need|want|find|plan|book|looking for|recommend|with|and|plus)\b|بدي|بنا|بدنا|احتاج|نحتاج|دور|احجز|مع|وخبير|واستشار|اقترح";
+    // Common Jordanian variants for creating a new workday plan, not viewing saved plans.
+    private static bool ColloquialPlan(string q) => Has(q,
+        @"(?:\u0631\u062a\u0628\s*\u0644\u064a|\u0646\u0631\u062a\u0628|\u062e\u0637\u064a\s*\u0644\u064a|\u0627\u062e\u0637)\s+(?:\u064a\u0648\u0645\u064a|\u064a\u0648\u0645(?:\s+\u0634\u063a\u0644)?)|(?:\u0628\u062f\u064a|\u0627\u0639\u0645\u0644\u064a|\u0633\u0648\u064a\u0644\u064a)\s+\u0628\u0644\u0627\u0646\s+(?:\u0644\u064a\u0648\u0645\u064a|\u0644\u064a\u0648\u0645|\u064a\u0648\u0645\u064a)");
     internal static bool Starts(string text)
     {
         var q = Clean(text);
-        return Has(q, @"\b(?:plan my day|plan (?:my|our|a) workday|day planner|workday plan)\b|خطط.{0,12}(?:يومي|يومنا|يوم عمل)|(?:خطه|تخطيط).{0,8}(?:يومي|يومنا|يوم عمل)")
-            || Has(q, @"\b(?:workspace|room|desk|office)\b|غرف|مساح|مكتب|مكات") &&
-               Has(q, @"\b(?:expert|consultant|advisor|consultation)\b|خبير|استشار") &&
-               Has(q, @"\b(?:need|want|find|plan|book|with|and|plus|for|looking for)\b|بدي|بنا|بدنا|احتاج|نحتاج|دور|احجز|مع|وخبير|واستشار");
+        if(Has(q,@"(?:مش|ما|مو|لا)\s*بدي\s*(?:ال)?خطه|(?:no|dont|do not|don.t)\s+(?:want|need)\s+(?:a |the )?plan|(?:خلينا|خلص)\s*(?:نترك|نلغي|الغي)\s*(?:ال)?خطه"))return false;
+        return ColloquialPlan(q) || Has(q, @"\b(?:plan my day|plan (?:my|our|a) workday|day planner|workday plan|make me a plan|plan my workday)\b|خطط.{0,12}(?:يومي|يومنا|يوم عمل)|(?:خطه|تخطيط).{0,8}(?:يومي|يومنا|يوم عمل)|(?:اعمللي|اعملي|اعمل لي|اعمل|رتبلي|رتب لي|سويلي|اقترحلي|جهزلي|بدي)\s+(?:افضل\s+)?خطه")
+            || (Has(q, SpaceWords) || Has(q, @"\u062f\u064a\u0633\u0643|\u0645\u064a\u062a\u0646\u062c\s+\u0631\u0648\u0645|\u0633\u0628\u064a\u0633")) && (Has(q, ExpertWords) || Has(q, @"\u0627\u0643\u0633\u0628\u064a\u0631\u062a|\u0627\u0643\u0633\u0628\u064a\u0631")) && Has(q, RequestWords);
     }
 
+    internal static bool IsNewPlan(string text)
+    {
+        var q = Clean(text).Trim(' ', '.', '!', '?', '؟');
+        if(Has(q,@"(?:مش|ما|مو|لا)\s*بدي\s*(?:ال)?خطه|(?:no|dont|do not|don.t)\s+(?:want|need)\s+(?:a |the )?plan|(?:خلينا|خلص)\s*(?:نترك|نلغي|الغي)\s*(?:ال)?خطه"))return false;
+        return ColloquialPlan(q) || Has(q, @"^(?:plan my day|plan a workday|make me a plan|خطط يومي|خطط لي يومي|خطه يومي|اعملي خطه|اعمللي خطه)(?:\s+(?:based on my profile|حسب معلوماتي|على اساس معلوماتي))?$");
+    }
+
+    private static int? BarePeople(string text)
+    {
+        var q = Digits(Clean(text)).Trim(' ', '.', '!', '?', '؟');
+        if (int.TryParse(q, out var n)) return n is >= 1 and <= 100 ? n : null;
+        return q switch { "واحد" or "لحالي" or "لوحدي" or "انا بس" or "just me" or "only me" or "solo" => 1,
+            "اثنين" or "اثنان" or "تنين" or "two" => 2, "ثلاثه" or "ثلاث" or "تلاته" or "three" => 3,
+            "اربعه" or "اربع" or "four" => 4, "خمسه" or "خمس" or "five" => 5,
+            "سته" or "ست" or "six" => 6, "سبعه" or "سبع" or "seven" => 7,
+            "ثمانيه" or "ثمان" or "eight" => 8, "تسعه" or "تسع" or "nine" => 9, "عشره" or "عشر" or "ten" => 10, _ => null };
+    }
+    private static bool WantsOnlyExpert(string q) => Has(q, ExpertWords) && !Has(q, SpaceWords) && Has(q, RequestWords);
+    private static bool NoExpert(string q) => Has(q, @"\b(?:no expert|without an expert|room only|space only|without expert)\b|بدون خبير|ما بدي خبير|مش بدي خبير|مساحه بس|مساحه فقط|غرفه فقط|غرفه بس");
+    private static bool BudgetMentioned(string q) => Has(q, @"ميزاني|دينار|دنانير|jod|\bbudget\b|\bunder\b|at most|حد اقصى|ما يزيد عن|usd|eur|دولار|يورو");
+    private static bool NoBudget(string q) => Has(q, @"بدون حد|بدون ميزانيه|ما في ميزانيه|no budget limit|no limit|unlimited budget");
+    private static decimal? ReadBudget(string text, bool bare = false)
+    {
+        var q = Digits(Clean(text)).Replace('٫','.').Trim();
+        if (Has(q, @"\b(?:usd|eur|gbp)\b|دولار|يورو|جنيه|[$€£]")) return null;
+        var values = Regex.Matches(q, @"(?:ميزاني(?:تي|ه)?|budget|under|at most|حد اقصى|ما يزيد عن)\s*[:=]?\s*(?:حوالي\s+|حدود\s+)?(?<n>\d+(?:[.,]\d{1,2})?)(?![\d.,])|(?<n>\d+(?:[.,]\d{1,2})?)\s*(?:دينار|دنانير|jod)\b")
+            .Select(m=>m.Groups["n"].Value.Replace(',','.')).Distinct().ToArray();
+        if (values.Length == 0 && bare && Has(q, @"^\d+(?:[.,]\d{1,2})?$")) values = [q.Replace(',','.')];
+        return values.Length == 1 && decimal.TryParse(values[0], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var result)
+            && result is >= 1 and <= 100000 ? result : null;
+    }
+    private static bool IsProfilePlan(string q) => Has(q, @"حسب معلوماتي|حسب بياناتي|على اساس معلوماتي|بناء على معلوماتي|حسب ملفي|based on my (?:profile|information|details)|using my profile");
     internal static bool Continues(string text, MemberPlanDraft? draft)
     {
-        if (draft is null) return false;
+        if (draft is null || AssistantActionRouter.IsGreeting(text) || IsNewPlan(text)) return false;
         var q = Clean(text);
-        if (Has(q, @"\b(?:bookings|wallet|report|refund|cancel|profile|spent|did i pay|pay my|how do i pay|opening hours|reserve now)\b|حجوزاتي|حجوزات|محفظ|تقرير|ارجع مصاري|الغاء|كنسل|ملفي|دفعت|كم صرفت|كيف ادفع|احجزلي|احجز لي|احجز الان|ساعات الدوام|متى بفتح")) return false;
-        if (draft.Missing == "expert" && Has(q, @"\b(?:where|when|what|how)\b|وين|متى|شو|كيف|كم")) return false;
-        return q.Length <= 160 || Starts(q);
+        if (Has(q, @"\b(?:bookings|wallet|report|refund|cancel|profile|spent|did i pay|pay my|how do i pay|opening hours|reserve now)\b|حجوزاتي|محفظ|تقرير|ارجع مصاري|الغاء|كنسل|ملفي|دفعت|كم صرفت|كيف ادفع|احجزلي|احجز لي|احجز الان|ساعات الدوام|متى بفتح") && !IsProfilePlan(q)) return false;
+        if(Has(q,@"(?:مش|ما|مو|لا)\s*بدي\s*(?:ال)?خطه|(?:no|dont|do not|don.t)\s+(?:want|need)\s+(?:a |the )?plan|كوبون|اوفر|خصومات|عروض|نقاطي|\b(?:coupon|offers?|rewards?|my points)\b"))return false;
+        // Repeating a complete request starts a fresh plan. Only explicit edits to the
+        // existing plan preserve its prior headcount, specialty, date and city.
+        if (Starts(q))
+            return Has(q, @"(?:^|\s)(?:نفس\s+(?:ال)?خطه|نفس\s+(?:ال)?طلب|بدل|بدال|عدل(?:لي)?|غير(?:لي)?|خليها|خليه|الخطه السابقه|same plan|same request|instead|change|modify|update)(?=\s|$|[.?!])");
+        // A fresh standalone expert lookup is not a workspace headcount answer. A short specialty
+        // answer is still accepted when the planner explicitly asked for one.
+        if (WantsOnlyExpert(q) && (draft.Missing != "expert" || Has(q, @"خبير (?:فقط|بس)|only an expert|expert only"))) return false;
+        var city = MemberCostJourney.FindCity(text);
+        var date = MentionedDate(text);
+        var people = People(text);
+        var budget = Has(q, @"(?:ميزاني|ميزانيه|ميزانية|دينار|دنانير|jod|budget|under|at most)");
+        var hours = Has(q, @"\b(?:hours?|am|pm|full day|daily|hourly)\b|ساعه|ساعات|يوم كامل|(?:\d{1,2}:\d{2})");
+        var choices = Has(q, @"بدون خبير|ما بدي خبير|غرفه فقط|مساحه فقط|طاولات منفصله|مكاتب منفصله|desks instead|separate desks|room only|without expert|no expert");
+        if (draft.Missing == "expert")
+            return KnownTopic(text) is not null || NoExpert(q) ||
+                q.Length is >= 2 and <= 70 && q.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 4 &&
+                Has(q, @"\p{L}") && !Has(q, @"(?:^|\s)(?:وين|متى|شو|كيف|كم|ليش|where|when|what|how|why|مرحبا|السلام)(?:\s|$)") &&
+                city is null && date is null && people is null && !budget && !hours;
+        if (draft.Missing is ("people" or "intro") && BarePeople(q).HasValue) return true;
+        if (draft.Missing == "city" && IsProfilePlan(q)) return true;
+        if (draft.Missing is "date" or "alternatives" or "schedule" && Has(q, @"^(?:اقترح|انت اختار|اختارلي|اختار لي|بكيفك|suggest|recommend|pick for me|you choose)")) return true;
+        if (draft.Missing == "budget" && Has(q, @"^\d+(?:[.,]\d{1,2})?$")) return true;
+        if (draft.Missing == "intro" && (Has(q, SpaceWords) || choices)) return true;
+        // Accept concrete plan fields, not all short utterances. Questions that ask about data
+        // elsewhere must be independently classified.
+        if (Has(q, @"^(?:شو|كيف|ليش|كم|وين|متى|what|how|where|why|when)\b") && !people.HasValue) return false;
+        return city is not null || date.HasValue || people.HasValue || budget || hours || choices;
     }
 
     internal static async Task<(AssistantReply Reply, MemberPlanDraft? Draft)> RunAsync(
@@ -93,50 +160,72 @@ internal static class MemberPlanChat
             return (new() { Kind = "clarification", Intent = "member_day_plan",
                 Message = T("Could you send the plan details together in one short message?", "ممكن تبعت تفاصيل الخطة كلها برسالة قصيرة؟") }, null);
 
+        var profileCity = IsProfilePlan(Clean(input)) && account.City is { Length: > 0 } savedCity ? JordanGovernorates.Find(savedCity) ?? MemberCostJourney.FindCity(savedCity) : null;
         var city = MemberCostJourney.FindCity(prompt)
             ?? JordanGovernorates.Find(draft?.City)
-            ?? turns.Reverse().Select(MemberCostJourney.FindCity).FirstOrDefault(x => x is not null);
+            ?? turns.Reverse().Select(MemberCostJourney.FindCity).FirstOrDefault(x => x is not null)
+            ?? profileCity;
         var people = People(prompt);
-        if (people is null && draft?.Missing is ("people" or "alternatives") &&
-            int.TryParse(Digits(prompt).Trim(' ', '.', '!', '؟'), out var singleCount) && singleCount is >= 1 and <= 100)
-            people = singleCount;
+        if (people is null && draft?.Missing is ("people" or "alternatives" or "intro"))
+            people = BarePeople(prompt);
         people ??= draft?.People ?? turns.Reverse().Select(People).FirstOrDefault(n => n.HasValue);
         var roomOnly = Has(Clean(prompt), @"\b(?:meeting room|private room|a room|room for)\b|غرف") ||
             draft?.RoomOnly == true || turns.Any(t => Has(Clean(t), @"\b(?:meeting room|private room|a room|room for)\b|غرف"));
         var asksForDesks = Has(Clean(prompt), @"مكاتب منفصله|مكاتب بدل|(?:separate|individual) desks|desks instead");
         if (asksForDesks) roomOnly = false;
-        var dateFromText = MentionedDate(prompt) ?? draft?.Date ?? turns.Reverse().Select(MentionedDate).FirstOrDefault(d => d.HasValue);
+        var correction = Regex.Match(Clean(prompt), @"(?:\u0628\u062f\u0644|\u0628\u062f\u0627\u0644).{1,35}?(?:\u062e\u0644\u064a\u0647\u0627|\u062e\u0644\u064a\u0647|\u062e\u0644\u064a)\s+(?<target>.+)$", RegexOptions.IgnoreCase);
+        var dateFromText = (correction.Success ? MentionedDate(correction.Groups["target"].Value) : MentionedDate(prompt)) ?? draft?.Date ?? turns.Reverse().Select(MentionedDate).FirstOrDefault(d => d.HasValue);
         var chooseForMe = draft?.Missing is ("date" or "alternatives") &&
             Has(Clean(prompt), @"اقترح|رشح|اختارلي|اختار لي|suggest|recommend|pick for me|you choose");
         if (chooseForMe && dateFromText is null)
             dateFromText = DateOnly.FromDateTime(BookingTime.JordanNow).AddDays(1);
+        var explicitBudget = BudgetMentioned(Clean(prompt)) || draft?.Missing == "budget" && Has(Digits(Clean(prompt)), @"^\d+(?:[.,]\d+)?$");
+        var requestedBudget = NoBudget(Clean(prompt)) ? null : ReadBudget(prompt, draft?.Missing == "budget") ?? draft?.Budget;
         var rememberedTopic = draft?.Topic;
         var answer = new AssistantReply { Intent = "member_day_plan", Kind = "clarification",
             Source = T("NEXUS workday planner", "مخطط اليوم في NEXUS") };
         (AssistantReply, MemberPlanDraft?) Ask(string missing, string en, string arabic)
         {
-            answer.Message = T(en, arabic);
-            return (answer, new MemberPlanDraft(turns, missing, city?.Name, people, rememberedTopic, dateFromText == DateOnly.MinValue ? null : dateFromText, roomOnly));
+            answer.Message = (profileCity is not null && city?.Name == profileCity.Name ? T($"Using your saved profile city: {profileCity.Name}. ", $"استخدمت المدينة المحفوظة في ملفك: {MemberCostJourney.CityLabel(profileCity, true)}. ") : "") + T(en, arabic);
+            if(missing=="hours"){answer.InputKind="workspace-hours";answer.Suggestions.Clear();}
+            return (answer, new MemberPlanDraft(turns, missing, city?.Name, people, rememberedTopic, dateFromText == DateOnly.MinValue ? null : dateFromText, roomOnly, requestedBudget));
         }
 
-        if (draft is null && Has(Clean(prompt).Trim(' ', '.', '!', '?', '؟'), @"^(?:plan my day|plan a workday|خطط يومي|خططلي يومي|خطط لي يومي|خطه يومي)$"))
+        if (draft is null && IsNewPlan(prompt))
         {
-            answer.Suggestions = [T("A meeting room for 4 in Irbid with an SQL expert", "بدي غرفة اجتماع لـ٤ بإربد وخبير SQL")];
+            if (profileCity is not null && city?.Name == profileCity.Name)
+            {
+                answer.Suggestions = [T("One person tomorrow, no expert", "شخص واحد بكرا بدون خبير"),
+                    T("4 people tomorrow, SQL expert", "4 أشخاص بكرا مع خبير SQL")];
+                return Ask("intro", "How many people, which date, and do you also need an expert?",
+                    "باقي أعرف كم شخص، بأي تاريخ، وإذا بدك خبير مع المساحة.");
+            }
+            answer.Suggestions = [T("A meeting room for 4 in Irbid with an SQL expert", "غرفة لأربعة أشخاص في إربد مع خبير SQL")];
             return Ask("intro", "What do you need for your day? Tell me the city, how many people, and whether you also need an expert.",
                 "شو بدك ترتّب ليومك؟ احكيلي بأي مدينة، لكم شخص، وإذا بدك كمان خبير.");
         }
 
-        var priorExpertRequest = rememberedTopic is not null || turns.Any(t => Has(Clean(t), ExpertWords));
+        if (explicitBudget && !NoBudget(Clean(prompt)) && ReadBudget(prompt, draft?.Missing == "budget") is null)
+        {
+            return Ask("budget", "What is your total budget in JOD, for example 60 JOD?", "كم ميزانيتك الكلية بالدينار الأردني؟ مثلاً 60 دينار.");
+        }
+        var latestExpertChoice = turns.Reverse().Select(t => NoExpert(Clean(t)) ? (bool?)false :
+            Has(Clean(t), ExpertWords) ? true : null).FirstOrDefault(x => x.HasValue);
+        var priorExpertRequest = latestExpertChoice ?? (rememberedTopic is not null);
+        if (!priorExpertRequest) rememberedTopic = null;
         var knownSpecialty = KnownTopic(prompt) ?? rememberedTopic ?? turns.Reverse().Select(KnownTopic).FirstOrDefault(x => x is not null);
         var specialtyReply = draft?.Missing == "expert" && prompt.Length <= 120 &&
             Has(prompt, @"\p{L}") && !Has(Clean(prompt), @"^(?:ما بعرف|مش عارف|أي|اي|any|not sure|i don.t know)$") &&
             !Has(Clean(prompt), @"^(?:غدا?|بكرا|بكره|اليوم|tomorrow|today)$") && MemberCostJourney.FindCity(prompt) is null;
         rememberedTopic = KnownTopic(prompt) ?? (specialtyReply ? prompt : knownSpecialty);
-        var explicitSpecialty = rememberedTopic is not null || turns.Any(ExplicitSpecialty);
+        // A location, date or connective after the word expert is not a specialty.
+        if (priorExpertRequest && rememberedTopic is null)
+            rememberedTopic = await planner.FindPublishedSpecialtyAsync(turns, ct);
+        var explicitSpecialty = rememberedTopic is not null;
         if (priorExpertRequest && !explicitSpecialty)
         {
-            answer.Suggestions = ["SQL", ".NET", "UI/UX"];
-            return Ask("expert", "What specialty should the expert have?", "خبير بأي تخصص؟");
+            answer.Suggestions = (await planner.PublishedSpecialtiesAsync(ct)).ToList();
+            return Ask("expert", "Which specialty do you need? Pick a published skill below or describe your topic.", "خبير بأي تخصص بدك؟ اختاري من تخصصات الخبراء المنشورين أو اكتبي المجال اللي بدك إياه.");
         }
 
         if (city is not null && people is { } group && roomOnly)
@@ -157,7 +246,10 @@ internal static class MemberPlanChat
         if (city is null)
             return Ask("city", "Which city should I look in?", "بأي مدينة بدك أدور؟");
         if (people is null && !Has(Clean(input), @"\b(?:just me|by myself|only me|solo)\b|لحالي|انا بس"))
+        {
+            answer.Suggestions = [T("1 person","1"),T("2 people","2"),T("4 people","4")];
             return Ask("people", "How many people need the workspace?", "لكم شخص بدك المساحة؟");
+        }
         people ??= 1;
         if (dateFromText == DateOnly.MinValue)
             return Ask("date", "That date isn't valid. What date did you mean?", "هاد التاريخ مش صحيح. شو التاريخ اللي قصدته؟");
@@ -171,8 +263,20 @@ internal static class MemberPlanChat
         }
         catch (PlannerAiException)
         {
-            return Ask(draft?.Missing ?? "intro", "I couldn't read the planning details right now. Try again shortly; nothing was booked.",
-                "ما قدرت أفهم تفاصيل الخطة هسا. جرّب كمان شوي؛ ما انحجز إشي.");
+            // A complete simple request can use the verified SQL planner even when the local model is unavailable.
+            // Do not guess any price limit, specific hours or a specialty.
+            if (dateFromText is { } verifiedDate && verifiedDate != DateOnly.MinValue && city is not null && people.HasValue &&
+                (!priorExpertRequest || rememberedTopic is not null) &&
+                (requestedBudget.HasValue || !BudgetMentioned(Clean(input)) || NoBudget(Clean(input))) &&
+                !Has(Clean(input), @"ساعه|ساعات|من\s*\d|hours?|(?:\d{1,2}:\d{2})|\bam\b|\bpm\b|هادئ|هادي|quiet|social|adjacent|together|جنب بعض|متجاور"))
+                form = new DayPlanCriteria { Prompt = input, Date = verifiedDate, People = people.Value, City = city.Name,
+                    NeedExpert = priorExpertRequest, ExpertTopic = rememberedTopic, RoomOnly = roomOnly, MaxBudget = requestedBudget };
+            else
+            {
+                answer.Actions.Add(new(T("Open planning form", "افتح نموذج التخطيط"), "/Users/Planner"));
+                return Ask(draft?.Missing ?? "intro", "I couldn't verify all the planning details right now. Use the planning form or try again; nothing was booked.",
+                    "ما قدرت اتحقق من كل تفاصيل الخطة حالياً. استخدم نموذج التخطيط أو حاول مرة ثانية، ما انحجز شيء.");
+            }
         }
         catch (ValidationException)
         {
@@ -182,11 +286,10 @@ internal static class MemberPlanChat
 
         var whole = Clean(input);
         var requestedHelp = Has(whole, @"\b(?:expert|consultant|help with|advisor|consultation)\b|خبير|استشار|مساعده ب|مساعده في");
-        form.NeedExpert = priorExpertRequest || requestedHelp;
+        form.NeedExpert = latestExpertChoice ?? (priorExpertRequest || requestedHelp);
         if (Has(Clean(prompt), @"\b(?:no expert|without an expert|room only)\b|بدون خبير|من غير خبير|غرفه بس")) form.NeedExpert = false;
         form.ExpertTopic = form.NeedExpert ? rememberedTopic ?? form.ExpertTopic : null;
-        if (!Has(whole, @"ميزاني|دينار|دنانير|اقل من|حد اقصى|\b(?:jod|budget|under|at most)\b"))
-            form.MaxBudget = null;
+        form.MaxBudget = requestedBudget; // Only explicit validated amounts, never a model-invented budget.
         if (!Has(whole, @"\b(?:quiet|calm|silent|social)\b|هادئ|هادي|هدوء|اجتماعي")) form.Zone = "any";
         if (!Has(whole, @"\b(?:adjacent|nearby|together)\b|جنب بعض|متجاور")) form.Adjacent = false;
         if (!Has(whole, @"\b(?:hour|hours|am|pm|from \d|full day)\b|ساعه|ساعات|صباحا|مساء|(?:\d{1,2}:\d{2})|من\s*\d{1,2}\s*(?:ل|الى)"))
@@ -197,18 +300,22 @@ internal static class MemberPlanChat
         }
         if (Has(whole, @"\bmeeting room\b|غرفه اجتماع")) form.UnitType = "team";
         else if (Has(whole, @"\bprivate room\b|غرفه خاصه")) form.UnitType = "private";
-        else if (roomOnly) form.UnitType = "any";
+        else if (Has(whole, @"\b(?:desk|desks)\b|مكتب|مكاتب|ديسك")) form.UnitType = "desk";
+        else form.UnitType = "any"; // No explicit type: do not let the language model invent a room preference.
         form.City = city?.Name ?? form.City;
         form.People = people ?? form.People;
         form.RoomOnly = roomOnly;
         if (asksForDesks) form.UnitType = "desk";
         form.Date = dateFromText ?? form.Date;
         if (form.NeedExpert && string.IsNullOrWhiteSpace(form.ExpertTopic))
-            return Ask("expert", "What specialty should the expert have?", "خبير بأي تخصص؟");
+            return Ask("expert", "Which specialty do you need? Pick a published skill below or describe your topic.", "خبير بأي تخصص بدك؟ اختاري من تخصصات الخبراء المنشورين أو اكتبي المجال اللي بدك إياه.");
         if (string.IsNullOrWhiteSpace(form.City))
             return Ask("city", "Which city should I look in?", "بأي مدينة بدك أدور؟");
         if (form.People == 0)
+        {
+            answer.Suggestions = [T("1 person","1"),T("2 people","2"),T("4 people","4")];
             return Ask("people", "How many people need the workspace?", "لكم شخص بدك المساحة؟");
+        }
         if (form.Date == default)
             return Ask("date", "Which date are you planning for?", "لأي يوم بدك الخطة؟");
         if (form.DurationType == "hourly" && (form.StartTime is null || form.EndTime is null))
@@ -245,28 +352,35 @@ internal static class MemberPlanChat
 
         form = page.Form;
         var date = form.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-        var detail = T($"{date} · {form.People} people · {option.Location}", $"{date} · العدد: {form.People} · {option.Location}")
-            + "\n" + T("Workspace: ", "المساحة: ") + string.Join(", ", option.Units) + " (" + Money(option.Price.Total) + ")";
-        if (form.DurationType == "hourly")
-            detail += $" · {form.StartTime:HH:mm}–{form.EndTime:HH:mm}";
-        if (option.Expert is { } expert)
-            detail += "\n" + T("Online expert session: ", "جلسة خبير أونلاين: ") +
-                $"{expert.Name} · {expert.Time:HH:mm} ({Money(expert.Total)})";
+        AssistantCard BuildCard(DayPlanOption candidate)
+        {
+            var detail = T($"{date} · {form.People} people · {candidate.Location}", $"{date} · الأشخاص: {form.People} · {candidate.Location}")
+                + "\n" + T("Workspace: ", "المساحة: ") + string.Join(", ", candidate.Units) + " (" + Money(candidate.Price.Total) + ")";
+            if (form.DurationType == "hourly") detail += $" · {form.StartTime:HH:mm}-{form.EndTime:HH:mm}";
+            if (candidate.Expert is { } expert)
+                detail += "\n" + T("Online expert session: ", "جلسة خبير أونلاين: ") +
+                    $"{expert.Name} · {expert.Time:HH:mm} ({Money(expert.Total)})";
+            return new(candidate.Name, detail, T("Total: ", "المجموع: ") + Money(candidate.Total),
+                null);
+        }
         answer.Kind = "plan-preview";
         answer.Message = roomOnlyFallback
-            ? T("I couldn't verify the full plan. This is an available room-only alternative for the original date, without the expert. Nothing has been booked.",
-                "ما لقيت خطة كاملة، بس لقيت هالغرفة بتاريخك الأصلي بدون خبير. هذا بديل للحجز، وما انحجز إشي.")
+            ? T($"I couldn't verify the full plan. This is an available workspace-only alternative on {date}, without the expert. Nothing has been booked.",
+                $"ما لقيت خطة كاملة، بس لقيت مساحة متاحة بتاريخ {date} بدون خبير. هذا بديل جزئي، وما انحجز إشي.")
             : form.Date != requestedDate
                 ? T($"No complete plan on {requestedDate:dd/MM}; the first verified alternative I found is {date}, with the same requirements. Nothing has been booked.",
                     $"ما لقيت خطة كاملة يوم {requestedDate:dd/MM}. أول بديل متاح لقيته هو {date} بنفس باقي الشروط. ما انحجز إشي.")
-                : T("Here's the first available plan I found. Nothing has been booked or paid.", "هاي أول خطة متاحة لقيتها. ما انحجز ولا اندفع إشي.");
-        answer.Cards = [new(option.Name, detail, T("Total: ", "المجموع: ") + Money(option.Total),
-            new(T("View plan details", "شوف تفاصيل الخطة"), $"/Users/Planner/Details/{planId}?spaceId={option.SpaceId}"))];
-        return (answer, null);
+                : T("Here is a verified available plan matching your criteria, ranked by checked total cost. Nothing has been booked or paid.", "هاي خطة متاحة تحققت منها، مرتبة حسب أقل تكلفة من الخيارات اللي فحصناها. ما انحجز ولا اندفع إشي.");
+        answer.Cards = page.Options.Take(3).Select(BuildCard).ToList();
+        if (form.NeedExpert && form.ExpertTopic == ComputerScienceTopic)
+            answer.Message += T(" For computer science, I matched published software development and database expertise.", " بالنسبة لعلم الحاسوب، رشّحت خبراء عندهم تخصص منشور بالبرمجيات أو قواعد البيانات.");
+        answer.Message += T(" Choose an option to review and submit the booking requests here in chat. Payment is separate.", " اختاري أحد الخيارات لتراجعي وتؤكدي طلبات الحجز من الشات. الدفع منفصل.");
+        answer.Suggestions = page.Options.Take(3).Select((_, i) => T($"Option {i+1}", $"الخيار {i+1}")).ToList();
+        return (answer, new MemberPlanDraft(turns, "select", BookingAction: MemberPlanBookingAction.Prepare(planId, page.Options.Take(3).ToArray())));
     }
 
     private static string Money(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture) + " JOD";
 }
 
-public sealed record MemberPlanDraft(string[] Turns, string Missing, string? City = null, int? People = null, string? Topic = null, DateOnly? Date = null, bool RoomOnly = false);
+public sealed record MemberPlanDraft(string[] Turns, string Missing, string? City = null, int? People = null, string? Topic = null, DateOnly? Date = null, bool RoomOnly = false, decimal? Budget = null, AssistantActionDraft? BookingAction = null);
 

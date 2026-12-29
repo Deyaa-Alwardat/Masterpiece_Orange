@@ -12,6 +12,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Payments.Services;
 
 public sealed class ProviderFinancialService(NexusDbContext db, PayoutService payouts, IUserProfileService profiles, IDataProtectionProvider protection, PayPalPayoutSettings paypal)
 {
+    private const int PageSize = 4;
     private readonly IDataProtector reviews = protection.CreateProtector("Nexus.ProviderPayoutReview.v2");
     private sealed record Review(int UserId, string Role, string Stamp, Guid RequestId, decimal Amount, string Method, string? PayPalRecipient, decimal? PayPalAmountUsd, DateTime ExpiresAt);
 
@@ -29,22 +30,23 @@ public sealed class ProviderFinancialService(NexusDbContext db, PayoutService pa
         var setting = await db.Settings.Where(s => s.Name == "min_payout").Select(s => s.Value).SingleOrDefaultAsync(ct);
         var minimum = decimal.TryParse(setting, NumberStyles.Number, CultureInfo.InvariantCulture, out var min) ? Math.Max(1, min) : 1;
         model.Flow = new ProviderPayoutFlow { Minimum = minimum, Available = model.Available, Approved = model.ProviderStatus == "approved", PayPalAvailable = paypal.Available(db), PayPalRate = paypal.Rate };
+        if (model.Flow.CanRequest && model.Adjustment == 0) model.Flow.Draft.Amount = Math.Floor(Math.Min(model.Available, 1_000_000m) * 100m) / 100m;
         if (model.Flow.PayPalAvailable) model.Flow.Draft.Method = "paypal";
         if (model.Tab == "earnings")
         {
             var rows = earnings.Items.Where(i => (model.Status == "all" || i.Status == model.Status) &&
                 (model.Q.Length == 0 || i.Label.Contains(model.Q, StringComparison.OrdinalIgnoreCase) || ((role == "owner" ? "B-" : "S-") + i.Id.Replace("consultation-", "").Replace("booking-", "")).Contains(model.Q, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(i => i.Date).ThenByDescending(i => int.Parse(i.Id.Replace("consultation-", "").Replace("booking-", ""), CultureInfo.InvariantCulture)).ToList();
-            model.Total = rows.Count; model.Pages = Math.Max(1, (model.Total + 11) / 12); model.Page = Math.Clamp(page, 1, model.Pages);
-            model.Earnings = rows.Skip((model.Page - 1) * 12).Take(12).ToList();
+            model.Total = rows.Count; model.Pages = Math.Max(1, (model.Total + PageSize - 1) / PageSize); model.Page = Math.Clamp(page, 1, model.Pages);
+            model.Earnings = rows.Skip((model.Page - 1) * PageSize).Take(PageSize).ToList();
         }
         else
         {
             var rows = earnings.Payouts.Where(p => (model.Status == "all" || p.Status == model.Status) &&
                 (model.Q.Length == 0 || ("P-" + p.Id).Contains(model.Q, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(p => p.RequestedAt).ThenByDescending(p => p.Id).ToList();
-            model.Total = rows.Count; model.Pages = Math.Max(1, (model.Total + 11) / 12); model.Page = Math.Clamp(page, 1, model.Pages);
-            model.Payouts = rows.Skip((model.Page - 1) * 12).Take(12).Select(p => new ProviderPayoutItem(p.Id, p.Amount, ProviderPayoutFlow.DisplayMethod(p.Method), p.Status, p.RequestedAt, p.ResolvedAt, p.Note)).ToList();
+            model.Total = rows.Count; model.Pages = Math.Max(1, (model.Total + PageSize - 1) / PageSize); model.Page = Math.Clamp(page, 1, model.Pages);
+            model.Payouts = rows.Skip((model.Page - 1) * PageSize).Take(PageSize).Select(p => new ProviderPayoutItem(p.Id, p.Amount, ProviderPayoutFlow.DisplayMethod(p.Method), p.Status, p.RequestedAt, p.ResolvedAt, p.Note)).ToList();
         }
         return model;
     }

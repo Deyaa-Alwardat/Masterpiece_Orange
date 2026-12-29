@@ -18,6 +18,7 @@ public sealed class ExpertCalendarPage
     public List<ExpertSessionCard> Sessions { get; set; } = [];
     public List<CalendarSpace> Spaces { get; set; } = [];
     public ExpertCalendarEdit Edit { get; set; } = new();
+    public List<CalendarPeriod> DatePeriods { get; set; } = [];
     public static string[] Days { get; } = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 }
 public sealed record CalendarSpace(int Id, string Name, string City);
@@ -50,6 +51,8 @@ public sealed class ExpertCalendarEdit : IValidatableObject
 public sealed class CalendarPeriod
 {
     public bool Enabled { get; set; }
+    public DateOnly? SpecificDate { get; set; }
+    public int Id { get; set; }
     [Range(0, 6)] public int Weekday { get; set; }
     public TimeOnly StartTime { get; set; } = new(9, 0);
     public TimeOnly EndTime { get; set; } = new(17, 0);
