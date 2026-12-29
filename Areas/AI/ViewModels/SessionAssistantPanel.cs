@@ -30,6 +30,7 @@ public sealed class SessionAssistantPanel
     public string RawNotes {get;set;}="";
     public SessionPreparation? Preparation {get;set;}
     public SessionNoteDraft? Draft {get;set;}
+    public string? DraftOrigin {get;set;}
     public PublishedSessionNote? Published {get;set;}
     public int Revision {get;set;}
     public DateTime? PublishedAt {get;set;}

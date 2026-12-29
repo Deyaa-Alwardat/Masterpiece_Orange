@@ -45,6 +45,7 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
             CanComplete=!access.Expert&&access.Eligible&&access.Ended&&note?.PublishedJson is not null,
             RawNotes=access.Expert?note?.RawNotes??"":"",
             Preparation=note?.PreparationJson is not null&&note.PreparationSource==PreparationKey(access.Session.Topic)?JsonSerializer.Deserialize<SessionPreparation>(note.PreparationJson):null,
+            DraftOrigin=access.Expert?note?.DraftModel?.StartsWith("source-extract:",StringComparison.Ordinal)==true?"source":note?.DraftModel?.StartsWith("provider-labeled:",StringComparison.Ordinal)==true?"labeled":"ai":null,
             Draft=access.Expert&&note?.DraftJson is not null&&note.DraftModel?.EndsWith(":extractive-v1",StringComparison.Ordinal)==true?JsonSerializer.Deserialize<SessionNoteDraft>(note.DraftJson):null,
             Published=note?.PublishedJson is null?null:JsonSerializer.Deserialize<PublishedSessionNote>(note.PublishedJson),
             Revision=note?.PublishedRevision??0,PublishedAt=note?.PublishedAt};
@@ -72,11 +73,12 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         if(!a.Expert||!a.Eligible||!a.Ended||note?.RawNotes.Trim().Length is not >=20)throw new ValidationException("Save the expert's notes first. AI summaries are available after the session ends.");
         var source=Hash(note.RawNotes);var topic=Hash(a.Session.Topic);
         var labeled=ExplicitNoteDraft(note.RawNotes);
-        var draft=labeled??ReconcileExplicitNotes(await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct),note.RawNotes);
+        var selected=labeled is null?await ai.SummarizeAsync(a.Session.Topic,note.RawNotes,form.Language,ct):(labeled,false);
+        var draft=labeled??ReconcileExplicitNotes(selected.Item1,note.RawNotes);
         OllamaSessionAssistant.ValidateSource(draft,note.RawNotes);
         a=await AuthorizeAsync(actor,stamp,form.Id,ct);note=await ReadAsync(form.Id,ct);CheckVersion(note,form.Version);
         if(!a.Expert||!a.Eligible||!a.Ended||note is null||Hash(note.RawNotes)!=source||Hash(a.Session.Topic)!=topic)throw new DbUpdateConcurrencyException();
-        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=labeled is null?ai.Model+":extractive-v1":"provider-labeled:extractive-v1";await SaveAsync(note,a,ct);
+        note.DraftJson=JsonSerializer.Serialize(draft);note.DraftModel=labeled is not null?"provider-labeled:extractive-v1":selected.Item2?ai.Model+":extractive-v1":"source-extract:extractive-v1";await SaveAsync(note,a,ct);
     }
     // Honor explicit task and follow-up markers in freeform notes. This keeps a model from
     // misclassifying an explicitly labeled follow-up as an agreed task, without inventing text.

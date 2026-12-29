@@ -16,7 +16,7 @@
 else{<p class="sa-hint">After the one-hour session ends, save at least 20 characters of notes to create or write a summary.</p>}
 }else{<p>Private note-taking becomes available when a confirmed, paid session starts.</p>}
 @if(Model.CanPublish){
-<details class="sa-review" open="@(draft is not null)"><summary>Review summary &amp; tasks</summary><p class="sa-hint">Check accuracy, edit each point, then share. You can also write this yourself.</p>
+<details class="sa-review" open="@(draft is not null)"><summary>Review summary &amp; tasks</summary>@if(Model.DraftOrigin=="source"){<p class="sa-hint">Local AI selection could not be verified; this draft uses exact excerpts from your notes.</p>}<p class="sa-hint">Check accuracy, edit each point, then share. You can also write this yourself.</p>
 <form method="post" asp-area="AI" asp-controller="SessionAssistant" asp-action="Publish" data-sa-form>
 <input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="Version" value="@Model.Version"/>
 <label for="@(prefix)-summary">Reviewed summary</label><textarea id="@(prefix)-summary" name="Summary" rows="4" minlength="10" maxlength="2000" required dir="auto" data-no-i18n>@(draft?.Summary??shared?.Summary)</textarea>

@@ -151,7 +151,7 @@ internal static class ExpertSessionAction
                 await notes.SummarizeAsync(account.Id,stamp,new SessionNoteForm{Id=saved.Id,Version=saved.Token,Language=request.Language},ct);
                 var after=await notes.LoadAsync(account.Id,stamp,saved.Id,ct);
                 if(after.Draft is null||after.Revision!=panel.Revision)throw new DbUpdateConcurrencyException();
-                var r=Reply(T("Private draft saved. Review every point before publishing. Nothing was shared.","حفظت مسودة خاصة. راجع كل نقطة قبل النشر. ما اننشر إشي."),"action-result");
+                var r=Reply(after.DraftOrigin=="source"?T("Local AI could not verify its selection, so I prepared a draft from exact note excerpts. Review every point; nothing was shared.","تعذر التحقق من اختيار النموذج، فجهزت مسودة من نص ملاحظاتك الأصلي. راجعها قبل النشر؛ ما اننشر إشي."):T("Private draft saved. Review every point before publishing. Nothing was shared.","حفظت مسودة خاصة. راجع كل نقطة قبل النشر. ما اننشر إشي."),"action-result");
                 AddDraftCards(r,after.Draft,saved.Id);r.Suggestions.Add(T($"Publish summary S-{saved.Id}",$"انشر ملخص الجلسة S-{saved.Id}"));
                 r.Actions.Add(new(T("Edit draft","تعديل المسودة"),$"/Experts/Meetings/Details/{saved.Id}#session-assistant-{saved.Id}"));return new(r);
             }
