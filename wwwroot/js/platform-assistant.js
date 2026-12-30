@@ -5,7 +5,7 @@
   if(!panel||panel.dataset.assistant)return;
   panel.dataset.assistant='true';panel.classList.add('pa-chat','pa-chat-v2');
   const ar=document.documentElement.lang==='ar',L=(en,arabic)=>ar?arabic:en;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=NX.versionedAsset('/css/platform-assistant'+(ar?'.rtl':'')+'.css?v=20261229-guided-all-roles');document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=NX.versionedAsset('/css/platform-assistant'+(ar?'.rtl':'')+'.css?v=20261230-session-long-notes');document.head.append(css);
   const body=panel.querySelector('.nx-chat-body'),head=panel.querySelector('.nx-chat-head'),close=document.getElementById('nxChatClose'),launcher=document.getElementById('nxChatOpen');
   panel.setAttribute('role','dialog');
   // Keep the original NEXUS concierge character, including the established listening animation.
@@ -263,7 +263,18 @@
       if(kind==='recommendations'&&intent==='match'){
         detail.append(node('h5','pa-record-caption',language==='ar'?'\u0633\u0628\u0628 \u0627\u0644\u062a\u0631\u0634\u064a\u062d':'Why this expert?'));
       }
-      paragraph(detail,String(card.detail));item.append(detail);
+      const summaryCard=intent==='expert_session_action'&&['Session summary','ملخص الجلسة','Agreed tasks','المهام المتفق عليها','Follow-up points','نقاط المتابعة'].includes(card.title);
+      if(summaryCard){
+        item.classList.add('pa-session-result');
+        if(['Session summary','ملخص الجلسة'].includes(card.title)){
+          const sentences=String(card.detail).split(/(?<=[.!؟])\s+|\r?\n/).filter(v=>v.trim());
+          for(let i=0;i<sentences.length;i+=2)paragraph(detail,sentences.slice(i,i+2).join(' '));
+        }else{
+          const lines=String(card.detail).split(/\r?\n/).filter(v=>v.trim());
+          if(lines.some(v=>/^\d+\.\s/.test(v))){const list=node('ol','pa-session-point-list');for(const line of lines){const li=node('li','');paragraph(li,line.replace(/^\d+\.\s/,''));list.append(li);}detail.append(list);}
+          else paragraph(detail,String(card.detail));
+        }
+      }else paragraph(detail,String(card.detail));item.append(detail);
     }
     if(Array.isArray(card.facts)&&card.facts.length){
       item.classList.add('pa-record-has-facts');
@@ -336,9 +347,9 @@
     else if(kind==='session-notes'){
       if(context?.role!=='expert')return false;
       const [id,version]=(answer.inputContext||'').split('|');if(!/^\d+$/.test(id))return false;
-      const wrap=node('label','pa-input-field',t('Private session notes','ملاحظات الجلسة الخاصة')),notes=node('textarea','pa-workspace-select pa-private-notes');notes.rows=6;notes.maxLength=6000;notes.dir='auto';notes.placeholder=t('What was discussed? What tasks and follow-up were agreed?','شو ناقشتوا؟ شو المهام والمتابعة اللي اتفقتوا عليها؟');wrap.append(notes);box.append(wrap);
+      const wrap=node('label','pa-input-field',t('Private session notes','ملاحظات الجلسة الخاصة')),notes=node('textarea','pa-workspace-select pa-private-notes');notes.rows=8;notes.maxLength=6000;notes.dir='auto';notes.placeholder=t('Discussion, examples, decisions, agreed tasks and follow-up points…','شو ناقشتوا؟ شو الأمثلة العملية والقرارات والمهام والمتابعة اللي اتفقتوا عليها؟');wrap.append(notes);box.append(wrap);
       const hint=node('p','pa-time-note',t('Write real notes only. They do not go into the chat history or reach the member.','اكتب الملاحظات الحقيقية فقط. ما رح تنحفظ بسجل الشات أو توصل للمستخدم.'));const feedback=node('p','pa-time-note');feedback.setAttribute('role','status');box.append(hint,feedback);
-      submit.textContent=t('Save private notes','حفظ الملاحظات الخاصة');notes.oninput=()=>submit.disabled=notes.value.trim().length<20;
+      const count=node('span','pa-time-note','0 / 6000');count.dir='ltr';box.append(count);submit.textContent=t('Save private notes','حفظ الملاحظات الخاصة');notes.oninput=()=>{count.textContent=notes.value.length+' / 6000';submit.disabled=notes.value.trim().length<20;};
       submit.onclick=async()=>{if(busy||submit.disabled||conversation!==answer.conversation)return;const ctx=context;busy=true;submit.disabled=true;send.disabled=true;reset.disabled=true;
         let saved=false;try{const data=new URLSearchParams({Id:id,Version:version||'',RawNotes:notes.value,Language:answer.language});const response=await fetch('/AI/SessionAssistant/SaveNotes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest',[ctx.header||'RequestVerificationToken']:ctx.token},body:data});if(context!==ctx)return;if(!response.ok){feedback.textContent=response.status===409?t('Notes changed. Keep your text and reopen this session.','الملاحظات تغيرت. احتفظ بنصك وافتح الجلسة من جديد.'):t('Could not save. Keep your text and try again.','ما قدرنا نحفظ الملاحظات. احتفظ بالنص وحاول مرة ثانية.');return;}saved=true;notes.value='';notes.disabled=true;feedback.textContent=t('Private notes saved.','تم حفظ الملاحظات الخاصة.');}
         catch{feedback.textContent=t('Could not verify the save. Reopen the session before retrying.','تعذّر التحقق من الحفظ. افتح الجلسة قبل المحاولة.');}

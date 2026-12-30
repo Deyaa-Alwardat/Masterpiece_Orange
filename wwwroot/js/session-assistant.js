@@ -16,6 +16,7 @@
    if(tasks&&progress){const group=document.createElement('section');group.className='sa-result-section sa-result-tasks';const h=progress.querySelector('h4');if(h){h.classList.add('sa-result-heading');h.prepend(icon('tasks'));}group.append(progress,tasks);wrap.append(group);}
    const follow=body.querySelector('.sa-follow');if(follow){const group=document.createElement('section');group.className='sa-result-section sa-result-follow';const list=follow.querySelector('ul');group.append(heading(tr('Follow-up points','\u0646\u0642\u0627\u0637 \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629'),'follow'));if(list)group.append(list);follow.remove();wrap.append(group);}
  }
+ const raw=panel.querySelector('textarea[name=RawNotes]'),counter=panel.querySelector('[data-sa-count]');if(raw&&counter){const sync=()=>counter.textContent=raw.value.length+' / 6000';raw.addEventListener('input',sync);sync();}
  const review=panel.querySelector('.sa-review');if(review){for(const d of review.querySelectorAll('.sa-edit-list')){if([...d.querySelectorAll('input')].some(i=>i.value.trim()))d.open=true;}}
 }
 function designAll(){document.querySelectorAll('[data-session-assistant]').forEach(decorateSession);}
