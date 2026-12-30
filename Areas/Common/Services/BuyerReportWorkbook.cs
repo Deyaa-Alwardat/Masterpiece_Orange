@@ -68,6 +68,7 @@ public static class BuyerReportWorkbook
         if(includeRepresentative)detail.Column(8).Width=27;
         detail.SheetView.FreezeRows(4);
         using var bytes=new MemoryStream();
+        NexusWorkbookBrand.Apply(book);
         book.SaveAs(bytes,new SaveOptions{EvaluateFormulasBeforeSaving=true});
         return bytes.ToArray();
     }

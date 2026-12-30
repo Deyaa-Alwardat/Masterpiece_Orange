@@ -204,7 +204,7 @@
               const basePrice = hasPriceBreakdown ? b.baseFee : b.fee;
               const priceCell = o.company
                 ? `<td class="num">${NX.jod(b.fee)}</td>`
-                : `<td class="booking-price"><span>Base ${NX.jod(basePrice)}</span>${hasPriceBreakdown ? `<small>Service fee${Number.isFinite(b.rate) ? ` (${b.rate}%)` : ""} ${NX.jod(commission)}</small>` : '<small>Commission was not itemized on this older booking</small>'}<strong>Total ${NX.jod(b.fee)}</strong></td>`;
+                : `<td class="booking-price"><span>Base ${NX.jod(basePrice)}</span>${hasPriceBreakdown ? `<small>Service fee ${NX.jod(commission)}</small>` : '<small>Commission was not itemized on this older booking</small>'}<strong>Total ${NX.jod(b.fee)}</strong></td>`;
               return `<tr><td><b>${esc(b.spaceName)}</b><small class="cell-sub">${esc(b.id)} · ${esc([b.spaceArea, b.spaceCity].filter(Boolean).join(", "))}</small></td><td>${NX.dateShort(b.date)}<small class="cell-sub">${esc(timeLabel)}</small></td>${o.company ? `<td>${esc(b.bookedBy)}</td>` : ""}<td>${esc(deskLabel || "—")}</td><td>${NX.status(b.status)}<small class="cell-sub">Fees · ${(b.paymentStatus || (b.method === "wallet" ? "paid" : "pending")) === "paid" ? '<span class="sts sts-confirmed">Paid</span>' : b.status === "cancelled" ? "—" : '<span class="sts sts-pending">Not paid yet</span>'}</small></td>${priceCell}
             <td><div class="acts"><a class="btn btn-ghost btn-sm" href="${NX.page("booking-summary", { id: b.id })}">Details</a>
               ${canPay ? `<a class="btn btn-primary btn-sm btn-pulse" href="${NX.page("checkout", { pay: b.id })}"><span>Pay</span> ${NX.jod(b.fee)}</a>` : ""}
@@ -256,7 +256,7 @@
               <div class="row"><span>Date &amp; time</span><b>${NX.fmtDate(rec.date, { weekday: "long", day: "numeric", month: "long" })} · ${esc(rec.time)}</b></div>
               <div class="row"><span>Session type</span><b>${esc(MODES[rec.mode].en)}</b></div>
               <div class="row"><span>Base session price</span><b>${NX.jod(rec.baseFee ?? rec.fee)}</b></div>
-              <div class="row"><span>Service fee (${Number.isFinite(rec.rate) ? rec.rate : 5}%)</span><b>${NX.jod(rec.commission ?? rec.cut ?? 0)}</b></div>
+              <div class="row"><span>Service fee</span><b>${NX.jod(rec.commission ?? rec.cut ?? 0)}</b></div>
               <div class="row"><span>Total</span><b>${NX.jod(rec.fee)}</b></div>
             </div>
             ${!o.company ? `<div class="field cpn-box"><label class="lb" for="consultCoupon">Discount code <small>(optional)</small></label><div class="cpn-row"><input id="consultCoupon" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Enter a code"><button class="btn btn-ghost" type="button" id="consultCouponApply">Apply</button></div><div class="cpn-msg" id="consultCouponMsg" role="status" aria-live="polite"></div></div>` : ""}
@@ -293,7 +293,7 @@
               <div class="row"><span>Expert</span><b>${esc(paid.expertName)}</b></div>
               <div class="row"><span>Date &amp; time</span><b>${NX.fmtDate(paid.date, { weekday: "long", day: "numeric", month: "long" })} · ${esc(paid.time)}</b></div>
               <div class="row"><span>Base price</span><b>${NX.jod(paid.baseFee ?? paid.fee)}</b></div>
-              <div class="row"><span>Service fee (${Number.isFinite(paid.rate) ? paid.rate : 5}%)</span><b>${NX.jod(paid.commission ?? paid.cut ?? 0)}</b></div>
+              <div class="row"><span>Service fee</span><b>${NX.jod(paid.commission ?? paid.cut ?? 0)}</b></div>
               ${paid.discount ? `<div class="row"><span>Discount · ${esc(paid.couponCode)}</span><b>− ${NX.jod(paid.discount)}</b></div>` : ""}<div class="row"><span>${paid.method === "invoice" ? "Added to company invoice" : "Wallet total"}</span><b>${NX.jod(paid.fee)}</b></div>
               <p class="hint">${paid.method === "invoice" ? "Added to your open company invoices." : "The wallet balance is sample data; this is not a real payment."}</p>
               <a class="btn btn-primary" href="${NX.page(o.company ? "company-bookings" : "user-bookings", { tab: "sessions" })}">View my sessions</a></div>`,

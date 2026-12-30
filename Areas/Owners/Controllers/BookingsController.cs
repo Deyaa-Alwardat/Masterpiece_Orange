@@ -141,6 +141,7 @@ public sealed class BookingsController(OwnerBookingsService bookings, ILogger<Bo
             sheet.Range(4,1,Math.Max(4,row-1),9).SetAutoFilter();
             sheet.SheetView.FreezeRows(4);
             using var output = new MemoryStream();
+            NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusWorkbookBrand.Apply(book);
             book.SaveAs(output);
             return File(output.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "NEXUS-workspace-bookings.xlsx");
         }

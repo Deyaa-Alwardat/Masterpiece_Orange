@@ -1,7 +1,7 @@
 @model SessionAssistantPanel
 @{var draft=Model.Draft;var shared=Model.Published;var prefix="sa-"+Model.Id;}
 <section class="sa-panel" id="session-assistant-@Model.Id" data-session-assistant aria-labelledby="@(prefix)-heading">
-<header class="sa-header"><div><span class="sa-label">AI SESSION COMPANION</span><h2 id="@(prefix)-heading">@(shared is not null&&!Model.IsExpert?"Session summary":"Make your session count.")</h2><p>@(shared is not null&&!Model.IsExpert?"Expert-reviewed notes and next steps.":"Prepare before. Leave with a clear next step.")</p></div><span class="sa-spark" aria-hidden="true">✦</span></header>
+<header class="sa-header"><div><span class="sa-label sa-brand"><img src="/assets/email/nexus-mark.png" width="26" height="26" alt="NEXUS">AI SESSION COMPANION</span><h2 id="@(prefix)-heading">@(shared is not null&&!Model.IsExpert?"Session summary":"Make your session count.")</h2><p>@(shared is not null&&!Model.IsExpert?"Expert-reviewed notes and next steps.":"Prepare before. Leave with a clear next step.")</p></div><span class="sa-spark" aria-hidden="true">✦</span></header>
 <div class="sa-feedback" aria-live="polite" role="status">@Model.Message</div><p class="sa-error" role="alert" data-sa-error hidden></p>
 @if(Model.Preparation is not null||Model.CanPrepare){
 <details class="sa-stage" open="@(shared is null)"><summary><span class="sa-number">01</span><span>Before your session<small>A preparation checklist for your booked topic</small></span></summary><div class="sa-body">
@@ -38,5 +38,5 @@ else{<p class="sa-hint">After the one-hour session ends, save at least 20 charac
 </div>
 }else{<p class="sa-body sa-hint">After the session, your expert can share a reviewed summary and practical next steps here.</p>}
 </div>
-<footer class="sa-footer"><small>@(Model.IsExpert?"AI drafts are based only on your saved notes. Review before sharing.":"Only the expert-reviewed summary is shared. You can track tasks as you complete them.")</small>@if(Model.Preparation is not null||shared is not null){<a class="btn btn-secondary" asp-area="AI" asp-controller="SessionAssistant" asp-action="Download" asp-route-id="@Model.Id">Download notes (.txt)</a>}</footer>
+<footer class="sa-footer"><small>@(Model.IsExpert?"AI drafts are based only on your saved notes. Review before sharing.":"Only the expert-reviewed summary is shared. You can track tasks as you complete them.")</small>@if(Model.Preparation is not null||shared is not null){<a class="btn btn-secondary" asp-area="AI" asp-controller="SessionAssistant" asp-action="Download" asp-route-id="@Model.Id" asp-route-format="pdf" download>Download PDF</a>} @if(Model.CanFollowUp){<a class="btn btn-primary" href="@(User.IsInRole("company") ? "/Companies/Experts/Expert?id="+Model.ExpertId+"&full=true" : "/Home/Experts?expert="+Model.ExpertId)">Book a follow-up session</a>}</footer>
 </section>

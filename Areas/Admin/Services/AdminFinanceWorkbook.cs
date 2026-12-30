@@ -64,6 +64,7 @@ internal static class AdminFinanceWorkbook
         for (var col = 3; col <= 5; col++) sheet.Column(col).Width = 24;
         sheet.SheetView.FreezeRows(5);
         using var stream = new MemoryStream();
+        NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusWorkbookBrand.Apply(workbook);
         workbook.SaveAs(stream, new SaveOptions { EvaluateFormulasBeforeSaving = true });
         return stream.ToArray();
     }
@@ -179,6 +180,7 @@ internal static class AdminFinanceWorkbook
         for (var i = 0; i < widths.Length; i++) sheet.Column(i + 1).Width = widths[i];
         sheet.SheetView.FreezeRows(5);
         using var stream = new MemoryStream();
+        NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusWorkbookBrand.Apply(workbook);
         workbook.SaveAs(stream);
         return stream.ToArray();
     }

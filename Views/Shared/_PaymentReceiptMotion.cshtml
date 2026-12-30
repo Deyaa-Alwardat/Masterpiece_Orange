@@ -31,7 +31,7 @@
             <div><b>@Model.ConfirmationLabel</b><p>@Model.Notice</p></div>
         </header>
         <div class="nx-receipt-document">
-            <div class="nx-receipt-document-head"><div><span class="nx-receipt-kicker">NEXUS / PAYMENT RECEIPT</span><h2>@Model.Purpose</h2></div><button hidden type="button" class="nx-print-receipt" data-nx-print>
+            <div class="nx-receipt-document-head"><div><span class="nx-receipt-kicker" style="display:inline-flex;align-items:center;gap:7px"><img src="/assets/email/nexus-mark.png" alt="" width="25" height="25" style="object-fit:contain">NEXUS / PAYMENT RECEIPT</span><h2>@Model.Purpose</h2></div><button hidden type="button" class="nx-print-receipt" data-nx-print>
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>
                     <span>Print receipt</span>
                 </button></div>

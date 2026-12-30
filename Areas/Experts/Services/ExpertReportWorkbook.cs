@@ -61,6 +61,7 @@ public static class ExpertReportWorkbook
         for (int c = 3; c <= 6; c++) sheet.Column(c).Width = 25;
         sheet.SheetView.FreezeRows(6);
         using var output = new MemoryStream();
+        NEXUS_Masterpiece_Orange.Areas.Common.Services.NexusWorkbookBrand.Apply(book);
         book.SaveAs(output, new SaveOptions { EvaluateFormulasBeforeSaving = true });
         return output.ToArray();
     }

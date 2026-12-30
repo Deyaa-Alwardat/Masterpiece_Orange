@@ -520,9 +520,9 @@
             ${co ? `<div class="field"><label for="cWho">Booked for</label><select id="cWho">${co.team.map((m) => `<option>${esc(m.name)}</option>`).join("")}</select></div>` : ""}
             <div class="field"><label for="cNote">What would you like to discuss?</label><textarea id="cNote" rows="3" maxlength="300">${esc((problem || ta.value.trim()).slice(0,300))}</textarea><div class="err" id="cNote-e" role="alert"></div></div>
             <div class="row"><span class="muted">Base session price</span><b>${NX.jod(quote.baseFee)}</b></div>
-            <div class="row"><span class="muted">Service fee (${quote.rate}%)</span><b>${NX.jod(quote.commission)}</b></div>
+            <div class="row"><span class="muted">Service fee</span><b>${NX.jod(quote.commission)}</b></div>
             <div class="row"><span>Total · payment after approval</span><b>${NX.jod(quote.fee)}</b></div>
-            <p class="hint">A ${quote.rate}% service fee is added to the base session price. No payment is taken now. If approved, the saved total is paid from My Bookings.</p>
+            <p class="hint">A service fee is added to the base session price. No payment is taken now. If approved, the saved total is paid from My Bookings.</p>
             <button class="btn btn-primary btn-lg btn-block" type="submit"${co && co.status !== "approved" ? " disabled" : ""}>Request session</button>
           </form>`);
         const dlg = NX.dlg.el();

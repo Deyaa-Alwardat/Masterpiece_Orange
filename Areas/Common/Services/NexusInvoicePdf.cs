@@ -7,7 +7,7 @@ namespace NEXUS_Masterpiece_Orange.Areas.Common.Services;
 /// <summary>Read-only printable account documents. Monetary values are obtained from the authorised reservation or invoice.</summary>
 public static class NexusInvoicePdf
 {
-    private static readonly SKColor Ink = SKColor.Parse("#231B35"), Muted = SKColor.Parse("#665D74"),
+    private static readonly SKColor Ink = SKColor.Parse("#231B35"), Muted = SKColor.Parse("#51485F"),
         Purple = SKColor.Parse("#6540AC"), Tint = SKColor.Parse("#F0EAF7"), Line = SKColor.Parse("#E3DCEA");
     private static string Clean(string? text) => string.Concat((text ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) != UnicodeCategory.Format)).Trim();
     public static string Money(decimal amount, string currency = "JOD") => amount.ToString("0.00", CultureInfo.InvariantCulture) + " " + Clean(currency);
@@ -24,14 +24,16 @@ public static class NexusInvoicePdf
         using var doc = SKDocument.CreatePdf(stream) ?? throw new InvalidOperationException("PDF document could not be created.");
         using var regular = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal) ?? SKTypeface.Default;
         using var bold = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) ?? SKTypeface.Default;
-        using var font = new SKFont(regular, 11);
-        using var strong = new SKFont(bold, 11);
+        using var font = new SKFont(regular, 12);
+        using var strong = new SKFont(bold, 12);
         using var paint = new SKPaint { IsAntialias = true };
+        using var logoStream=NexusDocumentBrand.OpenLogo();
+        using var logo=SKBitmap.Decode(logoStream) ?? throw new InvalidOperationException("The NEXUS document logo is invalid.");
         const float W = 595, H = 842, left = 42, right = 553, bottom = 770;
         SKCanvas canvas = null!;
         float y = 0;
         int page = 0;
-        void Text(string? value, float x, float baseline, SKColor color, float size = 11, bool weight = false, SKTextAlign align = SKTextAlign.Left)
+        void Text(string? value, float x, float baseline, SKColor color, float size = 12, bool weight = false, SKTextAlign align = SKTextAlign.Left)
         {
             var f = weight ? strong : font;
             f.Size = size; paint.Color = color;
@@ -42,7 +44,7 @@ public static class NexusInvoicePdf
             paint.Color = color;
             canvas.DrawRect(x, top, width, height, paint);
         }
-        IEnumerable<string> Wrap(string? value, float width, float size = 11, bool weight = false)
+        IEnumerable<string> Wrap(string? value, float width, float size = 12, bool weight = false)
         {
             var measureFont=weight?strong:font; measureFont.Size = size;
             var current = "";
@@ -63,7 +65,8 @@ public static class NexusInvoicePdf
         void ClosePage()
         {
             Fill(left, 793, right-left, 1, Line);
-            Text("NEXUS  /  Reservation account record", left, 810, Muted, 9);
+            Text("NEXUS / Confidential account record", left, 810, Muted, 9);
+            Text(Clean(reference), (left+right)/2, 810, Muted, 9, false, SKTextAlign.Center);
             Text("Page " + page.ToString(CultureInfo.InvariantCulture), right, 810, Muted, 9, false, SKTextAlign.Right);
             doc.EndPage();
         }
@@ -72,8 +75,12 @@ public static class NexusInvoicePdf
             if (page > 0) ClosePage();
             canvas = doc.BeginPage(W,H); page++;
             canvas.Clear(SKColors.White);
+            canvas.Save(); canvas.Translate(W/2,H/2); canvas.RotateDegrees(-24);
+            Text("NEXUS / "+Clean(reference),0,0,new SKColor(105,72,168,27),33,true,SKTextAlign.Center);
+            canvas.Restore();
             Fill(0,0,W,7,Purple);
-            Text("NEXUS",left,48,Purple,25,true);
+            canvas.DrawBitmap(logo,new SKRect(left,19,left+36,55));
+            Text("NEXUS",left+46,46,Purple,24,true);
             Text("WORKSPACES & EXPERT SESSIONS",right,43,Muted,9,false,SKTextAlign.Right);
             Fill(left,63,right-left,1,Line);
             Text(heading,left,92,Ink,23,true);
@@ -83,8 +90,8 @@ public static class NexusInvoicePdf
         void Ensure(float height) { if (y+height > bottom) NewPage(); }
         void Block(string label, string value)
         {
-            var lines=Wrap(value, right-left-144, 11, true).ToList(); if(lines.Count==0) lines.Add("Not recorded");
-            foreach(var ln in lines) { Ensure(20); if(ln==lines[0]) Text(label,left,y,Muted,10); Text(ln,left+144,y,Ink,11,true); y+=17; }
+            var lines=Wrap(value, right-left-144, 12, true).ToList(); if(lines.Count==0) lines.Add("Not recorded");
+            foreach(var ln in lines) { Ensure(20); if(ln==lines[0]) Text(label,left,y,Muted,11); Text(ln,left+144,y,Ink,12,true); y+=17; }
             y+=4;
         }
         NewPage();

@@ -20,7 +20,11 @@ public sealed class SessionAssistantPanel
 {
     public int Id {get;set;}
     public string Version {get;set;}="";
+    public int ExpertId {get;set;}
+    public bool CanFollowUp {get;set;}
     public bool IsExpert {get;set;}
+    public string ExpertName {get;set;}="";
+    public string ViewerName {get;set;}="";
     public bool CanPrepare {get;set;}
     public bool CanEdit {get;set;}
     public bool CanDraft {get;set;}

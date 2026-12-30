@@ -24,12 +24,12 @@ public sealed class SessionAssistantController(SessionAssistantService service,I
         catch(Exception ex)when(ex is SqlException or DbUpdateException){return StatusCode(503,"Session notes are temporarily unavailable. Please try again shortly.");}
     }
     [HttpGet,EnableRateLimiting("session-notes")]
-    public async Task<IActionResult> Download(int id,CancellationToken ct)
+    public async Task<IActionResult> Download(int id,CancellationToken ct,string? format=null)
     {
-        try{var bytes=await service.ExportAsync(Actor,Stamp,id,ct);Response.Headers["X-Content-Type-Options"]="nosniff";return File(bytes,"text/plain; charset=utf-8","NEXUS-session-"+id+"-notes.txt");}
+        try{Response.Headers["X-Content-Type-Options"]="nosniff";var document=await service.ExportDocumentAsync(Actor,Stamp,id,ct);var pdf=await SessionReportPdf.RenderAsync(document,ct);return File(pdf,"application/pdf","NEXUS-session-"+id+"-report.pdf");}
         catch(KeyNotFoundException){return NotFound();}
         catch(UnauthorizedAccessException){return Forbid();}
-        catch(Exception ex)when(ex is SqlException or DbUpdateException){return StatusCode(503,"Session notes are temporarily unavailable. Please try again shortly.");}
+        catch(Exception ex)when(ex is SqlException or DbUpdateException or InvalidOperationException){logger.LogWarning(ex,"Session report generation failed for session {SessionId}",id);return StatusCode(503,"The session report is temporarily unavailable. Please try again shortly.");}
     }
     [HttpPost,ValidateAntiForgeryToken,RequestSizeLimit(32768),EnableRateLimiting("session-assistant-ai")]
     public Task<IActionResult> Prepare(SessionNoteForm form,CancellationToken ct)=>Execute(form,()=>service.PrepareAsync(Actor,Stamp,form,ct),"Your preparation questions are ready.",ct);

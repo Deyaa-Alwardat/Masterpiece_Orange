@@ -37,7 +37,8 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
     public async Task<SessionAssistantPanel> LoadAsync(int actor,string stamp,int id,CancellationToken ct)
     {
         var access=await AuthorizeAsync(actor,stamp,id,ct);var note=await ReadAsync(id,ct);
-        return new(){Id=id,Version=note is null?"":Convert.ToBase64String(note.RowVersion),IsExpert=access.Expert,
+        var expertName=note?.PublishedJson is null?"":await db.Experts.AsNoTracking().Where(e=>e.Id==access.Session.ExpertId).Join(db.Users.AsNoTracking(),e=>e.UserId,u=>u.Id,(e,u)=>u.Name).SingleAsync(ct);
+        return new(){Id=id,Version=note is null?"":Convert.ToBase64String(note.RowVersion),IsExpert=access.Expert,ExpertId=access.Session.ExpertId,CanFollowUp=!access.Expert&&access.Eligible&&access.Ended&&note?.PublishedJson is not null,ExpertName=expertName,ViewerName=access.Actor.Name,
             CanPrepare=access.Eligible&&access.Before,CanEdit=access.Expert&&access.Eligible&&!access.Before,
             CanDraft=access.Expert&&access.Eligible&&access.Ended,
             CanSummarize=access.Expert&&access.Eligible&&access.Ended&&note?.RawNotes.Trim().Length>=20,
@@ -132,6 +133,13 @@ public sealed class SessionAssistantService(NexusDbContext db,OllamaSessionAssis
         if(task<0)throw new DbUpdateConcurrencyException();
         shared.Tasks[task]=shared.Tasks[task] with{Done=form.Done,CompletedAt=form.Done?DateTime.UtcNow:null};
         note.PublishedJson=JsonSerializer.Serialize(shared);await SaveAsync(note,a,ct);
+    }
+    public async Task<byte[]> ExportDocumentAsync(int actor,string stamp,int id,CancellationToken ct)
+    {
+        var panel=await LoadAsync(actor,stamp,id,ct);if(panel.Preparation is null&&panel.Published is null)throw new KeyNotFoundException();
+        var access=await AuthorizeAsync(actor,stamp,id,ct);
+        var expertName=await db.Experts.Where(e=>e.Id==access.Session.ExpertId).Join(db.Users,e=>e.UserId,u=>u.Id,(e,u)=>u.Name).SingleAsync(ct);
+        return SessionSummaryDocument.Render(panel,expertName,access.Session.SessionDate.ToString("yyyy-MM-dd")+" "+access.Session.SessionTime.ToString("HH:mm")+" (Amman)",access.Session.Topic);
     }
     public async Task<byte[]> ExportAsync(int actor,string stamp,int id,CancellationToken ct)
     {

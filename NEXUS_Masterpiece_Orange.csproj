@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Areas/Common/EmailTemplates/NexusLogo.html" LogicalName="Nexus.EmailLogo" />
+    <EmbeddedResource Include="wwwroot/assets/email/nexus-mark.png" LogicalName="Nexus.DocumentLogo" />
     <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="MailKit" Version="4.17.0" />

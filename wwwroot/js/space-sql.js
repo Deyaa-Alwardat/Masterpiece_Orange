@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", async () => {
        ${isRoom() ? `<div class="row"><span class="muted">Room</span><b>${pickedRoom() ? esc(pickedRoom().name) : "Not selected"}</b></div>
        <div class="row"><span class="muted">Capacity</span><b>${pickedRoom() ? `${people || "—"} of ${pickedRoom().capacity} people` : "—"}</b></div>` : `<div class="row"><span class="muted">Desks</span><b>${picked.length ? esc(picked.map((p) => +p.slice(1)).join(", ")) : "Not selected"}</b></div>`}
        <div class="row"><span class="muted">Base price</span><b>${NX.jod(baseAmount())}</b></div>
-       <div class="row"><span class="muted">Service fee (${Math.round(workspaceCommissionRate * 1000) / 10}%)</span><b>${NX.jod(commissionAmount())}</b></div>
+       <div class="row"><span class="muted">Service fee</span><b>${NX.jod(commissionAmount())}</b></div>
        
        ${svcList().length ? `<div class="row"><span class="muted">Services</span><b>${esc(NX.serviceNames(svcList()).join(", "))}</b></div>
        <div class="row"><span class="muted">Services total</span><b>${servicesAmount() ? NX.jod(servicesAmount()) : "Included"}</b></div>` : ""}

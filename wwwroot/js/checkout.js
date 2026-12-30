@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="row"><span class="muted">Space</span><b>${esc(b.spaceName)}</b></div>
           <div class="row"><span class="muted">Date</span><b>${NX.fmtDate(b.date)}</b></div>
           <div class="row"><span class="muted">Base price</span><b>${NX.jod(b.baseFee)}</b></div>
-          <div class="row"><span class="muted"><span>Service fee</span> (${b.rate}%)</span><b>${NX.jod(b.commission)}</b></div>
+          <div class="row"><span class="muted"><span>Service fee</span></span><b>${NX.jod(b.commission)}</b></div>
           ${b.servicesFee ? `<div class="row"><span class="muted">Extra services</span><b>${NX.jod(b.servicesFee)}</b></div>` : ""}
           <div class="row" id="discRow" hidden><span class="muted">Discount</span><b class="disc-val"></b></div>
           <div class="row"><span>Total fees</span><span class="total">${NX.jod(b.fee)}</span></div>
@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${quote.unitType === "desk" ? `<div class="row"><span class="muted">Desks</span><b>${esc(desks.join(", "))}</b></div>` : `<div class="row"><span class="muted">Room</span><b>${esc(quote.desks[0].name)}</b></div><div class="row"><span class="muted">Capacity</span><b>${quote.people} of ${quote.capacity} people</b></div>`}
           ${quote.serviceLines.length ? `<div class="row"><span class="muted">Services</span><b>${quote.serviceLines.map((l) => esc(l.name) + (l.price ? " (" + NX.jod(l.price) + ")" : " (included)")).join(", ")}</b></div>` : ""}
           <div class="row"><span class="muted">Base price</span><b>${NX.jod(quote.baseFee)}</b></div>
-          <div class="row"><span class="muted"><span>Service fee</span> (${quote.rate}%)</span><b>${NX.jod(quote.commission)}</b></div>
+          <div class="row"><span class="muted"><span>Service fee</span></span><b>${NX.jod(quote.commission)}</b></div>
           ${quote.servicesFee ? `<div class="row"><span class="muted">Extra services</span><b>${NX.jod(quote.servicesFee)}</b></div>` : ""}
           <div class="row"><span>Total fees</span><span class="total">${NX.jod(quote.fee)}</span></div>
           <p class="hint"><span>A service fee is added to the base price only.</span> <span>Fees are paid after the owner approves.</span></p>
@@ -202,7 +202,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         pg.innerHTML = `${steps(ok ? 3 : 2)}<section class="panel card done-box" role="status" style="padding:2.5rem 1.5rem">
           <span class="ok-ic">${NX.ic("check")}</span><h2>${ok ? "Request approved" : "Request sent"}</h2><p class="hint">${ok ? "This space approves instantly. Pay the fees to confirm your booking." : "Waiting for the owner's approval. You pay only after they approve. Nothing was charged."}</p>
           <p>${esc(booking.spaceName)} · ${NX.fmtDate(booking.date)} · ${booking.durationType === "hourly" ? `${esc(NX.fmtTime(booking.startTime))}–${esc(NX.fmtTime(booking.endTime))}` : "Full day"} · ${booking.unitType !== "desk" ? `${esc(NX.unitLabel(booking))} ${esc(booking.deskIds.join(", "))} · ${booking.people} of ${booking.capacity} people` : `desks ${esc(booking.deskIds.join(", "))}`}${booking.services && booking.services.length ? ` · + ${esc(NX.serviceNames(booking.services).join(", "))}` : ""}</p>
-          <div class="row"><span>Base price</span><b>${NX.jod(booking.baseFee)}</b></div><div class="row"><span><span>Service fee</span> (${booking.rate}%)</span><b>${NX.jod(booking.commission)}</b></div>${booking.servicesFee ? `<div class="row"><span>Extra services</span><b>${NX.jod(booking.servicesFee)}</b></div>` : ""}<div class="row"><span>Total fees due after approval</span><b>${NX.jod(booking.fee)}</b></div>
+          <div class="row"><span>Base price</span><b>${NX.jod(booking.baseFee)}</b></div><div class="row"><span><span>Service fee</span></span><b>${NX.jod(booking.commission)}</b></div>${booking.servicesFee ? `<div class="row"><span>Extra services</span><b>${NX.jod(booking.servicesFee)}</b></div>` : ""}<div class="row"><span>Total fees due after approval</span><b>${NX.jod(booking.fee)}</b></div>
           <div class="acts">${ok ? `<a class="btn btn-primary" href="${NX.page("checkout", { pay: booking.id })}"><span>Pay</span> ${NX.jod(booking.fee)} <span>now</span></a>` : ""}<a class="btn ${ok ? "btn-ghost" : "btn-primary"}" href="${NX.page(user.role + "-bookings")}">View my bookings</a></div><p class="hint">Reference ${esc(booking.id)}</p></section>`;
       }, "Sending request…");
       submitting = false;
